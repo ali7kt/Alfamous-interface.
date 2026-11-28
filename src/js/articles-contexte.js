@@ -86,9 +86,11 @@ export function creerPanneau(o) {
         <div class="ctx-ajout"><input type="text" data-ajout="lexique" placeholder="clé du lexique" dir="auto"><button type="button" class="btn" data-ajout-ok="lexique">Ajouter</button></div>`)}
       ${section('sources', 'Sources et liens', x.sources.length, `
         ${x.sources.map((s, i) => `<div class="ctx-item"><div>${s.url ? `<a href="${echapper(s.url)}" target="_blank" rel="noopener noreferrer">${echapper(s.titre || s.url)}</a>` : echapper(s.titre)}
+          ${s.biblio ? ` <a class="petit" href="#/biblio/${encodeURIComponent(s.biblio)}" target="_blank">fiche Biblio</a>` : ''}
           ${s.note ? `<div class="petit">${echapper(s.note)}</div>` : ''}<label class="cite"><input type="checkbox" data-pub-s="${i}" ${s.publique ? 'checked' : ''}> publiée en bas de l'article</label></div>
           <div class="actions">${retirer('sources', i)}</div></div>`).join('') || vide('Aucune source.')}
-        <div class="ctx-ajout ctx-source"><input type="text" data-s-titre placeholder="Titre"><input type="text" data-s-url placeholder="https://… (facultatif)"><input type="text" data-s-note placeholder="Note (facultative)"><button type="button" class="btn" data-ajout-ok="sources">Ajouter</button></div>`)}
+        <div class="ctx-ajout ctx-source"><input type="text" data-s-titre placeholder="Titre"><input type="text" data-s-url placeholder="https://… (facultatif)"><input type="text" data-s-note placeholder="Note (facultative)"><button type="button" class="btn" data-ajout-ok="sources">Ajouter</button></div>
+        <p><button type="button" class="btn" data-choisir="biblio">+ Depuis Biblio…</button> <span class="petit">ressources publiées ; leur résumé passe dans le Dossier pour Claude</span></p>`)}
       ${section('fichiers', 'Fichiers', x.fichiers.length, x.fichiers.map((f, i) => `<div class="ctx-item"><div>📄 <a href="#" data-ouvrir-f="${i}">${echapper(f.nom)}</a> <span class="petit">${Math.ceil((f.taille || 0) / 1024)} Ko · privé</span></div></div>`).join('') || vide('Les fichiers importés (Word…) sont rangés ici.'))}
       ${section('fils', 'Discussions du forum', fils.length, `
         ${fils.map((f) => `<div class="ctx-item"><div><a href="#/fil/${encodeURIComponent(f.id)}" target="_blank">${echapper(f.titre)}</a> ${f.auto ? '<span class="petit">lié à l\'article</span>' : ''}</div><div class="actions">${f.auto ? '' : retirer('fils', x.fils.findIndex((g) => g.id === f.id))}</div></div>`).join('') || vide('Aucun fil. Depuis un fil, copiez son adresse ici.')}
@@ -160,7 +162,10 @@ export function creerPanneau(o) {
     try {
       const { db, F } = await firebase();
       let items;
-      if (liste === 'notes') {
+      if (liste === 'biblio') {
+        const { ressourcesPourContexte } = await import('./biblio.js');
+        items = await ressourcesPourContexte();
+      } else if (liste === 'notes') {
         const q = F.query(F.collection(db, 'notes'), F.where('auteurUid', '==', session.utilisateur.uid), F.orderBy('modifieLe', 'desc'), F.limit(80));
         items = (await avecDelai(F.getDocsFromServer(q))).docs.map((d) => ({ id: d.id, titre: d.data().titre || texteBrut(d.data().texte).slice(0, 60) || 'Sans titre', info: d.data().publie ? 'fil publié' : 'privée' }));
       } else {
@@ -168,8 +173,9 @@ export function creerPanneau(o) {
         items = (await avecDelai(F.getDocsFromServer(q))).docs.filter((d) => d.id !== o.article()?.id)
           .map((d) => ({ id: d.id, titre: d.data().titre, info: `${FAMILLES[d.data().famille] || ''} · ${dateCourte(d.data().publieLe)}` }));
       }
-      const deja = new Set(c()[liste].map((x) => x.id));
-      ouvrirFenetre(`<h2>${liste === 'notes' ? 'Notes' : 'Articles publiés'}</h2>
+      // Biblio : les ressources choisies deviennent des sources (repérées par leur identifiant de fiche).
+      const deja = new Set(liste === 'biblio' ? c().sources.filter((x) => x.biblio).map((x) => x.biblio) : c()[liste].map((x) => x.id));
+      ouvrirFenetre(`<h2>${{ notes: 'Notes', biblio: 'Biblio : ressources publiées' }[liste] || 'Articles publiés'}</h2>
         <input type="search" data-filtre-choix placeholder="Filtrer…">
         <div class="liste-choix">${items.map((it) => `<label class="choix"><input type="checkbox" value="${it.id}" ${deja.has(it.id) ? 'checked disabled' : ''}><span>${echapper(it.titre)} <small class="aide">${echapper(it.info)}</small></span></label>`).join('') || '<p class="aide">Rien à choisir.</p>'}</div>
         <div class="fenetre-bas"><button type="button" class="btn" data-fermer>Annuler</button><button type="button" class="btn principal" data-choix-ok>Ajouter</button></div>`);
@@ -181,9 +187,10 @@ export function creerPanneau(o) {
       f.querySelector('[data-choix-ok]').addEventListener('click', () => {
         for (const box of f.querySelectorAll('.liste-choix input:checked:not(:disabled)')) {
           const it = items.find((z) => z.id === box.value);
-          c()[liste].push({ id: it.id, titre: it.titre });
+          if (liste === 'biblio') c().sources.push({ titre: it.titre.slice(0, 300), url: it.url.slice(0, 500), note: '', publique: true, biblio: it.id, resume: it.resume });
+          else c()[liste].push({ id: it.id, titre: it.titre });
         }
-        fermerFenetre(); etatOuvert.add(liste); dessiner(); o.sauver();
+        fermerFenetre(); etatOuvert.add(liste === 'biblio' ? 'sources' : liste); dessiner(); o.sauver();
       });
     } catch (e) { ouvrirFenetre(`<h2>Choisir</h2><p class="erreur">${echapper(messageErreur(e))}</p>`); }
   }
@@ -327,7 +334,10 @@ export async function construireDossier(d, article) {
   }
   if (x.sources.length) {
     L.push('', '## Sources');
-    for (const s of x.sources) L.push(`- ${s.titre || s.url}${s.url ? ` <${s.url}>` : ''}${s.note ? ` — ${s.note}` : ''}${s.publique ? '' : ' (non publiée)'}`);
+    for (const s of x.sources) {
+      L.push(`- ${s.titre || s.url}${s.url ? ` <${s.url}>` : ''}${s.note ? ` — ${s.note}` : ''}${s.publique ? '' : ' (non publiée)'}${s.biblio ? ' [Biblio]' : ''}`);
+      if (s.resume) L.push(`  Résumé (Biblio) : ${s.resume.replace(/\s+/g, ' ')}`);
+    }
   }
   if (x.recherches.length) { L.push('', '## Recherches Alfamous (à rejouer dans l\'atelier)'); for (const r of x.recherches) L.push(`- ${r.q}`); }
   if (x.notes.length || x.fils.length || x.liens.length) {

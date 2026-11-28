@@ -15,6 +15,7 @@ import { initSelection, caseChoisir } from './selection.js';
 import { routeMembres, initMembres } from './membres.js';
 import { routeArticles } from './articles.js';
 import { routeTemoignages } from './temoignages.js';
+import { routeBiblio } from './biblio.js';
 import { surlignerDans, effacerSurlignage, plierDigrammes } from './surligner.js';
 import { estArabe } from './arabe.js';
 import { initArticlesLiens } from './articles-liens.js';
@@ -433,7 +434,7 @@ function vueAide() {
         <li>Cliquez sur un mot arabe pour voir sa lecture, sa racine et son sens.</li>
         <li><b>Accueil</b> (onglet Lecture) : le champ au-dessus des sourates les filtre par numéro (« 18 »), par nom en lettres
           latines (« kahf », « kawthar » ou « kawtar ») ou en arabe (« الكهف », « كهف ») ; Entrée ouvre la première sourate affichée.</li>
-        <li><b>Filtres des listes</b> (Lecture, Lexique, Articles, Notes, Forum, Témoignages) : le terme tapé est <mark class="surligne-filtre">surligné</mark>
+        <li><b>Filtres des listes</b> (Lecture, Lexique, Articles, Notes, Forum, Biblio, Témoignages) : le terme tapé est <mark class="surligne-filtre">surligné</mark>
           (sans tenir compte des majuscules, des accents ni des voyelles arabes). L'élément ouvert depuis une liste filtrée
           surligne aussi le terme et descend jusqu'au premier passage ; le filtre est gardé au retour à la liste.</li>
       </ul>
@@ -445,6 +446,16 @@ function vueAide() {
         <li><b>Icône des statistiques</b> : <a href="#/stats">statistiques des racines</a> (occurrences de chaque racine).</li>
         <li><b>Commentaire traditionnel</b> (menu déroulant, « No Comment » par défaut) : un commentaire traditionnel,
           cité seulement pour la comparaison, affiché avec les commentaires de chaque verset.</li>
+      </ul>
+      <h2>Biblio</h2>
+      <ul>
+        <li>L'onglet <a href="#/biblio">Biblio</a> réunit des ressources <b>gratuites et légales</b> utiles à la recherche
+          coranique (articles, livres, audio, vidéos, sites), chacune avec un résumé ; filtre par texte, type et langue.</li>
+        <li><b>Proposer</b> : connectez-vous (courriel vérifié), puis « + Proposer une ressource ». Le résumé fait
+          300 caractères au moins (de quoi ça traite, ce que ça apporte, ses limites) ; vous attestez que l'accès est gratuit
+          et légal. Liens possibles vers des versets (2:153), des racines (صبر) ou le lexique (« lexique: » puis l'entrée).</li>
+        <li>Votre proposition reste visible de vous seul (et des modérateurs) jusqu'à sa <b>publication par un modérateur</b> ;
+          en cas de refus, le motif s'affiche et vous pouvez la corriger. « Signaler un lien mort » prévient les modérateurs.</li>
       </ul>
       <h2>Témoignages</h2>
       <ul>
@@ -475,7 +486,7 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
-function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|lexique(\/|$)|aide$)/.test(h) ? 'autre' : 'lecture'; }
+function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|lexique(\/|$)|aide$)/.test(h) ? 'autre' : 'lecture'; }
 async function router() {
   fiche.hidden = true;
   // Champ principal et réglages visibles seulement dans Lecture (même calcul que dans index.html).
@@ -503,6 +514,12 @@ async function router() {
   if (/^#\/temoignages?(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
     try { await routeTemoignages(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    return;
+  }
+  // Biblio (#/biblio, #/biblio/<id>, #/biblio/proposer, #/biblio/valider, #/biblio/<id>/modifier)
+  if (/^#\/biblio(\/|$|\?)/.test(location.hash)) {
+    $('#requete').value = ''; $('#effacer').hidden = true;
+    try { await routeBiblio(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
   // Lexique (#/lexique, #/lexique/<clé>)
@@ -595,7 +612,7 @@ initCompte();
 initLecteur({ contenu, naviguer: (hash) => { if (location.hash === hash) return; sansHistorique = true; location.hash = hash; } })
   .catch((e) => console.error('Lecteur audio :', e));
 // Connexion ou déconnexion : menu à jour ; Mes Notes et forum redessinés.
-surChangement(() => { menuNotes(); if (/^#\/(notes|note\/|forum|fil\/|lexique$|membres$|articles?(\/|$|\?)|temoignages?(\/|$))/.test(location.hash)) router(); });
+surChangement(() => { menuNotes(); if (/^#\/(notes|note\/|forum|fil\/|lexique$|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?))/.test(location.hash)) router(); });
 Promise.all([
   initTraductions(),
   D.sourates().then((l) => { nbVersets = [0, ...l.map((x) => x.versets)]; }).catch(() => {}),

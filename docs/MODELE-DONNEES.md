@@ -195,3 +195,49 @@ Opérations (en un seul lot) :
 Import : `npm run importer:temoignages` lit publiquement l'ancienne collection `alfamous-amha/temoignages` (jamais
 modifiée) ; approuvés seulement ; identifiants stables `imp-t-<ancien id>` ; courriel jamais recopié ; `prive/auteur`
 relié au compte de l'auteur pour « Amha », sinon `auteurUid: null` (non modifiable depuis le site).
+
+## Biblio (onglet Biblio)
+Ressources gratuites et légales (articles, livres, audio, vidéos, sites) utiles à la recherche coranique. Un membre
+(niveau ≥ 1) propose ; un modérateur (≥ 2) publie, refuse avec motif ou masque ; l'admin supprime. Maquette :
+`docs/maquettes/biblio.html` ; règles : `firestore.rules` ; tests : `tests/regles/biblio.test.mjs`,
+`tests/biblio.test.mjs` (`src/js/biblio-outils.js`).
+
+### `biblio/{id}`
+| Champ | Type | Contenu |
+| --- | --- | --- |
+| `titre` | texte | 1 à 200 caractères |
+| `type` | texte | `article`, `livre`, `audio`, `video`, `site` |
+| `auteurs`, `annee` | texte | facultatifs (200 et 20 caractères au plus) |
+| `langue` | texte | `fr`, `en`, `ar`, `ber` (tamazight), `autre` |
+| `url` | texte | `https://…`, 1 000 caractères au plus |
+| `resume` | texte | **300** à 3 000 caractères : de quoi ça traite, ce que ça apporte, ses limites |
+| `utilite` | texte | « Pourquoi c'est utile à la recherche coranique », facultatif (1 000 au plus) |
+| `liens` | liste | 20 au plus : `2:153` (verset), `r:صبر` (racine), `l:clé` (entrée du lexique) |
+| `gratuit` | booléen | Attestation « accès gratuit et légal » : toujours `true` |
+| `statut` | texte | `proposee`, `publiee`, `refusee`, `masquee` |
+| `motifRefus` | texte | Motif d'un refus (obligatoire) ou d'un masquage (facultatif) ; `''` sinon |
+| `proposeParUid`, `proposeParNom` | texte | Compte et nom (du jeton) de la personne qui propose |
+| `valideParNom`, `valideLe` | texte, horodatage | Dernière décision d'un modérateur (publier, refuser, masquer) |
+| `creeLe`, `modifieLe` | horodatage | Proposition, dernière modification (`null` au départ) |
+| `nbVersions` | entier | 1 à la création, +1 à chaque modification |
+
+Sous-collections :
+| Chemin | Contenu | Lecture | Écriture |
+| --- | --- | --- | --- |
+| `versions/{n}` | contenu de la version n (`titre` … `liens`) et `le` | comme la fiche | dans le lot de la modification |
+| `signalements/{uid}` | `{ nom, le }` : lien mort signalé | modérateurs, et son auteur | un par membre, fiche publiée ; effacés par les modérateurs |
+
+Lecture : une fiche publiée est lue par tous ; une fiche proposée, refusée ou masquée seulement par la personne qui
+l'a proposée et par les modérateurs. Requêtes du site : `statut == 'publiee'`, `proposeParUid == <moi>`, et pour les
+modérateurs `statut == 'proposee'` / `'masquee'` (tri dans le navigateur : aucun index composite).
+
+Opérations :
+- **Proposer** : fiche (`statut: 'proposee'`) + `limites/{uid}` en un lot.
+- **Modifier** : `versions/{nbVersions}` + nouveau contenu, `modifieLe`, `nbVersions + 1`, en un lot. La personne qui
+  propose modifie sa fiche tant qu'elle est proposée ou refusée (une fiche refusée redevient « proposee », motif
+  effacé) ; un modérateur modifie toute fiche (contenu seulement).
+- **Décider** (2+) : `statut`, `motifRefus`, `valideParNom`, `valideLe` : publier (proposée ou masquée), refuser
+  avec motif (proposée), masquer (publiée).
+- **Retirer sa proposition** (proposée ou refusée) ou **supprimer** (admin) : la fiche et son historique, en un lot.
+- **Articles** : « + Depuis Biblio » (panneau Contexte) ajoute une source `{ titre, url, note, publique, biblio, resume }` ;
+  le résumé passe dans le Dossier pour Claude, jamais dans le document public de l'article.

@@ -28,12 +28,17 @@ Le niveau 1 est déduit du courriel vérifié. Les niveaux 2 et 3 (et 0 pour blo
 | Témoignages : lire | ✓ | ✓ | ✓ | ✓ |
 | Témoignages : publier (signé ou « Masquer mon nom ») ; modifier le sien (historique conservé) ; retirer le sien (définitif, sauf s'il est masqué) | — | ✓ | ✓ | ✓ |
 | Témoignages : masquer (réversible) ; savoir qui a écrit un témoignage anonyme | — | — | masquer | ✓ |
+| Biblio : lire les ressources publiées | ✓ | ✓ | ✓ | ✓ |
+| Biblio : proposer une ressource ; modifier ou retirer sa proposition tant qu'elle n'est pas publiée ; signaler un lien mort | — | ✓ | ✓ | ✓ |
+| Biblio : publier, refuser (motif), masquer, modifier toute fiche ; voir les signalements | — | — | ✓ | ✓ |
 | Articles : créer, modifier, publier, retirer **ses** articles ; lire les brouillons des autres ; panneau Contexte et fichiers | — | — | ✓ | ✓ |
 | Articles : modifier, publier, retirer l'article d'un autre ; supprimer un article | — | — | — | ✓ |
 | Supprimer définitivement ; changer le niveau d'un membre (onglet « Membres », pas le sien) | — | — | — | ✓ |
 
 ## Règles complémentaires
 - Pas de validation par un modérateur : le contenu est publié tout de suite ; le modérateur masque, l'admin supprime.
+  Exception : **Biblio**, où chaque ressource proposée attend qu'un modérateur la publie (qualité des résumés,
+  accès gratuit et légal).
 - Un commentaire masqué reste à sa place : tout le monde voit la mention « Commentaire masqué par un modérateur » ;
   seuls les modérateurs et l'admin en lisent le texte. Les modérateurs voient le nombre de signalements.
 - Un auteur ne supprime pas son contenu publié (d'autres ont pu y répondre) ; il peut le modifier.

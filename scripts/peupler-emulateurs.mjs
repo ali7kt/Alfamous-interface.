@@ -141,6 +141,28 @@ for (const [id, t] of Object.entries(TEM)) {
   await db.doc(`temoignages/${id}/prive/auteur`).set({ auteurUid: uids[1], auteurNom: 'Membre Essai' });
 }
 console.log('Témoignages d\'essai prêts : 1 signé, 1 anonyme (membre@essai.local).');
+
+// Biblio d'essai : 2 fiches publiées, 1 proposée et 1 refusée (proposées par membre@essai.local ; à valider : modo@).
+const resumeEssai = (sujet) => `[Texte d'essai] ${sujet} Ce résumé fictif décrit de quoi traite la ressource, ce qu'elle apporte à la recherche `
+  + 'coranique et ses limites. Il dépasse les trois cents caractères demandés pour chaque fiche de la Biblio, afin que la liste, '
+  + 'la fiche, le filtre et le Dossier pour Claude puissent être essayés avec un texte de longueur réaliste.';
+const bib = (titre, type, langue, statut, j, extra = {}) => ({
+  titre, type, auteurs: 'Auteur Fictif', langue, annee: '2020', url: 'https://example.org/ressource-essai', resume: resumeEssai(titre),
+  utilite: '', liens: ['2:153', 'r:صبر'], gratuit: true, statut, motifRefus: '', proposeParUid: uids[1], proposeParNom: 'Membre Essai',
+  valideParNom: statut === 'proposee' ? '' : 'Modo Essai', valideLe: statut === 'proposee' ? null : jour(j + 1),
+  creeLe: jour(j), modifieLe: null, nbVersions: 1, ...extra,
+});
+const BIB = {
+  'essai-bib-1': bib('[Essai] La patience (sabr) dans le Coran', 'livre', 'fr', 'publiee', 20),
+  'essai-bib-2': bib('[Essai] Lire le Coran par le Coran', 'video', 'en', 'publiee', 22, { liens: ['39:23'] }),
+  'essai-bib-3': bib('[Essai] Proposition en attente', 'article', 'fr', 'proposee', 26),
+  'essai-bib-4': bib('[Essai] Proposition refusée', 'site', 'ar', 'refusee', 26, { motifRefus: 'Résumé insuffisant (essai).' }),
+};
+for (const [id, data] of Object.entries(BIB)) {
+  await db.recursiveDelete(db.doc(`biblio/${id}`));
+  await db.doc(`biblio/${id}`).set(data);
+}
+console.log('Biblio d\'essai prête : 2 publiées, 1 proposée, 1 refusée (membre@essai.local ; valider : modo@essai.local).');
 // Les vrais témoignages de l'ancienne application (lecture publique, jamais modifiée), écrits dans les émulateurs seulement.
 try {
   execFileSync(process.execPath, [fileURLToPath(new URL('./importer-temoignages.mjs', import.meta.url)), '--ecrire'], { stdio: 'inherit', env: process.env });
