@@ -65,7 +65,9 @@ async function envoyer({ a, sujet, texte, html, repondreA, entetes }) {
     return;
   }
   if (!c.utilisateur || !c.motDePasse) throw new ErreurContact('failed-precondition', 'Envoi de courriels pas encore configuré (secret CONFIG_COURRIEL).');
-  transport ||= nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: c.utilisateur, pass: c.motDePasse } });
+  // Serveur d'envoi : Gmail par défaut ; « hote » et « port » facultatifs (ex. le serveur de la boîte contact@alfamous.ca).
+  const port = Number(c.port) || 465;
+  transport ||= nodemailer.createTransport({ host: c.hote || 'smtp.gmail.com', port, secure: port === 465, auth: { user: c.utilisateur, pass: c.motDePasse } });
   await transport.sendMail({ from: EXPEDITEUR, to: a, subject: sujet, text: texte, html, replyTo: repondreA || CONTACT, headers: entetes });
 }
 

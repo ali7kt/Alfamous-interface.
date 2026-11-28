@@ -17,6 +17,9 @@ Envoi par Gmail (SMTP), expéditeur **contact@alfamous.ca** (décision de l'aute
    ```
    Valeur demandée (une ligne JSON) :
    `{"utilisateur":"compte@gmail.com","motDePasse":"xxxx xxxx xxxx xxxx","adressePostale":"C.P. …, ville (Québec) code postal"}`
+   Facultatif : `"hote"` et `"port"` pour un autre serveur d'envoi que Gmail (par défaut `smtp.gmail.com`, port 465),
+   par exemple celui qui héberge la boîte contact@alfamous.ca (« utilisateur » et « motDePasse » sont alors ceux de
+   cette boîte).
    Changer la valeur plus tard : même commande, puis redéployer les fonctions.
 
 Sans `adressePostale` (exigée par la LCAP), l'infolettre automatique ne part pas ; Contact et les réponses marchent.
