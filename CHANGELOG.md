@@ -30,8 +30,8 @@
   `CONFIG_COURRIEL` est créé vide (`{}`) pour que les fonctions se déploient ; pas d'avis par courriel à chaque message.
 - **Compte obligatoire pour écrire (décision de l'auteur, 28 nov. 2026)** : `envoyerMessage` refuse les visiteurs et les
   comptes non vérifiés (`compteContact`, testé) ; nom et courriel viennent du jeton (plus d'adresse inventée ou
-  usurpée). **Choix de la boîte pour répondre** : « Répondre depuis » (compte Gmail par défaut, contact@alfamous.ca ou
-  une boîte ajoutée), gardé dans le navigateur seulement (aucune adresse personnelle dans le code) ; paramètre
+  usurpée). **Choix de la boîte pour répondre** : « Répondre depuis » (compte Gmail par défaut ou
+  une boîte ajoutée, contact@alfamous.ca n'étant pas un compte), gardé dans le navigateur seulement (aucune adresse personnelle dans le code) ; paramètre
   `authuser` de Gmail.
 - **Infolettre pour les membres, envoyée à la main (décisions de l'auteur, 28 nov. 2026)** : `INFOLETTRE = true`. Case
   « Recevoir l'infolettre » (jamais cochée d'avance) dans « Mon compte » (cliquer son nom), à la création de compte et
