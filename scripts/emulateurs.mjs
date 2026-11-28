@@ -26,8 +26,7 @@ if (!existsSync(join(RACINE, 'functions', 'node_modules'))) {
 // Contact et infolettre : secret CONFIG_COURRIEL de simulation (functions/.secret.local, hors Git). Dans les
 // émulateurs, aucun courriel ne part (functions/contact.js les écrit dans la collection courrielsEssai).
 const SECRET_LOCAL = join(RACINE, 'functions', '.secret.local');
-if (!existsSync(SECRET_LOCAL)) writeFileSync(SECRET_LOCAL, 'CONFIG_COURRIEL={"simulation":true}
-');
+if (!existsSync(SECRET_LOCAL)) writeFileSync(SECRET_LOCAL, 'CONFIG_COURRIEL={"simulation":true}\n');
 
 // Commande en une seule chaîne (arguments fixes, sans saisie de l'utilisateur) : pas d'avertissement DEP0190.
 const commande = `npx firebase emulators:start --project demo-alfamous1 --only auth,firestore,storage,functions --import ${DOSSIER} --export-on-exit ${DOSSIER}`;
