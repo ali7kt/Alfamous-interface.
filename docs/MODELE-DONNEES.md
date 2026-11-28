@@ -196,6 +196,31 @@ Import : `npm run importer:temoignages` lit publiquement l'ancienne collection `
 modifiée) ; approuvés seulement ; identifiants stables `imp-t-<ancien id>` ; courriel jamais recopié ; `prive/auteur`
 relié au compte de l'auteur pour « Amha », sinon `auteurUid: null` (non modifiable depuis le site).
 
+## Contact et infolettre (onglet Contact, docs/COURRIEL.md)
+Écrits seulement par les Cloud Functions (`functions/contact.js`). Règles : `firestore.rules` ; tests :
+`tests/regles/contact.test.mjs`, `tests/contact.test.mjs`.
+
+### `contact/{id}` — messages reçus (lus par les niveaux 2–3)
+| Champ | Type | Contenu |
+| --- | --- | --- |
+| `nom`, `courriel`, `sujet`, `message` | texte | Formulaire (80, 254, 150, 5 000 caractères) ; nom et courriel du compte s'il est connecté et vérifié |
+| `uid`, `compteVerifie` | texte \| null, booléen | Compte de l'expéditeur, s'il était connecté |
+| `infolettre` | booléen | Case cochée dans le formulaire |
+| `creeLe`, `activiteLe` | horodatage | Réception, dernière réponse |
+| `traite` | booléen | Modifiable par les niveaux 2–3 (seul champ modifiable depuis le navigateur) |
+| `nbReponses` | entier | Réponses envoyées |
+
+`contact/{id}/reponses/{rid}` : `{ texte, parUid, parNom, le, envoye }`. Suppression (message et réponses) : admin.
+
+### Collections fermées à tous les navigateurs (fonctions seulement)
+| Chemin | Contenu |
+| --- | --- |
+| `abonnes/{empreinte du courriel}` | `courriel`, `statut` (`en_attente`, `actif`, `desabonne`), `source` (`contact`, `inscription`, `compte`), `consentement { le, texte, source }`, `jeton` (liens confirmer / se désabonner), `uid`, `creeLe`, `confirmeLe`, `desabonneLe`, `confirmationEnvoyeeLe`, `derniereInfolettre` |
+| `infolettre/etat` | `auto` (envoi automatique), `dernierEnvoiLe` (point de départ des « nouveaux articles »), `enCours` |
+| `envoisInfolettre/{id}` | `articles [{ titre, resume, url }]`, `nbEnvoyes`, `nbErreurs`, `statut` (`en_cours`, `termine`), `creeLe` |
+| `limitesContact/{empreinte}` | `{ debut, n }` : 3 messages par heure par adresse IP et par courriel |
+| `courrielsEssai/{id}` | Émulateurs seulement : courriels simulés |
+
 ## Biblio (onglet Biblio)
 Ressources gratuites et légales (articles, livres, audio, vidéos, sites) utiles à la recherche coranique. Un membre
 (niveau ≥ 1) propose ; un modérateur (≥ 2) publie, refuse avec motif ou masque ; l'admin supprime. Maquette :

@@ -163,6 +163,19 @@ for (const [id, data] of Object.entries(BIB)) {
   await db.doc(`biblio/${id}`).set(data);
 }
 console.log('Biblio d\'essai prête : 2 publiées, 1 proposée, 1 refusée (membre@essai.local ; valider : modo@essai.local).');
+
+// Contact d'essai : un message à traiter, un message traité avec sa réponse (lus par modo@ et admin@essai.local).
+const MSG = {
+  'essai-msg-1': { nom: 'Visiteur Essai', courriel: 'visiteur@example.org', sujet: '[Essai] Question sur la racine صبر', message: "[Texte d'essai] Bonjour, pourquoi traduire ṣabr par « constance » ?", traite: false, nbReponses: 0, j: 26 },
+  'essai-msg-2': { nom: 'Lectrice Essai', courriel: 'lectrice@example.org', sujet: '[Essai] Coquille dans un article', message: "[Texte d'essai] Une coquille dans l'article sur la patience.", traite: true, nbReponses: 1, j: 24 },
+};
+for (const [id, m] of Object.entries(MSG)) {
+  await db.recursiveDelete(db.doc(`contact/${id}`));
+  const { j, ...data } = m;
+  await db.doc(`contact/${id}`).set({ ...data, uid: null, compteVerifie: false, infolettre: false, creeLe: jour(j), activiteLe: jour(j + 1) });
+}
+await db.doc('contact/essai-msg-2/reponses/r1').set({ texte: "[Texte d'essai] Merci, c'est corrigé.", parUid: uids[2], parNom: 'Modo Essai', le: jour(25), envoye: true });
+console.log('Contact d\'essai prêt : 2 messages (modo@ ou admin@essai.local). Courriels simulés : collection courrielsEssai (http://localhost:4000).');
 // Les vrais témoignages de l'ancienne application (lecture publique, jamais modifiée), écrits dans les émulateurs seulement.
 try {
   execFileSync(process.execPath, [fileURLToPath(new URL('./importer-temoignages.mjs', import.meta.url)), '--ecrire'], { stdio: 'inherit', env: process.env });

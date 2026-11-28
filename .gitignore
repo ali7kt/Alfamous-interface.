@@ -31,3 +31,7 @@ import/
 # Exports automatiques des émulateurs (à l'arrêt) et anciennes copies de fichiers
 firebase-export-*/
 *.ancien.json
+
+# Secrets des Cloud Functions dans les émulateurs (config du courriel) : jamais dans Git
+.secret.local
+functions/.secret.local

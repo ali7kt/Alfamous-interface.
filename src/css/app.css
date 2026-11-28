@@ -764,3 +764,25 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .bib-editeur textarea[name=utilite] { min-height: 70px; }
 .bib-editeur .compteur { font-size: 13px; color: var(--discret); text-align: right; margin-top: 2px; }
 .bib-editeur .compteur.court { color: #b42318; }
+
+/* ---------- Contact et infolettre (maquette : docs/maquettes/contact.html) ---------- */
+.editeur input[type=email] { display: block; width: 100%; margin-top: 4px; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); }
+.editeur input[readonly] { opacity: .75; }
+.contact-form textarea { min-height: 160px; }
+.contact-form .piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.msg-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 14px; border-bottom: 1px solid var(--bordure); text-decoration: none; color: inherit; }
+.msg-ligne:hover { background: var(--fond); }
+.msg-ligne .msg-sujet { font-weight: 600; overflow-wrap: anywhere; }
+.msg-ligne.non-traite .msg-sujet { font-weight: 700; }
+.msg-ligne .msg-extrait { font-size: 14px; color: var(--discret); grid-column: 1 / -1; overflow-wrap: anywhere; }
+.msg-meta { font-size: 13px; color: var(--discret); overflow-wrap: anywhere; }
+.bulle { border: 1px solid var(--bordure); border-radius: 12px; padding: 10px 14px; margin: 10px 0; background: var(--surface); }
+.bulle.reponse { margin-left: 32px; background: var(--accent-doux); }
+@media (max-width: 520px) { .bulle.reponse { margin-left: 12px; } }
+.bulle .corps-art { margin-top: 6px; }
+.chiffres { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 14px; }
+.chiffres div { background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; padding: 8px 14px; font-size: 14px; color: var(--discret); }
+.chiffres b { display: block; font-size: 22px; color: var(--texte); }
+.form-compte label.case-compte, .fenetre label.case-compte { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; margin: 10px 0; }
+.form-compte label.case-compte input, .fenetre label.case-compte input { width: 18px; height: 18px; margin: 3px 0 0; flex: none; }
+.lien-bouton.compte-nom { color: var(--texte); font-weight: 600; }

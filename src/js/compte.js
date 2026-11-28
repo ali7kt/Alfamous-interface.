@@ -30,10 +30,42 @@ function dessinerEntete() {
     return;
   }
   const n = session.niveau;
-  zone.innerHTML = `<span class="compte-nom">${echapper(session.nom || session.utilisateur.email)}</span>
+  zone.innerHTML = `<button type="button" class="lien-bouton compte-nom" data-compte="moncompte" title="Mon compte : infolettre">${echapper(session.nom || session.utilisateur.email)}</button>
     ${n >= 2 ? `<span class="badge-niveau">${NOMS_NIVEAUX[n] || `niveau ${n}`}</span>` : ''}
     ${!session.verifie ? '<button type="button" class="lien-bouton alerte" data-compte="verifier">courriel à vérifier</button>' : ''}
     <button type="button" class="lien-bouton" data-compte="deconnexion">Se déconnecter</button>`;
+}
+
+// ---------- Mon compte : abonnement à l'infolettre ----------
+const CLE_INFOLETTRE = 'infolettreAActiver';
+async function fenetreMonCompte(msg = '') {
+  if (!session.utilisateur) return;
+  ouvrirFenetre(`<h2>Mon compte</h2><p>${echapper(session.nom)} · ${echapper(session.utilisateur.email)}</p><p class="aide">Chargement…</p>`);
+  const { appeler } = await import('./contact.js');
+  let etat = { statut: 'aucun' };
+  try { etat = await appeler('monAbonnement', { action: 'etat' }); } catch (e) { msg = messageErreur(e); }
+  const actif = etat.statut === 'actif';
+  ouvrirFenetre(`<h2>Mon compte</h2><p>${echapper(session.nom)} · ${echapper(session.utilisateur.email)}</p>
+    <label class="case-compte"><input type="checkbox" data-infolettre ${actif ? 'checked' : ''} ${session.verifie ? '' : 'disabled'}> Recevoir l'infolettre (nouveaux articles)</label>
+    <p class="aide">${!session.verifie ? 'Vérifiez d’abord votre courriel.' : actif ? `Abonné(e)${etat.depuis ? ` depuis le ${new Date(etat.depuis).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}. Décocher vous désabonne tout de suite.`
+      : etat.statut === 'en_attente' ? 'Abonnement en attente de confirmation (lien envoyé par courriel).' : 'Case facultative ; désabonnement en un clic dans chaque envoi.'}</p>
+    <p class="form-msg" role="alert">${echapper(msg)}</p>
+    <div class="fenetre-bas"><button type="button" class="btn" data-compte="deconnexion">Se déconnecter</button><button type="button" class="btn principal" data-fermer>Fermer</button></div>`);
+  document.querySelector('#fenetre [data-infolettre]').addEventListener('change', async (e) => {
+    e.target.disabled = true;
+    try {
+      await appeler('monAbonnement', { action: e.target.checked ? 'abonner' : 'desabonner', source: 'compte' });
+      fenetreMonCompte(e.target.checked ? 'Abonnement enregistré.' : 'Désabonnement enregistré.');
+    } catch (err) { fenetreMonCompte(messageErreur(err)); }
+  });
+}
+// Abonnement demandé à l'inscription : activé dès que le compte est vérifié (sur ce navigateur).
+function activerInfolettreEnAttente() {
+  let uid = null;
+  try { uid = localStorage.getItem(CLE_INFOLETTRE); } catch { return; }
+  if (!uid || !session.verifie || session.utilisateur?.uid !== uid) return;
+  try { localStorage.removeItem(CLE_INFOLETTRE); } catch { /* rien */ }
+  import('./contact.js').then(({ appeler }) => appeler('monAbonnement', { action: 'abonner', source: 'inscription' })).catch(() => {});
 }
 
 // ---------- Fenêtre ----------
@@ -54,6 +86,7 @@ const formulaireConnexion = (mode = 'connexion', msg = '') => {
       ${inscription ? '<label>Nom affiché (signature de vos commentaires)<input name="nom" required maxlength="60" autocomplete="name"></label>' : ''}
       <label>Courriel<input name="email" type="email" required autocomplete="email"></label>
       <label>Mot de passe<input name="mdp" type="password" required minlength="6" autocomplete="${inscription ? 'new-password' : 'current-password'}"></label>
+      ${inscription ? '<label class="case-compte"><input type="checkbox" name="infolettre"> Recevoir l’infolettre (nouveaux articles). Facultatif ; désabonnement en un clic.</label>' : ''}
       <p class="form-msg" role="alert">${msg}</p>
       <div class="fenetre-bas">
         ${inscription
@@ -87,6 +120,11 @@ async function soumettre(form) {
       const { user } = await A.createUserWithEmailAndPassword(auth, d.email.trim(), d.mdp);
       await A.updateProfile(user, { displayName: nom });
       await A.sendEmailVerification(user);
+      // Infolettre demandée : en attente ; activée quand le courriel du compte sera vérifié (activerInfolettreEnAttente).
+      if (d.infolettre) {
+        try { localStorage.setItem(CLE_INFOLETTRE, user.uid); } catch { /* stockage indisponible */ }
+        import('./contact.js').then(({ appeler }) => appeler('monAbonnement', { action: 'abonner', source: 'inscription' })).catch(() => {});
+      }
       await lireJeton(user, true); dessinerEntete(); prevenir();
       fenetreVerification();
     } else {
@@ -101,6 +139,7 @@ async function action(nom) {
   if (nom === 'connexion' || nom === 'inscription') return formulaireConnexion(nom);
   if (nom === 'deconnexion') return A.signOut(auth);
   if (nom === 'verifier') return fenetreVerification();
+  if (nom === 'moncompte') return fenetreMonCompte();
   if (nom === 'renvoyer') {
     try { await A.sendEmailVerification(auth.currentUser); fenetreVerification('Lien renvoyé.'); } catch (e) { fenetreVerification(messageErreur(e)); }
     return;
@@ -139,6 +178,7 @@ export async function initCompte() {
       await lireJeton(u, premier && !!u).catch(() => lireJeton(null));
       if (u) premier = false;
       session.pret = true; dessinerEntete(); prevenir();
+      activerInfolettreEnAttente();
     });
   } catch (e) {
     console.warn('Firebase indisponible :', e);
