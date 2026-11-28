@@ -9,11 +9,11 @@ import { session } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
 import { plages, surlignerDans, extrait } from './surligner.js';
 import { texteEnParagraphes } from './temoignages-outils.js';
-import { ENVOI_COURRIEL, lienReponseGmail } from './courriel-config.js';
+import { ENVOI_COURRIEL, INFOLETTRE, lienReponseGmail, texteInfolettreManuelle } from './courriel-config.js';
 
 const erreurHtml = (e) => `<p class="message erreur">${echapper(messageErreur(e))}</p>`;
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
-export const TEXTE_CASE_INFOLETTRE = 'Je veux recevoir l\'infolettre d\'Alfamous (nouveaux articles, une fois par semaine au plus). Désabonnement en un clic dans chaque envoi.';
+export const TEXTE_CASE_INFOLETTRE = 'Je veux recevoir l\'infolettre d\'Alfamous (nouveaux articles, une fois par semaine au plus). Désabonnement à tout moment.';
 let filtreEtat = 'atraiter';
 let filtreTexte = '';
 const reponsesLues = new Map(); // id du message → { nb, reps } (gardées pendant la visite, pour le filtre)
@@ -27,7 +27,7 @@ export async function routeContact(contenu) {
   const h = location.hash.split('?')[0];
   if (h === '#/contact') { document.title = 'Contact — Alfamous'; vueFormulaire(contenu); return true; }
   if (h === '#/contact/messages') { document.title = 'Messages reçus — Alfamous'; await vueMessages(contenu); return true; }
-  if (h === '#/contact/infolettre' && !ENVOI_COURRIEL) { contenu.innerHTML = '<p class="message">Infolettre pas encore activée.</p>'; return true; }
+  if (h === '#/contact/infolettre' && !INFOLETTRE) { contenu.innerHTML = '<p class="message">Infolettre pas encore activée.</p>'; return true; }
   if (h === '#/contact/infolettre') { document.title = 'Infolettre — Alfamous'; await vueInfolettre(contenu); return true; }
   const m = h.match(/^#\/contact\/message\/([\w-]+)$/);
   if (m) { document.title = 'Message — Alfamous'; await vueMessage(contenu, m[1]); return true; }
@@ -35,7 +35,7 @@ export async function routeContact(contenu) {
 }
 
 const liensModeration = () => (session.niveau >= 2 ? `<p class="actions-art"><a class="btn" href="#/contact/messages">Messages reçus</a>
-  ${session.niveau >= 3 && ENVOI_COURRIEL ? '<a class="btn" href="#/contact/infolettre">Infolettre</a>' : ''}</p>` : '');
+  ${session.niveau >= 3 && INFOLETTRE ? '<a class="btn" href="#/contact/infolettre">Infolettre</a>' : ''}</p>` : '');
 
 // ---------- Formulaire ----------
 // Règle (décision de l'auteur, 28 nov. 2026) : pour écrire, un compte au courriel vérifié (vérifié aussi par le serveur).
@@ -60,7 +60,7 @@ function vueFormulaire(contenu) {
       <label class="piege" aria-hidden="true">Site web (laisser vide)<input type="text" name="site" tabindex="-1" autocomplete="off"></label>
       <label>Sujet<input type="text" name="sujet" maxlength="150" required></label>
       <label>Message<textarea name="message" maxlength="5000" required dir="auto"></textarea></label>
-      ${ENVOI_COURRIEL ? `<label class="case-anonyme"><input type="checkbox" name="infolettre"> ${TEXTE_CASE_INFOLETTRE}</label>
+      ${INFOLETTRE ? `<label class="case-anonyme"><input type="checkbox" name="infolettre"> ${TEXTE_CASE_INFOLETTRE}</label>
       <p class="aide">Case facultative ; cochée, elle vous abonne tout de suite (courriel de votre compte déjà vérifié).</p>` : ''}
       <div class="editeur-bas"><span class="aide">Votre courriel ne sert qu'à vous répondre.</span>
         <button class="btn principal" type="submit">Envoyer</button></div>
@@ -74,7 +74,7 @@ function vueFormulaire(contenu) {
     msg.textContent = ''; bouton.disabled = true;
     const d = { ...Object.fromEntries(['site', 'sujet', 'message'].map((k) => [k, form[k].value.trim()])), courriel: session.utilisateur.email };
     try {
-      const r = await appeler('envoyerMessage', { ...d, infolettre: ENVOI_COURRIEL && form.infolettre?.checked === true });
+      const r = await appeler('envoyerMessage', { ...d, infolettre: INFOLETTRE && form.infolettre?.checked === true });
       const abo = { en_attente: ' Un courriel vous demande de confirmer l\'abonnement à l\'infolettre.', actif: ' Vous êtes abonné(e) à l\'infolettre.' }[r.abonnement] || '';
       contenu.innerHTML = `<div class="titre"><h1>Message envoyé</h1></div>
         <p class="message">Merci ! Nous vous répondrons à <b>${echapper(d.courriel)}</b>.${abo}</p>
@@ -131,7 +131,7 @@ async function vueMessages(contenu) {
     <div class="titre"><h1>Messages reçus</h1><span class="resume"></span></div>
     <div class="barre-outils"><div class="filtres">${[['atraiter', 'À traiter'], ['traites', 'Traités'], ['tous', 'Tous']]
       .map(([k, l]) => `<button type="button" data-etat="${k}" class="${filtreEtat === k ? 'actif' : ''}">${l}</button>`).join('')}</div>
-      ${session.niveau >= 3 && ENVOI_COURRIEL ? '<a class="btn" href="#/contact/infolettre">Infolettre</a>' : ''}</div>
+      ${session.niveau >= 3 && INFOLETTRE ? '<a class="btn" href="#/contact/infolettre">Infolettre</a>' : ''}</div>
     <div class="barre-outils"><input class="art-recherche filtre-contact" type="search" dir="auto" autocomplete="off" spellcheck="false"
       placeholder="Filtrer : nom, courriel, sujet, message, réponses…" value="${echapper(filtreTexte)}" aria-label="Filtrer les messages"></div>
     <div class="liste-fils liste-messages"></div>`;
@@ -253,6 +253,7 @@ async function vueInfolettre(contenu, info = '') {
   contenu.innerHTML = '<p class="message">Chargement…</p>';
   let e;
   try { e = await appeler('infolettreAdmin', { action: 'etat' }); } catch (err) { contenu.innerHTML = erreurHtml(err); return; }
+  if (!ENVOI_COURRIEL) { vueInfolettreManuelle(contenu, e, info); return; }
   const date = (ms) => (ms ? new Date(ms).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
   contenu.innerHTML = `<a class="retour" href="#/contact/messages">← Messages reçus</a>
     <div class="titre"><h1>Infolettre</h1><span class="resume">admin · nouveaux articles, envoi automatique</span></div>
@@ -283,4 +284,74 @@ async function vueInfolettre(contenu, info = '') {
   contenu.querySelector('[data-tache]')?.addEventListener('click', async () => {
     try { const r = await appeler('infolettreAdmin', { action: 'tache', lundi: true }); await vueInfolettre(contenu, `Tâche : ${JSON.stringify(r)}`); } catch (err) { msg.textContent = messageErreur(err); }
   });
+}
+
+// ---------- Infolettre envoyée à la main depuis Gmail (ENVOI_COURRIEL = false) ----------
+// 1. copier les adresses des abonnés (Cci) ; 2. ouvrir Gmail (boîte choisie) avec sujet et texte prêts ;
+// 3. après l'envoi, « Marquer comme envoyée » (point de départ des nouveaux articles suivants).
+const CLE_ADRESSE = 'infolettreAdressePostale';
+function vueInfolettreManuelle(contenu, e, info = '') {
+  const date = (ms) => (ms ? new Date(ms).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+  const choisie = lireStockage(CLE_BOITE, '');
+  const boites = [['', 'Compte Gmail connecté par défaut'], ...boitesReponse().map((b) => [b, b])]
+    .map(([v, l]) => `<option value="${echapper(v)}"${v === choisie ? ' selected' : ''}>${echapper(l)}</option>`).join('');
+  contenu.innerHTML = `<a class="retour" href="#/contact/messages">← Messages reçus</a>
+    <div class="titre"><h1>Infolettre</h1><span class="resume">admin · envoi à la main depuis Gmail</span></div>
+    <div class="chiffres"><div><b>${e.actifs}</b>abonnés actifs</div><div><b>${e.attente}</b>en attente (compte à vérifier)</div><div><b>${e.desabonnes}</b>désabonnés</div></div>
+    <section class="panneau infolettre-manuelle"><h2>Préparer l'envoi</h2>
+      <p class="aide">${e.dernierEnvoiLe ? `Articles publiés depuis le dernier envoi (${date(e.dernierEnvoiLe)})` : 'Premier envoi : les 3 derniers articles publiés'} ; décochez ceux à ne pas annoncer.</p>
+      <div class="liste-articles">${e.apercu.map((a, i) => `<label class="case-anonyme"><input type="checkbox" data-art="${i}" checked> ${echapper(a.titre)}</label>`).join('') || '<p class="vide">Aucun nouvel article depuis le dernier envoi.</p>'}</div>
+      <label>Adresse postale (obligatoire, en bas de l'infolettre ; gardée dans ce navigateur seulement)
+        <input type="text" data-adresse value="${echapper(lireStockage(CLE_ADRESSE, ''))}" placeholder="123, rue Exemple, Ville (Québec) H1A 1A1"></label>
+      <label>Sujet<input type="text" data-sujet></label>
+      <label>Texte (modifiable)<textarea data-texte rows="14"></textarea></label>
+      <label class="choix-boite">Envoyer depuis <select data-boite-info>${boites}</select></label>
+      <ol class="etapes-envoi">
+        <li><button type="button" class="btn" data-copier>Copier les ${pluriel(e.actifs, 'adresse')} (Cci)</button> <span class="aide" data-copie></span></li>
+        <li><a class="btn principal" data-gmail href="#" target="_blank" rel="noopener noreferrer">Ouvrir Gmail ↗</a>
+          <span class="aide">collez les adresses dans <b>Cci</b> (jamais dans « À » : les abonnés ne doivent pas voir les autres adresses), relisez, envoyez.</span></li>
+        <li><button type="button" class="btn" data-envoye>Marquer comme envoyée</button></li>
+      </ol>
+      <p class="form-msg" role="alert">${echapper(info)}</p></section>
+    <section class="panneau"><h2>Envois passés</h2>
+      ${e.envois.length ? e.envois.map((x) => `<p>${date(x.le)} · ${pluriel(x.nbArticles, 'article')} · ${pluriel(x.nbEnvoyes, 'abonné')}</p>`).join('') : '<p class="aide">Aucun envoi pour l\'instant.</p>'}</section>`;
+  const z = (s) => contenu.querySelector(s);
+  const msg = z('.form-msg');
+  const choisis = () => e.apercu.filter((a, i) => z(`[data-art="${i}"]`)?.checked);
+  const regenerer = () => {
+    const t = texteInfolettreManuelle({ articles: choisis(), adressePostale: z('[data-adresse]').value.trim(), lienDesabonnement: e.lienDesabonnement });
+    z('[data-sujet]').value = t.sujet;
+    z('[data-texte]').value = t.texte;
+    majGmail();
+  };
+  const majGmail = () => {
+    const p = new URLSearchParams({ ...(z('[data-boite-info]').value ? { authuser: z('[data-boite-info]').value } : {}), view: 'cm', fs: '1', su: z('[data-sujet]').value, body: z('[data-texte]').value });
+    z('[data-gmail]').href = `https://mail.google.com/mail/?${p}`;
+  };
+  contenu.querySelectorAll('[data-art]').forEach((c) => c.addEventListener('change', regenerer));
+  z('[data-adresse]').addEventListener('input', (ev) => { ecrireStockage(CLE_ADRESSE, ev.target.value.trim()); regenerer(); });
+  z('[data-boite-info]').addEventListener('change', (ev) => { ecrireStockage(CLE_BOITE, ev.target.value); majGmail(); });
+  z('[data-sujet]').addEventListener('input', majGmail);
+  z('[data-texte]').addEventListener('input', majGmail);
+  z('[data-gmail]').addEventListener('click', (ev) => {
+    if (!z('[data-adresse]').value.trim()) { ev.preventDefault(); msg.textContent = 'Indiquez l’adresse postale (exigée par la loi anti-pourriel).'; }
+  });
+  z('[data-copier]').addEventListener('click', async () => {
+    try {
+      const { adresses } = await appeler('infolettreAdmin', { action: 'liste' });
+      const texte = adresses.join(', ');
+      try { await navigator.clipboard.writeText(texte); z('[data-copie]').textContent = `${pluriel(adresses.length, 'adresse')} copiée${adresses.length > 1 ? 's' : ''} : collez-les dans Cci.`; } catch {
+        z('[data-copie]').innerHTML = `<textarea rows="3" readonly>${echapper(texte)}</textarea> sélectionnez et copiez.`;
+      }
+    } catch (err) { msg.textContent = messageErreur(err); }
+  });
+  z('[data-envoye]').addEventListener('click', async (ev) => {
+    if (!confirm('L’infolettre est-elle partie ? Les articles annoncés ne seront plus proposés au prochain envoi.')) return;
+    ev.target.disabled = true;
+    try {
+      await appeler('infolettreAdmin', { action: 'envoiManuel', articles: choisis(), nbEnvoyes: e.actifs });
+      await vueInfolettre(contenu, 'Envoi noté.');
+    } catch (err) { msg.textContent = messageErreur(err); ev.target.disabled = false; }
+  });
+  regenerer();
 }

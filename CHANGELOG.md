@@ -33,6 +33,14 @@
   usurpée). **Choix de la boîte pour répondre** : « Répondre depuis » (compte Gmail par défaut, contact@alfamous.ca ou
   une boîte ajoutée), gardé dans le navigateur seulement (aucune adresse personnelle dans le code) ; paramètre
   `authuser` de Gmail.
+- **Infolettre pour les membres, envoyée à la main (décisions de l'auteur, 28 nov. 2026)** : `INFOLETTRE = true`. Case
+  « Recevoir l'infolettre » (jamais cochée d'avance) dans « Mon compte » (cliquer son nom), à la création de compte et
+  dans Contact ; le courriel du compte vérifié vaut confirmation (aucun courriel envoyé). Page Infolettre (admin) :
+  articles à annoncer (nouveaux depuis le dernier envoi), adresse postale (gardée dans le navigateur), sujet et texte
+  prêts avec pied LCAP, « Copier les adresses (Cci) », « Ouvrir Gmail » (boîte choisie), « Marquer comme envoyée ».
+  Désabonnement sans connexion : `/infolettre/desabonner` (on tape son adresse ; même réponse si elle n'est pas
+  abonnée) ou décocher la case. `infolettreAdmin` : actions `liste` et `envoiManuel` ; tâche automatique inactive tant
+  que l'envoi n'est pas configuré. Essai dans les émulateurs : 11 vérifications.
 - Note : Biblio (PR n° 35) a été déployée sur `alfamous-essai` puis `alfamous-atelier` le 28 nov. 2026, avec l'accord
   de l'auteur (tests 129/129, règles 80/80).
 

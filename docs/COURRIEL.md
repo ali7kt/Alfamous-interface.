@@ -9,6 +9,11 @@ Envoi par Gmail (SMTP), expéditeur **contact@alfamous.ca** (décision de l'aute
 Contact sont lus dans « Messages reçus » ; la réponse s'écrit dans Gmail (bouton « Répondre dans Gmail ») ; l'infolettre
 est cachée ; pour écrire, il faut un compte au courriel vérifié (nom et adresse du compte) ; la boîte qui répond se
 choisit dans « Répondre depuis ». Le secret `CONFIG_COURRIEL` existe avec la valeur `{}` (il faut qu'il existe pour déployer les fonctions).
+
+Infolettre (`INFOLETTRE = true`) : les membres au courriel vérifié cochent « Recevoir l'infolettre » (« Mon compte »,
+création de compte, Contact) ; l'admin l'envoie **à la main** depuis Gmail (page Infolettre : adresses à coller en
+**Cci**, texte prêt, puis « Marquer comme envoyée »). Désabonnement : `/infolettre/desabonner` (on tape son adresse)
+ou décocher la case.
 Pour activer l'envoi : faire les étapes ci-dessous (mot de passe d'application de contact@alfamous.ca, adresse postale),
 remplacer la valeur du secret, passer `ENVOI_COURRIEL` à `true`, redéployer.
 

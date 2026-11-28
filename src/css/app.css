@@ -786,3 +786,12 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .form-compte label.case-compte, .fenetre label.case-compte { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; margin: 10px 0; }
 .form-compte label.case-compte input, .fenetre label.case-compte input { width: 18px; height: 18px; margin: 3px 0 0; flex: none; }
 .lien-bouton.compte-nom { color: var(--texte); font-weight: 600; }
+/* Infolettre envoyée à la main ; choix de la boîte qui répond. */
+.infolettre-manuelle label, .repondre-gmail label.choix-boite { display: block; font-size: 14px; color: var(--discret); margin: 10px 0 4px; }
+.infolettre-manuelle input[type=text], .infolettre-manuelle textarea, .choix-boite select { display: block; width: 100%; margin-top: 4px; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); }
+.infolettre-manuelle textarea { font: inherit; font-size: 16px; resize: vertical; }
+.infolettre-manuelle label.case-anonyme { display: flex; gap: 8px; align-items: center; color: var(--texte); font-size: 15px; margin: 4px 0; }
+.infolettre-manuelle label.case-anonyme input { width: 18px; height: 18px; margin: 0; }
+.etapes-envoi { padding-left: 22px; }
+.etapes-envoi li { margin: 10px 0; }
+.etapes-envoi textarea { width: 100%; font-size: 16px; }

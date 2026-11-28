@@ -17,7 +17,7 @@ import { routeArticles } from './articles.js';
 import { routeTemoignages } from './temoignages.js';
 import { routeBiblio } from './biblio.js';
 import { routeContact } from './contact.js';
-import { ENVOI_COURRIEL } from './courriel-config.js';
+import { INFOLETTRE } from './courriel-config.js';
 import { surlignerDans, effacerSurlignage, plierDigrammes } from './surligner.js';
 import { estArabe } from './arabe.js';
 import { initArticlesLiens } from './articles-liens.js';
@@ -459,14 +459,14 @@ function vueAide() {
         <li>Votre proposition reste visible de vous seul (et des modérateurs) jusqu'à sa <b>publication par un modérateur</b> ;
           en cas de refus, le motif s'affiche et vous pouvez la corriger. « Signaler un lien mort » prévient les modérateurs.</li>
       </ul>
-      <h2>Contact${ENVOI_COURRIEL ? ' et infolettre' : ''}</h2>
+      <h2>Contact${INFOLETTRE ? ' et infolettre' : ''}</h2>
       <ul>
         <li>L'onglet <a href="#/contact">Contact</a> envoie un message à l'équipe d'Alfamous (connecté, courriel vérifié) ; la réponse
           arrive par courriel. Trois messages par heure au plus.</li>
-        ${ENVOI_COURRIEL ? `<li><b>Infolettre</b> : les nouveaux articles, le lundi au plus une fois par semaine. Abonnement par la case du
-          formulaire Contact (un courriel demande de confirmer), de la création de compte, ou de « Mon compte » (cliquez votre
-          nom en haut à droite). Chaque envoi contient un lien pour se désabonner en un clic, sans connexion.</li>` : ''}
-        <li>Votre courriel ne sert qu'à vous répondre${ENVOI_COURRIEL ? ' et, si vous la demandez, à l’infolettre' : ''}.</li>
+        ${INFOLETTRE ? `<li><b>Infolettre</b> (membres au courriel vérifié) : les nouveaux articles, au plus une fois par semaine. Abonnement par la case de
+          « Mon compte » (cliquez votre nom en haut à droite), de la création de compte ou du formulaire Contact. Pour se désabonner :
+          décocher la case, ou le lien en bas de chaque infolettre (sans connexion).</li>` : ''}
+        <li>Votre courriel ne sert qu'à vous répondre${INFOLETTRE ? ' et, si vous la demandez, à l’infolettre' : ''}.</li>
       </ul>
       <h2>Témoignages</h2>
       <ul>

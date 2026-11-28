@@ -212,6 +212,8 @@ export async function tacheInfolettre({ lundi }) {
   const c = config();
   const refEtat = db().doc('infolettre/etat');
   const etat = (await refEtat.get()).data() || {};
+  // Envoi pas configuré (solution provisoire : infolettre envoyée à la main depuis Gmail) : rien à faire.
+  if (!c.simulation && !(c.utilisateur && c.motDePasse)) return { raison: 'manuel' };
   if (!c.adressePostale) { logger.error('Infolettre non envoyée : adresse postale manquante (secret CONFIG_COURRIEL, LCAP).'); return { raison: 'adresse' }; }
   if (etat.enCours) return poursuivreEnvoi(etat.enCours, c.adressePostale);
   if (!lundi || etat.auto === false) return { raison: lundi ? 'arret' : 'jour' };
@@ -239,7 +241,8 @@ export const infolettreAdmin = onCall(OPTS, enveloppe(async (req) => {
   if (action === 'auto') { await refEtat.set({ auto: req.data?.valeur === true }, { merge: true }); }
   const etat = (await refEtat.get()).data() || {};
   const c = config();
-  const apercu = etat.dernierEnvoiLe ? await nouveauxArticles(etat.dernierEnvoiLe) : [];
+  // Nouveaux articles depuis le dernier envoi ; avant tout envoi : les 3 derniers publiés.
+  const apercu = etat.dernierEnvoiLe ? await nouveauxArticles(etat.dernierEnvoiLe) : await nouveauxArticles(null).then((l) => l.slice(-3));
   if (action === 'essai') {
     const articles = apercu.length ? apercu : await nouveauxArticles(null).then((l) => l.slice(-3));
     if (!articles.length) throw new ErreurContact('failed-precondition', 'Aucun article publié à montrer.');
@@ -249,6 +252,20 @@ export const infolettreAdmin = onCall(OPTS, enveloppe(async (req) => {
     return { ok: true, a: req.auth.token.email };
   }
   if (action === 'tache' && EMULATEUR) return tacheInfolettre({ lundi: req.data?.lundi === true }); // essai local seulement
+  // Envoi à la main depuis Gmail (tant que l'application n'envoie pas) : adresses à coller en Cci (admin seulement),
+  // puis « Marquer comme envoyée » : trace de l'envoi et point de départ des « nouveaux articles » suivants.
+  if (action === 'liste') {
+    const s = await db().collection('abonnes').where('statut', '==', 'actif').get();
+    return { adresses: s.docs.map((d) => d.data().courriel).sort() };
+  }
+  if (action === 'envoiManuel') {
+    const articles = (Array.isArray(req.data?.articles) ? req.data.articles : []).slice(0, 20)
+      .map((a) => ({ titre: String(a?.titre || '').slice(0, 200), resume: String(a?.resume || '').slice(0, 500), url: String(a?.url || '').slice(0, 500) }));
+    const nb = Number.isInteger(req.data?.nbEnvoyes) ? req.data.nbEnvoyes : 0;
+    await db().collection('envoisInfolettre').add({ creeLe: FieldValue.serverTimestamp(), articles, nbEnvoyes: nb, nbErreurs: 0, statut: 'termine', manuel: true, parNom: req.auth.token.name || '' });
+    await refEtat.set({ dernierEnvoiLe: FieldValue.serverTimestamp() }, { merge: true });
+    return { ok: true };
+  }
   const compte = (statut) => db().collection('abonnes').where('statut', '==', statut).count().get().then((s) => s.data().count);
   const [actifs, attente, desabonnes] = await Promise.all([compte('actif'), compte('en_attente'), compte('desabonne')]);
   const envois = (await db().collection('envoisInfolettre').orderBy('creeLe', 'desc').limit(10).get()).docs.map((d) => {
@@ -258,6 +275,7 @@ export const infolettreAdmin = onCall(OPTS, enveloppe(async (req) => {
   return {
     actifs, attente, desabonnes, auto: etat.auto !== false, dernierEnvoiLe: etat.dernierEnvoiLe?.toMillis?.() || null,
     apercu, envois, adresseManquante: !c.adressePostale, simulation: !!c.simulation, configure: !!(c.simulation || (c.utilisateur && c.motDePasse)),
+    lienDesabonnement: `${baseInfolettre()}/desabonner`,
   };
 }));
 
@@ -271,6 +289,20 @@ export const infolettre = onRequest({ region: OPTS.region, maxInstances: 2 }, as
   const confirmer = /\/confirmer\/?$/.test(req.path);
   const desabo = /\/desabonner\/?$/.test(req.path);
   if (!confirmer && !desabo) return page(404, 'Page introuvable', '<p>Ce lien n\'existe pas.</p>');
+  // Désabonnement sans lien personnel (infolettre envoyée à la main en Cci) : on tape son adresse. Même réponse que
+  // l'adresse soit abonnée ou non (la page ne dit pas qui est abonné).
+  if (desabo && !j) {
+    const courriel = normaliserCourriel(req.body?.courriel);
+    if (req.method === 'POST' && courriel) {
+      const ref = db().doc(`abonnes/${cleAbonne(courriel)}`);
+      const s = await ref.get();
+      if (s.exists && s.data().statut !== 'desabonne') await desabonner(ref);
+      return page(200, 'Désabonnement enregistré', `<p>Si l'adresse <b>${echapperHtml(masquerCourriel(courriel))}</b> était abonnée, elle ne recevra plus l'infolettre d'Alfamous.</p>`);
+    }
+    return page(200, 'Se désabonner de l\'infolettre', `<p>Tapez l'adresse qui reçoit l'infolettre d'Alfamous :</p>
+<form method="post"><p><input type="email" name="courriel" required autocomplete="email" style="font:inherit;padding:8px;width:100%;max-width:320px;box-sizing:border-box"></p><button type="submit">Me désabonner</button></form>
+<p style="font-size:14px">Membre connecté : la case « Recevoir l'infolettre » de « Mon compte » (votre nom, en haut à droite) fait la même chose.</p>`);
+  }
   const doc = await abonneParJeton(j).catch(() => null);
   if (!doc) return page(404, 'Lien invalide', '<p>Ce lien n\'est pas (ou plus) valable.</p>');
   const a = doc.data();

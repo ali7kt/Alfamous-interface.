@@ -2,7 +2,7 @@
 // Le niveau vient du jeton (docs/DROITS.md) : jamais modifiable par le client.
 import { firebase, LOCAL } from './firebase.js';
 import { echapper, messageErreur } from './commentaires-format.js';
-import { ENVOI_COURRIEL } from './courriel-config.js';
+import { INFOLETTRE } from './courriel-config.js';
 
 const $ = (s) => document.querySelector(s);
 const abonnes = new Set();
@@ -33,7 +33,7 @@ function dessinerEntete() {
   const n = session.niveau;
   // « Mon compte » (abonnement à l'infolettre) seulement quand l'application envoie des courriels.
   const nom = echapper(session.nom || session.utilisateur.email);
-  zone.innerHTML = `${ENVOI_COURRIEL ? `<button type="button" class="lien-bouton compte-nom" data-compte="moncompte" title="Mon compte : infolettre">${nom}</button>` : `<span class="compte-nom">${nom}</span>`}
+  zone.innerHTML = `${INFOLETTRE ? `<button type="button" class="lien-bouton compte-nom" data-compte="moncompte" title="Mon compte : infolettre">${nom}</button>` : `<span class="compte-nom">${nom}</span>`}
     ${n >= 2 ? `<span class="badge-niveau">${NOMS_NIVEAUX[n] || `niveau ${n}`}</span>` : ''}
     ${!session.verifie ? '<button type="button" class="lien-bouton alerte" data-compte="verifier">courriel à vérifier</button>' : ''}
     <button type="button" class="lien-bouton" data-compte="deconnexion">Se déconnecter</button>`;
@@ -51,7 +51,7 @@ async function fenetreMonCompte(msg = '') {
   ouvrirFenetre(`<h2>Mon compte</h2><p>${echapper(session.nom)} · ${echapper(session.utilisateur.email)}</p>
     <label class="case-compte"><input type="checkbox" data-infolettre ${actif ? 'checked' : ''} ${session.verifie ? '' : 'disabled'}> Recevoir l'infolettre (nouveaux articles)</label>
     <p class="aide">${!session.verifie ? 'Vérifiez d’abord votre courriel.' : actif ? `Abonné(e)${etat.depuis ? ` depuis le ${new Date(etat.depuis).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}. Décocher vous désabonne tout de suite.`
-      : etat.statut === 'en_attente' ? 'Abonnement en attente de confirmation (lien envoyé par courriel).' : 'Case facultative ; désabonnement en un clic dans chaque envoi.'}</p>
+      : etat.statut === 'en_attente' ? 'Abonnement en attente : il sera actif dès la vérification du courriel de votre compte.' : 'Case facultative ; désabonnement à tout moment (décocher la case).'}</p>
     <p class="form-msg" role="alert">${echapper(msg)}</p>
     <div class="fenetre-bas"><button type="button" class="btn" data-compte="deconnexion">Se déconnecter</button><button type="button" class="btn principal" data-fermer>Fermer</button></div>`);
   document.querySelector('#fenetre [data-infolettre]').addEventListener('change', async (e) => {
@@ -89,7 +89,7 @@ const formulaireConnexion = (mode = 'connexion', msg = '') => {
       ${inscription ? '<label>Nom affiché (signature de vos commentaires)<input name="nom" required maxlength="60" autocomplete="name"></label>' : ''}
       <label>Courriel<input name="email" type="email" required autocomplete="email"></label>
       <label>Mot de passe<input name="mdp" type="password" required minlength="6" autocomplete="${inscription ? 'new-password' : 'current-password'}"></label>
-      ${inscription && ENVOI_COURRIEL ? '<label class="case-compte"><input type="checkbox" name="infolettre"> Recevoir l’infolettre (nouveaux articles). Facultatif ; désabonnement en un clic.</label>' : ''}
+      ${inscription && INFOLETTRE ? '<label class="case-compte"><input type="checkbox" name="infolettre"> Recevoir l’infolettre (nouveaux articles). Facultatif ; désabonnement à tout moment.</label>' : ''}
       <p class="form-msg" role="alert">${msg}</p>
       <div class="fenetre-bas">
         ${inscription
