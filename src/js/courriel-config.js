@@ -11,14 +11,14 @@ export const ENVOI_COURRIEL = false;
 export const INFOLETTRE = true;
 
 // Texte de l'infolettre envoyée à la main (nouveaux articles { titre, resume, url }), avec le pied exigé par la LCAP.
-export function texteInfolettreManuelle({ articles, adressePostale, lienDesabonnement, contact = 'contact@alfamous.ca' }) {
+export function texteInfolettreManuelle({ articles, adressePostale, lienDesabonnement, contact = '' }) {
   const n = articles.length;
   const sujet = n > 1 ? `Alfamous — ${n} nouveaux articles` : `Alfamous — ${articles[0]?.titre || 'nouvel article'}`;
   const intro = n > 1 ? `voici les ${n} derniers articles publiés sur Alfamous :` : 'voici le dernier article publié sur Alfamous :';
   const liste = articles.map((a) => `${a.titre}\n${a.url}${a.resume ? `\n${a.resume}` : ''}`).join('\n\n');
   const texte = `Bonjour,\n\n${intro}\n\n${liste}\n\nBonne lecture !\n\n--\n`
     + 'Vous recevez ce courriel parce que vous avez coché « Recevoir l’infolettre » dans votre compte Alfamous.\n'
-    + `Alfamous — Amha NathAli · ${adressePostale || '[adresse postale]'} · ${contact}\n`
+    + `Alfamous — Amha NathAli · ${adressePostale || '[adresse postale]'} · ${contact || '[adresse courriel de contact]'}\n`
     + `Se désabonner : ${lienDesabonnement} (ou décocher la case dans « Mon compte »).`;
   return { sujet, texte };
 }

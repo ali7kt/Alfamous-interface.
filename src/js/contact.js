@@ -165,6 +165,19 @@ function panneauGmail(m) {
     <p class="aide">Gmail s'ouvre dans la boîte choisie (elle doit être connectée dans ce navigateur), avec le destinataire, le sujet
       et le message cité déjà remplis. La réponse n'est pas gardée ici : après l'envoi, marquez le message « traité » (bouton plus bas).</p></div>`;
 }
+// « + Ajouter une boîte… » choisi dans une liste : demande l'adresse, la garde dans ce navigateur et la sélectionne.
+function ajouterBoiteSiDemande(select) {
+  if (select.value !== '+') return;
+  const a = (prompt('Adresse de la boîte Gmail (ou Google Workspace) à utiliser :') || '').trim().toLowerCase();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a)) {
+    ecrireStockage(CLE_BOITES, [...new Set([...lireStockage(CLE_BOITES, []), a])]);
+    if (![...select.options].some((o) => o.value === a)) {
+      const o = document.createElement('option'); o.value = a; o.textContent = a;
+      select.insertBefore(o, select.querySelector('option[value="+"]'));
+    }
+    select.value = a;
+  } else select.value = lireStockage(CLE_BOITE, '');
+}
 // Liens selon la boîte choisie ; « + Ajouter une boîte… » demande l'adresse et la garde dans ce navigateur.
 function brancherPanneauGmail(contenu, m) {
   const zone = contenu.querySelector('.repondre-gmail');
@@ -176,15 +189,7 @@ function brancherPanneauGmail(contenu, m) {
     zone.querySelector('[data-repondre="mailto"]').href = l.mailto;
   };
   select.addEventListener('change', () => {
-    if (select.value === '+') {
-      const a = (prompt('Adresse de la boîte Gmail (ou Google Workspace) à utiliser pour répondre :') || '').trim().toLowerCase();
-      if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a)) {
-        ecrireStockage(CLE_BOITES, [...new Set([...lireStockage(CLE_BOITES, []), a])]);
-        const o = document.createElement('option'); o.value = a; o.textContent = a;
-        select.insertBefore(o, select.querySelector('option[value="+"]'));
-        select.value = a;
-      } else select.value = lireStockage(CLE_BOITE, '');
-    }
+    ajouterBoiteSiDemande(select);
     ecrireStockage(CLE_BOITE, select.value);
     maj();
   });
@@ -306,7 +311,7 @@ function vueInfolettreManuelle(contenu, e, info = '') {
         <input type="text" data-adresse value="${echapper(lireStockage(CLE_ADRESSE, ''))}" placeholder="123, rue Exemple, Ville (Québec) H1A 1A1"></label>
       <label>Sujet<input type="text" data-sujet></label>
       <label>Texte (modifiable)<textarea data-texte rows="14"></textarea></label>
-      <label class="choix-boite">Envoyer depuis <select data-boite-info>${boites}</select></label>
+      <label class="choix-boite">Envoyer depuis <select data-boite-info>${boites}<option value="+">+ Ajouter une boîte…</option></select></label>
       <ol class="etapes-envoi">
         <li><button type="button" class="btn" data-copier>Copier les ${pluriel(e.actifs, 'adresse')} (Cci)</button> <span class="aide" data-copie></span></li>
         <li><a class="btn principal" data-gmail href="#" target="_blank" rel="noopener noreferrer">Ouvrir Gmail ↗</a>
@@ -320,7 +325,7 @@ function vueInfolettreManuelle(contenu, e, info = '') {
   const msg = z('.form-msg');
   const choisis = () => e.apercu.filter((a, i) => z(`[data-art="${i}"]`)?.checked);
   const regenerer = () => {
-    const t = texteInfolettreManuelle({ articles: choisis(), adressePostale: z('[data-adresse]').value.trim(), lienDesabonnement: e.lienDesabonnement });
+    const t = texteInfolettreManuelle({ articles: choisis(), adressePostale: z('[data-adresse]').value.trim(), lienDesabonnement: e.lienDesabonnement, contact: z('[data-boite-info]').value });
     z('[data-sujet]').value = t.sujet;
     z('[data-texte]').value = t.texte;
     majGmail();
@@ -331,11 +336,12 @@ function vueInfolettreManuelle(contenu, e, info = '') {
   };
   contenu.querySelectorAll('[data-art]').forEach((c) => c.addEventListener('change', regenerer));
   z('[data-adresse]').addEventListener('input', (ev) => { ecrireStockage(CLE_ADRESSE, ev.target.value.trim()); regenerer(); });
-  z('[data-boite-info]').addEventListener('change', (ev) => { ecrireStockage(CLE_BOITE, ev.target.value); majGmail(); });
+  z('[data-boite-info]').addEventListener('change', (ev) => { ajouterBoiteSiDemande(ev.target); ecrireStockage(CLE_BOITE, ev.target.value); regenerer(); });
   z('[data-sujet]').addEventListener('input', majGmail);
   z('[data-texte]').addEventListener('input', majGmail);
   z('[data-gmail]').addEventListener('click', (ev) => {
-    if (!z('[data-adresse]').value.trim()) { ev.preventDefault(); msg.textContent = 'Indiquez l’adresse postale (exigée par la loi anti-pourriel).'; }
+    if (!z('[data-adresse]').value.trim()) { ev.preventDefault(); msg.textContent = 'Indiquez l’adresse postale (exigée par la loi anti-pourriel).'; return; }
+    if (!z('[data-boite-info]').value) { ev.preventDefault(); msg.textContent = 'Choisissez la boîte d’envoi (« + Ajouter une boîte… ») : son adresse figure en bas de l’infolettre comme contact.'; }
   });
   z('[data-copier]').addEventListener('click', async () => {
     try {

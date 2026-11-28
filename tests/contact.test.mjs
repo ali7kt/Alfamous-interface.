@@ -108,9 +108,9 @@ test('lien Gmail : boîte choisie (authuser), sinon compte par défaut', async (
 test('infolettre à la main : sujet, articles, pied LCAP (adresse, contact, désabonnement)', async () => {
   const { texteInfolettreManuelle } = await import('../src/js/courriel-config.js');
   const lien = 'https://atelier.alfamous.ca/infolettre/desabonner';
-  const t = texteInfolettreManuelle({ articles: [{ titre: 'Le sabr', resume: 'R', url: 'https://blog.alfamous.ca/articles/le-sabr/' }], adressePostale: '1, rue A, Ville (Québec) H1A 1A1', lienDesabonnement: lien });
+  const t = texteInfolettreManuelle({ articles: [{ titre: 'Le sabr', resume: 'R', url: 'https://blog.alfamous.ca/articles/le-sabr/' }], adressePostale: '1, rue A, Ville (Québec) H1A 1A1', lienDesabonnement: lien, contact: 'moi@example.org' });
   assert.equal(t.sujet, 'Alfamous — Le sabr');
-  for (const x of ['Le sabr', 'https://blog.alfamous.ca/articles/le-sabr/', '1, rue A, Ville (Québec) H1A 1A1', 'contact@alfamous.ca', lien]) assert.ok(t.texte.includes(x), x);
+  for (const x of ['Le sabr', 'https://blog.alfamous.ca/articles/le-sabr/', '1, rue A, Ville (Québec) H1A 1A1', 'moi@example.org', lien]) assert.ok(t.texte.includes(x), x);
   assert.match(texteInfolettreManuelle({ articles: [{ titre: 'a', url: 'u' }, { titre: 'b', url: 'v' }], adressePostale: '', lienDesabonnement: lien }).sujet, /2 nouveaux articles/);
   assert.match(texteInfolettreManuelle({ articles: [], adressePostale: '', lienDesabonnement: lien }).texte, /\[adresse postale\]/);
 });

@@ -41,6 +41,8 @@
   Désabonnement sans connexion : `/infolettre/desabonner` (on tape son adresse ; même réponse si elle n'est pas
   abonnée) ou décocher la case. `infolettreAdmin` : actions `liste` et `envoiManuel` ; tâche automatique inactive tant
   que l'envoi n'est pas configuré. Essai dans les émulateurs : 11 vérifications.
+  contact@alfamous.ca n'étant lisible par personne pour l'instant (Workspace sans accès), le pied de l'infolettre donne
+  comme contact la boîte d'envoi choisie (obligatoire, avec l'adresse postale, avant « Ouvrir Gmail »).
 - Note : Biblio (PR n° 35) a été déployée sur `alfamous-essai` puis `alfamous-atelier` le 28 nov. 2026, avec l'accord
   de l'auteur (tests 129/129, règles 80/80).
 
