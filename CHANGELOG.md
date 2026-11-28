@@ -23,6 +23,11 @@
   3 tests avec l'émulateur. 7 tests des gabarits et validations ; essai de bout en bout dans les émulateurs
   (25 vérifications : message, confirmation, limite, réponse, infolettre, désabonnement en un clic, compte).
 - Aide, `docs/MODELE-DONNEES.md`, `docs/DROITS.md`, `docs/COURRIEL.md`.
+- **Solution provisoire (décision de l'auteur, 28 nov. 2026)** : `ENVOI_COURRIEL = false` (`src/js/courriel-config.js`).
+  Les messages sont enregistrés et lus dans l'application ; « Répondre dans Gmail » ouvre la rédaction de Gmail
+  (destinataire, « Re: sujet », message cité) avec le compte connecté ; « Autre messagerie » (mailto). L'infolettre est
+  cachée (cases du formulaire et de la création de compte, « Mon compte », page admin) ; le code reste prêt. Le secret
+  `CONFIG_COURRIEL` est créé vide (`{}`) pour que les fonctions se déploient ; pas d'avis par courriel à chaque message.
 - Note : Biblio (PR n° 35) a été déployée sur `alfamous-essai` puis `alfamous-atelier` le 28 nov. 2026, avec l'accord
   de l'auteur (tests 129/129, règles 80/80).
 

@@ -2,6 +2,7 @@
 // Le niveau vient du jeton (docs/DROITS.md) : jamais modifiable par le client.
 import { firebase, LOCAL } from './firebase.js';
 import { echapper, messageErreur } from './commentaires-format.js';
+import { ENVOI_COURRIEL } from './courriel-config.js';
 
 const $ = (s) => document.querySelector(s);
 const abonnes = new Set();
@@ -30,7 +31,9 @@ function dessinerEntete() {
     return;
   }
   const n = session.niveau;
-  zone.innerHTML = `<button type="button" class="lien-bouton compte-nom" data-compte="moncompte" title="Mon compte : infolettre">${echapper(session.nom || session.utilisateur.email)}</button>
+  // « Mon compte » (abonnement à l'infolettre) seulement quand l'application envoie des courriels.
+  const nom = echapper(session.nom || session.utilisateur.email);
+  zone.innerHTML = `${ENVOI_COURRIEL ? `<button type="button" class="lien-bouton compte-nom" data-compte="moncompte" title="Mon compte : infolettre">${nom}</button>` : `<span class="compte-nom">${nom}</span>`}
     ${n >= 2 ? `<span class="badge-niveau">${NOMS_NIVEAUX[n] || `niveau ${n}`}</span>` : ''}
     ${!session.verifie ? '<button type="button" class="lien-bouton alerte" data-compte="verifier">courriel à vérifier</button>' : ''}
     <button type="button" class="lien-bouton" data-compte="deconnexion">Se déconnecter</button>`;
@@ -86,7 +89,7 @@ const formulaireConnexion = (mode = 'connexion', msg = '') => {
       ${inscription ? '<label>Nom affiché (signature de vos commentaires)<input name="nom" required maxlength="60" autocomplete="name"></label>' : ''}
       <label>Courriel<input name="email" type="email" required autocomplete="email"></label>
       <label>Mot de passe<input name="mdp" type="password" required minlength="6" autocomplete="${inscription ? 'new-password' : 'current-password'}"></label>
-      ${inscription ? '<label class="case-compte"><input type="checkbox" name="infolettre"> Recevoir l’infolettre (nouveaux articles). Facultatif ; désabonnement en un clic.</label>' : ''}
+      ${inscription && ENVOI_COURRIEL ? '<label class="case-compte"><input type="checkbox" name="infolettre"> Recevoir l’infolettre (nouveaux articles). Facultatif ; désabonnement en un clic.</label>' : ''}
       <p class="form-msg" role="alert">${msg}</p>
       <div class="fenetre-bas">
         ${inscription

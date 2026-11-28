@@ -4,6 +4,13 @@ Envoi par Gmail (SMTP), expéditeur **contact@alfamous.ca** (décision de l'aute
 `functions/contact.js` (fonctions), `functions/contact-outils.js` (gabarits, tests `tests/contact.test.mjs`),
 `src/js/contact.js` (onglet). Maquette : `docs/maquettes/contact.html`.
 
+## État actuel : solution provisoire (28 nov. 2026)
+`ENVOI_COURRIEL = false` (`src/js/courriel-config.js`) : aucun courriel ne part de l'application. Les messages de
+Contact sont lus dans « Messages reçus » ; la réponse s'écrit dans Gmail (bouton « Répondre dans Gmail ») ; l'infolettre
+est cachée. Le secret `CONFIG_COURRIEL` existe avec la valeur `{}` (il faut qu'il existe pour déployer les fonctions).
+Pour activer l'envoi : faire les étapes ci-dessous (mot de passe d'application de contact@alfamous.ca, adresse postale),
+remplacer la valeur du secret, passer `ENVOI_COURRIEL` à `true`, redéployer.
+
 ## À faire une fois, avant le premier déploiement des fonctions
 1. **Mot de passe d'application Gmail** (compte Gmail qui enverra) : Compte Google → Sécurité → Validation en deux
    étapes (activée) → Mots de passe des applications → créer « Alfamous ». Garder les 16 lettres.

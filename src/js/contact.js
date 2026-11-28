@@ -9,6 +9,7 @@ import { session } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
 import { plages, surlignerDans, extrait } from './surligner.js';
 import { texteEnParagraphes } from './temoignages-outils.js';
+import { ENVOI_COURRIEL, lienReponseGmail } from './courriel-config.js';
 
 const erreurHtml = (e) => `<p class="message erreur">${echapper(messageErreur(e))}</p>`;
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -26,6 +27,7 @@ export async function routeContact(contenu) {
   const h = location.hash.split('?')[0];
   if (h === '#/contact') { document.title = 'Contact — Alfamous'; vueFormulaire(contenu); return true; }
   if (h === '#/contact/messages') { document.title = 'Messages reçus — Alfamous'; await vueMessages(contenu); return true; }
+  if (h === '#/contact/infolettre' && !ENVOI_COURRIEL) { contenu.innerHTML = '<p class="message">Infolettre pas encore activée.</p>'; return true; }
   if (h === '#/contact/infolettre') { document.title = 'Infolettre — Alfamous'; await vueInfolettre(contenu); return true; }
   const m = h.match(/^#\/contact\/message\/([\w-]+)$/);
   if (m) { document.title = 'Message — Alfamous'; await vueMessage(contenu, m[1]); return true; }
@@ -33,7 +35,7 @@ export async function routeContact(contenu) {
 }
 
 const liensModeration = () => (session.niveau >= 2 ? `<p class="actions-art"><a class="btn" href="#/contact/messages">Messages reçus</a>
-  ${session.niveau >= 3 ? '<a class="btn" href="#/contact/infolettre">Infolettre</a>' : ''}</p>` : '');
+  ${session.niveau >= 3 && ENVOI_COURRIEL ? '<a class="btn" href="#/contact/infolettre">Infolettre</a>' : ''}</p>` : '');
 
 // ---------- Formulaire ----------
 function vueFormulaire(contenu) {
@@ -46,9 +48,10 @@ function vueFormulaire(contenu) {
       <label class="piege" aria-hidden="true">Site web (laisser vide)<input type="text" name="site" tabindex="-1" autocomplete="off"></label>
       <label>Sujet<input type="text" name="sujet" maxlength="150" required></label>
       <label>Message<textarea name="message" maxlength="5000" required dir="auto"></textarea></label>
-      <label class="case-anonyme"><input type="checkbox" name="infolettre"> ${TEXTE_CASE_INFOLETTRE}</label>
-      <p class="aide">${connecte ? 'Nom et courriel sont ceux de votre compte. ' : ''}Case facultative. ${connecte ? 'Cochée, elle vous abonne tout de suite (courriel de votre compte déjà vérifié).' : 'Cochée, un courriel vous demandera de confirmer l\'abonnement.'}</p>
-      <div class="editeur-bas"><span class="aide">Votre courriel ne sert qu'à vous répondre${connecte ? '' : ' (et à l\'infolettre si vous la demandez)'}.</span>
+      ${ENVOI_COURRIEL ? `<label class="case-anonyme"><input type="checkbox" name="infolettre"> ${TEXTE_CASE_INFOLETTRE}</label>
+      <p class="aide">Case facultative. ${connecte ? 'Cochée, elle vous abonne tout de suite (courriel de votre compte déjà vérifié).' : 'Cochée, un courriel vous demandera de confirmer l\'abonnement.'}</p>` : ''}
+      ${connecte ? '<p class="aide">Nom et courriel sont ceux de votre compte.</p>' : ''}
+      <div class="editeur-bas"><span class="aide">Votre courriel ne sert qu'à vous répondre${ENVOI_COURRIEL && !connecte ? ' (et à l\'infolettre si vous la demandez)' : ''}.</span>
         <button class="btn principal" type="submit">Envoyer</button></div>
       <p class="form-msg" role="alert"></p>
     </form>`;
@@ -60,7 +63,7 @@ function vueFormulaire(contenu) {
     msg.textContent = ''; bouton.disabled = true;
     const d = Object.fromEntries(['nom', 'courriel', 'site', 'sujet', 'message'].map((k) => [k, form[k].value.trim()]));
     try {
-      const r = await appeler('envoyerMessage', { ...d, infolettre: form.infolettre.checked });
+      const r = await appeler('envoyerMessage', { ...d, infolettre: ENVOI_COURRIEL && form.infolettre?.checked === true });
       const abo = { en_attente: ' Un courriel vous demande de confirmer l\'abonnement à l\'infolettre.', actif: ' Vous êtes abonné(e) à l\'infolettre.' }[r.abonnement] || '';
       contenu.innerHTML = `<div class="titre"><h1>Message envoyé</h1></div>
         <p class="message">Merci ! Nous vous répondrons à <b>${echapper(d.courriel)}</b>.${abo}</p>
@@ -117,7 +120,7 @@ async function vueMessages(contenu) {
     <div class="titre"><h1>Messages reçus</h1><span class="resume"></span></div>
     <div class="barre-outils"><div class="filtres">${[['atraiter', 'À traiter'], ['traites', 'Traités'], ['tous', 'Tous']]
       .map(([k, l]) => `<button type="button" data-etat="${k}" class="${filtreEtat === k ? 'actif' : ''}">${l}</button>`).join('')}</div>
-      ${session.niveau >= 3 ? '<a class="btn" href="#/contact/infolettre">Infolettre</a>' : ''}</div>
+      ${session.niveau >= 3 && ENVOI_COURRIEL ? '<a class="btn" href="#/contact/infolettre">Infolettre</a>' : ''}</div>
     <div class="barre-outils"><input class="art-recherche filtre-contact" type="search" dir="auto" autocomplete="off" spellcheck="false"
       placeholder="Filtrer : nom, courriel, sujet, message, réponses…" value="${echapper(filtreTexte)}" aria-label="Filtrer les messages"></div>
     <div class="liste-fils liste-messages"></div>`;
@@ -131,6 +134,14 @@ async function vueMessages(contenu) {
 }
 
 // ---------- Un message ----------
+// Sans envoi par l'application (ENVOI_COURRIEL = false) : répondre dans Gmail, destinataire, sujet et citation remplis.
+function panneauGmail(m) {
+  const l = lienReponseGmail({ courriel: m.courriel, sujet: m.sujet, nom: m.nom, message: m.message, le: dateCourte(m.creeLe) });
+  return `<div class="panneau repondre-gmail"><p class="actions-art"><a class="btn principal" href="${echapper(l.gmail)}" target="_blank" rel="noopener noreferrer">Répondre dans Gmail ↗</a>
+      <a class="btn" href="${echapper(l.mailto)}">Autre messagerie</a></p>
+    <p class="aide">Gmail s'ouvre avec le destinataire, le sujet et le message cité déjà remplis ; la réponse part du compte Gmail
+      connecté dans ce navigateur. Elle n'est pas gardée ici : après l'envoi, marquez le message « traité » (bouton plus bas).</p></div>`;
+}
 async function vueMessage(contenu, id) {
   if (session.niveau < 2) { contenu.innerHTML = '<p class="message">Réservé aux modérateurs.</p>'; return; }
   contenu.innerHTML = '<p class="message">Chargement…</p>';
@@ -150,7 +161,8 @@ async function vueMessage(contenu, id) {
       <div class="corps-art" dir="auto">${texteEnParagraphes(m.message)}</div></div>
     ${reponses.map((r) => `<div class="bulle reponse"><div class="msg-meta"><b>${echapper(r.parNom)}</b> · ${dateCourte(r.le)} · envoyée par courriel ✓</div>
       <div class="corps-art" dir="auto">${texteEnParagraphes(r.texte)}</div></div>`).join('')}
-    <form class="editeur" id="form-reponse">
+    ${ENVOI_COURRIEL ? '' : panneauGmail(m)}
+    <form class="editeur" id="form-reponse"${ENVOI_COURRIEL ? '' : ' hidden'}>
       <label>Répondre (envoyé à ${echapper(m.courriel)}, signé « ${echapper(session.nom)} — Alfamous »)
         <textarea name="texte" maxlength="10000" required dir="auto" rows="6"></textarea></label>
       <div class="editeur-bas"><label class="case-anonyme" style="margin:0"><input type="checkbox" name="traite" checked> Marquer comme traité</label>

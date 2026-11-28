@@ -78,3 +78,14 @@ test('réponse, confirmation et page simple', () => {
   assert.match(courrielConfirmation({ lienConfirmation: 'https://x/confirmer?j=1' }).html, /confirmer\?j=1/);
   assert.match(pageSimple('<Titre>', '<p>ok</p>'), /&lt;Titre&gt;/);
 });
+
+test('lien « Répondre dans Gmail » : destinataire, sujet « Re: », message cité', async () => {
+  const { lienReponseGmail } = await import('../src/js/courriel-config.js');
+  const l = lienReponseGmail({ courriel: 'y@example.com', sujet: 'Question', nom: 'Yasmine', message: 'Ligne 1\nLigne 2', le: '28 nov.' });
+  const p = new URL(l.gmail).searchParams;
+  assert.equal(new URL(l.gmail).origin, 'https://mail.google.com');
+  assert.deepEqual([p.get('view'), p.get('to'), p.get('su')], ['cm', 'y@example.com', 'Re: Question']);
+  assert.match(p.get('body'), /Yasmine a écrit le 28 nov\. :\n> Ligne 1\n> Ligne 2/);
+  assert.match(l.mailto, /^mailto:y%40example\.com\?subject=Re%3A%20Question&body=/);
+  assert.equal(new URL(lienReponseGmail({ courriel: 'a@b.ca', sujet: 'RE: x', nom: '', message: '' }).gmail).searchParams.get('su'), 'RE: x');
+});
