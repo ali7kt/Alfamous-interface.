@@ -26,6 +26,15 @@ export function masquerCourriel(c) {
 
 const texte = (v, max) => String(v ?? '').replace(/\r\n?/g, '\n').trim().slice(0, max + 1);
 
+// Règle (décision de l'auteur, 28 nov. 2026) : pour écrire, un compte au courriel vérifié ; nom et courriel viennent
+// du jeton (impossible d'écrire au nom d'une adresse qui n'est pas la sienne).
+export function compteContact(auth) {
+  if (!auth) throw new ErreurContact('unauthenticated', 'Connectez-vous pour écrire.');
+  if (auth.token?.email_verified !== true || !auth.token?.email) throw new ErreurContact('permission-denied', 'Vérifiez d’abord le courriel de votre compte.');
+  if (auth.token.niveau === 0) throw new ErreurContact('permission-denied', 'Compte bloqué.');
+  return { nom: auth.token.name || auth.token.email.split('@')[0], courriel: auth.token.email };
+}
+
 // Message du formulaire. compte : { nom, courriel } du jeton (connecté, courriel vérifié) : ils priment sur la saisie.
 export function validerMessage(data, compte = null) {
   const L = LIMITES_CONTACT;

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  validerMessage, validerReponse, compterEnvoi, normaliserCourriel, courrielValide, cleAbonne, masquerCourriel,
+  compteContact, validerMessage, validerReponse, compterEnvoi, normaliserCourriel, courrielValide, cleAbonne, masquerCourriel,
   piedInfolettre, entetesDesabonnement, courrielInfolettre, courrielReponse, courrielConfirmation, pageSimple, LIMITES_CONTACT,
 } from '../functions/contact-outils.js';
 
@@ -88,4 +88,19 @@ test('lien « Répondre dans Gmail » : destinataire, sujet « Re: », message c
   assert.match(p.get('body'), /Yasmine a écrit le 28 nov\. :\n> Ligne 1\n> Ligne 2/);
   assert.match(l.mailto, /^mailto:y%40example\.com\?subject=Re%3A%20Question&body=/);
   assert.equal(new URL(lienReponseGmail({ courriel: 'a@b.ca', sujet: 'RE: x', nom: '', message: '' }).gmail).searchParams.get('su'), 'RE: x');
+});
+
+test('compteContact : compte au courriel vérifié obligatoire ; nom et courriel du jeton', () => {
+  assert.throws(() => compteContact(null), /Connectez-vous/);
+  assert.throws(() => compteContact({ token: { email: 'a@b.ca', email_verified: false } }), /Vérifiez/);
+  assert.throws(() => compteContact({ token: { email: 'a@b.ca', email_verified: true, niveau: 0 } }), /bloqué/);
+  assert.deepEqual(compteContact({ token: { email: 'a@b.ca', email_verified: true, name: 'Amel' } }), { nom: 'Amel', courriel: 'a@b.ca' });
+  assert.equal(compteContact({ token: { email: 'amel@b.ca', email_verified: true } }).nom, 'amel');
+});
+
+test('lien Gmail : boîte choisie (authuser), sinon compte par défaut', async () => {
+  const { lienReponseGmail } = await import('../src/js/courriel-config.js');
+  const base = { courriel: 'y@example.com', sujet: 'Q', nom: 'Y', message: 'm' };
+  assert.equal(new URL(lienReponseGmail({ ...base, boite: 'contact@alfamous.ca' }).gmail).searchParams.get('authuser'), 'contact@alfamous.ca');
+  assert.equal(new URL(lienReponseGmail(base).gmail).searchParams.get('authuser'), null);
 });

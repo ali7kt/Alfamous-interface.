@@ -18,7 +18,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { logger } from 'firebase-functions';
 import nodemailer from 'nodemailer';
 import {
-  ErreurContact, TEXTE_CASE, validerMessage, validerReponse, compterEnvoi, normaliserCourriel, cleAbonne,
+  ErreurContact, TEXTE_CASE, compteContact, validerMessage, validerReponse, compterEnvoi, normaliserCourriel, cleAbonne,
   empreinte, nouveauJeton, masquerCourriel, piedInfolettre, entetesDesabonnement, courrielConfirmation, courrielAvis,
   courrielReponse, courrielInfolettre, pageSimple, echapperHtml,
 } from './contact-outils.js';
@@ -114,7 +114,7 @@ const abonneParJeton = async (j) => {
 
 // ---------- Contact ----------
 export const envoyerMessage = onCall(OPTS, enveloppe(async (req) => {
-  const compte = req.auth?.token?.email_verified === true ? { nom: req.auth.token.name || '', courriel: req.auth.token.email } : null;
+  const compte = compteContact(req.auth); // compte au courriel vérifié obligatoire
   const m = validerMessage(req.data, compte);
   // Limite : 3 messages par heure, par adresse IP et par courriel (empreintes, jamais en clair).
   const cles = [`ip-${empreinte(req.rawRequest?.ip || 'inconnue')}`, `c-${empreinte(m.courriel)}`];

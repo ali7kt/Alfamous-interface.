@@ -461,7 +461,7 @@ function vueAide() {
       </ul>
       <h2>Contact${ENVOI_COURRIEL ? ' et infolettre' : ''}</h2>
       <ul>
-        <li>L'onglet <a href="#/contact">Contact</a> envoie un message à l'équipe d'Alfamous (sans compte aussi) ; la réponse
+        <li>L'onglet <a href="#/contact">Contact</a> envoie un message à l'équipe d'Alfamous (connecté, courriel vérifié) ; la réponse
           arrive par courriel. Trois messages par heure au plus.</li>
         ${ENVOI_COURRIEL ? `<li><b>Infolettre</b> : les nouveaux articles, le lundi au plus une fois par semaine. Abonnement par la case du
           formulaire Contact (un courriel demande de confirmer), de la création de compte, ou de « Mon compte » (cliquez votre

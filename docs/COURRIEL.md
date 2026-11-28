@@ -7,7 +7,8 @@ Envoi par Gmail (SMTP), expéditeur **contact@alfamous.ca** (décision de l'aute
 ## État actuel : solution provisoire (28 nov. 2026)
 `ENVOI_COURRIEL = false` (`src/js/courriel-config.js`) : aucun courriel ne part de l'application. Les messages de
 Contact sont lus dans « Messages reçus » ; la réponse s'écrit dans Gmail (bouton « Répondre dans Gmail ») ; l'infolettre
-est cachée. Le secret `CONFIG_COURRIEL` existe avec la valeur `{}` (il faut qu'il existe pour déployer les fonctions).
+est cachée ; pour écrire, il faut un compte au courriel vérifié (nom et adresse du compte) ; la boîte qui répond se
+choisit dans « Répondre depuis ». Le secret `CONFIG_COURRIEL` existe avec la valeur `{}` (il faut qu'il existe pour déployer les fonctions).
 Pour activer l'envoi : faire les étapes ci-dessous (mot de passe d'application de contact@alfamous.ca, adresse postale),
 remplacer la valeur du secret, passer `ENVOI_COURRIEL` à `true`, redéployer.
 

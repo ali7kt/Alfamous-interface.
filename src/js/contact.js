@@ -38,20 +38,31 @@ const liensModeration = () => (session.niveau >= 2 ? `<p class="actions-art"><a 
   ${session.niveau >= 3 && ENVOI_COURRIEL ? '<a class="btn" href="#/contact/infolettre">Infolettre</a>' : ''}</p>` : '');
 
 // ---------- Formulaire ----------
+// Règle (décision de l'auteur, 28 nov. 2026) : pour écrire, un compte au courriel vérifié (vérifié aussi par le serveur).
+// Nom et courriel sont ceux du compte : personne n'écrit au nom d'une adresse qui n'est pas la sienne.
 function vueFormulaire(contenu) {
-  const connecte = session.utilisateur && session.verifie;
-  contenu.innerHTML = `<div class="titre"><h1>Contact</h1><span class="resume">une question, une remarque, une correction ?</span></div>
-    ${liensModeration()}
+  const entete = `<div class="titre"><h1>Contact</h1><span class="resume">une question, une remarque, une correction ?</span></div>
+    ${liensModeration()}`;
+  if (!session.utilisateur) {
+    contenu.innerHTML = `${entete}<p class="message">Pour écrire à l'équipe d'Alfamous, connectez-vous : la réponse arrivera à
+      l'adresse de votre compte.<br><button class="btn principal" data-compte="connexion">Se connecter</button>
+      <button class="btn" data-compte="inscription">Créer un compte</button></p>`;
+    return;
+  }
+  if (!session.verifie) {
+    contenu.innerHTML = `${entete}<p class="message">Vérifiez d'abord le courriel de votre compte pour écrire.
+      <button type="button" class="lien-bouton" data-compte="verifier">Que faire ?</button></p>`;
+    return;
+  }
+  contenu.innerHTML = `${entete}
     <form class="editeur contact-form" id="form-contact" novalidate>
-      <label>Nom<input type="text" name="nom" maxlength="80" required autocomplete="name" ${connecte ? `value="${echapper(session.nom)}" readonly` : ''}></label>
-      <label>Courriel (pour vous répondre)<input type="email" name="courriel" maxlength="254" required autocomplete="email" ${connecte ? `value="${echapper(session.utilisateur.email)}" readonly` : ''}></label>
+      <p class="aide">De : <b>${echapper(session.nom)}</b> · ${echapper(session.utilisateur.email)} (votre compte ; la réponse arrivera à cette adresse)</p>
       <label class="piege" aria-hidden="true">Site web (laisser vide)<input type="text" name="site" tabindex="-1" autocomplete="off"></label>
       <label>Sujet<input type="text" name="sujet" maxlength="150" required></label>
       <label>Message<textarea name="message" maxlength="5000" required dir="auto"></textarea></label>
       ${ENVOI_COURRIEL ? `<label class="case-anonyme"><input type="checkbox" name="infolettre"> ${TEXTE_CASE_INFOLETTRE}</label>
-      <p class="aide">Case facultative. ${connecte ? 'Cochée, elle vous abonne tout de suite (courriel de votre compte déjà vérifié).' : 'Cochée, un courriel vous demandera de confirmer l\'abonnement.'}</p>` : ''}
-      ${connecte ? '<p class="aide">Nom et courriel sont ceux de votre compte.</p>' : ''}
-      <div class="editeur-bas"><span class="aide">Votre courriel ne sert qu'à vous répondre${ENVOI_COURRIEL && !connecte ? ' (et à l\'infolettre si vous la demandez)' : ''}.</span>
+      <p class="aide">Case facultative ; cochée, elle vous abonne tout de suite (courriel de votre compte déjà vérifié).</p>` : ''}
+      <div class="editeur-bas"><span class="aide">Votre courriel ne sert qu'à vous répondre.</span>
         <button class="btn principal" type="submit">Envoyer</button></div>
       <p class="form-msg" role="alert"></p>
     </form>`;
@@ -61,7 +72,7 @@ function vueFormulaire(contenu) {
     const msg = form.querySelector('.form-msg');
     const bouton = form.querySelector('[type=submit]');
     msg.textContent = ''; bouton.disabled = true;
-    const d = Object.fromEntries(['nom', 'courriel', 'site', 'sujet', 'message'].map((k) => [k, form[k].value.trim()]));
+    const d = { ...Object.fromEntries(['site', 'sujet', 'message'].map((k) => [k, form[k].value.trim()])), courriel: session.utilisateur.email };
     try {
       const r = await appeler('envoyerMessage', { ...d, infolettre: ENVOI_COURRIEL && form.infolettre?.checked === true });
       const abo = { en_attente: ' Un courriel vous demande de confirmer l\'abonnement à l\'infolettre.', actif: ' Vous êtes abonné(e) à l\'infolettre.' }[r.abonnement] || '';
@@ -134,13 +145,49 @@ async function vueMessages(contenu) {
 }
 
 // ---------- Un message ----------
-// Sans envoi par l'application (ENVOI_COURRIEL = false) : répondre dans Gmail, destinataire, sujet et citation remplis.
+// Sans envoi par l'application (ENVOI_COURRIEL = false) : répondre dans Gmail, destinataire, sujet et citation remplis,
+// depuis la boîte choisie (liste et dernier choix gardés dans ce navigateur seulement : aucune adresse dans le code).
+const CLE_BOITES = 'contactBoites';
+const CLE_BOITE = 'contactBoite';
+const lireStockage = (k, defaut) => { try { return JSON.parse(localStorage.getItem(k)) ?? defaut; } catch { return defaut; } };
+const ecrireStockage = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
+const boitesReponse = () => [...new Set(['contact@alfamous.ca', ...lireStockage(CLE_BOITES, [])])];
+
 function panneauGmail(m) {
-  const l = lienReponseGmail({ courriel: m.courriel, sujet: m.sujet, nom: m.nom, message: m.message, le: dateCourte(m.creeLe) });
-  return `<div class="panneau repondre-gmail"><p class="actions-art"><a class="btn principal" href="${echapper(l.gmail)}" target="_blank" rel="noopener noreferrer">Répondre dans Gmail ↗</a>
-      <a class="btn" href="${echapper(l.mailto)}">Autre messagerie</a></p>
-    <p class="aide">Gmail s'ouvre avec le destinataire, le sujet et le message cité déjà remplis ; la réponse part du compte Gmail
-      connecté dans ce navigateur. Elle n'est pas gardée ici : après l'envoi, marquez le message « traité » (bouton plus bas).</p></div>`;
+  const choisie = lireStockage(CLE_BOITE, '');
+  const options = [['', 'Compte Gmail connecté par défaut'], ...boitesReponse().map((b) => [b, b])]
+    .map(([v, l]) => `<option value="${echapper(v)}"${v === choisie ? ' selected' : ''}>${echapper(l)}</option>`).join('');
+  return `<div class="panneau repondre-gmail">
+    <label class="choix-boite">Répondre depuis <select data-boite>${options}<option value="+">+ Ajouter une boîte…</option></select></label>
+    <p class="actions-art"><a class="btn principal" data-repondre="gmail" href="#" target="_blank" rel="noopener noreferrer">Répondre dans Gmail ↗</a>
+      <a class="btn" data-repondre="mailto" href="#">Autre messagerie</a></p>
+    <p class="aide">Gmail s'ouvre dans la boîte choisie (elle doit être connectée dans ce navigateur), avec le destinataire, le sujet
+      et le message cité déjà remplis. La réponse n'est pas gardée ici : après l'envoi, marquez le message « traité » (bouton plus bas).</p></div>`;
+}
+// Liens selon la boîte choisie ; « + Ajouter une boîte… » demande l'adresse et la garde dans ce navigateur.
+function brancherPanneauGmail(contenu, m) {
+  const zone = contenu.querySelector('.repondre-gmail');
+  if (!zone) return;
+  const select = zone.querySelector('[data-boite]');
+  const maj = () => {
+    const l = lienReponseGmail({ courriel: m.courriel, sujet: m.sujet, nom: m.nom, message: m.message, le: dateCourte(m.creeLe), boite: select.value });
+    zone.querySelector('[data-repondre="gmail"]').href = l.gmail;
+    zone.querySelector('[data-repondre="mailto"]').href = l.mailto;
+  };
+  select.addEventListener('change', () => {
+    if (select.value === '+') {
+      const a = (prompt('Adresse de la boîte Gmail (ou Google Workspace) à utiliser pour répondre :') || '').trim().toLowerCase();
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a)) {
+        ecrireStockage(CLE_BOITES, [...new Set([...lireStockage(CLE_BOITES, []), a])]);
+        const o = document.createElement('option'); o.value = a; o.textContent = a;
+        select.insertBefore(o, select.querySelector('option[value="+"]'));
+        select.value = a;
+      } else select.value = lireStockage(CLE_BOITE, '');
+    }
+    ecrireStockage(CLE_BOITE, select.value);
+    maj();
+  });
+  maj();
 }
 async function vueMessage(contenu, id) {
   if (session.niveau < 2) { contenu.innerHTML = '<p class="message">Réservé aux modérateurs.</p>'; return; }
@@ -172,6 +219,7 @@ async function vueMessage(contenu, id) {
     <p class="actions-art"><button type="button" class="btn" data-msg="traite">${m.traite ? 'Marquer « à traiter »' : 'Marquer « traité »'}</button>
       ${session.niveau >= 3 ? '<button type="button" class="btn danger" data-msg="supprimer">Supprimer</button>' : ''}</p>`;
   contenu.querySelectorAll('.bulle .corps-art, .titre h1').forEach((el) => surlignerDans(el, t));
+  brancherPanneauGmail(contenu, m);
   const form = contenu.querySelector('#form-reponse');
   const msg = form.querySelector('.form-msg');
   form.addEventListener('submit', async (e) => {
