@@ -306,6 +306,119 @@ service cloud.firestore {
       }
     }
 
+    // ---------- Biblio : ressources gratuites (docs/MODELE-DONNEES.md, docs/DROITS.md) ----------
+    // Un membre (≥ 1) propose (statut « proposee ») ; un modérateur (≥ 2) publie, refuse (avec motif) ou masque ;
+    // l'admin (3) supprime. Une fiche non publiée n'est lue que par la personne qui l'a proposée et les modérateurs.
+    // Chaque modification garde l'ancien contenu dans versions/{n} (même lot).
+    function champsContenuBib() { return ['titre', 'type', 'auteurs', 'langue', 'annee', 'url', 'resume', 'utilite', 'liens']; }
+    function contenuBibValide(d) {
+      return d.titre is string && d.titre.size() >= 1 && d.titre.size() <= 200
+        && d.type in ['article', 'livre', 'audio', 'video', 'site']
+        && d.auteurs is string && d.auteurs.size() <= 200
+        && d.langue in ['fr', 'en', 'ar', 'ber', 'autre']
+        && d.annee is string && d.annee.size() <= 20
+        && d.url is string && d.url.size() <= 1000 && d.url.matches('^https://[^ ]+$')
+        && d.resume is string && d.resume.size() >= 300 && d.resume.size() <= 3000
+        && d.utilite is string && d.utilite.size() <= 1000
+        && d.liens is list && d.liens.size() <= 20;
+    }
+    function memeContenuBib(a, b) {
+      return a.titre == b.titre && a.type == b.type && a.auteurs == b.auteurs && a.langue == b.langue
+        && a.annee == b.annee && a.url == b.url && a.resume == b.resume && a.utilite == b.utilite && a.liens == b.liens;
+    }
+
+    match /biblio/{id} {
+      function bib() { return get(/databases/$(database)/documents/biblio/$(id)).data; }
+      function bibApres() { return getAfter(/databases/$(database)/documents/biblio/$(id)).data; }
+      // La personne qui a proposé, tant que la fiche n'est ni publiée ni masquée.
+      function proposantLibre(d) {
+        return niveau() >= 1 && d.proposeParUid == moi() && d.statut in ['proposee', 'refusee'];
+      }
+      function champsBib() {
+        return ['titre', 'type', 'auteurs', 'langue', 'annee', 'url', 'resume', 'utilite', 'liens', 'gratuit', 'statut',
+                'motifRefus', 'proposeParUid', 'proposeParNom', 'valideParNom', 'valideLe', 'creeLe', 'modifieLe', 'nbVersions'];
+      }
+
+      allow read: if resource.data.statut == 'publiee'
+        || niveau() >= 2
+        || (request.auth != null && resource.data.proposeParUid == request.auth.uid);
+
+      allow create: if niveau() >= 1
+        && monNom().size() > 0
+        && request.resource.data.keys().hasOnly(champsBib())
+        && request.resource.data.keys().hasAll(champsBib())
+        && contenuBibValide(request.resource.data)
+        && request.resource.data.gratuit == true
+        && request.resource.data.statut == 'proposee'
+        && request.resource.data.motifRefus == ''
+        && request.resource.data.proposeParUid == moi()
+        && request.resource.data.proposeParNom == monNom()
+        && request.resource.data.valideParNom == ''
+        && request.resource.data.valideLe == null
+        && request.resource.data.creeLe == request.time
+        && request.resource.data.modifieLe == null
+        && request.resource.data.nbVersions == 1
+        && limiteOk();
+
+      // Modifier le contenu : un modérateur (toute fiche), ou la personne qui a proposé (fiche proposée ou refusée,
+      // qui redevient « proposee », motif effacé). L'ancien contenu est écrit dans versions/{n} (même lot).
+      function modificationBib() {
+        return contenuBibValide(request.resource.data)
+          && request.resource.data.modifieLe == request.time
+          && request.resource.data.nbVersions == resource.data.nbVersions + 1
+          && existsAfter(/databases/$(database)/documents/biblio/$(id)/versions/$(string(resource.data.nbVersions)))
+          && ((niveau() >= 2 && changes(champsContenuBib().concat(['modifieLe', 'nbVersions'])))
+            || (proposantLibre(resource.data)
+              && changes(champsContenuBib().concat(['modifieLe', 'nbVersions', 'statut', 'motifRefus']))
+              && request.resource.data.statut == 'proposee'
+              && request.resource.data.motifRefus == ''));
+      }
+      // Décision d'un modérateur : publier (proposée ou masquée), refuser avec motif (proposée), masquer (publiée).
+      function decisionBib() {
+        return niveau() >= 2
+          && changes(['statut', 'motifRefus', 'valideParNom', 'valideLe'])
+          && request.resource.data.valideParNom == monNom()
+          && request.resource.data.valideLe == request.time
+          && ((request.resource.data.statut == 'publiee' && resource.data.statut in ['proposee', 'masquee']
+                && request.resource.data.motifRefus == '')
+            || (request.resource.data.statut == 'refusee' && resource.data.statut == 'proposee'
+                && request.resource.data.motifRefus is string
+                && request.resource.data.motifRefus.size() >= 1 && request.resource.data.motifRefus.size() <= 500)
+            || (request.resource.data.statut == 'masquee' && resource.data.statut == 'publiee'
+                && request.resource.data.motifRefus is string && request.resource.data.motifRefus.size() <= 500));
+      }
+      allow update: if modificationBib() || decisionBib();
+      // Supprimer : l'admin, ou la personne qui a proposé (fiche proposée ou refusée : elle retire sa proposition).
+      allow delete: if niveau() >= 3 || proposantLibre(resource.data);
+
+      // Historique : versions/{n} = contenu de la version n et sa date.
+      match /versions/{n} {
+        allow read: if bib().statut == 'publiee' || niveau() >= 2
+          || (request.auth != null && bib().proposeParUid == request.auth.uid);
+        allow create: if (niveau() >= 2 || proposantLibre(bib()))
+          && n == string(bib().nbVersions)
+          && bibApres().nbVersions == bib().nbVersions + 1
+          && request.resource.data.keys().hasOnly(champsContenuBib().concat(['le']))
+          && memeContenuBib(request.resource.data, bib())
+          && request.resource.data.le == (bib().modifieLe != null ? bib().modifieLe : bib().creeLe);
+        allow delete: if niveau() >= 3 || proposantLibre(bib());
+      }
+
+      // Signalement d'un lien mort : un par membre et par fiche publiée ; lu et effacé par les modérateurs
+      // (ou par son auteur).
+      match /signalements/{uid} {
+        allow read: if niveau() >= 2 || (request.auth != null && request.auth.uid == uid);
+        allow create: if niveau() >= 1
+          && uid == moi()
+          && bib().statut == 'publiee'
+          && request.resource.data.keys().hasOnly(['nom', 'le'])
+          && request.resource.data.nom == monNom()
+          && request.resource.data.le == request.time
+          && limiteOk();
+        allow delete: if niveau() >= 2 || (request.auth != null && request.auth.uid == uid);
+      }
+    }
+
     // ---------- Articles (docs/ARTICLES.md, docs/MODELE-DONNEES.md) ----------
     // Rédacteurs = niveau ≥ 2. Un modérateur modifie ses propres articles ; l'admin, tous.
     // Le document articles/{id} est la partie publique (lue par tous une fois publiée) ; la version de travail

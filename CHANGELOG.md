@@ -1,6 +1,28 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — onglet Biblio (branche `biblio/onglet`)
+- Maquette validée le 28 nov. 2026 (`docs/maquettes/biblio.html`) ; décisions de l'auteur : les membres proposent,
+  un modérateur publie ; résumé de **300 caractères** au moins ; onglet entre Forum et Témoignages.
+- **Onglet Biblio** (`src/js/biblio.js`) : ressources gratuites et légales (article, livre, audio, vidéo, site) ;
+  liste des fiches publiées (plus récentes d'abord) avec filtre texte (titre, auteur, résumé, verset, racine ;
+  surlignage, sans accents ni voyelles), filtre par type et par langue ; « Mes propositions non publiées ».
+- **Fiche** : lien « Ouvrir la ressource », résumé, « pourquoi c'est utile », versets / racines / lexique liés
+  (cliquables), qui a proposé et publié ; historique des versions ; « Signaler un lien mort ».
+- **Proposer / modifier** : compteur du résumé, attestation « accès gratuit et légal » obligatoire, liens saisis
+  « 2:153 · صبر · lexique:… » (`src/js/biblio-outils.js`, 5 tests). La personne qui propose modifie ou retire sa
+  proposition tant qu'elle n'est pas publiée ; une fiche refusée redevient une proposition une fois corrigée.
+- **Modérateurs** : publier, refuser (motif montré à la personne), masquer / republier, modifier toute fiche ;
+  file « Biblio à valider » (propositions, liens signalés morts, fiches masquées) ; rappel des propositions en
+  attente en tête de la liste. Admin : suppression définitive.
+- **Articles** : « + Depuis Biblio… » dans le panneau Contexte ajoute une ressource aux sources ; son résumé passe
+  dans le Dossier pour Claude (pas dans la page publique de l'article).
+- Règles Firestore `biblio` (+ `versions`, `signalements`) fermées par défaut, 12 tests avec l'émulateur
+  (`tests/regles/biblio.test.mjs`) ; aucun index composite (tri dans le navigateur).
+- Émulateurs : 4 fiches d'essai (2 publiées, 1 proposée, 1 refusée). Aide, `docs/MODELE-DONNEES.md`, `docs/DROITS.md`.
+- Note : le filtre de Membres (PR n° 34) a été déployé sur `alfamous-essai` puis `alfamous-atelier` le 28 nov. 2026,
+  avec l'accord de l'auteur (tests 124/124, règles 68/68).
+
 ### Modifié — filtre de Membres aligné sur les autres onglets (branche `admin/filtre-membres`)
 - Le champ existant (nom ou courriel, majuscules seulement ignorées) devient **« Filtrer les membres »** : nom,
   courriel et niveau (« modérateur », « bloqué »…), sans tenir compte des majuscules, des accents ni des voyelles

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — onglet Biblio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<!-- Feuille de l'application, liée directement (ouvrir ce fichier depuis le dépôt : docs/maquettes/biblio.html). -->
+<link rel="stylesheet" href="../../src/css/app.css">
+<style>
+/* Styles propres à la maquette (à reprendre dans app.css si validée). */
+.maq-bandeau { max-width: 920px; margin: 16px auto; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 14px; color: var(--discret); }
+.maq-vues { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.maq-vues button { border: 1px solid var(--bordure); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.maq-vues button.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.vue[hidden] { display: none; }
+.bib-type { display: inline-block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 1px 8px; border-radius: 999px; background: var(--accent-doux); color: var(--accent); }
+.bib-ligne { display: block; padding: 12px 0; border-bottom: 1px solid var(--bordure); text-decoration: none; color: inherit; }
+.bib-ligne:hover .fil-titre { color: var(--accent); }
+.bib-ligne .fil-titre { font-weight: 600; font-size: 17px; margin: 4px 0 2px; }
+.bib-resume { font-size: 14px; color: var(--discret); margin: 4px 0; }
+.bib-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; color: var(--discret); align-items: center; }
+.bib-attente { background: var(--accent-doux); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin-bottom: 12px; }
+.bib-fiche h1 { margin: 8px 0 4px; font-size: 26px; }
+.bib-fiche .bloc { margin: 14px 0; }
+.bib-fiche .bloc h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--discret); margin: 0 0 4px; }
+.bib-lien { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
+.compteur { font-size: 13px; color: var(--discret); text-align: right; }
+.compteur.court { color: #b3261e; }
+.grille2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+@media (max-width: 560px) { .grille2 { grid-template-columns: 1fr; } }
+.maq-notes { max-width: 920px; margin: 24px auto; font-size: 14px; }
+.maq-notes code { font-size: 13px; }
+.editeur label { display: block; margin: 10px 0 2px; font-weight: 600; }
+.editeur input[type=text], .editeur input[type=url], .editeur select, .editeur textarea { width: 100%; }
+.editeur textarea { min-height: 120px; }
+.case { font-weight: 400 !important; display: flex !important; gap: 8px; align-items: flex-start; }
+</style>
+</head>
+<body>
+<div class="maq-bandeau"><b>Maquette — onglet Biblio</b> (rien n'est enregistré ; données fictives).
+  Décisions de l'auteur (28 nov. 2026) : les membres proposent, un modérateur valide ; résumé de 300 caractères au moins ;
+  onglet placé avant Témoignages.
+  <div class="maq-vues">
+    <button class="actif" data-vue="liste">1. Liste</button>
+    <button data-vue="fiche">2. Fiche</button>
+    <button data-vue="proposer">3. Proposer</button>
+    <button data-vue="valider">4. File de validation (modérateur)</button>
+    <button data-vue="contexte">5. Dans l'éditeur d'article</button>
+  </div>
+</div>
+
+<header class="entete">
+  <nav class="menu" aria-label="Sections">
+    <a href="#" class="onglet-icone" title="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
+    <a href="#">Lexique</a><a href="#">Articles</a><a href="#">Notes</a><a href="#">Forum</a>
+    <a href="#" class="actif">Biblio</a><a href="#">Témoignages</a><a href="#">Aide</a>
+  </nav>
+</header>
+
+<main>
+<!-- ===== 1. Liste ===== -->
+<section class="vue" id="v-liste">
+  <div class="titre"><h1>Biblio</h1><span class="resume">42 ressources gratuites · plus récentes d'abord</span></div>
+  <div class="bib-attente">Modérateur : <b>3 propositions</b> attendent une validation — <a href="#" data-aller="valider">voir la file</a></div>
+  <div class="barre-outils">
+    <div class="filtres"><button class="actif">Tout</button><button>Articles</button><button>Livres</button><button>Audio</button><button>Vidéos</button><button>Sites</button></div>
+    <a class="btn principal" href="#" data-aller="proposer">+ Proposer une ressource</a>
+  </div>
+  <div class="barre-outils">
+    <input class="art-recherche" type="search" placeholder="Filtrer : titre, auteur, résumé, verset, racine…" value="sabr" aria-label="Filtrer la biblio">
+    <select aria-label="Langue"><option>Toutes langues</option><option>Français</option><option>Anglais</option><option>Arabe</option><option>Tamazight</option></select>
+  </div>
+  <div class="liste-fils">
+    <a class="bib-ligne" href="#" data-aller="fiche">
+      <span class="bib-type">Livre</span>
+      <div class="fil-titre">La patience (<mark class="surligne-filtre">ṣabr</mark>) dans le Coran : étude lexicale</div>
+      <div class="bib-meta"><span>A. Auteur · 2019 · français</span><span class="lien-cible">racine <span class="ar" lang="ar">صبر</span></span><span class="lien-cible">verset 2:153</span></div>
+      <div class="bib-resume">Étude des 103 occurrences de la racine ṣ-b-r, classées par contexte (épreuve, combat, prière). L'auteur montre que le
+        <mark class="surligne-filtre">sabr</mark> désigne d'abord une constance active plutôt qu'une résignation…</div>
+    </a>
+    <a class="bib-ligne" href="#" data-aller="fiche">
+      <span class="bib-type">Vidéo</span>
+      <div class="fil-titre">Lire le Coran par le Coran : méthode et exemples</div>
+      <div class="bib-meta"><span>Conférence · 2022 · anglais · 54 min</span><span class="lien-cible">verset 39:23</span></div>
+      <div class="bib-resume">Présentation de la lecture intratextuelle : expliquer un verset par d'autres versets… exemple du
+        <mark class="surligne-filtre">sabr</mark> en 103:3…</div>
+    </a>
+    <a class="bib-ligne" href="#" data-aller="fiche">
+      <span class="bib-type">Site</span>
+      <div class="fil-titre">Corpus coranique : morphologie mot à mot</div>
+      <div class="bib-meta"><span>Site · anglais, arabe</span><span>lien vérifié il y a 2 mois</span></div>
+      <div class="bib-resume">Analyse grammaticale de chaque mot, racine, lemme… recherche de toutes les formes de <mark class="surligne-filtre">ṣabara</mark>…</div>
+    </a>
+  </div>
+</section>
+
+<!-- ===== 2. Fiche ===== -->
+<section class="vue bib-fiche" id="v-fiche" hidden>
+  <a class="retour" href="#" data-aller="liste">← Biblio</a>
+  <div><span class="bib-type">Livre</span></div>
+  <h1>La patience (ṣabr) dans le Coran : étude lexicale</h1>
+  <div class="bib-meta"><span>A. Auteur</span><span>2019</span><span>français</span><span>214 pages (PDF)</span></div>
+  <p><a class="bib-lien" href="#">Ouvrir la ressource ↗</a> <span class="aide">archive.org · accès gratuit et légal (attesté par la personne qui propose)</span></p>
+  <div class="bloc"><h2>Résumé</h2>
+    <p>Étude des 103 occurrences de la racine ṣ-b-r, classées par contexte (épreuve, combat, prière, relation à autrui).
+      L'auteur montre que le ṣabr désigne d'abord une constance active (tenir, persévérer) plutôt qu'une résignation, et
+      compare les formes verbales et nominales. Limites : s'appuie souvent sur les commentaires classiques sans les discuter.</p></div>
+  <div class="bloc"><h2>Utile pour la recherche coranique</h2>
+    <p>Relevé complet des occurrences, tableaux des formes ; bon point de départ pour un article sur la racine.</p></div>
+  <div class="bloc"><h2>Lié à</h2>
+    <p class="bib-meta"><a class="lien-cible" href="#">racine <span class="ar" lang="ar">صبر</span></a><a class="lien-cible" href="#">verset 2:153</a><a class="lien-cible" href="#">verset 103:3</a><a class="lien-cible" href="#">lexique <span class="ar" lang="ar">صبر</span></a></p></div>
+  <div class="bloc"><h2>Cité dans nos articles</h2><p><a href="#">Le sabr : tenir bon</a> (brouillon)</p></div>
+  <p class="aide">Proposée par Amina · validée par Amha Nathali le 28 nov. 2026 · modifiée 1 fois (historique)</p>
+  <div class="com-actions"><button>Signaler un lien mort</button><button>Modifier</button><button>Masquer</button><button class="danger">Supprimer</button></div>
+  <p class="aide">« Modifier » : auteur de la proposition et modérateurs · « Masquer » : modérateurs · « Supprimer » : admin.</p>
+</section>
+
+<!-- ===== 3. Proposer ===== -->
+<section class="vue" id="v-proposer" hidden>
+  <a class="retour" href="#" data-aller="liste">← Biblio</a>
+  <div class="titre"><h1>Proposer une ressource</h1><span class="resume">publiée après validation par un modérateur</span></div>
+  <form class="editeur" onsubmit="return false">
+    <label>Lien (https)<input type="url" placeholder="https://…" value="https://archive.org/details/…"></label>
+    <label>Titre<input type="text" value="La patience (ṣabr) dans le Coran : étude lexicale"></label>
+    <div class="grille2">
+      <div><label>Type<select><option>Article</option><option selected>Livre</option><option>Audio</option><option>Vidéo</option><option>Site</option></select></label></div>
+      <div><label>Langue<select><option selected>Français</option><option>Anglais</option><option>Arabe</option><option>Tamazight</option><option>Autre</option></select></label></div>
+      <div><label>Auteur(s)<input type="text" value="A. Auteur"></label></div>
+      <div><label>Année (facultatif)<input type="text" value="2019"></label></div>
+    </div>
+    <label>Résumé (300 caractères au moins) : de quoi ça traite, ce que ça apporte, ses limites
+      <textarea>Étude des 103 occurrences de la racine ṣ-b-r, classées par contexte…</textarea></label>
+    <div class="compteur court">142 / 300 caractères au moins</div>
+    <label>Pourquoi c'est utile à la recherche coranique (facultatif)<input type="text"></label>
+    <label>Versets, racines ou entrées du lexique liés (facultatif)<input type="text" dir="auto" placeholder="2:153 · صبر · 103:3"></label>
+    <label class="case"><input type="checkbox"> J'atteste que cette ressource est accessible gratuitement et légalement (pas de copie piratée).</label>
+    <div class="editeur-bas"><span class="aide">Vous pourrez la modifier tant qu'elle n'est pas validée.</span>
+      <button class="btn principal" disabled title="Résumé trop court, ou attestation non cochée">Proposer</button></div>
+  </form>
+</section>
+
+<!-- ===== 4. File de validation ===== -->
+<section class="vue" id="v-valider" hidden>
+  <a class="retour" href="#" data-aller="liste">← Biblio</a>
+  <div class="titre"><h1>Propositions à valider</h1><span class="resume">3 en attente · plus anciennes d'abord</span></div>
+  <div class="liste-fils">
+    <div class="bib-ligne">
+      <span class="bib-type">Audio</span>
+      <div class="fil-titre">Cours : les racines du vocabulaire de la foi</div>
+      <div class="bib-meta"><span>proposée par Karim le 26 nov.</span><a href="#">ouvrir le lien ↗</a></div>
+      <div class="bib-resume">Série de 12 cours audio sur ʾ-m-n, k-f-r, ṣ-d-q… (résumé : 412 caractères)</div>
+      <div class="com-actions"><button>Valider</button><button>Modifier avant de valider</button><button>Refuser (motif)</button></div>
+    </div>
+    <div class="bib-ligne">
+      <span class="bib-type">Livre</span>
+      <div class="fil-titre">Tafsir complet en PDF</div>
+      <div class="bib-meta"><span>proposée par X le 27 nov.</span><a href="#">ouvrir le lien ↗</a></div>
+      <div class="bib-resume">…</div>
+      <div class="com-actions"><button>Valider</button><button>Modifier avant de valider</button><button>Refuser (motif)</button></div>
+    </div>
+  </div>
+  <p class="aide">Refus : le motif est montré à la personne qui propose (ex. « copie non autorisée », « résumé insuffisant ») ;
+    elle peut corriger et reproposer.</p>
+</section>
+
+<!-- ===== 5. Éditeur d'article ===== -->
+<section class="vue" id="v-contexte" hidden>
+  <div class="titre"><h1>Article : Le sabr : tenir bon</h1><span class="resume">panneau Contexte (privé)</span></div>
+  <div class="panneau">
+    <h2>Sources</h2>
+    <p class="aide">Existant : sources libres. Nouveau : « + Depuis Biblio » cherche dans les ressources publiées.</p>
+    <div class="barre-outils"><input class="art-recherche" type="search" value="ṣabr" aria-label="Chercher dans Biblio"><button class="btn">+ Depuis Biblio</button></div>
+    <ul>
+      <li><span class="bib-type">Livre</span> La patience (ṣabr) dans le Coran — A. Auteur, 2019 · <a href="#">fiche Biblio</a></li>
+    </ul>
+    <p class="aide">Le « Dossier pour Claude » reprend titre, lien et résumé de chaque ressource Biblio liée.</p>
+  </div>
+</section>
+</main>
+
+<section class="maq-notes panneau">
+  <h2>Modèle de données proposé (à valider)</h2>
+  <ul>
+    <li><code>biblio/{id}</code> : <code>titre</code>, <code>type</code> (article · livre · audio · video · site), <code>auteurs</code>,
+      <code>langue</code>, <code>annee</code>, <code>url</code> (https), <code>resume</code> (≥ 300 caractères), <code>utilite</code>,
+      <code>liens</code> (versets, racines, lexique), <code>gratuit</code> (attestation), <code>statut</code>
+      (proposee · publiee · refusee), <code>motifRefus</code>, <code>proposeParUid/Nom</code>, <code>valideParNom</code>,
+      <code>creeLe</code>, <code>modifieLe</code>, <code>valideLe</code>, <code>masque</code>, <code>nbVersions</code>.</li>
+    <li>Sous-collections : <code>versions</code> (historique), <code>signalements</code> (lien mort, un par membre).</li>
+    <li>Lecture : tout le monde voit les fiches publiées non masquées ; une proposition n'est visible que par son auteur et les
+      modérateurs. Écriture : membre (≥ 1) crée en « proposee » ; auteur modifie tant que non validée ; modérateur (≥ 2)
+      valide, refuse, modifie, masque ; admin (3) supprime. Limite de fréquence comme les autres contenus.</li>
+    <li>Pas d'import pour l'instant ; les ressources citées dans les anciens articles pourront être proposées ensuite.</li>
+  </ul>
+</section>
+
+<script>
+  // Navigation de la maquette uniquement.
+  const montrer = (v) => {
+    document.querySelectorAll('.vue').forEach((s) => { s.hidden = s.id !== `v-${v}`; });
+    document.querySelectorAll('[data-vue]').forEach((b) => b.classList.toggle('actif', b.dataset.vue === v));
+    window.scrollTo(0, 0);
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-vue], [data-aller]');
+    if (!b) return;
+    e.preventDefault();
+    montrer(b.dataset.vue || b.dataset.aller);
+  });
+</script>
+</body>
+</html>

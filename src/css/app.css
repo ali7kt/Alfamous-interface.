@@ -747,3 +747,20 @@ body.clavier-ouvert { padding-bottom: var(--hauteur-clavier, 220px); }
 mark.surligne-filtre { background: var(--surligne); color: inherit; border-radius: 3px; padding: 0 1px; }
 .fil-extrait { font-size: 14px; color: var(--discret); margin: 2px 0; overflow-wrap: anywhere; }
 .fil-extrait .fil-reponse { font-weight: 600; }
+
+/* ---------- Biblio (maquette : docs/maquettes/biblio.html) ---------- */
+.bib-type { display: inline-block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 1px 8px; border-radius: 999px; background: var(--accent-doux); color: var(--accent); }
+.vignette.bib-vignette { font: 600 12px/1.1 var(--latin); text-transform: uppercase; letter-spacing: .04em; text-align: center; padding: 2px; }
+.bib-attente { background: var(--accent-doux); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin: 0 0 12px; }
+.bib-fiche .bloc { margin: 16px 0; }
+.bib-fiche .bloc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--discret); margin: 0 0 4px; }
+.bib-lien { font-weight: 600; margin-right: 8px; }
+.bib-miennes, .bib-file { margin-top: 24px; }
+.bib-miennes h2, .bib-file h2 { font-size: 18px; margin: 0 0 6px; }
+.bib-file h2 small { color: var(--discret); font-weight: 400; }
+.bib-editeur .grille2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+@media (max-width: 560px) { .bib-editeur .grille2 { grid-template-columns: 1fr; } }
+.editeur input[type=url] { display: block; width: 100%; margin-top: 4px; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); }
+.bib-editeur textarea[name=utilite] { min-height: 70px; }
+.bib-editeur .compteur { font-size: 13px; color: var(--discret); text-align: right; margin-top: 2px; }
+.bib-editeur .compteur.court { color: #b42318; }
