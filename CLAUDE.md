@@ -10,7 +10,9 @@ ne doit JAMAIS être modifiée depuis ce dépôt.
 - Région des données : `northamerica-northeast1` (Montréal).
 
 ## Règles
-1. Aucune fusion dans `main` et aucun déploiement sans l'accord explicite de l'auteur.
+1. Aucune fusion dans `main` et aucun déploiement en **production** sans l'accord explicite de l'auteur.
+   Le site d'**essai** (`alfamous-essai`) : accord permanent (29 nov. 2026), Claude y met en ligne la branche du
+   chantier dès que ses tests passent.
 2. Travailler sur une branche, puis pull request vers `main`.
 3. Aucun secret dans Git (clés de compte de service, `.env`, mots de passe SMTP).
    La configuration Web Firebase (`src/config/*.json`) n'est pas un secret.
@@ -19,16 +21,20 @@ ne doit JAMAIS être modifiée depuis ce dépôt.
 6. Les données éditoriales (commentaires) vivent dans Firestore, pas dans des fichiers du dépôt.
 7. Expliquer chaque changement ; tenir `CHANGELOG.md` à jour.
 8. Langue du projet : français (code commenté en français, noms de variables en anglais ou français cohérents).
-9. Essai local par l'auteur : une seule procédure, **ESSAI_LOCAL.bat** (double-clic). Il ferme les autres fenêtres
-   cmd, puis essaie la branche modifiée le plus récemment sur GitHub. Avant de demander un essai, Claude pousse
-   sa branche (et la remet à jour sur `main` si nécessaire) pour qu'elle soit la plus récente, et dit à l'auteur
-   quelle version le script affichera.
+9. Essai par l'auteur sur le **site d'essai** https://alfamous-essai.web.app (plus d'essai local, 29 nov. 2026).
+   Déroulement : Claude lance tous les tests (unitaires, règles, bout en bout dans les émulateurs), pousse la
+   branche (remise à jour sur `main` si nécessaire), ouvre la PR, met la branche en ligne sur l'essai, puis dit à
+   l'auteur quoi essayer → l'auteur essaie → si c'est bon, fusion de la PR → production avec
+   **deployerAlfamous1.bat prod** (toujours `main`, confirmation « PROD »). `deployerAlfamous1.bat` sans argument met
+   en ligne sur l'essai la branche modifiée le plus récemment sur GitHub. Un seul chantier à la fois sur l'essai.
+   Une migration de données (ex. `npm run migrer:noms`) se lance juste après la mise en ligne, sur l'essai puis en
+   prod. ESSAI_LOCAL.bat reste disponible en secours.
 10. Émulateurs ou serveur local d'un essai qui occupent encore les ports (tests des règles, déploiement) : Claude
     les ferme avec `npm run fermer:emulateurs` (seulement ce qui écoute sur les ports d'Alfamous1 ; `--voir` pour
     vérifier d'abord), jamais avec un `taskkill` général. Les données saisies pendant l'essai ne sont pas réexportées.
 
 ## Répartition du travail
-- **Claude Code (VS Code)** : tout le code d'Alfamous1. Chantiers, tests, émulateurs, essais locaux, branches,
+- **Claude Code (VS Code)** : tout le code d'Alfamous1. Chantiers, tests, émulateurs, mises en ligne sur l'essai, branches,
   commits, push et PR ; journal du hub Notion « Alfamous.ca — application (hub) », tableau « Journal Alfamous1 »,
   une ligne par chantier en fin de conversation (Notion = source de vérité ; ne rien modifier d'autre dans Notion
   sans accord).
@@ -37,5 +43,5 @@ ne doit JAMAIS être modifiée depuis ce dépôt.
   l'auteur le demande. Il ne modifie pas le dépôt.
 - Les deux ne se parlent pas : l'auteur fait le lien. Une demande cadrée sur claude.ai arrive ici sous forme de
   prompt « Chantier … ».
-- Inchangé : fusion dans `main` et déploiements seulement avec l'accord explicite de l'auteur ; jamais de secret
+- Inchangé : fusion dans `main` et déploiement en production seulement avec l'accord explicite de l'auteur ; jamais de secret
   dans Git ; `fTabVersets1.js` et `fTabLexique1.js` intouchables ; une conversation = un chantier.

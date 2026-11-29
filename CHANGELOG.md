@@ -26,6 +26,10 @@
   (puis `prod`) : chaque compte existant reçoit son nom (doublons : « (2) », le plus ancien garde le nom). Sans cela,
   ces comptes ne peuvent plus publier. Le peuplement des émulateurs le fait tout seul.
 - Aide : section « Mon compte et mentions ».
+- **Déroulement des essais** (décision de l'auteur, 29 nov. 2026) : plus d'essai local ; la branche du chantier est
+  mise en ligne sur le site d'essai (https://alfamous-essai.web.app), puis la production après fusion.
+  `deployerAlfamous1.bat` : sans argument, la branche modifiée le plus récemment sur GitHub sur l'essai ;
+  `<branche>` cette branche sur l'essai ; `prod` toujours `main`. CLAUDE.md (règles 1 et 9) mis à jour.
 
 ### Modifié — Contact devient la messagerie d'Alfamous, sans courriel ni infolettre (branche `contact/messagerie`)
 - Décision de l'auteur (29 nov. 2026) : plus d'infolettre, plus aucun courriel envoyé par l'application ; les messages
