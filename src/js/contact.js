@@ -55,7 +55,9 @@ async function charger() {
   const [publics, miens, anonymes, brouillons, lus] = await avecDelai(Promise.all([
     F.getDocsFromServer(F.query(F.collection(db, 'messages'), F.where('a', '<=', n))),
     uid ? F.getDocsFromServer(F.query(F.collection(db, 'messages'), F.where('auteurUid', '==', uid))) : null,
-    uid ? F.getDocsFromServer(F.query(F.collectionGroup(db, 'auteurMessage'), F.where('uid', '==', uid))) : null,
+    // Index de groupe (firestore.indexes.json) : s'il manque encore (juste après un déploiement), seuls mes anonymes
+    // manquent dans « Envois », la page reste utilisable.
+    uid ? F.getDocsFromServer(F.query(F.collectionGroup(db, 'auteurMessage'), F.where('uid', '==', uid))).catch(() => null) : null,
     uid ? F.getDocsFromServer(F.query(F.collection(db, 'brouillonsMessages'), F.where('auteurUid', '==', uid))) : null,
     uid ? F.getDocFromServer(F.doc(db, `lus/${uid}`)) : null,
   ]), 12000);
