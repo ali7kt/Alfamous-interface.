@@ -2,14 +2,19 @@
 // Région des données : northamerica-northeast1 (Montréal). Maquette : docs/maquettes/membres.html.
 //   membres       → liste des inscrits (nom, courriel, vérifié, dates, niveau, nombres de contributions) + journal
 //   changerNiveau → pose la revendication « niveau » d'un compte et l'inscrit au journal (journalNiveaux)
+// Noms affichés (maquette docs/maquettes/mon-compte.html, validée le 29 nov. 2026) :
+//   nomLibre      → le nom est-il libre ? (formulaire d'inscription, avant la création du compte)
+//   changerNom    → choisit (inscription) ou change (Mon compte) son nom : unique, un changement tous les 30 jours ;
+//                   pose la revendication « nom » (signature lue par les règles), nomsMembres et nomsHistorique.
 // Le niveau de l'appelant est lu dans son jeton : seul un admin (niveau 3, courriel vérifié) est servi.
 // La collection journalNiveaux reste fermée aux clients (firestore.rules) : seules ces fonctions la lisent et l'écrivent.
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { ErreurMembres, verifierAdmin, validerChangement, niveauDe, revendications, resumeMembre } from './membres-outils.js';
+import { validerNom, cleNom, verifierChangement, revendicationsNom, journalDesNoms } from './noms-outils.js';
 
 initializeApp();
 setGlobalOptions({ region: 'northamerica-northeast1', maxInstances: 2 });
@@ -46,11 +51,20 @@ export const membres = onCall(enveloppe(async (req) => {
   }));
   liste.sort((a, b) => (b.creeLe || 0) - (a.creeLe || 0)); // plus récents en premier
 
+  // Noms précédents de chaque membre (nomsHistorique, fermé aux pages sauf pour soi et les admins).
+  const ms = (t) => t?.toMillis?.() ?? null;
+  const historiques = (await db.collection('nomsHistorique').get()).docs.map((d) => {
+    const h = d.data();
+    return { uid: d.id, nom: h.nom, anciens: (h.anciens || []).map((a) => ({ nom: a.nom, jusqua: ms(a.jusqua) })) };
+  });
+  const parUid = new Map(historiques.map((h) => [h.uid, h.anciens]));
+  for (const m of liste) m.anciens = [...(parUid.get(m.uid) || [])].sort((a, b) => (b.jusqua || 0) - (a.jusqua || 0));
+
   const journal = (await db.collection('journalNiveaux').orderBy('le', 'desc').limit(50).get()).docs.map((d) => {
     const j = d.data();
     return { le: j.le?.toMillis?.() ?? null, parNom: j.parNom, cibleNom: j.cibleNom, avant: j.avant, apres: j.apres };
   });
-  return { membres: liste, journal };
+  return { membres: liste, journal, journalNoms: journalDesNoms(historiques) };
 }));
 
 export const changerNiveau = onCall(enveloppe(async (req) => {
@@ -75,3 +89,48 @@ export const changerNiveau = onCall(enveloppe(async (req) => {
   return { avant, apres: niveau };
 }));
 
+
+// ---------- Noms affichés ----------
+// Un autre compte porte-t-il déjà ce nom, ou l'a-t-il porté (même clé) ? Les anciens noms restent réservés à leur
+// titulaire : personne ne peut se faire passer pour l'auteur des contenus signés de l'ancien nom.
+async function nomPris(lecteur, cle, uid) {
+  const noms = getFirestore().collection('nomsMembres');
+  const [actuels, anciens] = await Promise.all([
+    lecteur.get(noms.where('cle', '==', cle).limit(5)),
+    lecteur.get(noms.where('anciennes', 'array-contains', cle).limit(5)),
+  ]);
+  return [...actuels.docs, ...anciens.docs].some((d) => d.id !== uid);
+}
+
+export const nomLibre = onCall(enveloppe(async (req) => {
+  const nom = validerNom(req.data?.nom);
+  const pris = await nomPris({ get: (q) => q.get() }, cleNom(nom), req.auth?.uid || '');
+  return { nom, libre: !pris };
+}));
+
+export const changerNom = onCall(enveloppe(async (req) => {
+  if (!req.auth) throw new ErreurMembres('unauthenticated', 'Connectez-vous.');
+  const uid = req.auth.uid;
+  const nom = validerNom(req.data?.nom);
+  const cle = cleNom(nom);
+  const auth = getAuth();
+  const compte = await auth.getUser(uid);
+  if (compte.emailVerified && compte.customClaims?.niveau === 0) throw new ErreurMembres('permission-denied', 'Compte bloqué.');
+  const actuel = compte.customClaims?.nom || '';
+  const db = getFirestore();
+  const refHisto = db.doc(`nomsHistorique/${uid}`);
+  await db.runTransaction(async (tx) => {
+    if (await nomPris(tx, cle, uid)) throw new ErreurMembres('already-exists', 'Ce nom est déjà utilisé par un autre membre : choisissez-en un autre.');
+    const h = (await tx.get(refHisto)).data() || {};
+    verifierChangement({ actuel, nouveau: nom, depuisMs: h.depuis?.toMillis?.() ?? null });
+    const maintenant = Timestamp.now();
+    const anciennes = [...new Set([...(h.anciens || []).map((x) => cleNom(x.nom)), ...(actuel ? [cleNom(actuel)] : [])])].filter((k) => k !== cle);
+    tx.set(db.doc(`nomsMembres/${uid}`), { nom, cle, anciennes });
+    tx.set(refHisto, actuel
+      ? { nom, depuis: maintenant, anciens: [...(h.anciens || []), { nom: actuel, jusqua: maintenant }] }
+      : { nom, depuis: h.depuis || null, anciens: h.anciens || [] });
+  });
+  await auth.setCustomUserClaims(uid, revendicationsNom(compte.customClaims, nom));
+  await auth.updateUser(uid, { displayName: nom });
+  return { nom, avant: actuel };
+}));

@@ -1,6 +1,36 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — Mon compte : nom affiché, courriel, mot de passe ; mentions « @ » (branche `compte/parametres`)
+- Maquette validée le 29 nov. 2026 : `docs/maquettes/mon-compte.html` (7 vues).
+- **Fenêtre « Mon compte »** (`src/js/compte.js`) : le nom en haut de la page devient un bouton. Trois sections :
+  **nom affiché** (noms précédents, date du prochain changement possible), **courriel** (mot de passe actuel demandé,
+  lien de confirmation envoyé à la nouvelle adresse par Firebase, changement effectif au clic) et **mot de passe**
+  (actuel + nouveau deux fois).
+- **Nom affiché** : unique (sans majuscules ni accents ; un ancien nom reste réservé à son titulaire), **un changement
+  tous les 30 jours**. Les contenus déjà publiés gardent leur signature (choix A) ; seuls les nouveaux portent le
+  nouveau nom. Nouvelles Cloud Functions `nomLibre` et `changerNom` (`functions/noms-outils.js`, 8 tests).
+- **Signature protégée** : les règles ne signent plus qu'avec la revendication `nom` du jeton, posée par le serveur ;
+  le nom du profil, modifiable depuis la console du navigateur, est ignoré. **L'inscription** vérifie le nom auprès du
+  serveur avant de créer le compte, puis le serveur le pose.
+- **Onglet Membres** : icône « deux personnes » au lieu du mot ; sous chaque nom, « anciennement : … » (pris en
+  compte par le filtre) ; journal des changements de nom ; le nom affiché est le nom officiel (signature).
+- **Mentions « @ »** (`src/js/mentions.js`, `mentions-outils.js`, 4 tests) : dans les textes publiés, « @ » + une
+  lettre propose les noms inscrits (↑ ↓, Entrée ou Tab, Échap) ; à l'affichage, « @Nom » d'un membre est en couleur.
+  Aucune notification.
+- Données : `nomsMembres/{uid}` (annuaire, lisible par les membres connectés) et `nomsHistorique/{uid}` (soi et
+  admins), écrits seulement par le serveur (`docs/MODELE-DONNEES.md`). 3 tests de règles (`tests/regles/noms.test.mjs`) ;
+  les profils des autres tests de règles portent maintenant `nom`. Essai de bout en bout dans les émulateurs
+  (Auth, Firestore, Functions) : 23 vérifications.
+- **Déploiement** : juste après les règles et les fonctions, lancer `npm run migrer:noms -- --projet essai --ecrire`
+  (puis `prod`) : chaque compte existant reçoit son nom (doublons : « (2) », le plus ancien garde le nom). Sans cela,
+  ces comptes ne peuvent plus publier. Le peuplement des émulateurs le fait tout seul.
+- Aide : section « Mon compte et mentions ».
+- **Déroulement des essais** (décision de l'auteur, 29 nov. 2026) : plus d'essai local ; la branche du chantier est
+  mise en ligne sur le site d'essai (https://alfamous-essai.web.app), puis la production après fusion.
+  `deployerAlfamous1.bat` : sans argument, la branche modifiée le plus récemment sur GitHub sur l'essai ;
+  `<branche>` cette branche sur l'essai ; `prod` toujours `main`. CLAUDE.md (règles 1 et 9) mis à jour.
+
 ### Modifié — Contact devient la messagerie d'Alfamous, sans courriel ni infolettre (branche `contact/messagerie`)
 - Décision de l'auteur (29 nov. 2026) : plus d'infolettre, plus aucun courriel envoyé par l'application ; les messages
   s'affichent dans Contact, comme au forum. Maquette validée le 29 nov. 2026 (`docs/maquettes/contact-messagerie.html`).

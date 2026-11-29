@@ -18,8 +18,8 @@ after(async () => { await env?.cleanup(); });
 beforeEach(async () => { await env.clearFirestore(); });
 
 const PROFILS = {
-  membre: { uid: 'membre', name: 'Membre Essai', email_verified: true },
-  modo: { uid: 'modo', name: 'Modo Essai', email_verified: true, niveau: 2 },
+  membre: { uid: 'membre', name: 'Membre Essai', nom: 'Membre Essai', email_verified: true },
+  modo: { uid: 'modo', name: 'Modo Essai', nom: 'Modo Essai', email_verified: true, niveau: 2 },
 };
 const db = (p) => { const { uid, ...jeton } = PROFILS[p]; return env.authenticatedContext(uid, jeton).firestore(); };
 const commentaire = (p, i) => ({

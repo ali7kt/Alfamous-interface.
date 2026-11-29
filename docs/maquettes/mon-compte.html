@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Mon compte</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<!-- Feuille de l'application, liée directement (ouvrir ce fichier depuis le dépôt : docs/maquettes/mon-compte.html). -->
+<link rel="stylesheet" href="../../src/css/app.css">
+<style>
+.maq-bandeau { max-width: 920px; margin: 16px auto; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 14px; color: var(--discret); }
+.maq-vues { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.maq-vues button { border: 1px solid var(--bordure); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; color: var(--texte); }
+.maq-vues button.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.vue[hidden] { display: none; }
+.maq-notes { max-width: 920px; margin: 24px auto; font-size: 14px; padding: 0 16px; }
+.maq-notes li { margin: 4px 0; }
+.maq-fenetre { position: static; display: block; margin: 16px auto; max-width: 520px; }
+/* Nouveau : le nom de l'en-tête devient un bouton qui ouvre « Mon compte ». */
+.compte-nom-bouton { font-weight: 600; background: none; border: 0; padding: 2px 4px; cursor: pointer; color: var(--texte); border-radius: 6px; font: inherit; font-weight: 600; }
+.compte-nom-bouton:hover { background: var(--accent-doux); }
+.compte-nom-bouton::after { content: ' ▾'; font-size: 11px; color: var(--discret); }
+/* Sections de la fenêtre Mon compte */
+.mc-section { border-top: 1px solid var(--bordure); padding: 10px 0 4px; }
+.mc-section summary { cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; list-style: none; }
+.mc-section summary::-webkit-details-marker { display: none; }
+.mc-section summary b { font-size: 16px; }
+.mc-section summary .actuel { color: var(--discret); font-size: 14px; overflow-wrap: anywhere; text-align: right; }
+.mc-section[open] summary .actuel { display: none; }
+.mc-limite { font-size: 13px; color: var(--discret); margin: 4px 0; }
+.mc-anciens { font-size: 13px; color: var(--discret); }
+.form-msg.ok { color: #1f6b35; }
+.mention { color: var(--accent); font-weight: 600; }
+.mention-liste { list-style: none; margin: 2px 0 0; padding: 4px; background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; box-shadow: var(--ombre); max-width: 320px; }
+.mention-liste li { padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 15px; }
+.mention-liste li.choisi { background: var(--accent-doux); }
+.mention-liste li small { color: var(--discret); margin-left: 6px; }
+.anciens-noms { display: block; font-size: 12px; color: var(--discret); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="maq-bandeau"><b>Maquette — Mon compte : nom affiché, courriel, mot de passe</b> (rien n'est enregistré ; données fictives).
+  Demande de l'auteur (29 nov. 2026) : cliquer son nom ouvre « Mon compte » ; nouveau nom pour la suite seulement ; historique
+  des noms visible dans Membres ; onglet Membres remplacé par une icône.
+  <div class="maq-vues">
+    <button class="actif" data-vue="entete">1. En-tête et menu</button>
+    <button data-vue="compte">2. Fenêtre « Mon compte »</button>
+    <button data-vue="nom">3. Nom : délai pas écoulé</button>
+    <button data-vue="courriel">4. Courriel : lien envoyé</button>
+    <button data-vue="membres">5. Membres (admin) : historique des noms</button>
+    <button data-vue="inscription">6. Inscription : nom déjà pris</button>
+    <button data-vue="mention">7. Mention « @ » dans un texte</button>
+  </div>
+</div>
+
+<!-- 1. En-tête -->
+<section class="vue" data-vue="entete">
+  <header class="entete">
+    <div class="entete-haut">
+      <a class="logo" href="#"><span>Alfamous<span class="logo-sous">l'atelier du codex</span></span></a>
+      <div class="entete-actions">
+        <span class="compte"><button type="button" class="compte-nom-bouton" title="Mon compte : nom, courriel, mot de passe" data-aller="compte">Amina K.</button>
+          <span class="badge-niveau">admin</span>
+          <button type="button" class="lien-bouton">Se déconnecter</button></span>
+        <button class="bouton-icone" type="button">◐</button>
+      </div>
+    </div>
+    <nav class="menu" aria-label="Sections">
+      <a href="#" class="onglet-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
+      <a href="#">Lexique</a><a href="#">Articles</a><a href="#">Notes</a><a href="#">Forum</a><a href="#">Biblio</a>
+      <a href="#" class="onglet-icone actif" title="Membres" aria-label="Membres"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.4c2.1.7 3.5 2.6 3.5 5.6"/></svg></a>
+      <a href="#">Témoignages</a><a href="#">Contact</a><a href="#">Aide</a>
+    </nav>
+  </header>
+  <div class="maq-notes"><ul>
+    <li>Le <b>nom</b> dans l'en-tête devient un bouton (petit ▾) : il ouvre la fenêtre « Mon compte » (vue 2).</li>
+    <li>L'onglet <b>Membres</b> (admins seulement) devient une <b>icône « deux personnes »</b>, comme la loupe de Lecture ; le mot reste en info-bulle et pour les lecteurs d'écran.</li>
+  </ul></div>
+</section>
+
+<!-- 2. Fenêtre Mon compte -->
+<section class="vue" data-vue="compte" hidden>
+  <div class="fenetre maq-fenetre">
+    <button type="button" class="fermer">×</button>
+    <h2>Mon compte</h2>
+    <details class="mc-section" open>
+      <summary><b>Nom affiché</b><span class="actuel">Amina K.</span></summary>
+      <form class="form-compte">
+        <label>Nouveau nom (signature de vos prochains commentaires)<input value="Amina Kaci" maxlength="60"></label>
+        <p class="mc-limite">Vos contenus déjà publiés gardent la signature « Amina K. ». Un changement tous les 30 jours ; prochain possible dès maintenant.</p>
+        <p class="mc-anciens">Noms précédents : Amina (jusqu'au 12 oct. 2026).</p>
+        <p class="form-msg" role="alert"></p>
+        <div class="fenetre-bas"><button type="button" class="btn principal">Changer le nom</button></div>
+      </form>
+    </details>
+    <details class="mc-section">
+      <summary><b>Courriel</b><span class="actuel">amina@exemple.ca</span></summary>
+    </details>
+    <details class="mc-section">
+      <summary><b>Mot de passe</b><span class="actuel">••••••••</span></summary>
+    </details>
+    <p class="aide">Ouvrir une section la déplie ; une seule à la fois. Ci-dessous, les deux autres sections dépliées :</p>
+    <details class="mc-section" open>
+      <summary><b>Courriel</b><span class="actuel">amina@exemple.ca</span></summary>
+      <form class="form-compte">
+        <label>Nouveau courriel<input type="email" value="amina.kaci@exemple.ca"></label>
+        <label>Mot de passe actuel (confirmation)<input type="password" value="secret"></label>
+        <p class="mc-limite">Un lien est envoyé à la <b>nouvelle</b> adresse ; le courriel ne change qu'après le clic sur ce lien. Vous serez ensuite déconnecté : reconnectez-vous avec la nouvelle adresse.</p>
+        <div class="fenetre-bas"><button type="button" class="btn principal">Envoyer le lien</button></div>
+      </form>
+    </details>
+    <details class="mc-section" open>
+      <summary><b>Mot de passe</b><span class="actuel">••••••••</span></summary>
+      <form class="form-compte">
+        <label>Mot de passe actuel<input type="password" value="secret"></label>
+        <label>Nouveau mot de passe (6 caractères ou plus)<input type="password" value="nouveau1"></label>
+        <label>Nouveau mot de passe (encore)<input type="password" value="nouveau1"></label>
+        <p class="form-msg ok" role="alert">Mot de passe changé.</p>
+        <div class="fenetre-bas"><button type="button" class="btn principal">Changer le mot de passe</button></div>
+      </form>
+    </details>
+  </div>
+</section>
+
+<!-- 3. Délai pas écoulé -->
+<section class="vue" data-vue="nom" hidden>
+  <div class="fenetre maq-fenetre">
+    <button type="button" class="fermer">×</button>
+    <h2>Mon compte</h2>
+    <details class="mc-section" open>
+      <summary><b>Nom affiché</b><span class="actuel">Amina Kaci</span></summary>
+      <form class="form-compte">
+        <label>Nouveau nom (signature de vos prochains commentaires)<input value="Amina Kaci" maxlength="60" disabled></label>
+        <p class="mc-limite"><b>Prochain changement possible le 29 déc. 2026</b> (un changement tous les 30 jours).</p>
+        <p class="mc-anciens">Noms précédents : Amina K. (jusqu'au 29 nov. 2026) · Amina (jusqu'au 12 oct. 2026).</p>
+        <div class="fenetre-bas"><button type="button" class="btn principal" disabled>Changer le nom</button></div>
+      </form>
+    </details>
+    <details class="mc-section"><summary><b>Courriel</b><span class="actuel">amina@exemple.ca</span></summary></details>
+    <details class="mc-section"><summary><b>Mot de passe</b><span class="actuel">••••••••</span></summary></details>
+  </div>
+  <div class="maq-notes"><p>Autres refus possibles (message sous le champ) : « Ce nom est déjà utilisé par un autre membre. » (comparé sans majuscules ni accents),
+    « Indiquez un nom (60 caractères au plus). », « Ce nom est déjà le vôtre. »</p></div>
+</section>
+
+<!-- 4. Courriel -->
+<section class="vue" data-vue="courriel" hidden>
+  <div class="fenetre maq-fenetre">
+    <button type="button" class="fermer">×</button>
+    <h2>Mon compte</h2>
+    <details class="mc-section"><summary><b>Nom affiché</b><span class="actuel">Amina K.</span></summary></details>
+    <details class="mc-section" open>
+      <summary><b>Courriel</b><span class="actuel">amina@exemple.ca</span></summary>
+      <p class="form-msg ok" role="alert">Lien envoyé à <b>amina.kaci@exemple.ca</b>. Cliquez-le pour confirmer : l'adresse actuelle reste valable d'ici là.</p>
+      <p class="mc-limite">Firebase prévient aussi l'ancienne adresse, avec un lien pour annuler le changement.</p>
+    </details>
+    <details class="mc-section"><summary><b>Mot de passe</b><span class="actuel">••••••••</span></summary></details>
+  </div>
+</section>
+
+<!-- 5. Membres -->
+<section class="vue" data-vue="membres" hidden>
+  <main id="contenu">
+    <div class="titre"><h1>Membres</h1><span class="resume">4 inscrits · 1 admin · 1 modérateur · plus récents en premier</span></div>
+    <div class="barre-outils"><input class="art-recherche" type="search" placeholder="Filtrer les membres : nom, ancien nom, courriel, niveau…"></div>
+    <table class="membres">
+      <thead><tr><th>Membre</th><th>Courriel vérifié</th><th>Inscrit le</th><th>Dernière connexion</th><th>Commentaires</th><th>Forum</th><th>Niveau</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Membre"><span class="nom">Yanis B.</span><span class="courriel">yanis@exemple.ca</span></td>
+          <td><span class="pastille ok">vérifié</span></td><td class="date">20 nov. 2026</td><td class="date">28 nov. 2026</td><td class="nombre">3</td><td class="nombre">1</td><td>1 · membre</td></tr>
+        <tr><td data-l="Membre"><span class="nom">Amina Kaci</span><span class="anciens-noms" title="Amina K. jusqu'au 29 nov. 2026 · Amina jusqu'au 12 oct. 2026">anciennement : Amina K., Amina</span><span class="courriel">amina@exemple.ca</span></td>
+          <td><span class="pastille ok">vérifié</span></td><td class="date">1 sept. 2026</td><td class="date">29 nov. 2026</td><td class="nombre">42</td><td class="nombre">7</td><td>2 · modérateur</td></tr>
+      </tbody>
+    </table>
+    <section class="panneau journal-niveaux"><h2>Journal des changements de nom</h2>
+      <p>29 nov. 2026 · Amina K. → <b>Amina Kaci</b></p>
+      <p>12 oct. 2026 · Amina → <b>Amina K.</b></p></section>
+    <section class="panneau journal-niveaux"><h2>Journal des changements de niveau</h2><p>…(inchangé)</p></section>
+  </main>
+</section>
+
+<!-- 6. Inscription -->
+<section class="vue" data-vue="inscription" hidden>
+  <div class="fenetre maq-fenetre">
+    <button type="button" class="fermer">×</button>
+    <h2>Créer un compte</h2>
+    <form class="form-compte">
+      <label>Nom affiché (signature de vos commentaires)<input value="amina kaci" maxlength="60"></label>
+      <label>Courriel<input type="email" value="autre@exemple.ca"></label>
+      <label>Mot de passe<input type="password" value="secret1"></label>
+      <p class="form-msg" role="alert">Ce nom est déjà utilisé par un autre membre : choisissez-en un autre.</p>
+      <div class="fenetre-bas"><button type="button" class="lien-bouton">J'ai déjà un compte</button><button type="button" class="btn principal">Créer le compte</button></div>
+    </form>
+  </div>
+  <div class="maq-notes"><p>Le nom est vérifié par le serveur <b>avant</b> la création du compte (aucun compte n'est créé si le nom est pris).
+    C'est aussi le serveur qui inscrit le nom dans le jeton : il n'y a donc plus aucun moyen de signer sous un autre nom.</p></div>
+</section>
+
+<!-- 7. Mention -->
+<section class="vue" data-vue="mention" hidden>
+  <main id="contenu">
+    <form class="ecrire">
+      <textarea rows="3">Je rejoins l'avis de @Am</textarea>
+      <ul class="mention-liste" role="listbox">
+        <li class="choisi" role="option">Amina Kaci</li>
+        <li role="option">Amar Ould</li>
+        <li role="option">Amel S.</li>
+      </ul>
+      <p class="aide">↑ ↓ pour choisir, Entrée ou Tab pour insérer, Échap pour fermer. Dès « @ » + 1 lettre ; 8 noms au plus ; sans tenir compte des majuscules ni des accents.</p>
+    </form>
+    <div class="commentaire" style="margin-top:16px">
+      <div class="com-corps"><div class="com-meta"><span class="auteur">Yanis B.</span></div>
+        <div class="com-texte">Je rejoins l'avis de <span class="mention">@Amina Kaci</span> sur ce verset.</div></div>
+    </div>
+  </main>
+  <div class="maq-notes"><ul>
+    <li>Partout où l'on écrit un texte publié : commentaires (versets, lexique, articles), fils et réponses du forum, Contact, témoignages.</li>
+    <li>À l'affichage, « @Nom » d'un membre inscrit est mis en couleur.</li>
+    <li>La liste des noms (noms seulement, jamais les courriels) est lisible par les membres connectés : <code>nomsMembres/{uid}</code>, écrite seulement par le serveur.</li>
+    <li><b>Pas de notification</b> à la personne mentionnée dans ce chantier (possible plus tard, par exemple un compteur dans Contact).</li>
+  </ul></div>
+</section>
+
+<div class="maq-notes">
+  <h3>Décisions proposées (à valider)</h3>
+  <ol>
+    <li><b>Nom sur les contenus publiés (choix A)</b> : rien n'est réécrit ; seuls les nouveaux commentaires, fils, réponses, articles, témoignages et messages portent le nouveau nom.</li>
+    <li><b>Limite</b> : un changement de nom tous les <b>30 jours</b>, pour tous les niveaux (admin compris). Vérifiée par le serveur (Cloud Function <code>changerNom</code>), pas seulement par la page.</li>
+    <li><b>Nom unique</b> : refusé s'il est déjà porté par un autre membre (sans tenir compte des majuscules ni des accents), pour éviter l'usurpation.</li>
+    <li><b>Historique</b> : chaque changement est noté dans une collection fermée aux pages (<code>journalNoms</code>, comme <code>journalNiveaux</code>) ; visible par le membre lui-même (ses noms précédents) et par les admins dans Membres (« anciennement : … », filtre, journal).</li>
+    <li><b>Signature protégée</b> : le nom est posé par le serveur dans le jeton (revendication <code>nom</code>), à l'inscription comme à chaque changement ; les règles signent <b>uniquement</b> avec celle-ci. Les comptes existants reçoivent la leur par un script de migration (<code>npm run migrer:noms</code>), lancé avec le déploiement.</li>
+    <li><b>Inscription</b> : le nom est vérifié unique par le serveur avant la création du compte (vue 6).</li>
+    <li><b>Mentions « @ »</b> : suggestions des noms inscrits pendant la frappe, mise en couleur à l'affichage, sans notification (vue 7).</li>
+    <li><b>Courriel</b> : mot de passe actuel demandé ; lien de confirmation envoyé à la nouvelle adresse (Firebase), changement effectif au clic, puis reconnexion.</li>
+    <li><b>Mot de passe</b> : actuel + nouveau deux fois (6 caractères minimum, comme à l'inscription).</li>
+  </ol>
+</div>
+
+<script>
+document.querySelectorAll('[data-vue]').forEach((b) => b.tagName === 'BUTTON' && b.addEventListener('click', () => montrer(b.dataset.vue)));
+document.querySelectorAll('[data-aller]').forEach((b) => b.addEventListener('click', () => montrer(b.dataset.aller)));
+function montrer(v) {
+  document.querySelectorAll('.maq-vues button').forEach((x) => x.classList.toggle('actif', x.dataset.vue === v));
+  document.querySelectorAll('section.vue').forEach((s) => { s.hidden = s.dataset.vue !== v; });
+}
+</script>
+</body>
+</html>

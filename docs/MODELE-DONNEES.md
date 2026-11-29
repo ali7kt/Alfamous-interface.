@@ -9,7 +9,11 @@ Lu dans le jeton Firebase Auth par les règles :
 - courriel vérifié, sans revendication → **1** (aucune Cloud Function nécessaire) ;
 - revendication `niveau` (2 ou 3) posée côté serveur (script admin ou Cloud Function) → **2** ou **3**.
 
-Le nom affiché vient du compte (`displayName`, champ `name` du jeton) : un commentaire ne peut pas être signé d'un autre nom.
+Le nom affiché (signature) vient de la revendication **`nom`** du jeton, posée seulement par la Cloud Function
+`changerNom` (inscription, fenêtre « Mon compte ») ou par `scripts/migrer-noms.mjs` : un contenu ne peut pas être signé
+d'un autre nom. Le `displayName` du profil (champ `name` du jeton), modifiable depuis le navigateur, n'est jamais lu
+par les règles. Un compte sans revendication `nom` ne publie rien. Les contenus déjà publiés gardent le nom de leur
+publication (rien n'est réécrit quand on change de nom).
 
 ## `commentaires/{id}` — commentaires Alfamous (versets et lexique)
 | Champ | Type | Contenu |
@@ -97,6 +101,19 @@ seulement la copie locale. Pas de limite de fréquence (document privé, réécr
 `changerNiveau` ; lu par la Cloud Function `membres` (50 derniers). Fermé à tous les clients (règles par défaut).
 La liste des comptes (Firebase Auth) n'est lisible que par la Cloud Function `membres`, réservée aux admins.
 Index : `reponses.auteurUid` en portée « groupe de collections » (nombre de réponses par membre).
+
+## `nomsMembres/{uid}` et `nomsHistorique/{uid}` — noms affichés
+Maquette : `docs/maquettes/mon-compte.html` (validée le 29 nov. 2026). Écrits seulement par la Cloud Function
+`changerNom` (et `scripts/migrer-noms.mjs`) ; aucune page n'y écrit.
+
+| Chemin | Contenu | Lecture |
+| --- | --- | --- |
+| `nomsMembres/{uid}` | `{ nom, cle, anciennes }` : nom actuel, clé de comparaison (sans majuscules, accents ni espaces superflues), clés des noms précédents | membres connectés (annuaire des mentions « @ ») |
+| `nomsHistorique/{uid}` | `{ nom, depuis, anciens: [{ nom, jusqua }] }` : `depuis` = dernier changement (null = jamais changé) | le membre lui-même, admins |
+
+Un nom est **unique** : refusé si un autre compte le porte ou l'a porté (même clé). **Un changement tous les
+30 jours** (le premier nom, à l'inscription ou à la migration, ne compte pas). L'onglet Membres affiche les noms
+précédents et le journal des changements de nom (Cloud Function `membres`).
 
 ## `limites/{uid}` — limite de fréquence
 `{ debut, n, dernier }` : début de la fenêtre d'une heure, nombre de publications, dernière publication.

@@ -1,5 +1,6 @@
 // Onglet « Membres » (admins seulement ; maquette acceptée le 23 nov. 2026 : docs/maquettes/membres.html).
 // Route : #/membres. Liste des inscrits, nombres de contributions, changement de niveau avec confirmation, journal.
+// Noms précédents de chaque membre et journal des changements de nom (maquette docs/maquettes/mon-compte.html).
 // Tout passe par les Cloud Functions « membres » et « changerNiveau » (functions/index.js), qui vérifient que
 // l'appelant est admin : la liste des comptes et le niveau ne sont jamais lisibles ni modifiables autrement.
 import { firebase } from './firebase.js';
@@ -22,10 +23,11 @@ async function appeler(nom, data) {
   return (await Fn.httpsCallable(fonctions, nom, { timeout: 60000 })(data)).data;
 }
 
-// Filtre texte : nom, courriel et niveau, sans majuscules ni accents ni voyelles arabes (surligner.js).
+// Filtre texte : nom, anciens noms, courriel et niveau, sans majuscules ni accents ni voyelles arabes (surligner.js).
+const anciensNoms = (m) => (m.anciens || []).map((a) => a.nom).join(', ');
 function filtrer(liste) {
   const q = saisie.trim();
-  return liste.filter((m) => (!q || plages(`${m.nom || ''} ${m.courriel || ''} ${NIVEAUX[m.niveau] || ''}`, q).length > 0)
+  return liste.filter((m) => (!q || plages(`${m.nom || ''} ${anciensNoms(m)} ${m.courriel || ''} ${NIVEAUX[m.niveau] || ''}`, q).length > 0)
     && (filtre === 'tous' || (filtre === 'admins' && m.niveau === 3) || (filtre === 'modos' && m.niveau === 2)
       || (filtre === 'bloques' && m.bloque) || (filtre === 'nonverifies' && !m.verifie)));
 }
@@ -38,7 +40,8 @@ function celluleNiveau(m) {
 }
 
 const ligneMembre = (m) => `<tr class="${m.bloque ? 'bloque' : ''}">
-        <td data-l="Membre"><span class="nom">${echapper(m.nom || '(sans nom)')}</span>${m.uid === session.utilisateur?.uid ? ' <span class="toi">vous</span>' : ''}<span class="courriel">${echapper(m.courriel)}</span></td>
+        <td data-l="Membre"><span class="nom">${echapper(m.nom || '(sans nom)')}</span>${m.uid === session.utilisateur?.uid ? ' <span class="toi">vous</span>' : ''}${m.anciens?.length
+          ? `<span class="anciens-noms" title="${echapper(m.anciens.map((a) => `${a.nom}${a.jusqua ? ` jusqu'au ${date(a.jusqua)}` : ''}`).join(' · '))}">anciennement : ${echapper(anciensNoms(m))}</span>` : ''}<span class="courriel">${echapper(m.courriel)}</span></td>
         <td data-l="Vérifié">${m.verifie ? '<span class="pastille ok">vérifié</span>' : '<span class="pastille non">non vérifié</span>'}</td>
         <td data-l="Inscrit le" class="date">${date(m.creeLe)}</td>
         <td data-l="Connexion" class="date">${date(m.vuLe)}</td>
@@ -53,16 +56,16 @@ function dessinerListe(contenu) {
   contenu.querySelector('.compte-filtre').textContent = liste.length === membres.length ? '' : `${liste.length} sur ${membres.length}`;
   const corps = contenu.querySelector('table.membres tbody');
   corps.innerHTML = liste.map(ligneMembre).join('') || '<tr><td colspan="7" class="vide">Aucun membre ne correspond.</td></tr>';
-  corps.querySelectorAll('.nom, .courriel').forEach((el) => surlignerDans(el, saisie.trim()));
+  corps.querySelectorAll('.nom, .anciens-noms, .courriel').forEach((el) => surlignerDans(el, saisie.trim()));
 }
 
 function dessiner(contenu) {
-  const { membres, journal } = donnees;
+  const { membres, journal, journalNoms = [] } = donnees;
   const n = (k) => membres.filter((m) => m.niveau === k && m.verifie).length;
   contenu.innerHTML = `<div class="titre"><h1>Membres</h1>
       <span class="resume">${pluriel(membres.length, 'inscrit')} · ${pluriel(n(3), 'admin')} · ${pluriel(n(2), 'modérateur')} · plus récents en premier</span></div>
     <div class="barre-outils">
-      <input id="filtre-membres" class="art-recherche" type="search" dir="auto" autocomplete="off" spellcheck="false" placeholder="Filtrer les membres : nom, courriel, niveau…" value="${echapper(saisie)}" aria-label="Filtrer les membres">
+      <input id="filtre-membres" class="art-recherche" type="search" dir="auto" autocomplete="off" spellcheck="false" placeholder="Filtrer les membres : nom, ancien nom, courriel, niveau…" value="${echapper(saisie)}" aria-label="Filtrer les membres">
       <button type="button" class="btn" data-membres="recharger">Actualiser</button>
     </div>
     <div class="barre-outils"><div class="filtres">${[['tous', 'Tous'], ['admins', 'Admins'], ['modos', 'Modérateurs'], ['bloques', 'Bloqués'], ['nonverifies', 'Courriel non vérifié']]
@@ -74,7 +77,10 @@ function dessiner(contenu) {
       <tbody></tbody></table>
     <section class="panneau journal-niveaux"><h2>Journal des changements de niveau</h2>
       ${journal.length ? journal.map((j) => `<p>${dateHeure(j.le)} · <b>${echapper(j.parNom)}</b> : ${echapper(j.cibleNom)} ${NIVEAUX[j.avant] ?? j.avant} → <b>${NIVEAUX[j.apres] ?? j.apres}</b></p>`).join('')
-        : '<p>Aucun changement pour l\'instant.</p>'}</section>`;
+        : '<p>Aucun changement pour l\'instant.</p>'}</section>
+    <section class="panneau journal-niveaux"><h2>Journal des changements de nom</h2>
+      ${journalNoms.length ? journalNoms.map((j) => `<p>${dateHeure(j.le)} · ${echapper(j.avant)} → <b>${echapper(j.apres)}</b></p>`).join('')
+        : '<p>Aucun changement de nom pour l\'instant.</p>'}</section>`;
   contenu.querySelector('#filtre-membres').addEventListener('input', (e) => { saisie = e.target.value; dessinerListe(contenu); });
   dessinerListe(contenu);
 }
