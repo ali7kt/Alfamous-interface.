@@ -30,6 +30,11 @@
 .mc-limite { font-size: 13px; color: var(--discret); margin: 4px 0; }
 .mc-anciens { font-size: 13px; color: var(--discret); }
 .form-msg.ok { color: #1f6b35; }
+.mention { color: var(--accent); font-weight: 600; }
+.mention-liste { list-style: none; margin: 2px 0 0; padding: 4px; background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; box-shadow: var(--ombre); max-width: 320px; }
+.mention-liste li { padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 15px; }
+.mention-liste li.choisi { background: var(--accent-doux); }
+.mention-liste li small { color: var(--discret); margin-left: 6px; }
 .anciens-noms { display: block; font-size: 12px; color: var(--discret); font-style: italic; }
 </style>
 </head>
@@ -43,6 +48,8 @@
     <button data-vue="nom">3. Nom : délai pas écoulé</button>
     <button data-vue="courriel">4. Courriel : lien envoyé</button>
     <button data-vue="membres">5. Membres (admin) : historique des noms</button>
+    <button data-vue="inscription">6. Inscription : nom déjà pris</button>
+    <button data-vue="mention">7. Mention « @ » dans un texte</button>
   </div>
 </div>
 
@@ -172,6 +179,48 @@
   </main>
 </section>
 
+<!-- 6. Inscription -->
+<section class="vue" data-vue="inscription" hidden>
+  <div class="fenetre maq-fenetre">
+    <button type="button" class="fermer">×</button>
+    <h2>Créer un compte</h2>
+    <form class="form-compte">
+      <label>Nom affiché (signature de vos commentaires)<input value="amina kaci" maxlength="60"></label>
+      <label>Courriel<input type="email" value="autre@exemple.ca"></label>
+      <label>Mot de passe<input type="password" value="secret1"></label>
+      <p class="form-msg" role="alert">Ce nom est déjà utilisé par un autre membre : choisissez-en un autre.</p>
+      <div class="fenetre-bas"><button type="button" class="lien-bouton">J'ai déjà un compte</button><button type="button" class="btn principal">Créer le compte</button></div>
+    </form>
+  </div>
+  <div class="maq-notes"><p>Le nom est vérifié par le serveur <b>avant</b> la création du compte (aucun compte n'est créé si le nom est pris).
+    C'est aussi le serveur qui inscrit le nom dans le jeton : il n'y a donc plus aucun moyen de signer sous un autre nom.</p></div>
+</section>
+
+<!-- 7. Mention -->
+<section class="vue" data-vue="mention" hidden>
+  <main id="contenu">
+    <form class="ecrire">
+      <textarea rows="3">Je rejoins l'avis de @Am</textarea>
+      <ul class="mention-liste" role="listbox">
+        <li class="choisi" role="option">Amina Kaci</li>
+        <li role="option">Amar Ould</li>
+        <li role="option">Amel S.</li>
+      </ul>
+      <p class="aide">↑ ↓ pour choisir, Entrée ou Tab pour insérer, Échap pour fermer. Dès « @ » + 1 lettre ; 8 noms au plus ; sans tenir compte des majuscules ni des accents.</p>
+    </form>
+    <div class="commentaire" style="margin-top:16px">
+      <div class="com-corps"><div class="com-meta"><span class="auteur">Yanis B.</span></div>
+        <div class="com-texte">Je rejoins l'avis de <span class="mention">@Amina Kaci</span> sur ce verset.</div></div>
+    </div>
+  </main>
+  <div class="maq-notes"><ul>
+    <li>Partout où l'on écrit un texte publié : commentaires (versets, lexique, articles), fils et réponses du forum, Contact, témoignages.</li>
+    <li>À l'affichage, « @Nom » d'un membre inscrit est mis en couleur.</li>
+    <li>La liste des noms (noms seulement, jamais les courriels) est lisible par les membres connectés : <code>nomsMembres/{uid}</code>, écrite seulement par le serveur.</li>
+    <li><b>Pas de notification</b> à la personne mentionnée dans ce chantier (possible plus tard, par exemple un compteur dans Contact).</li>
+  </ul></div>
+</section>
+
 <div class="maq-notes">
   <h3>Décisions proposées (à valider)</h3>
   <ol>
@@ -179,7 +228,9 @@
     <li><b>Limite</b> : un changement de nom tous les <b>30 jours</b>, pour tous les niveaux (admin compris). Vérifiée par le serveur (Cloud Function <code>changerNom</code>), pas seulement par la page.</li>
     <li><b>Nom unique</b> : refusé s'il est déjà porté par un autre membre (sans tenir compte des majuscules ni des accents), pour éviter l'usurpation.</li>
     <li><b>Historique</b> : chaque changement est noté dans une collection fermée aux pages (<code>journalNoms</code>, comme <code>journalNiveaux</code>) ; visible par le membre lui-même (ses noms précédents) et par les admins dans Membres (« anciennement : … », filtre, journal).</li>
-    <li><b>Signature protégée</b> : le nom choisi par <code>changerNom</code> est aussi posé dans le jeton (revendication <code>nom</code>) ; les règles signent avec celle-ci quand elle existe. Un membre qui contournerait la page (console du navigateur) ne pourrait donc pas changer sa signature sans passer par la limite.</li>
+    <li><b>Signature protégée</b> : le nom est posé par le serveur dans le jeton (revendication <code>nom</code>), à l'inscription comme à chaque changement ; les règles signent <b>uniquement</b> avec celle-ci. Les comptes existants reçoivent la leur par un script de migration (<code>npm run migrer:noms</code>), lancé avec le déploiement.</li>
+    <li><b>Inscription</b> : le nom est vérifié unique par le serveur avant la création du compte (vue 6).</li>
+    <li><b>Mentions « @ »</b> : suggestions des noms inscrits pendant la frappe, mise en couleur à l'affichage, sans notification (vue 7).</li>
     <li><b>Courriel</b> : mot de passe actuel demandé ; lien de confirmation envoyé à la nouvelle adresse (Firebase), changement effectif au clic, puis reconnexion.</li>
     <li><b>Mot de passe</b> : actuel + nouveau deux fois (6 caractères minimum, comme à l'inscription).</li>
   </ol>
