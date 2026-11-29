@@ -45,7 +45,7 @@ export function resumeMembre(compte, compteurs = {}) {
   const m = compte.metadata || {};
   return {
     uid: compte.uid,
-    nom: compte.displayName || '',
+    nom: compte.customClaims?.nom || compte.displayName || '', // nom officiel (signature), à défaut le profil
     courriel: compte.email || '',
     verifie: compte.emailVerified === true,
     niveau: niveauDe(compte),

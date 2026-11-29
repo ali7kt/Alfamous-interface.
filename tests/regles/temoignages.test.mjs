@@ -20,11 +20,11 @@ after(async () => { await env?.cleanup(); });
 beforeEach(async () => { await env.clearFirestore(); });
 
 const PROFILS = {
-  membre: { uid: 'membre', name: 'Membre Essai', email_verified: true },
-  autre: { uid: 'autre', name: 'Autre Membre', email_verified: true },
-  nonVerifie: { uid: 'nv', name: 'Non Vérifié', email_verified: false },
-  modo: { uid: 'modo', name: 'Modo Essai', email_verified: true, niveau: 2 },
-  admin: { uid: 'admin', name: 'Admin Essai', email_verified: true, niveau: 3 },
+  membre: { uid: 'membre', name: 'Membre Essai', nom: 'Membre Essai', email_verified: true },
+  autre: { uid: 'autre', name: 'Autre Membre', nom: 'Autre Membre', email_verified: true },
+  nonVerifie: { uid: 'nv', name: 'Non Vérifié', nom: 'Non Vérifié', email_verified: false },
+  modo: { uid: 'modo', name: 'Modo Essai', nom: 'Modo Essai', email_verified: true, niveau: 2 },
+  admin: { uid: 'admin', name: 'Admin Essai', nom: 'Admin Essai', email_verified: true, niveau: 3 },
 };
 const db = (p) => {
   if (!p) return env.unauthenticatedContext().firestore();

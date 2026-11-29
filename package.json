@@ -17,6 +17,7 @@
     "fermer:emulateurs": "node scripts/fermer-emulateurs.mjs",
     "test:regles": "firebase emulators:exec --project demo-alfamous1 --only auth,firestore,storage \"node --test --test-concurrency=1 tests/regles/*.test.mjs\"",
     "niveau": "node scripts/changer-niveau.mjs",
+    "migrer:noms": "node scripts/migrer-noms.mjs",
     "importer": "node scripts/importer.mjs",
     "importer:articles": "node scripts/importer-articles.mjs",
     "importer:temoignages": "node scripts/importer-temoignages.mjs"

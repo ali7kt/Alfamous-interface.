@@ -14,8 +14,10 @@ service cloud.firestore {
         : request.auth.token.get('niveau', 1);
     }
     function moi() { return request.auth.uid; }
-    // Le nom affiché vient du compte (jeton), pas du formulaire.
-    function monNom() { return request.auth.token.get('name', ''); }
+    // Le nom affiché vient du jeton, pas du formulaire : revendication « nom », posée seulement par le serveur
+    // (Cloud Function changerNom, unique, un changement tous les 30 jours ; scripts/migrer-noms.mjs pour les
+    // comptes plus anciens). Le « name » du profil, modifiable par le navigateur, n'est jamais utilisé.
+    function monNom() { return request.auth.token.get('nom', ''); }
 
     function texteValide(t) { return t is string && t.size() >= 1 && t.size() <= 4000; }
     function cibleValide(d) {
@@ -31,6 +33,19 @@ service cloud.firestore {
 
     match /{document=**} {
       allow read, write: if false;
+    }
+
+    // ---------- Noms des membres (maquette docs/maquettes/mon-compte.html) ----------
+    // nomsMembres/{uid} { nom, cle, anciennes } : annuaire des noms pour les mentions « @ » (anciennes = clés des
+    // noms précédents, réservés à leur titulaire) ; lisible par les membres
+    // connectés (noms seulement, jamais les courriels). Écrit seulement par la Cloud Function changerNom.
+    match /nomsMembres/{uid} {
+      allow read: if niveau() >= 1;
+    }
+    // nomsHistorique/{uid} { nom, depuis, anciens: [{ nom, jusqua }] } : noms précédents et date du dernier
+    // changement ; lisible par le membre lui-même et par les admins. Écrit seulement par changerNom.
+    match /nomsHistorique/{uid} {
+      allow read: if request.auth != null && (uid == moi() || niveau() >= 3);
     }
 
     // ---------- Limite de fréquence (docs/DROITS.md) ----------

@@ -13,6 +13,7 @@ import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexiqu
 import { initHistorique, noterRecherche } from './historique.js';
 import { initSelection, caseChoisir } from './selection.js';
 import { routeMembres, initMembres } from './membres.js';
+import { initMentions } from './mentions.js';
 import { routeArticles } from './articles.js';
 import { routeTemoignages } from './temoignages.js';
 import { routeBiblio } from './biblio.js';
@@ -483,6 +484,18 @@ function vueAide() {
           définitif. Un témoignage masqué par un modérateur ne peut plus être retiré par son auteur.</li>
         <li>Les modérateurs peuvent masquer un témoignage ; l'administrateur peut le supprimer.</li>
       </ul>
+      <h2>Mon compte et mentions</h2>
+      <ul>
+        <li>Cliquez votre <b>nom</b> en haut de la page pour ouvrir <b>Mon compte</b> : changer votre nom affiché, votre
+          courriel ou votre mot de passe.</li>
+        <li><b>Nom affiché</b> : unique parmi les membres, un changement tous les 30 jours. Vos contenus déjà publiés
+          gardent l'ancien nom ; les nouveaux portent le nouveau.</li>
+        <li><b>Courriel</b> : un lien est envoyé à la nouvelle adresse ; le changement n'a lieu qu'après le clic, puis
+          vous vous reconnectez. <b>Mot de passe</b> : l'actuel est demandé.</li>
+        <li><b>Mentions</b> : dans un commentaire, une note, une réponse, un message ou un témoignage, tapez <b>@</b> puis
+          le début d'un nom ; choisissez dans la liste (↑ ↓, Entrée ou Tab ; Échap pour fermer). La mention s'affiche
+          en couleur. La personne mentionnée n'est pas prévenue.</li>
+      </ul>
       <h2>Clavier arabe</h2>
       <ul>
         <li>L'icône de clavier, collée à chaque champ de saisie (recherche, titres, filtres, commentaires, notes, éditeur
@@ -625,6 +638,7 @@ initChamps();
 initNotes(contenu);
 initLexique();
 initMembres(contenu);
+initMentions();
 initHistorique({ lexique: clesLexique });
 initSelection({ traduction: () => traductionActive });
 initArticlesLiens(contenu);

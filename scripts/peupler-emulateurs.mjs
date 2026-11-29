@@ -15,6 +15,7 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { cleNom } from '../functions/noms-outils.js';
 
 process.env.FIREBASE_AUTH_EMULATOR_HOST ||= '127.0.0.1:9099';
 process.env.FIRESTORE_EMULATOR_HOST ||= '127.0.0.1:8085';
@@ -39,7 +40,10 @@ for (const c of COMPTES) {
   } catch {
     u = await auth.createUser({ email: c.email, password: 'essai123', displayName: c.nom, emailVerified: c.verifie });
   }
-  await auth.setCustomUserClaims(u.uid, { niveau: c.niveau });
+  // Nom posé comme le fait la Cloud Function changerNom (signature lue par les règles, mentions « @ »).
+  await auth.setCustomUserClaims(u.uid, { niveau: c.niveau, nom: c.nom });
+  await db.doc(`nomsMembres/${u.uid}`).set({ nom: c.nom, cle: cleNom(c.nom) });
+  await db.doc(`nomsHistorique/${u.uid}`).set({ nom: c.nom, depuis: null, anciens: [] });
   uids[c.niveau] = u.uid;
   console.log(`${c.email.padEnd(22)} niveau ${c.niveau}  uid ${u.uid}`);
 }
@@ -195,3 +199,6 @@ console.log('Messagerie Contact d\'essai prête : 4 messages (1 anonyme du membr
 try {
   execFileSync(process.execPath, [fileURLToPath(new URL('./importer-temoignages.mjs', import.meta.url)), '--ecrire'], { stdio: 'inherit', env: process.env });
 } catch { console.log('Import des témoignages de l\'ancienne application impossible (connexion ?) : seuls les témoignages d\'essai sont là.'); }
+// Comptes créés pendant les essais précédents (sans revendication « nom ») : nom posé comme en production
+// (scripts/migrer-noms.mjs), sinon ils ne pourraient plus publier.
+execFileSync(process.execPath, [fileURLToPath(new URL('./migrer-noms.mjs', import.meta.url)), '--ecrire'], { stdio: 'inherit', env: process.env });

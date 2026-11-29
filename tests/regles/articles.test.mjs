@@ -23,11 +23,11 @@ after(async () => { await env?.cleanup(); });
 beforeEach(async () => { await env.clearFirestore(); await env.clearStorage(); });
 
 const PROFILS = {
-  membre: { uid: 'membre', name: 'Membre Essai', email_verified: true },
-  modo: { uid: 'modo', name: 'Modo Essai', email_verified: true, niveau: 2 },
-  modo2: { uid: 'modo2', name: 'Autre Modo', email_verified: true, niveau: 2 },
-  modoNonVerifie: { uid: 'modonv', name: 'Modo NV', email_verified: false, niveau: 2 },
-  admin: { uid: 'admin', name: 'Admin Essai', email_verified: true, niveau: 3 },
+  membre: { uid: 'membre', name: 'Membre Essai', nom: 'Membre Essai', email_verified: true },
+  modo: { uid: 'modo', name: 'Modo Essai', nom: 'Modo Essai', email_verified: true, niveau: 2 },
+  modo2: { uid: 'modo2', name: 'Autre Modo', nom: 'Autre Modo', email_verified: true, niveau: 2 },
+  modoNonVerifie: { uid: 'modonv', name: 'Modo NV', nom: 'Modo NV', email_verified: false, niveau: 2 },
+  admin: { uid: 'admin', name: 'Admin Essai', nom: 'Admin Essai', email_verified: true, niveau: 3 },
 };
 const ctx = (p) => {
   if (!p) return env.unauthenticatedContext();
