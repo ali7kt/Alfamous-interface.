@@ -39,7 +39,7 @@ export function menuNotes() {
   const h = location.hash;
   const actif = (re) => (re.test(h) ? ' actif' : '');
   // Lecture : une loupe au lieu du mot (le champ de recherche n'apparaît que dans cet onglet).
-  zone.innerHTML = `<a href="#/" class="onglet-icone${/^#\/(notes|note|forum|fil|lexique|membres|articles?\/?|biblio|temoignages?|aide)/.test(h) ? '' : ' actif'}" title="Lecture et recherche" aria-label="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
+  zone.innerHTML = `<a href="#/" class="onglet-icone${/^#\/(notes|note|forum|fil|lexique|membres|articles?\/?|biblio|temoignages?|contact|aide)/.test(h) ? '' : ' actif'}" title="Lecture et recherche" aria-label="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
     <a href="#/lexique" class="${actif(/^#\/lexique/).trim()}">Lexique</a>
     <a href="#/articles" class="${actif(/^#\/articles?(\/|$|\?)/).trim()}">Articles</a>
     <a href="#/notes" class="${actif(/^#\/notes?(\/|$)/).trim()}"${session.utilisateur && session.niveau >= 1 ? '' : ' title="Connectez-vous pour utiliser Notes"'}>Notes</a>
@@ -47,6 +47,7 @@ export function menuNotes() {
     <a href="#/biblio" class="${actif(/^#\/biblio(\/|$)/).trim()}">Biblio</a>
     ${session.niveau >= 3 ? `<a href="#/membres" class="${actif(/^#\/membres/).trim()}">Membres</a>` : ''}
     <a href="#/temoignages" class="${actif(/^#\/temoignages?(\/|$)/).trim()}">Témoignages</a>
+    <a href="#/contact" class="${actif(/^#\/contact(\/|$)/).trim()}">Contact</a>
     <a href="#/aide" class="${actif(/^#\/aide$/).trim()}">Aide</a>`;
 }
 

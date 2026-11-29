@@ -16,6 +16,8 @@ import { routeMembres, initMembres } from './membres.js';
 import { routeArticles } from './articles.js';
 import { routeTemoignages } from './temoignages.js';
 import { routeBiblio } from './biblio.js';
+import { routeContact } from './contact.js';
+import { INFOLETTRE } from './courriel-config.js';
 import { surlignerDans, effacerSurlignage, plierDigrammes } from './surligner.js';
 import { estArabe } from './arabe.js';
 import { initArticlesLiens } from './articles-liens.js';
@@ -457,6 +459,15 @@ function vueAide() {
         <li>Votre proposition reste visible de vous seul (et des modérateurs) jusqu'à sa <b>publication par un modérateur</b> ;
           en cas de refus, le motif s'affiche et vous pouvez la corriger. « Signaler un lien mort » prévient les modérateurs.</li>
       </ul>
+      <h2>Contact${INFOLETTRE ? ' et infolettre' : ''}</h2>
+      <ul>
+        <li>L'onglet <a href="#/contact">Contact</a> envoie un message à l'équipe d'Alfamous (connecté, courriel vérifié) ; la réponse
+          arrive par courriel. Trois messages par heure au plus.</li>
+        ${INFOLETTRE ? `<li><b>Infolettre</b> (membres au courriel vérifié) : les nouveaux articles, au plus une fois par semaine. Abonnement par la case de
+          « Mon compte » (cliquez votre nom en haut à droite), de la création de compte ou du formulaire Contact. Pour se désabonner :
+          décocher la case, ou le lien en bas de chaque infolettre (sans connexion).</li>` : ''}
+        <li>Votre courriel ne sert qu'à vous répondre${INFOLETTRE ? ' et, si vous la demandez, à l’infolettre' : ''}.</li>
+      </ul>
       <h2>Témoignages</h2>
       <ul>
         <li>L'onglet <a href="#/temoignages">Témoignages</a> réunit des parcours personnels, lisibles par tous, les plus récents d'abord.</li>
@@ -486,7 +497,7 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
-function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|lexique(\/|$)|aide$)/.test(h) ? 'autre' : 'lecture'; }
+function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|aide$)/.test(h) ? 'autre' : 'lecture'; }
 async function router() {
   fiche.hidden = true;
   // Champ principal et réglages visibles seulement dans Lecture (même calcul que dans index.html).
@@ -520,6 +531,12 @@ async function router() {
   if (/^#\/biblio(\/|$|\?)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
     try { await routeBiblio(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    return;
+  }
+  // Contact (#/contact, #/contact/messages, #/contact/message/<id>, #/contact/infolettre)
+  if (/^#\/contact(\/|$)/.test(location.hash)) {
+    $('#requete').value = ''; $('#effacer').hidden = true;
+    try { await routeContact(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
   // Lexique (#/lexique, #/lexique/<clé>)
@@ -612,7 +629,7 @@ initCompte();
 initLecteur({ contenu, naviguer: (hash) => { if (location.hash === hash) return; sansHistorique = true; location.hash = hash; } })
   .catch((e) => console.error('Lecteur audio :', e));
 // Connexion ou déconnexion : menu à jour ; Mes Notes et forum redessinés.
-surChangement(() => { menuNotes(); if (/^#\/(notes|note\/|forum|fil\/|lexique$|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?))/.test(location.hash)) router(); });
+surChangement(() => { menuNotes(); if (/^#\/(notes|note\/|forum|fil\/|lexique$|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$))/.test(location.hash)) router(); });
 Promise.all([
   initTraductions(),
   D.sourates().then((l) => { nbVersets = [0, ...l.map((x) => x.versets)]; }).catch(() => {}),

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Contact et infolettre</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<!-- Feuille de l'application, liée directement (ouvrir ce fichier depuis le dépôt : docs/maquettes/contact.html). -->
+<link rel="stylesheet" href="../../src/css/app.css">
+<style>
+.maq-bandeau { max-width: 920px; margin: 16px auto; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 14px; color: var(--discret); }
+.maq-vues { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.maq-vues button { border: 1px solid var(--bordure); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.maq-vues button.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.vue[hidden] { display: none; }
+.editeur input[type=email] { display: block; width: 100%; margin-top: 4px; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); }
+.case { display: flex !important; gap: 8px; align-items: flex-start; color: var(--texte) !important; font-size: 15px !important; }
+.case input { width: 18px; height: 18px; margin-top: 3px; }
+.msg-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 12px; border-bottom: 1px solid var(--bordure); text-decoration: none; color: inherit; }
+.msg-ligne:hover { background: var(--fond); }
+.msg-ligne.non-lu .msg-sujet { font-weight: 700; }
+.msg-ligne .msg-extrait { font-size: 14px; color: var(--discret); grid-column: 1 / -1; }
+.msg-meta { font-size: 13px; color: var(--discret); }
+.bulle { border: 1px solid var(--bordure); border-radius: 12px; padding: 10px 14px; margin: 10px 0; background: var(--surface); }
+.bulle.reponse { margin-left: 32px; background: var(--accent-doux); }
+.courriel-apercu { max-width: 600px; margin: 0 auto; background: #fff; color: #1f2328; border: 1px solid #ddd; border-radius: 8px; padding: 20px 24px; font: 16px/1.5 'Source Sans 3', sans-serif; }
+.courriel-apercu .pied { font-size: 12px; color: #666; border-top: 1px solid #eee; margin-top: 18px; padding-top: 10px; }
+.courriel-apercu a { color: #8a4b16; }
+.chiffres { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 14px; }
+.chiffres div { background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; padding: 8px 14px; }
+.chiffres b { display: block; font-size: 22px; }
+.maq-notes { max-width: 920px; margin: 24px auto; font-size: 14px; }
+.mark { background: var(--surligne); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="maq-bandeau"><b>Maquette — Contact et infolettre</b> (rien n'est enregistré ; données fictives).
+  Décisions de l'auteur (28 nov. 2026) : envoi par Gmail (SMTP) avec une adresse @alfamous.ca ; messages lus par l'admin
+  et les modérateurs, réponse depuis l'application ; infolettre automatique, nouveaux articles seulement.
+  <div class="maq-vues">
+    <button class="actif" data-vue="formulaire">1. Contact (visiteur)</button>
+    <button data-vue="inscription">2. Créer un compte</button>
+    <button data-vue="boite">3. Messages reçus (modos, admin)</button>
+    <button data-vue="message">4. Un message et ses réponses</button>
+    <button data-vue="courriel">5. Courriel de l'infolettre</button>
+    <button data-vue="desabo">6. Désabonnement</button>
+    <button data-vue="compte">7. Mon abonnement</button>
+    <button data-vue="admin">8. Infolettre (admin)</button>
+  </div>
+</div>
+
+<header class="entete">
+  <nav class="menu" aria-label="Sections">
+    <a href="#" class="onglet-icone" title="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
+    <a href="#">Lexique</a><a href="#">Articles</a><a href="#">Notes</a><a href="#">Forum</a><a href="#">Biblio</a>
+    <a href="#">Témoignages</a><a href="#" class="actif">Contact</a><a href="#">Aide</a>
+  </nav>
+</header>
+
+<main>
+<!-- ===== 1. Formulaire ===== -->
+<section class="vue" id="v-formulaire">
+  <div class="titre"><h1>Contact</h1><span class="resume">une question, une remarque, une correction ?</span></div>
+  <form class="editeur" onsubmit="return false">
+    <label>Nom<input type="text" value="Yasmine"></label>
+    <label>Courriel (pour vous répondre)<input type="email" value="yasmine@example.com"></label>
+    <label>Sujet<input type="text" value="Question sur la racine صبر"></label>
+    <label>Message<textarea>Bonjour, dans l'article sur la patience…</textarea></label>
+    <label class="case"><input type="checkbox"> Je veux recevoir l'infolettre d'Alfamous (nouveaux articles, environ une fois par semaine au plus). Désabonnement en un clic dans chaque envoi.</label>
+    <p class="aide">Case non cochée par défaut. Si vous la cochez, un courriel vous demandera de confirmer l'abonnement.</p>
+    <div class="editeur-bas"><span class="aide">Connecté : nom et courriel sont repris de votre compte.</span><button class="btn principal">Envoyer</button></div>
+  </form>
+  <p class="aide">Après l'envoi : « Message envoyé. Nous vous répondrons à yasmine@example.com. » — 3 messages par heure au plus
+    depuis une même adresse ; un champ invisible piège les robots.</p>
+</section>
+
+<!-- ===== 2. Inscription ===== -->
+<section class="vue" id="v-inscription" hidden>
+  <div class="fenetre" style="display:block;position:static;max-width:460px;margin:20px auto">
+    <h2>Créer un compte</h2>
+    <form class="form-compte" onsubmit="return false">
+      <label>Nom affiché (signature de vos commentaires)<input value="Yasmine"></label>
+      <label>Courriel<input type="email" value="yasmine@example.com"></label>
+      <label>Mot de passe<input type="password" value="xxxxxxxx"></label>
+      <label class="case"><input type="checkbox"> Recevoir l'infolettre (nouveaux articles). Facultatif ; désabonnement en un clic.</label>
+      <div class="fenetre-bas"><button type="button" class="lien-bouton">J'ai déjà un compte</button><button class="btn principal">Créer le compte</button></div>
+    </form>
+    <p class="aide">L'abonnement ne devient actif qu'après la vérification du courriel du compte (qui vaut confirmation).</p>
+  </div>
+</section>
+
+<!-- ===== 3. Boîte de réception ===== -->
+<section class="vue" id="v-boite" hidden>
+  <div class="titre"><h1>Messages reçus</h1><span class="resume">27 messages · 3 à traiter</span></div>
+  <div class="barre-outils">
+    <div class="filtres"><button class="actif">À traiter</button><button>Traités</button><button>Tous</button></div>
+  </div>
+  <div class="barre-outils"><input class="art-recherche" type="search" value="patience" placeholder="Filtrer : nom, courriel, sujet, message, réponses…"></div>
+  <div class="liste-fils">
+    <a class="msg-ligne non-lu" href="#" data-aller="message">
+      <span class="msg-sujet">Question sur la racine صبر</span><span class="msg-meta">28 nov.</span>
+      <span class="msg-meta">Yasmine · yasmine@example.com · <span class="etat brouillon">à traiter</span> · abonnée</span><span></span>
+      <span class="msg-extrait">Bonjour, dans l'article sur la <span class="mark">patience</span>…</span>
+    </a>
+    <a class="msg-ligne" href="#" data-aller="message">
+      <span class="msg-sujet">Coquille dans 2:153</span><span class="msg-meta">25 nov.</span>
+      <span class="msg-meta">Karim · karim@example.com · <span class="etat publie">traité</span> · 1 réponse</span><span></span>
+      <span class="msg-extrait">↪ Modo Essai : Merci, la <span class="mark">patience</span> est récompensée : c'est corrigé.</span>
+    </a>
+  </div>
+  <p class="aide">Le filtre cherche aussi dans les réponses (extrait « ↪ » quand le terme y est). Un avis par courriel
+    prévient l'admin à chaque nouveau message.</p>
+</section>
+
+<!-- ===== 4. Un message ===== -->
+<section class="vue" id="v-message" hidden>
+  <a class="retour" href="#" data-aller="boite">← Messages reçus</a>
+  <div class="titre"><h1>Question sur la racine صبر</h1><span class="resume"><span class="etat brouillon">à traiter</span></span></div>
+  <div class="bulle"><div class="msg-meta"><b>Yasmine</b> · yasmine@example.com · 28 nov. 2026, 10 h 12 · sans compte</div>
+    <p>Bonjour, dans l'article sur la patience, pourquoi traduire ṣabr par « constance » ?</p></div>
+  <div class="bulle reponse"><div class="msg-meta"><b>Modo Essai</b> · 28 nov., 14 h 03 · envoyée par courriel ✓</div>
+    <p>Bonjour Yasmine, parce que les occurrences montrent…</p></div>
+  <form class="editeur" onsubmit="return false">
+    <label>Répondre (envoyé à yasmine@example.com, signé « Modo Essai — Alfamous »)<textarea style="min-height:100px"></textarea></label>
+    <div class="editeur-bas"><label class="case" style="margin:0"><input type="checkbox" checked> Marquer comme traité</label><button class="btn principal">Envoyer la réponse</button></div>
+  </form>
+  <p class="com-actions"><button>Marquer non traité</button><button class="danger">Supprimer (admin)</button></p>
+</section>
+
+<!-- ===== 5. Courriel ===== -->
+<section class="vue" id="v-courriel" hidden>
+  <p class="aide">Courriel automatique, envoyé chaque semaine seulement s'il y a de nouveaux articles (aperçu) :</p>
+  <div class="courriel-apercu">
+    <p><b>Alfamous — nouveaux articles</b></p>
+    <p>Bonjour,<br>voici les articles publiés cette semaine sur blog.alfamous.ca :</p>
+    <p><a href="#">Le sabr : tenir bon</a><br><span style="color:#555">Ce que les 103 occurrences de la racine ṣ-b-r disent de la patience…</span></p>
+    <p><a href="#">Nūr : la lumière dans le Coran</a><br><span style="color:#555">Une lecture par les occurrences…</span></p>
+    <div class="pied">Vous recevez ce courriel parce que vous vous êtes abonné(e) à l'infolettre d'Alfamous le 28 nov. 2026.<br>
+      Alfamous — Amha NathAli · [adresse postale à fournir] · contact@alfamous.ca<br>
+      <a href="#" data-aller="desabo">Se désabonner en un clic</a></div>
+  </div>
+  <p class="aide">En-têtes List-Unsubscribe et List-Unsubscribe-Post : Gmail et les autres messageries affichent aussi leur
+    propre bouton « Se désabonner ».</p>
+</section>
+
+<!-- ===== 6. Désabonnement ===== -->
+<section class="vue" id="v-desabo" hidden>
+  <div class="art-page" style="max-width:520px;margin:30px auto;text-align:center">
+    <h1>Désabonnement confirmé</h1>
+    <p>L'adresse <b>y•••••e@example.com</b> ne recevra plus l'infolettre d'Alfamous.</p>
+    <p class="aide">Aucune connexion n'est demandée. Erreur ? <a href="#">Se réabonner</a></p>
+  </div>
+</section>
+
+<!-- ===== 7. Mon abonnement ===== -->
+<section class="vue" id="v-compte" hidden>
+  <div class="fenetre" style="display:block;position:static;max-width:460px;margin:20px auto">
+    <h2>Mon compte</h2>
+    <p>Yasmine · yasmine@example.com</p>
+    <label class="case"><input type="checkbox" checked> Recevoir l'infolettre (nouveaux articles)</label>
+    <p class="aide">Abonnée depuis le 28 nov. 2026. Décocher vous désabonne tout de suite.</p>
+    <div class="fenetre-bas"><button class="btn">Se déconnecter</button><button class="btn principal">Fermer</button></div>
+  </div>
+  <p class="aide" style="text-align:center">Ouvert depuis le nom du compte, en haut à droite.</p>
+</section>
+
+<!-- ===== 8. Admin ===== -->
+<section class="vue" id="v-admin" hidden>
+  <div class="titre"><h1>Infolettre</h1><span class="resume">admin</span></div>
+  <div class="chiffres"><div><b>142</b>abonnés actifs</div><div><b>6</b>en attente de confirmation</div><div><b>11</b>désabonnés</div></div>
+  <div class="panneau">
+    <h2>Envoi automatique</h2>
+    <p>Chaque <b>lundi à 9 h</b> (heure de Montréal), seulement s'il y a des articles publiés depuis le dernier envoi.</p>
+    <p><label class="case"><input type="checkbox" checked> Envoi automatique actif</label></p>
+    <p>Prochain envoi : lundi 30 nov. — <b>2 nouveaux articles</b> (aperçu). <button class="btn">M'envoyer un essai</button></p>
+    <p class="aide">Limite de Gmail : environ 500 courriels par jour ; au-delà, l'envoi reprend le lendemain.</p>
+  </div>
+  <div class="panneau"><h2>Envois passés</h2>
+    <p>23 nov. 2026 · 3 articles · 139 envoyés, 0 erreur<br>16 nov. 2026 · 1 article · 136 envoyés, 1 erreur (adresse invalide)</p></div>
+</section>
+</main>
+
+<section class="maq-notes panneau">
+  <h2>Fonctionnement proposé (à valider)</h2>
+  <ul>
+    <li><b>Tout passe par les Cloud Functions</b> : l'envoi d'un message, l'abonnement, la réponse, le désabonnement. Les
+      collections <code>contact</code> et <code>abonnes</code> restent fermées en écriture aux navigateurs ; les modérateurs
+      et l'admin lisent <code>contact</code> ; personne ne lit <code>abonnes</code> sauf les fonctions (l'admin voit des totaux).</li>
+    <li><b>Consentement (LCAP)</b> : case jamais précochée ; double confirmation par courriel (ou courriel du compte vérifié) ;
+      trace gardée (date, source, texte de la case) ; chaque envoi porte l'identité de l'expéditeur, une adresse postale et
+      un lien de désabonnement qui marche sans connexion, tout de suite.</li>
+    <li><b>Gmail</b> : mot de passe d'application rangé dans Secret Manager (jamais dans Git) ; le « De : » @alfamous.ca doit
+      être ajouté dans Gmail (« Envoyer des e-mails en tant que »).</li>
+    <li><b>Réponses</b> envoyées depuis l'application, gardées dans le fil du message et cherchées par le filtre ; « Répondre »
+      dans la messagerie du visiteur revient à l'adresse @alfamous.ca.</li>
+    <li><b>Données personnelles</b> (Loi 25) : courriels jamais affichés en entier hors de la boîte des modérateurs ; pas de
+      courriel dans les journaux des fonctions.</li>
+  </ul>
+</section>
+
+<script>
+  const montrer = (v) => {
+    document.querySelectorAll('.vue').forEach((s) => { s.hidden = s.id !== `v-${v}`; });
+    document.querySelectorAll('[data-vue]').forEach((b) => b.classList.toggle('actif', b.dataset.vue === v));
+    window.scrollTo(0, 0);
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-vue], [data-aller]');
+    if (!b) return;
+    e.preventDefault();
+    montrer(b.dataset.vue || b.dataset.aller);
+  });
+</script>
+</body>
+</html>

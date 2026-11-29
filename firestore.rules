@@ -419,6 +419,20 @@ service cloud.firestore {
       }
     }
 
+    // ---------- Contact (docs/maquettes/contact.html, docs/MODELE-DONNEES.md) ----------
+    // Messages écrits seulement par les Cloud Functions (envoyerMessage, repondreMessage) ; lus par les modérateurs
+    // et l'admin, qui marquent « traité » ; l'admin supprime. Abonnés, infolettre, envoisInfolettre, limitesContact et
+    // courrielsEssai restent fermés à tous les navigateurs (règle par défaut) : seules les fonctions y accèdent.
+    match /contact/{id} {
+      allow read: if niveau() >= 2;
+      allow update: if niveau() >= 2 && changes(['traite']) && request.resource.data.traite is bool;
+      allow delete: if niveau() >= 3;
+      match /reponses/{rid} {
+        allow read: if niveau() >= 2;
+        allow delete: if niveau() >= 3;
+      }
+    }
+
     // ---------- Articles (docs/ARTICLES.md, docs/MODELE-DONNEES.md) ----------
     // Rédacteurs = niveau ≥ 2. Un modérateur modifie ses propres articles ; l'admin, tous.
     // Le document articles/{id} est la partie publique (lue par tous une fois publiée) ; la version de travail

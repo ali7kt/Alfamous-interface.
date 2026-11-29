@@ -1,6 +1,51 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — Contact et infolettre (branche `contact/infolettre`)
+- Maquette validée le 28 nov. 2026 (`docs/maquettes/contact.html`) ; décisions de l'auteur : envoi par Gmail (SMTP),
+  expéditeur contact@alfamous.ca ; messages lus par les modérateurs et l'admin, réponse depuis l'application ;
+  infolettre automatique, nouveaux articles seulement (le lundi à 9 h, heure de Montréal).
+- **Onglet Contact** (`src/js/contact.js`, avant Aide) : formulaire ouvert aux visiteurs (nom et courriel du compte
+  s'il est connecté), case infolettre jamais précochée, champ piège, 3 messages par heure par adresse IP et par
+  courriel. Avis à contact@alfamous.ca à chaque message.
+- **Messages reçus** (niveaux 2–3) : À traiter / Traités / Tous, filtre (nom, courriel, sujet, message **et réponses**)
+  avec surlignage ; fil du message ; réponse envoyée par courriel et gardée dans le fil ; traité / à traiter ;
+  suppression (admin).
+- **Infolettre** : confirmation par courriel (Contact) ou par la vérification du compte (case de la création de
+  compte, fenêtre « Mon compte » ouverte en cliquant son nom) ; trace du consentement ; envoi automatique des nouveaux
+  articles (450 par jour au plus, suite le lendemain) ; pied LCAP (identité, adresse postale, contact) et lien de
+  désabonnement en un clic, en-têtes `List-Unsubscribe` / `List-Unsubscribe-Post` ; page admin (totaux, envoi
+  automatique, aperçu, envoi d'essai, envois passés). Liens `/infolettre/…` : réécriture Hosting vers la fonction.
+- Cloud Functions `envoyerMessage`, `repondreMessage`, `monAbonnement`, `infolettreAdmin`, `infolettre`,
+  `infolettreAuto` (`functions/contact.js`, nodemailer) ; secret `CONFIG_COURRIEL` hors Git (`docs/COURRIEL.md`).
+  Émulateurs : aucun courriel ne part (collection `courrielsEssai`) ; 2 messages d'essai.
+- Règles : `contact` lu par les niveaux 2–3 (seul « traité » modifiable), abonnés et infolettre fermés à tous ;
+  3 tests avec l'émulateur. 7 tests des gabarits et validations ; essai de bout en bout dans les émulateurs
+  (25 vérifications : message, confirmation, limite, réponse, infolettre, désabonnement en un clic, compte).
+- Aide, `docs/MODELE-DONNEES.md`, `docs/DROITS.md`, `docs/COURRIEL.md`.
+- **Solution provisoire (décision de l'auteur, 28 nov. 2026)** : `ENVOI_COURRIEL = false` (`src/js/courriel-config.js`).
+  Les messages sont enregistrés et lus dans l'application ; « Répondre dans Gmail » ouvre la rédaction de Gmail
+  (destinataire, « Re: sujet », message cité) avec le compte connecté ; « Autre messagerie » (mailto). L'infolettre est
+  cachée (cases du formulaire et de la création de compte, « Mon compte », page admin) ; le code reste prêt. Le secret
+  `CONFIG_COURRIEL` est créé vide (`{}`) pour que les fonctions se déploient ; pas d'avis par courriel à chaque message.
+- **Compte obligatoire pour écrire (décision de l'auteur, 28 nov. 2026)** : `envoyerMessage` refuse les visiteurs et les
+  comptes non vérifiés (`compteContact`, testé) ; nom et courriel viennent du jeton (plus d'adresse inventée ou
+  usurpée). **Choix de la boîte pour répondre** : « Répondre depuis » (compte Gmail par défaut ou
+  une boîte ajoutée, contact@alfamous.ca n'étant pas un compte), gardé dans le navigateur seulement (aucune adresse personnelle dans le code) ; paramètre
+  `authuser` de Gmail.
+- **Infolettre pour les membres, envoyée à la main (décisions de l'auteur, 28 nov. 2026)** : `INFOLETTRE = true`. Case
+  « Recevoir l'infolettre » (jamais cochée d'avance) dans « Mon compte » (cliquer son nom), à la création de compte et
+  dans Contact ; le courriel du compte vérifié vaut confirmation (aucun courriel envoyé). Page Infolettre (admin) :
+  articles à annoncer (nouveaux depuis le dernier envoi), adresse postale (gardée dans le navigateur), sujet et texte
+  prêts avec pied LCAP, « Copier les adresses (Cci) », « Ouvrir Gmail » (boîte choisie), « Marquer comme envoyée ».
+  Désabonnement sans connexion : `/infolettre/desabonner` (on tape son adresse ; même réponse si elle n'est pas
+  abonnée) ou décocher la case. `infolettreAdmin` : actions `liste` et `envoiManuel` ; tâche automatique inactive tant
+  que l'envoi n'est pas configuré. Essai dans les émulateurs : 11 vérifications.
+  contact@alfamous.ca n'existant pas (courriel refusé par Google : 550 5.1.1 NoSuchUser), le pied de l'infolettre donne
+  comme contact la boîte d'envoi choisie (obligatoire, avec l'adresse postale, avant « Ouvrir Gmail »).
+- Note : Biblio (PR n° 35) a été déployée sur `alfamous-essai` puis `alfamous-atelier` le 28 nov. 2026, avec l'accord
+  de l'auteur (tests 129/129, règles 80/80).
+
 ### Ajouté — onglet Biblio (branche `biblio/onglet`)
 - Maquette validée le 28 nov. 2026 (`docs/maquettes/biblio.html`) ; décisions de l'auteur : les membres proposent,
   un modérateur publie ; résumé de **300 caractères** au moins ; onglet entre Forum et Témoignages.

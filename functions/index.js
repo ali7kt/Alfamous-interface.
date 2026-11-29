@@ -74,3 +74,6 @@ export const changerNiveau = onCall(enveloppe(async (req) => {
   });
   return { avant, apres: niveau };
 }));
+
+// Contact et infolettre (docs/maquettes/contact.html) : functions/contact.js.
+export { envoyerMessage, repondreMessage, monAbonnement, infolettreAdmin, infolettre, infolettreAuto } from './contact.js';
