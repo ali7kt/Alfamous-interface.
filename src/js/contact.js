@@ -151,7 +151,7 @@ const CLE_BOITES = 'contactBoites';
 const CLE_BOITE = 'contactBoite';
 const lireStockage = (k, defaut) => { try { return JSON.parse(localStorage.getItem(k)) ?? defaut; } catch { return defaut; } };
 const ecrireStockage = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
-// Boîtes ajoutées par l'admin (contact@alfamous.ca n'est pas un compte : pas proposée d'office).
+// Boîtes ajoutées par l'admin (contact@alfamous.ca n'existe pas : pas proposée d'office).
 const boitesReponse = () => [...new Set(lireStockage(CLE_BOITES, []))];
 
 function panneauGmail(m) {
