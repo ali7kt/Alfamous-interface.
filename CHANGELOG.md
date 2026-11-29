@@ -1,6 +1,41 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — Contact devient la messagerie d'Alfamous, sans courriel ni infolettre (branche `contact/messagerie`)
+- Décision de l'auteur (29 nov. 2026) : plus d'infolettre, plus aucun courriel envoyé par l'application ; les messages
+  s'affichent dans Contact, comme au forum. Maquette validée le 29 nov. 2026 (`docs/maquettes/contact-messagerie.html`).
+  La piste Brevo (PR n° 37) est abandonnée et fermée.
+- **Onglet Contact** (`src/js/contact.js`) : message de bienvenue (boîte de messages propre au projet, aucun courriel)
+  replié une fois lu ; **contact@alfamous.ca** en évidence pour écrire par courriel ; filtre (nom, objet, texte,
+  réponses) ; onglets **Non lus** (par défaut), Réception, Envois, Répondus, Tous, et **Signalés** pour les modérateurs ;
+  « Tout marquer comme lu » ; nombre de non lus sur l'onglet Contact du menu.
+- **« + Ajouter un message »** : De (son nom ou Anonyme), À (Tous les visiteurs, Membres connectés, Modérateurs,
+  Administrateurs — compris comme niveau ≥ 3), Objet, Texte ; « Enregistrer le brouillon » (privé, onglet Envois) et
+  « Envoyer ». Anonyme : « À » bloqué sur « Tous les visiteurs », nom caché à tous sauf l'admin ; l'auteur répond dans
+  son fil sous « Anonyme (auteur du message) ».
+- **Règles de cohérence** : le public d'un message vaut pour ses réponses ; on modifie ou supprime son message tant
+  qu'il n'a aucune réponse, sa réponse tant qu'elle est la dernière du fil ; tout membre signale (une fois, jamais son
+  propre contenu) ; les modérateurs masquent (réversible) ; l'admin supprime. Non lu propre à chaque membre : un message
+  redevient non lu à chaque nouvelle réponse ; à la première visite, les messages déjà présents comptent comme lus.
+- Données (`docs/MODELE-DONNEES.md`) : `messages` (+ `reponsesMessage`, `auteurMessage`, `signalements`, `prive`),
+  `brouillonsMessages`, `lus` ; index de groupe sur `auteurMessage.uid`. Règles fermées par défaut, **8 tests** avec
+  l'émulateur (`tests/regles/messages.test.mjs`) ; logique pure `src/js/messages-outils.js` (5 tests). Essai de bout
+  en bout du vrai code de l'onglet dans les émulateurs : 42 vérifications (visiteur, membre, anonyme, brouillon, non lus,
+  filtre, signalement, masquage, suppression par l'auteur et par l'admin).
+- **Retiré** : envoi de courriels et infolettre — Cloud Functions `envoyerMessage`, `repondreMessage`, `monAbonnement`,
+  `infolettreAdmin`, `infolettre`, `infolettreAuto` (`functions/contact.js`, `contact-outils.js`, dépendance
+  `nodemailer`), réécriture Hosting `/infolettre/**`, `src/js/courriel-config.js`, « Mon compte » et la case infolettre
+  de la création de compte, `docs/COURRIEL.md`, secret de simulation des émulateurs. Le secret `CONFIG_COURRIEL` n'est
+  plus utilisé (à supprimer de Secret Manager après le déploiement).
+- `scripts/migrer-contact.mjs` (essayé dans les émulateurs) : les messages de l'ancien Contact deviennent des messages
+  « Modérateurs » signés, avec leurs réponses (courriel de l'expéditeur sans compte ajouté au texte) ; collections de
+  l'infolettre effacées. Émulateurs : 4 messages d'essai, non lus depuis le 20 nov.
+- Corrigé au passage : la feuille de style de l'ancien Contact redéfinissait `.chiffres`, ce qui changeait l'affichage
+  des chiffres du Lexique ; ils retrouvent leur style.
+- Note : Contact et infolettre (PR n° 36) ont été déployés sur `alfamous-essai` puis `alfamous-atelier` le
+  28 nov. 2026, avec l'accord de l'auteur (fonctions `envoyerMessage`, `repondreMessage`, `monAbonnement`,
+  `infolettreAdmin`, `infolettre`, `infolettreAuto` ; secret `CONFIG_COURRIEL` à `{}`, solution provisoire sans envoi).
+
 ### Ajouté — Contact et infolettre (branche `contact/infolettre`)
 - Maquette validée le 28 nov. 2026 (`docs/maquettes/contact.html`) ; décisions de l'auteur : envoi par Gmail (SMTP),
   expéditeur contact@alfamous.ca ; messages lus par les modérateurs et l'admin, réponse depuis l'application ;

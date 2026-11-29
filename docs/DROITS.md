@@ -33,9 +33,10 @@ Le niveau 1 est déduit du courriel vérifié. Les niveaux 2 et 3 (et 0 pour blo
 | Biblio : publier, refuser (motif), masquer, modifier toute fiche ; voir les signalements | — | — | ✓ | ✓ |
 | Articles : créer, modifier, publier, retirer **ses** articles ; lire les brouillons des autres ; panneau Contexte et fichiers | — | — | ✓ | ✓ |
 | Articles : modifier, publier, retirer l'article d'un autre ; supprimer un article | — | — | — | ✓ |
-| Contact : écrire un message (compte au courriel vérifié : nom et adresse du compte) ; s'abonner ou se désabonner de l'infolettre | — | ✓ | ✓ | ✓ |
-| Contact : lire les messages reçus, répondre (par courriel), marquer traité | — | — | ✓ | ✓ |
-| Contact : supprimer un message ; infolettre (totaux, envoi automatique, essai) — la liste des abonnés n'est lue par personne | — | — | — | ✓ |
+| Contact : lire les messages adressés à « Tous les visiteurs » ; voir contact@alfamous.ca | ✓ | ✓ | ✓ | ✓ |
+| Contact : lire les messages « Membres connectés » ; écrire (signé ou anonyme), brouillons, répondre, signaler ; modifier ou supprimer son message tant qu'il n'a aucune réponse, sa réponse tant qu'elle est la dernière ; non lus | — | ✓ | ✓ | ✓ |
+| Contact : lire les messages « Modérateurs » ; masquer (réversible) ; onglet Signalés, signalements examinés | — | — | ✓ | ✓ |
+| Contact : lire les messages « Administrateurs » ; savoir qui a écrit un message anonyme ; supprimer tout message ou réponse | — | — | — | ✓ |
 | Supprimer définitivement ; changer le niveau d'un membre (onglet « Membres », pas le sien) | — | — | — | ✓ |
 
 ## Règles complémentaires

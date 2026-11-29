@@ -33,6 +33,14 @@ const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const titreAffiche = (n) => (n.masque ? 'Fil masqué par un modérateur' : n.titre || 'Sans titre');
 const erreurHtml = (e) => `<p class="message erreur">${echapper(messageErreur(e))}</p>`;
 
+// Nombre de messages non lus de Contact (src/js/contact.js), affiché sur l'onglet.
+let nbContact = 0;
+export function pastilleContact(n) {
+  if (n === nbContact) return;
+  nbContact = n;
+  menuNotes();
+}
+
 export function menuNotes() {
   const zone = document.querySelector('#menu');
   if (!zone) return;
@@ -47,7 +55,7 @@ export function menuNotes() {
     <a href="#/biblio" class="${actif(/^#\/biblio(\/|$)/).trim()}">Biblio</a>
     ${session.niveau >= 3 ? `<a href="#/membres" class="${actif(/^#\/membres/).trim()}">Membres</a>` : ''}
     <a href="#/temoignages" class="${actif(/^#\/temoignages?(\/|$)/).trim()}">Témoignages</a>
-    <a href="#/contact" class="${actif(/^#\/contact(\/|$)/).trim()}">Contact</a>
+    <a href="#/contact" class="${actif(/^#\/contact(\/|$)/).trim()}"${nbContact ? ` title="${nbContact} message${nbContact > 1 ? 's' : ''} non lu${nbContact > 1 ? 's' : ''}"` : ''}>Contact${nbContact ? `<span class="onglet-nb">${nbContact}</span>` : ''}</a>
     <a href="#/aide" class="${actif(/^#\/aide$/).trim()}">Aide</a>`;
 }
 

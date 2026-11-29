@@ -765,33 +765,35 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .bib-editeur .compteur { font-size: 13px; color: var(--discret); text-align: right; margin-top: 2px; }
 .bib-editeur .compteur.court { color: #b42318; }
 
-/* ---------- Contact et infolettre (maquette : docs/maquettes/contact.html) ---------- */
-.editeur input[type=email] { display: block; width: 100%; margin-top: 4px; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); }
-.editeur input[readonly] { opacity: .75; }
-.contact-form textarea { min-height: 160px; }
-.contact-form .piege { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.msg-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 14px; border-bottom: 1px solid var(--bordure); text-decoration: none; color: inherit; }
-.msg-ligne:hover { background: var(--fond); }
-.msg-ligne .msg-sujet { font-weight: 600; overflow-wrap: anywhere; }
-.msg-ligne.non-traite .msg-sujet { font-weight: 700; }
-.msg-ligne .msg-extrait { font-size: 14px; color: var(--discret); grid-column: 1 / -1; overflow-wrap: anywhere; }
-.msg-meta { font-size: 13px; color: var(--discret); overflow-wrap: anywhere; }
+/* ---------- Contact : messagerie d'Alfamous (maquette : docs/maquettes/contact-messagerie.html) ---------- */
+.bienvenue { background: var(--surface); border: 1px solid var(--bordure); border-left: 4px solid var(--accent); border-radius: 12px; padding: 10px 16px; margin: 10px 0 14px; box-shadow: var(--ombre); }
+.bienvenue summary { cursor: pointer; font-weight: 600; font-size: 17px; }
+.bienvenue p, .bienvenue li { font-size: 15px; }
+.courriel-direct { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; background: var(--accent-doux); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; font-size: 15px; }
+.courriel-direct a { font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
+.barre-msg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.barre-msg .art-recherche { flex: 1 1 240px; }
+.onglets-msg { margin: 6px 0 10px; }
+.onglets-msg .nb { font-weight: 700; }
+.liste-msg { background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px; overflow: hidden; }
+.liste-msg .vide { padding: 16px; color: var(--discret); margin: 0; }
+.fil-ligne.non-lu { border-left: 4px solid var(--accent); }
+.fil-ligne.non-lu .fil-titre::before { content: '● '; color: var(--accent); }
+.pour { font-size: 11px; border-radius: 999px; padding: 0 7px; border: 1px solid var(--bordure); color: var(--discret); white-space: nowrap; }
+.pour.p0 { border-color: #9fc9a9; color: #1f6b35; }
+.pour.p2, .pour.p3 { border-color: var(--accent); color: var(--accent); }
+:root[data-theme='sombre'] .pour.p0 { border-color: #3d6b4a; color: #9fd9ae; }
+.menu .onglet-nb { background: var(--accent); color: #fff; border-radius: 999px; font-size: 11px; padding: 0 6px; margin-left: 4px; font-weight: 700; vertical-align: 1px; }
+:root[data-theme='sombre'] .menu .onglet-nb { color: #1d2024; }
+.editeur .ligne-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+@media (max-width: 560px) { .editeur .ligne-2 { grid-template-columns: 1fr; } }
+.editeur select:disabled { opacity: .55; }
 .bulle { border: 1px solid var(--bordure); border-radius: 12px; padding: 10px 14px; margin: 10px 0; background: var(--surface); }
 .bulle.reponse { margin-left: 32px; background: var(--accent-doux); }
+.bulle.masque { opacity: .7; }
 @media (max-width: 520px) { .bulle.reponse { margin-left: 12px; } }
-.bulle .corps-art { margin-top: 6px; }
-.chiffres { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 14px; }
-.chiffres div { background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; padding: 8px 14px; font-size: 14px; color: var(--discret); }
-.chiffres b { display: block; font-size: 22px; color: var(--texte); }
-.form-compte label.case-compte, .fenetre label.case-compte { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; margin: 10px 0; }
-.form-compte label.case-compte input, .fenetre label.case-compte input { width: 18px; height: 18px; margin: 3px 0 0; flex: none; }
-.lien-bouton.compte-nom { color: var(--texte); font-weight: 600; }
-/* Infolettre envoyée à la main ; choix de la boîte qui répond. */
-.infolettre-manuelle label, .repondre-gmail label.choix-boite { display: block; font-size: 14px; color: var(--discret); margin: 10px 0 4px; }
-.infolettre-manuelle input[type=text], .infolettre-manuelle textarea, .choix-boite select { display: block; width: 100%; margin-top: 4px; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); }
-.infolettre-manuelle textarea { font: inherit; font-size: 16px; resize: vertical; }
-.infolettre-manuelle label.case-anonyme { display: flex; gap: 8px; align-items: center; color: var(--texte); font-size: 15px; margin: 4px 0; }
-.infolettre-manuelle label.case-anonyme input { width: 18px; height: 18px; margin: 0; }
-.etapes-envoi { padding-left: 22px; }
-.etapes-envoi li { margin: 10px 0; }
-.etapes-envoi textarea { width: 100%; font-size: 16px; }
+.bulle .entete-bulle { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--discret); align-items: center; }
+.bulle .entete-bulle b { color: var(--texte); font-size: 14px; }
+.bulle .corps-msg { overflow-wrap: anywhere; }
+.bulle .corps-msg p { margin: 6px 0; }
+.signalements p { margin: 4px 0; font-size: 14px; }

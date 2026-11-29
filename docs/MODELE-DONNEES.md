@@ -196,30 +196,44 @@ Import : `npm run importer:temoignages` lit publiquement l'ancienne collection `
 modifiée) ; approuvés seulement ; identifiants stables `imp-t-<ancien id>` ; courriel jamais recopié ; `prive/auteur`
 relié au compte de l'auteur pour « Amha », sinon `auteurUid: null` (non modifiable depuis le site).
 
-## Contact et infolettre (onglet Contact, docs/COURRIEL.md)
-Écrits seulement par les Cloud Functions (`functions/contact.js`). Règles : `firestore.rules` ; tests :
-`tests/regles/contact.test.mjs`, `tests/contact.test.mjs`.
+## Contact : messagerie d'Alfamous (onglet Contact)
+Aucun courriel n'est envoyé : les messages et leurs réponses restent dans l'application, comme au forum. Maquette :
+`docs/maquettes/contact-messagerie.html` ; règles : `firestore.rules` ; tests : `tests/regles/messages.test.mjs`,
+`tests/messages.test.mjs` (`src/js/messages-outils.js`). Écritures depuis le navigateur (aucune Cloud Function).
 
-### `contact/{id}` — messages reçus (lus par les niveaux 2–3)
+### `messages/{id}`
 | Champ | Type | Contenu |
 | --- | --- | --- |
-| `nom`, `courriel`, `sujet`, `message` | texte | Formulaire (80, 254, 150, 5 000 caractères) ; nom et courriel du compte s'il est connecté et vérifié |
-| `uid`, `compteVerifie` | texte \| null, booléen | Compte de l'expéditeur, s'il était connecté |
-| `infolettre` | booléen | Case cochée dans le formulaire |
-| `creeLe`, `activiteLe` | horodatage | Réception, dernière réponse |
-| `traite` | booléen | Modifiable par les niveaux 2–3 (seul champ modifiable depuis le navigateur) |
-| `nbReponses` | entier | Réponses envoyées |
+| `a` | entier 0–3 | Public (« À ») : 0 tous les visiteurs, 1 membres connectés, 2 modérateurs (et admin), 3 admin. Lecture : niveau ≥ `a`, ou l'auteur |
+| `anonyme` | booléen | Anonyme : `a` vaut 0, `auteurUid` null, `auteurNom` vide ; auteur réel dans `auteurMessage/{uid}` |
+| `auteurUid`, `auteurNom` | texte \| null | Auteur signé (nom du compte) |
+| `objet`, `texte` | texte | 140 et 8 000 caractères au plus ; vides si masqué (original dans `prive/texte`) |
+| `creeLe`, `modifieLe`, `activiteLe` | horodatage | Envoi, dernière modification, dernière activité (envoi ou nouvelle réponse : rend le message non lu) |
+| `nbReponses`, `nbReponsesAutrui` | entier | Réponses présentes ; réponses d'un autre que l'auteur (onglet Réception) |
+| `numDerniere` | entier | Numéro de la dernière réponse écrite (ne diminue jamais) : seule elle est modifiable par son auteur |
+| `retiree` | texte \| null | Numéro de la dernière réponse supprimée (preuve, pour les règles, que les compteurs suivent une suppression) |
+| `nbSignalements` | entier | Signalements non examinés (onglet Signalés des modérateurs) |
+| `masque` | objet \| null | `{ par, parNom, le }` si un modérateur l'a masqué |
 
-`contact/{id}/reponses/{rid}` : `{ texte, parUid, parNom, le, envoye }`. Suppression (message et réponses) : admin.
+Sous-collections :
+- `reponsesMessage/{n}` (n = 1, 2, 3…) : `{ auteurUid, auteurNom, anonyme, parAuteur, texte, creeLe, modifieLe, masque }` ;
+  même public que le message ; `anonyme` seulement pour l'auteur d'un message anonyme (« Anonyme (auteur du message) ») ;
+  `prive/texte` si masquée. Nom distinct de `reponses` (forum), compté pour les membres par la page Membres.
+- `auteurMessage/{uid}` : `{ uid, nom }`, auteur réel d'un message anonyme, créé avec le message ; lu par lui seul (requête
+  de groupe « Envois ») et par l'admin.
+- `signalements/{uid}` (le message) ou `signalements/{uid}_{n}` (la réponse n) : `{ cible, motif, le }` ; lus par les
+  niveaux 2–3, effacés quand ils sont examinés.
+- `prive/texte` : `{ objet, texte }` d'un message masqué (niveaux 2–3).
 
-### Collections fermées à tous les navigateurs (fonctions seulement)
+### `brouillonsMessages/{id}` et `lus/{uid}`
 | Chemin | Contenu |
 | --- | --- |
-| `abonnes/{empreinte du courriel}` | `courriel`, `statut` (`en_attente`, `actif`, `desabonne`), `source` (`contact`, `inscription`, `compte`), `consentement { le, texte, source }`, `jeton` (liens confirmer / se désabonner), `uid`, `creeLe`, `confirmeLe`, `desabonneLe`, `confirmationEnvoyeeLe`, `derniereInfolettre` |
-| `infolettre/etat` | `auto` (envoi automatique), `dernierEnvoiLe` (point de départ des « nouveaux articles »), `enCours` |
-| `envoisInfolettre/{id}` | `articles [{ titre, resume, url }]`, `nbEnvoyes`, `nbErreurs`, `statut` (`en_cours`, `termine`), `creeLe` |
-| `limitesContact/{empreinte}` | `{ debut, n }` : 3 messages par heure par adresse IP et par courriel |
-| `courrielsEssai/{id}` | Émulateurs seulement : courriels simulés |
+| `brouillonsMessages/{id}` | `{ auteurUid, anonyme, a, objet, texte, modifieLe }`, privé à son auteur ; « Envoyer » crée le message et efface le brouillon dans le même lot |
+| `lus/{uid}` | `{ depuis, vus: { idMessage: date } }`, privé : `depuis` = première visite ou « Tout marquer comme lu » (les messages plus anciens comptent comme lus) ; `vus` = dernière ouverture de chaque message |
+
+Anciennes collections (Contact par courriel et infolettre, jusqu'au 29 nov. 2026) : `contact` est converti en `messages`
+(public « Modérateurs ») et `abonnes`, `infolettre`, `envoisInfolettre`, `limitesContact`, `courrielsEssai` sont
+effacés par `scripts/migrer-contact.mjs`.
 
 ## Biblio (onglet Biblio)
 Ressources gratuites et légales (articles, livres, audio, vidéos, sites) utiles à la recherche coranique. Un membre

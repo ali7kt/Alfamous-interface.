@@ -114,9 +114,8 @@ test('firebase.json : les redirections de l\'ancien blog sont présentes, règle
   const generales = redirectionsBlogger([]);
   assert.deepEqual(h.redirects.slice(-generales.length), generales);
   assert.ok(h.redirects.length > 200, 'une redirection par article publié sur Blogger');
-  // Libellés des articles ; liens de l'infolettre (confirmer, se désabonner) vers la fonction « infolettre ».
+  // Libellés des articles (seule réécriture).
   assert.deepEqual(h.rewrites, [
-    { source: '/infolettre/**', function: { functionId: 'infolettre', region: 'northamerica-northeast1' } },
     { source: '/articles/libelle/**', destination: '/articles/index.html' },
   ]);
   for (const r of h.redirects.slice(0, -generales.length)) assert.match(r.destination, /^\/articles\/[a-z0-9-]{3,100}\/$/);
