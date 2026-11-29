@@ -419,18 +419,261 @@ service cloud.firestore {
       }
     }
 
-    // ---------- Contact (docs/maquettes/contact.html, docs/MODELE-DONNEES.md) ----------
-    // Messages écrits seulement par les Cloud Functions (envoyerMessage, repondreMessage) ; lus par les modérateurs
-    // et l'admin, qui marquent « traité » ; l'admin supprime. Abonnés, infolettre, envoisInfolettre, limitesContact et
-    // courrielsEssai restent fermés à tous les navigateurs (règle par défaut) : seules les fonctions y accèdent.
-    match /contact/{id} {
-      allow read: if niveau() >= 2;
-      allow update: if niveau() >= 2 && changes(['traite']) && request.resource.data.traite is bool;
-      allow delete: if niveau() >= 3;
-      match /reponses/{rid} {
-        allow read: if niveau() >= 2;
-        allow delete: if niveau() >= 3;
+    // ---------- Contact : messagerie d'Alfamous (docs/maquettes/contact-messagerie.html, docs/MODELE-DONNEES.md) ----------
+    // Aucun courriel : les messages restent dans l'application. messages/{id}.a = public du message :
+    // 0 tous les visiteurs, 1 membres connectés, 2 modérateurs (et admin), 3 admin. Lecture : niveau ≥ a, ou l'auteur.
+    // Anonyme : a == 0, auteurUid null, auteurNom '' ; l'auteur réel est dans auteurMessage/{uid}, créé avec le
+    // message (lu par lui seul et par l'admin). Réponses : reponsesMessage/{n}, n = 1, 2, 3…, même public que le message.
+    // Modifier ou supprimer : un message tant qu'il n'a aucune réponse ; une réponse tant qu'elle est la dernière
+    // écrite (numDerniere). Modérateurs : masquer ; admin : supprimer. Signalements : signalements/{uid} (message) ou
+    // signalements/{uid}_{n} (réponse n), comptés dans nbSignalements (onglet « Signalés » des modérateurs).
+    function objetMessageValide(t) { return t is string && t.size() >= 1 && t.size() <= 140; }
+    function texteMessageValide(t) { return t is string && t.size() >= 1 && t.size() <= 8000; }
+    function champsMessage() {
+      return ['a', 'anonyme', 'auteurUid', 'auteurNom', 'objet', 'texte', 'creeLe', 'modifieLe', 'activiteLe',
+              'nbReponses', 'numDerniere', 'nbReponsesAutrui', 'nbSignalements', 'retiree', 'masque'];
+    }
+    function champsReponseMessage() {
+      return ['auteurUid', 'auteurNom', 'anonyme', 'parAuteur', 'texte', 'creeLe', 'modifieLe', 'masque'];
+    }
+    // Public de 0 à 3 ; un message anonyme s'adresse toujours à tous les visiteurs.
+    function publicValide(d) { return d.a is int && d.a >= 0 && d.a <= 3 && d.anonyme is bool && (d.anonyme == false || d.a == 0); }
+
+    match /messages/{id} {
+      function msg() { return get(/databases/$(database)/documents/messages/$(id)).data; }
+      function msgApres() { return getAfter(/databases/$(database)/documents/messages/$(id)).data; }
+      function auteurAnonyme() {
+        return request.auth != null && exists(/databases/$(database)/documents/messages/$(id)/auteurMessage/$(request.auth.uid));
       }
+      function estAuteur(m) {
+        return request.auth != null && (m.auteurUid == request.auth.uid || (m.anonyme == true && auteurAnonyme()));
+      }
+      function lisible(m) { return niveau() >= m.a || estAuteur(m); }
+
+      allow read: if niveau() >= resource.data.a
+        || (request.auth != null && resource.data.auteurUid == request.auth.uid);
+
+      allow create: if niveau() >= 1 && monNom().size() > 0
+        && request.resource.data.keys().hasOnly(champsMessage())
+        && request.resource.data.keys().hasAll(champsMessage())
+        && publicValide(request.resource.data)
+        && ((request.resource.data.anonyme == false
+              && request.resource.data.auteurUid == moi() && request.resource.data.auteurNom == monNom())
+          || (request.resource.data.anonyme == true
+              && request.resource.data.auteurUid == null && request.resource.data.auteurNom == ''
+              && existsAfter(/databases/$(database)/documents/messages/$(id)/auteurMessage/$(moi()))))
+        && objetMessageValide(request.resource.data.objet)
+        && texteMessageValide(request.resource.data.texte)
+        && request.resource.data.creeLe == request.time
+        && request.resource.data.modifieLe == null
+        && request.resource.data.activiteLe == request.time
+        && request.resource.data.nbReponses == 0
+        && request.resource.data.numDerniere == 0
+        && request.resource.data.nbReponsesAutrui == 0
+        && request.resource.data.nbSignalements == 0
+        && request.resource.data.retiree == null
+        && request.resource.data.masque == null
+        && limiteOk();
+
+      // L'auteur modifie objet, texte et public tant que personne n'a répondu.
+      function editionMessage() {
+        return niveau() >= 1 && estAuteur(resource.data) && resource.data.masque == null && resource.data.nbReponses == 0
+          && changes(['objet', 'texte', 'a', 'modifieLe'])
+          && publicValide(request.resource.data)
+          && objetMessageValide(request.resource.data.objet)
+          && texteMessageValide(request.resource.data.texte)
+          && request.resource.data.modifieLe == request.time;
+      }
+      // Nouvelle réponse : compteurs et activité mis à jour dans le même lot que reponsesMessage/{numDerniere + 1}.
+      function ajoutReponse() {
+        return niveau() >= 1 && lisible(resource.data) && resource.data.masque == null
+          && changes(['nbReponses', 'numDerniere', 'nbReponsesAutrui', 'activiteLe'])
+          && request.resource.data.nbReponses == resource.data.nbReponses + 1
+          && request.resource.data.numDerniere == resource.data.numDerniere + 1
+          && request.resource.data.nbReponsesAutrui == resource.data.nbReponsesAutrui + (estAuteur(resource.data) ? 0 : 1)
+          && request.resource.data.activiteLe == request.time
+          && existsAfter(/databases/$(database)/documents/messages/$(id)/reponsesMessage/$(string(resource.data.numDerniere + 1)));
+      }
+      // Réponse supprimée (par son auteur ou l'admin) : « retiree » nomme la réponse effacée dans le même lot.
+      function retraitReponse() {
+        return niveau() >= 1
+          && changes(['nbReponses', 'nbReponsesAutrui', 'retiree'])
+          && request.resource.data.retiree is string
+          && exists(/databases/$(database)/documents/messages/$(id)/reponsesMessage/$(request.resource.data.retiree))
+          && !existsAfter(/databases/$(database)/documents/messages/$(id)/reponsesMessage/$(request.resource.data.retiree))
+          && request.resource.data.nbReponses == resource.data.nbReponses - 1
+          && request.resource.data.nbReponsesAutrui == resource.data.nbReponsesAutrui
+            - (get(/databases/$(database)/documents/messages/$(id)/reponsesMessage/$(request.resource.data.retiree)).data.parAuteur ? 0 : 1);
+      }
+      function signalementMessage() {
+        return niveau() >= 1 && lisible(resource.data) && changes(['nbSignalements'])
+          && request.resource.data.nbSignalements == resource.data.nbSignalements + 1
+          && limiteOk();
+      }
+      // Signalements examinés : le compteur revient à zéro (les signalements sont effacés dans le même lot).
+      function traitementSignalements() {
+        return niveau() >= 2 && lisible(resource.data) && changes(['nbSignalements']) && request.resource.data.nbSignalements == 0;
+      }
+      function masquageMessage() {
+        return niveau() >= 2 && lisible(resource.data) && resource.data.masque == null
+          && changes(['masque', 'objet', 'texte'])
+          && request.resource.data.objet == '' && request.resource.data.texte == ''
+          && masqueValide(request.resource.data.masque)
+          && getAfter(/databases/$(database)/documents/messages/$(id)/prive/texte).data.objet == resource.data.objet
+          && getAfter(/databases/$(database)/documents/messages/$(id)/prive/texte).data.texte == resource.data.texte;
+      }
+      function demasquageMessage() {
+        return niveau() >= 2 && lisible(resource.data) && resource.data.masque != null
+          && changes(['masque', 'objet', 'texte'])
+          && request.resource.data.masque == null
+          && request.resource.data.objet == get(/databases/$(database)/documents/messages/$(id)/prive/texte).data.objet
+          && request.resource.data.texte == get(/databases/$(database)/documents/messages/$(id)/prive/texte).data.texte
+          && !existsAfter(/databases/$(database)/documents/messages/$(id)/prive/texte);
+      }
+      allow update: if editionMessage() || ajoutReponse() || retraitReponse() || signalementMessage()
+        || traitementSignalements() || masquageMessage() || demasquageMessage();
+
+      allow delete: if (niveau() >= 1 && estAuteur(resource.data) && resource.data.nbReponses == 0 && resource.data.masque == null)
+        || niveau() >= 3;
+
+      // Auteur réel d'un message anonyme : créé seulement avec le message (personne ne s'attribue un message plus tard).
+      match /auteurMessage/{uid} {
+        allow read: if (request.auth != null && request.auth.uid == uid) || niveau() >= 3;
+        allow create: if niveau() >= 1 && uid == moi()
+          && !exists(/databases/$(database)/documents/messages/$(id))
+          && msgApres().anonyme == true
+          && request.resource.data.keys().hasOnly(['uid', 'nom'])
+          && request.resource.data.uid == moi() && request.resource.data.nom == monNom();
+        allow delete: if (request.auth != null && request.auth.uid == uid
+            && !existsAfter(/databases/$(database)/documents/messages/$(id)))
+          || niveau() >= 3;
+      }
+
+      match /prive/{doc} {
+        allow read: if niveau() >= 2;
+        allow create: if niveau() >= 2 && doc == 'texte'
+          && msg().masque == null && msgApres().masque != null
+          && request.resource.data.keys().hasOnly(['objet', 'texte'])
+          && request.resource.data.objet == msg().objet
+          && request.resource.data.texte == msg().texte;
+        allow delete: if (niveau() >= 2 && doc == 'texte' && msgApres().masque == null) || niveau() >= 3;
+      }
+
+      // Un signalement par membre et par message ou réponse, jamais sur son propre contenu.
+      match /signalements/{cle} {
+        function ridDe(c) { return c.split('_')[c.split('_').size() - 1]; }
+        function rep(n) { return get(/databases/$(database)/documents/messages/$(id)/reponsesMessage/$(n)).data; }
+        allow read: if niveau() >= 2;
+        allow create: if niveau() >= 1 && lisible(msg())
+          && ((cle == moi() && !estAuteur(msg()) && request.resource.data.cible == 'message')
+            || (cle == moi() + '_' + ridDe(cle) && ridDe(cle).matches('^[0-9]{1,6}$')
+              && request.resource.data.cible == ridDe(cle)
+              && rep(ridDe(cle)).auteurUid != moi()
+              && !(rep(ridDe(cle)).anonyme == true && auteurAnonyme())))
+          && request.resource.data.keys().hasOnly(['cible', 'motif', 'le'])
+          && request.resource.data.motif is string && request.resource.data.motif.size() <= 500
+          && request.resource.data.le == request.time
+          && msgApres().nbSignalements == msg().nbSignalements + 1
+          && limiteOk();
+        allow delete: if niveau() >= 2;
+      }
+
+      match /reponsesMessage/{rid} {
+        function estMienne(r) {
+          return request.auth != null && (r.auteurUid == request.auth.uid || (r.anonyme == true && auteurAnonyme()));
+        }
+        function repCourante() { return get(/databases/$(database)/documents/messages/$(id)/reponsesMessage/$(rid)).data; }
+        function repApres() { return getAfter(/databases/$(database)/documents/messages/$(id)/reponsesMessage/$(rid)).data; }
+
+        allow read: if lisible(msg());
+
+        // L'auteur d'un message anonyme peut répondre anonymement dans son fil (« Anonyme (auteur du message) »).
+        allow create: if niveau() >= 1 && monNom().size() > 0
+          && lisible(msg()) && msg().masque == null
+          && rid == string(msg().numDerniere + 1)
+          && msgApres().numDerniere == msg().numDerniere + 1
+          && request.resource.data.keys().hasOnly(champsReponseMessage())
+          && request.resource.data.keys().hasAll(champsReponseMessage())
+          && request.resource.data.parAuteur == estAuteur(msg())
+          && ((request.resource.data.anonyme == false
+                && request.resource.data.auteurUid == moi() && request.resource.data.auteurNom == monNom())
+            || (request.resource.data.anonyme == true && msg().anonyme == true && auteurAnonyme()
+                && request.resource.data.auteurUid == null && request.resource.data.auteurNom == ''))
+          && texteMessageValide(request.resource.data.texte)
+          && request.resource.data.creeLe == request.time
+          && request.resource.data.modifieLe == null
+          && request.resource.data.masque == null
+          && limiteOk();
+
+        function editionReponseMessage() {
+          return niveau() >= 1 && estMienne(resource.data) && resource.data.masque == null
+            && rid == string(msg().numDerniere)
+            && changes(['texte', 'modifieLe'])
+            && texteMessageValide(request.resource.data.texte)
+            && request.resource.data.modifieLe == request.time;
+        }
+        function masquageReponseMessage() {
+          return niveau() >= 2 && lisible(msg()) && resource.data.masque == null
+            && changes(['masque', 'texte'])
+            && request.resource.data.texte == ''
+            && masqueValide(request.resource.data.masque)
+            && getAfter(/databases/$(database)/documents/messages/$(id)/reponsesMessage/$(rid)/prive/texte).data.texte == resource.data.texte;
+        }
+        function demasquageReponseMessage() {
+          return niveau() >= 2 && lisible(msg()) && resource.data.masque != null
+            && changes(['masque', 'texte'])
+            && request.resource.data.masque == null
+            && request.resource.data.texte == get(/databases/$(database)/documents/messages/$(id)/reponsesMessage/$(rid)/prive/texte).data.texte
+            && !existsAfter(/databases/$(database)/documents/messages/$(id)/reponsesMessage/$(rid)/prive/texte);
+        }
+        allow update: if editionReponseMessage() || masquageReponseMessage() || demasquageReponseMessage();
+
+        // Supprimer : son auteur, tant qu'elle est la dernière ; l'admin, toujours. Compteurs mis à jour dans le même
+        // lot (retraitReponse), sauf quand l'admin supprime le message entier.
+        allow delete: if (niveau() >= 1 && estMienne(resource.data) && resource.data.masque == null
+            && rid == string(msg().numDerniere) && msgApres().retiree == rid)
+          || niveau() >= 3;
+
+        match /prive/{doc} {
+          allow read: if niveau() >= 2;
+          allow create: if niveau() >= 2 && doc == 'texte'
+            && repCourante().masque == null && repApres().masque != null
+            && request.resource.data.keys().hasOnly(['texte'])
+            && request.resource.data.texte == repCourante().texte;
+          allow delete: if (niveau() >= 2 && doc == 'texte' && repApres().masque == null) || niveau() >= 3;
+        }
+      }
+    }
+    // « Envois » : ses propres messages anonymes, retrouvés par une requête sur tous les auteurMessage.
+    match /{chemin=**}/auteurMessage/{uid} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // Brouillons de messages : privés, lus et écrits par leur seul auteur ; « Envoyer » crée le message et efface
+    // le brouillon dans le même lot.
+    function brouillonMessageValide(d) {
+      return d.keys().hasOnly(['auteurUid', 'anonyme', 'a', 'objet', 'texte', 'modifieLe'])
+        && d.keys().hasAll(['auteurUid', 'anonyme', 'a', 'objet', 'texte', 'modifieLe'])
+        && d.auteurUid == moi() && publicValide(d)
+        && d.objet is string && d.objet.size() <= 140
+        && d.texte is string && d.texte.size() <= 8000
+        && d.modifieLe == request.time;
+    }
+    match /brouillonsMessages/{id} {
+      allow read, delete: if request.auth != null && resource.data.auteurUid == request.auth.uid;
+      allow create: if niveau() >= 1 && brouillonMessageValide(request.resource.data);
+      allow update: if niveau() >= 1 && resource.data.auteurUid == moi() && brouillonMessageValide(request.resource.data);
+    }
+
+    // Messages lus (propre à chaque membre) : depuis = première visite ou « Tout marquer comme lu » ;
+    // vus = { idMessage: date de la dernière ouverture }. Un message est non lu si son activité est plus récente.
+    match /lus/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if niveau() >= 1 && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['depuis', 'vus'])
+        && request.resource.data.depuis is timestamp
+        && request.resource.data.vus is map
+        && request.resource.data.vus.size() <= 3000;
     }
 
     // ---------- Articles (docs/ARTICLES.md, docs/MODELE-DONNEES.md) ----------

@@ -164,18 +164,33 @@ for (const [id, data] of Object.entries(BIB)) {
 }
 console.log('Biblio d\'essai prête : 2 publiées, 1 proposée, 1 refusée (membre@essai.local ; valider : modo@essai.local).');
 
-// Contact d'essai : un message à traiter, un message traité avec sa réponse (lus par modo@ et admin@essai.local).
-const MSG = {
-  'essai-msg-1': { nom: 'Visiteur Essai', courriel: 'visiteur@example.org', sujet: '[Essai] Question sur la racine صبر', message: "[Texte d'essai] Bonjour, pourquoi traduire ṣabr par « constance » ?", traite: false, nbReponses: 0, j: 26 },
-  'essai-msg-2': { nom: 'Lectrice Essai', courriel: 'lectrice@example.org', sujet: '[Essai] Coquille dans un article', message: "[Texte d'essai] Une coquille dans l'article sur la patience.", traite: true, nbReponses: 1, j: 24 },
+// Messagerie Contact d'essai (docs/maquettes/contact-messagerie.html) : publics différents, un anonyme, des réponses,
+// un signalement. « lus » du membre, du modo et de l'admin : première visite le 20 nov., pour voir des messages non lus.
+const base = { modifieLe: null, nbSignalements: 0, retiree: null, masque: null };
+const MESSAGES = {
+  'essai-msg-1': { ...base, a: 1, anonyme: false, auteurUid: uids[1], auteurNom: 'Membre Essai', objet: '[Essai] Traduction de ṣabr dans 2:153',
+    texte: "[Texte d'essai] « Patience » me semble réducteur : la racine ص ب ر porte aussi l'idée de constance.",
+    creeLe: jour(22), activiteLe: jour(26), nbReponses: 1, numDerniere: 1, nbReponsesAutrui: 1 },
+  'essai-msg-2': { ...base, a: 0, anonyme: true, auteurUid: null, auteurNom: '', objet: '[Essai] Merci pour ce site',
+    texte: "[Texte d'essai] Je lis chaque soir avec la recherche par racine. Merci à toute l'équipe.",
+    creeLe: jour(18), activiteLe: jour(18), nbReponses: 0, numDerniere: 0, nbReponsesAutrui: 0 },
+  'essai-msg-3': { ...base, a: 2, anonyme: false, auteurUid: uids[1], auteurNom: 'Membre Essai', objet: '[Essai] Erreur de racine pour 96:1 ?',
+    texte: "[Texte d'essai] Le mot est rattaché à la mauvaise racine, il me semble.",
+    creeLe: jour(24), activiteLe: jour(24), nbReponses: 0, numDerniere: 0, nbReponsesAutrui: 0 },
+  'essai-msg-4': { ...base, a: 0, anonyme: false, auteurUid: uids[2], auteurNom: 'Modo Essai', objet: '[Essai] Rencontre de lecture à Montréal ?',
+    texte: "[Texte d'essai] Y a-t-il des membres intéressés par une rencontre mensuelle ?",
+    creeLe: jour(25), activiteLe: jour(25), nbReponses: 0, numDerniere: 0, nbReponsesAutrui: 0, nbSignalements: 1 },
 };
-for (const [id, m] of Object.entries(MSG)) {
-  await db.recursiveDelete(db.doc(`contact/${id}`));
-  const { j, ...data } = m;
-  await db.doc(`contact/${id}`).set({ ...data, uid: null, compteVerifie: false, infolettre: false, creeLe: jour(j), activiteLe: jour(j + 1) });
+for (const [id, m] of Object.entries(MESSAGES)) {
+  await db.recursiveDelete(db.doc(`messages/${id}`));
+  await db.doc(`messages/${id}`).set(m);
 }
-await db.doc('contact/essai-msg-2/reponses/r1').set({ texte: "[Texte d'essai] Merci, c'est corrigé.", parUid: uids[2], parNom: 'Modo Essai', le: jour(25), envoye: true });
-console.log('Contact d\'essai prêt : 2 messages (modo@ ou admin@essai.local). Courriels simulés : collection courrielsEssai (http://localhost:4000).');
+await db.doc('messages/essai-msg-1/reponsesMessage/1').set({ auteurUid: uids[2], auteurNom: 'Modo Essai', anonyme: false, parAuteur: false,
+  texte: "[Texte d'essai] Bonne remarque ; je l'ajoute au lexique de la racine.", creeLe: jour(26), modifieLe: null, masque: null });
+await db.doc(`messages/essai-msg-2/auteurMessage/${uids[1]}`).set({ uid: uids[1], nom: 'Membre Essai' });
+await db.doc(`messages/essai-msg-4/signalements/${uids[1]}`).set({ cible: 'message', motif: '[Essai] Hors sujet ?', le: jour(26) });
+for (const n of [1, 2, 3]) await db.doc(`lus/${uids[n]}`).set({ depuis: jour(20), vus: {} });
+console.log('Messagerie Contact d\'essai prête : 4 messages (1 anonyme du membre, 1 réponse, 1 signalement), non lus depuis le 20 nov.');
 // Les vrais témoignages de l'ancienne application (lecture publique, jamais modifiée), écrits dans les émulateurs seulement.
 try {
   execFileSync(process.execPath, [fileURLToPath(new URL('./importer-temoignages.mjs', import.meta.url)), '--ecrire'], { stdio: 'inherit', env: process.env });

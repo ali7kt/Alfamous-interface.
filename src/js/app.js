@@ -16,8 +16,7 @@ import { routeMembres, initMembres } from './membres.js';
 import { routeArticles } from './articles.js';
 import { routeTemoignages } from './temoignages.js';
 import { routeBiblio } from './biblio.js';
-import { routeContact } from './contact.js';
-import { INFOLETTRE } from './courriel-config.js';
+import { routeContact, compterNonLus, COURRIEL_CONTACT } from './contact.js';
 import { surlignerDans, effacerSurlignage, plierDigrammes } from './surligner.js';
 import { estArabe } from './arabe.js';
 import { initArticlesLiens } from './articles-liens.js';
@@ -459,14 +458,18 @@ function vueAide() {
         <li>Votre proposition reste visible de vous seul (et des modérateurs) jusqu'à sa <b>publication par un modérateur</b> ;
           en cas de refus, le motif s'affiche et vous pouvez la corriger. « Signaler un lien mort » prévient les modérateurs.</li>
       </ul>
-      <h2>Contact${INFOLETTRE ? ' et infolettre' : ''}</h2>
+      <h2>Contact : la messagerie d'Alfamous</h2>
       <ul>
-        <li>L'onglet <a href="#/contact">Contact</a> envoie un message à l'équipe d'Alfamous (connecté, courriel vérifié) ; la réponse
-          arrive par courriel. Trois messages par heure au plus.</li>
-        ${INFOLETTRE ? `<li><b>Infolettre</b> (membres au courriel vérifié) : les nouveaux articles, au plus une fois par semaine. Abonnement par la case de
-          « Mon compte » (cliquez votre nom en haut à droite), de la création de compte ou du formulaire Contact. Pour se désabonner :
-          décocher la case, ou le lien en bas de chaque infolettre (sans connexion).</li>` : ''}
-        <li>Votre courriel ne sert qu'à vous répondre${INFOLETTRE ? ' et, si vous la demandez, à l’infolettre' : ''}.</li>
+        <li>L'onglet <a href="#/contact">Contact</a> est une boîte de messages propre au projet : on y écrit, on y répond, et
+          les réponses vous attendent ici. <b>Aucun courriel n'est envoyé</b> (ni notification, ni infolettre).</li>
+        <li><b>« + Ajouter un message »</b> (connecté, courriel vérifié) : « De » (votre nom, ou Anonyme), « À » (tous les
+          visiteurs, membres connectés, modérateurs, administrateurs), objet et texte ; « Enregistrer le brouillon » ou
+          « Envoyer ». Un message anonyme s'adresse à tous les visiteurs ; seul l'administrateur voit son auteur.</li>
+        <li>Onglets : <b>Non lus</b> (un message redevient non lu à chaque nouvelle réponse, jusqu'à ce que vous l'ouvriez),
+          Réception, Envois (vos messages et brouillons), Répondus, Tous. Le nombre de non lus s'affiche sur l'onglet Contact.</li>
+        <li>Modifier ou supprimer son message tant que personne n'a répondu ; sa réponse, tant qu'elle est la dernière du fil.
+          « Signaler » prévient les modérateurs (onglet Signalés), qui peuvent masquer ; l'administrateur peut supprimer.</li>
+        <li>Pour écrire par courriel, hors de l'application : <a href="mailto:${COURRIEL_CONTACT}">${COURRIEL_CONTACT}</a>.</li>
       </ul>
       <h2>Témoignages</h2>
       <ul>
@@ -533,7 +536,7 @@ async function router() {
     try { await routeBiblio(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
-  // Contact (#/contact, #/contact/messages, #/contact/message/<id>, #/contact/infolettre)
+  // Contact (#/contact, #/contact/nouveau, #/contact/message/<id>, #/contact/modifier/<id>)
   if (/^#\/contact(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
     try { await routeContact(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
@@ -629,7 +632,12 @@ initCompte();
 initLecteur({ contenu, naviguer: (hash) => { if (location.hash === hash) return; sansHistorique = true; location.hash = hash; } })
   .catch((e) => console.error('Lecteur audio :', e));
 // Connexion ou déconnexion : menu à jour ; Mes Notes et forum redessinés.
-surChangement(() => { menuNotes(); if (/^#\/(notes|note\/|forum|fil\/|lexique$|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$))/.test(location.hash)) router(); });
+surChangement(() => {
+  menuNotes();
+  if (/^#\/(notes|note\/|forum|fil\/|lexique$|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$))/.test(location.hash)) router();
+  // Messages non lus de Contact (pastille de l'onglet) ; la page Contact les compte elle-même.
+  if (!/^#\/contact(\/|$)/.test(location.hash)) compterNonLus();
+});
 Promise.all([
   initTraductions(),
   D.sourates().then((l) => { nbVersets = [0, ...l.map((x) => x.versets)]; }).catch(() => {}),

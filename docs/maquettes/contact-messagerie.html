@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Contact, messagerie Alfamous</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<!-- Feuille de l'application, liée directement (ouvrir ce fichier depuis le dépôt : docs/maquettes/contact-messagerie.html). -->
+<link rel="stylesheet" href="../../src/css/app.css">
+<style>
+.maq-bandeau { max-width: 920px; margin: 16px auto; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 14px; color: var(--discret); }
+.maq-vues { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.maq-vues button { border: 1px solid var(--bordure); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; color: var(--texte); }
+.maq-vues button.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.maq-qui { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.vue[hidden] { display: none; }
+.maq-notes { max-width: 920px; margin: 24px auto; font-size: 14px; padding: 0 16px; }
+.maq-notes li { margin: 4px 0; }
+.mark { background: var(--surligne); border-radius: 3px; }
+/* Messagerie */
+.bienvenue { background: var(--surface); border: 1px solid var(--bordure); border-left: 4px solid var(--accent); border-radius: 12px; padding: 12px 16px; margin: 10px 0 14px; box-shadow: var(--ombre); }
+.bienvenue summary { cursor: pointer; font-weight: 600; font-size: 17px; }
+.bienvenue p, .bienvenue li { font-size: 15px; }
+.courriel-direct { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; background: var(--accent-doux); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; font-size: 15px; }
+.courriel-direct a { font-weight: 700; font-size: 17px; }
+.barre-msg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.barre-msg input[type=search] { flex: 1 1 240px; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--surface); color: var(--texte); }
+.onglets-msg { margin: 6px 0 10px; }
+.onglets-msg .nb { margin-left: 4px; font-weight: 700; }
+.liste-msg { background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px; overflow: hidden; }
+.fil-ligne { cursor: pointer; }
+.fil-ligne.non-lu { border-left: 4px solid var(--accent); }
+.fil-ligne.non-lu .fil-titre::before { content: '● '; color: var(--accent); }
+.pour { font-size: 11px; border-radius: 999px; padding: 0 7px; border: 1px solid var(--bordure); color: var(--discret); white-space: nowrap; }
+.pour.p0 { border-color: #9fc9a9; color: #1f6b35; }
+.pour.p2, .pour.p3 { border-color: var(--accent); color: var(--accent); }
+.vide { padding: 16px; color: var(--discret); }
+.editeur select:disabled { opacity: .55; }
+.editeur .ligne-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .editeur .ligne-2 { grid-template-columns: 1fr; } }
+.bulle .entete-bulle { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--discret); align-items: center; }
+.bulle .entete-bulle b { color: var(--texte); font-size: 14px; }
+.bulle p { margin: 6px 0; }
+.note-regle { font-size: 13px; color: var(--discret); font-style: italic; }
+.onglet-nb { background: var(--accent); color: #fff; border-radius: 999px; font-size: 11px; padding: 0 6px; margin-left: 4px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="maq-bandeau"><b>Maquette — Contact devient la messagerie d'Alfamous</b> (rien n'est enregistré ; données fictives).
+  Demande de l'auteur (29 nov. 2026) : plus aucun courriel ni infolettre ; les messages s'affichent dans Contact, comme au forum.
+  <div class="maq-vues">
+    <button class="actif" data-vue="liste">1. Contact (membre connecté)</button>
+    <button data-vue="nouveau">2. + Ajouter un message</button>
+    <button data-vue="fil">3. Un message et ses réponses</button>
+    <button data-vue="visiteur">4. Visiteur non connecté</button>
+  </div>
+  <div class="maq-qui">Amina K. vue comme :
+    <select id="maq-niveau"><option value="1">membre (niveau 1)</option><option value="2">modératrice (niveau 2) : + Signalés, Masquer</option><option value="3">admin (niveau 3) : + auteur réel des anonymes, Supprimer</option></select>
+  </div>
+</div>
+
+<header class="entete">
+  <nav class="menu" aria-label="Sections">
+    <a href="#" class="onglet-icone" title="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
+    <a href="#">Lexique</a><a href="#">Articles</a><a href="#">Notes</a><a href="#">Forum</a><a href="#">Biblio</a>
+    <a href="#">Témoignages</a><a href="#" class="actif">Contact<span class="onglet-nb" id="nb-onglet">3</span></a><a href="#">Aide</a>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. Liste -->
+  <section class="vue" id="vue-liste">
+    <div class="titre"><h1>Contact</h1><span class="resume">messagerie d'Alfamous · aucun courriel envoyé</span></div>
+    <details class="bienvenue" id="bienvenue"></details>
+    <p class="courriel-direct">Vous préférez votre messagerie habituelle ? Écrivez à <a href="mailto:contact@alfamous.ca">contact@alfamous.ca</a> <span class="aide">(réponse par courriel, hors de cette page)</span></p>
+    <div class="barre-msg">
+      <input type="search" id="filtre" placeholder="Filtrer : nom, objet, texte, réponses…" aria-label="Filtrer les messages">
+      <button type="button" class="btn principal" data-aller="nouveau">+ Ajouter un message</button>
+    </div>
+    <div class="filtres onglets-msg" id="onglets"></div>
+    <div class="liste-msg" id="liste"></div>
+    <p class="actions-art"><button type="button" class="btn" id="tout-lu">Tout marquer comme lu</button></p>
+  </section>
+
+  <!-- 2. Nouveau message -->
+  <section class="vue" id="vue-nouveau" hidden>
+    <a class="retour" href="#" data-aller="liste">← Contact</a>
+    <div class="titre"><h1>Nouveau message</h1></div>
+    <form class="editeur" onsubmit="return false">
+      <div class="ligne-2">
+        <label>De
+          <select id="de"><option value="moi">Amina K. (moi)</option><option value="anonyme">Anonyme</option></select>
+        </label>
+        <label>À
+          <select id="a">
+            <option value="0">Tous les visiteurs</option>
+            <option value="1" selected>Membres connectés</option>
+            <option value="2">Modérateurs</option>
+            <option value="3">Administrateurs</option>
+          </select>
+        </label>
+      </div>
+      <p class="aide" id="aide-a"></p>
+      <label>Objet <input type="text" maxlength="140" placeholder="En quelques mots"></label>
+      <label>Texte <textarea maxlength="8000" placeholder="Votre message…"></textarea></label>
+      <div class="editeur-bas">
+        <div class="gauche"><span class="aide">Personne ne reçoit de courriel : le message attend ses lecteurs ici.</span></div>
+        <div class="droite"><button type="button" class="btn">Enregistrer le brouillon</button><button type="button" class="btn principal">Envoyer</button></div>
+      </div>
+    </form>
+    <p class="note-regle">Le brouillon n'est visible que par vous (onglet Envois, étiquette « brouillon »). Après l'envoi : modifier ou supprimer tant que personne n'a répondu.</p>
+  </section>
+
+  <!-- 3. Fil -->
+  <section class="vue" id="vue-fil" hidden>
+    <a class="retour" href="#" data-aller="liste">← Contact</a>
+    <div id="fil"></div>
+  </section>
+
+  <!-- 4. Visiteur -->
+  <section class="vue" id="vue-visiteur" hidden>
+    <div class="titre"><h1>Contact</h1><span class="resume">messagerie d'Alfamous</span></div>
+    <details class="bienvenue" id="bienvenue-v"></details>
+    <p class="courriel-direct">Pour nous écrire sans compte : <a href="mailto:contact@alfamous.ca">contact@alfamous.ca</a></p>
+    <p class="message">Pour écrire ici ou répondre, <a href="#">connectez-vous ou créez un compte</a> (gratuit). Vous voyez les messages adressés à tous les visiteurs.</p>
+    <div class="barre-msg"><input type="search" placeholder="Filtrer : nom, objet, texte, réponses…" aria-label="Filtrer les messages"></div>
+    <div class="liste-msg" id="liste-v"></div>
+  </section>
+</main>
+
+<section class="maq-notes">
+  <h2>Logique proposée (à valider)</h2>
+  <ol>
+    <li><b>Écrire, répondre, signaler : membre connecté au courriel vérifié</b>, même pour un message anonyme (comme aujourd'hui). Les visiteurs lisent seulement les messages « Tous les visiteurs » et voient contact@alfamous.ca.</li>
+    <li><b>« À » règle qui peut lire</b> : niveau du lecteur ≥ niveau choisi (0 tous, 1 membres, 2 modérateurs <i>et admins</i>, 3 admins seulement — dans la demande, « Administrateurs (Niv ≥ 2) » est compris comme Niv ≥ 3). L'auteur voit toujours son message. <b>Les réponses ont le même public que le message.</b> Ce n'est pas une messagerie privée de membre à membre : on écrit à un <i>groupe</i>.</li>
+    <li><b>Anonyme</b> : « À » bloqué sur « Tous les visiteurs ». Le nom est caché à tous ; seul l'admin voit l'auteur réel (comme Témoignages), pour la modération. Dans son propre fil, l'auteur anonyme répond sous « Anonyme (auteur du message) ». Les autres réponses sont signées.</li>
+    <li><b>Modifier / supprimer</b> : un message, tant qu'il n'a aucune réponse ; une réponse, tant qu'elle est la dernière du fil (sinon la suite perd son sens). L'admin supprime tout message ou réponse. Les modérateurs <b>masquent</b> (réversible), comme au forum.</li>
+    <li><b>Signaler</b> : tout membre connecté, une fois par message ou réponse, avec un motif. Les modérateurs et l'admin ont un onglet <b>Signalés</b> en plus.</li>
+    <li><b>Onglets</b> : <b>Non lus</b> (par défaut), <b>Réception</b> (messages des autres, et mes messages qui ont reçu une réponse d'un autre), <b>Envois</b> (mes messages et mes brouillons), <b>Répondus</b> (messages qui ont au moins une réponse), <b>Tous</b>. Le filtre texte agit dans l'onglet choisi.</li>
+    <li><b>Non lu</b> (propre à chaque membre) : un message est non lu tant que vous ne l'avez pas ouvert depuis sa dernière activité (envoi ou nouvelle réponse). Vos propres envois et réponses ne vous le rendent pas non lu. <b>À la première visite, les messages déjà présents comptent comme lus</b> (pas d'avalanche de non lus pour un nouveau membre). Le nombre de non lus s'affiche sur l'onglet Contact. Bouton « Tout marquer comme lu ».</li>
+    <li><b>Aucun courriel, aucune notification</b> : la fonction d'envoi, le secret <code>CONFIG_COURRIEL</code>, Brevo et toute l'infolettre (cases, page admin, abonnés, page de désabonnement) disparaissent. Les messages déjà reçus dans Contact sont gardés : adressés aux « Modérateurs », signés, avec leurs réponses.</li>
+    <li><b>Le message de bienvenue</b> est épinglé en tête (texte de l'application, repliable ; il reste replié une fois lu).</li>
+  </ol>
+</section>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const POUR = ['Tous les visiteurs', 'Membres connectés', 'Modérateurs', 'Administrateurs'];
+const MOI = 'Amina K.';
+let niveau = 1;
+let onglet = 'nonlus';
+// Données fictives. moi : écrit par la personne connectée ; nonLu : activité depuis sa dernière ouverture.
+const MESSAGES = [
+  { id: 'm1', de: 'Yacine B.', a: 1, objet: 'Traduction de ṣabr dans 2:153', texte: 'Dans la traduction proposée, « patience » me semble réducteur : la racine ص ب ر porte aussi l’idée de constance…', le: '28 nov.', nonLu: true,
+    reps: [{ de: 'Samir T.', texte: 'D’accord : « endurance » rend mieux l’effort dans la durée.', le: '28 nov.' }, { de: 'Karim D. (modérateur)', texte: 'Bonne remarque ; je l’ajoute au lexique de la racine.', le: 'hier', dernier: true }] },
+  { id: 'm2', de: MOI, moi: true, a: 2, objet: 'Erreur de racine pour قرأ ?', texte: 'Dans la fiche de 96:1, le mot est rattaché à la mauvaise racine, il me semble.', le: '27 nov.', nonLu: true,
+    reps: [{ de: 'Karim D. (modérateur)', texte: 'Merci, c’est corrigé. Bien vu !', le: 'aujourd’hui' }] },
+  { id: 'm3', de: 'Anonyme', a: 0, objet: 'Merci pour ce site', texte: 'Je lis chaque soir avec la recherche par racine. Merci à toute l’équipe.', le: '25 nov.', reps: [] },
+  { id: 'm4', de: MOI, moi: true, a: 1, objet: 'Proposition : index des racines par fréquence', texte: 'Ce serait utile d’avoir la liste des racines triée…', le: '—', brouillon: true, reps: [] },
+  { id: 'm5', de: 'Samir T.', a: 0, objet: 'Rencontre de lecture à Montréal ?', texte: 'Y a-t-il des membres à Montréal intéressés par une rencontre mensuelle ?', le: 'aujourd’hui', nonLu: true, reps: [] },
+  { id: 'm6', de: MOI, moi: true, a: 3, objet: 'Changer mon nom affiché', texte: 'Bonjour, est-il possible d’afficher « Amina K. » plutôt que mon nom complet ?', le: '26 nov.', reps: [] },
+  { id: 'm7', de: 'Anonyme', a: 0, objet: 'Lien vers un site douteux', texte: '[contenu signalé]', le: '24 nov.', signale: 2, reps: [] },
+];
+const echap = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const visibles = () => MESSAGES.filter((m) => m.moi || (!m.brouillon && niveau >= m.a)).filter((m) => !m.signale || niveau >= 1);
+const ONGLETS = () => [['nonlus', 'Non lus'], ['reception', 'Réception'], ['envois', 'Envois'], ['repondus', 'Répondus'], ['tous', 'Tous'], ...(niveau >= 2 ? [['signales', 'Signalés']] : [])];
+const dans = {
+  nonlus: (m) => m.nonLu, tous: () => true, envois: (m) => m.moi,
+  reception: (m) => !m.moi || m.reps.some((r) => r.de !== MOI), repondus: (m) => m.reps.length > 0, signales: (m) => m.signale,
+};
+
+function bienvenue() {
+  return `<summary>Bienvenue dans la messagerie d'Alfamous</summary>
+  <p>Cette page est votre <b>boîte de messages Alfamous</b> : une boîte secondaire, réservée au projet, à côté de votre
+    courriel habituel. On y écrit, on y répond, et les réponses vous attendent ici à votre prochaine visite.</p>
+  <ul>
+    <li><b>Aucun courriel, jamais.</b> Alfamous n'envoie rien dans votre boîte personnelle : ni notification, ni infolettre,
+      ni publicité. Les nouveautés s'affichent dans l'onglet <b>Non lus</b> et sur l'onglet Contact.</li>
+    <li><b>Vous choisissez qui vous lit</b> (« À ») : tous les visiteurs, les membres connectés, les modérateurs ou les
+      administrateurs. Les réponses ont le même public que le message.</li>
+    <li><b>Signé ou anonyme.</b> Un message anonyme s'adresse à tous les visiteurs ; votre nom n'apparaît pas
+      (seul l'administrateur peut le voir, pour la modération).</li>
+    <li><b>Brouillon</b> : préparez votre message et envoyez-le quand il est prêt. <b>Modifier ou supprimer</b> : tant que
+      personne n'a répondu.</li>
+    <li><b>Respect</b> : un message déplacé se signale en un clic ; les modérateurs veillent.</li>
+  </ul>
+  <p>Vous préférez votre messagerie habituelle ? <a href="mailto:contact@alfamous.ca">contact@alfamous.ca</a>.</p>`;
+}
+
+function ligne(m, q) {
+  const surl = (t) => (q ? echap(t).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (x) => `<mark class="mark">${x}</mark>`) : echap(t));
+  const der = m.reps[m.reps.length - 1];
+  return `<div class="fil-ligne${m.nonLu ? ' non-lu' : ''}" data-ouvrir="${m.id}">
+    <div><div class="fil-titre">${surl(m.objet)}</div>
+      <div class="fil-meta">${m.brouillon ? '<span class="etat brouillon">brouillon</span>' : ''}<span>${m.moi ? 'Moi' : surl(m.de)}</span>
+        <span class="pour p${m.a}">à : ${POUR[m.a]}</span>${m.signale && niveau >= 2 ? `<span class="etat brouillon">signalé ×${m.signale}</span>` : ''}</div>
+      <div class="fil-extrait">${der ? `<span class="fil-reponse">${surl(der.de)} :</span> ${surl(der.texte)}` : surl(m.texte)}</div></div>
+    <div class="fil-droite"><b>${m.reps.length}</b>réponse${m.reps.length > 1 ? 's' : ''}<br>${der ? der.le : m.le}</div></div>`;
+}
+
+function dessinerListe() {
+  const q = $('#filtre').value.trim();
+  const base = visibles();
+  $('#onglets').innerHTML = ONGLETS().map(([k, l]) => {
+    const n = base.filter(dans[k]).length;
+    return `<button data-onglet="${k}" class="${onglet === k ? 'actif' : ''}">${l}${k === 'nonlus' || k === 'signales' ? `<span class="nb">${n}</span>` : ''}</button>`;
+  }).join('');
+  const t = (m) => [m.de, m.objet, m.texte, ...m.reps.flatMap((r) => [r.de, r.texte])].join(' ').toLowerCase();
+  const liste = base.filter(dans[onglet]).filter((m) => !q || t(m).includes(q.toLowerCase()));
+  $('#liste').innerHTML = liste.map((m) => ligne(m, q)).join('') || `<p class="vide">${onglet === 'nonlus' ? 'Rien de nouveau depuis votre dernière visite.' : 'Aucun message.'}</p>`;
+  $('#nb-onglet').textContent = base.filter((m) => m.nonLu).length || '';
+  $('#nb-onglet').hidden = !base.some((m) => m.nonLu);
+}
+
+function bulle(x, { tete, m, i }) {
+  const mien = x.moi || x.de === MOI || (x.de.startsWith('Anonyme (auteur') && m.moi);
+  const dernier = !tete && i === m.reps.length - 1;
+  const modifiable = mien && (tete ? m.reps.length === 0 : dernier);
+  const actions = [
+    modifiable ? '<button>Modifier</button><button class="danger">Supprimer</button>' : '',
+    !mien ? '<button>Signaler</button>' : '',
+    niveau >= 2 ? '<button>Masquer</button>' : '',
+    niveau >= 3 && !modifiable ? '<button class="danger">Supprimer (admin)</button>' : '',
+  ].join('');
+  const auteur = x.moi ? `${MOI} (moi)` : x.de;
+  return `<div class="bulle${tete ? '' : ' reponse'}"><div class="entete-bulle"><b>${echap(auteur)}</b><span>${x.le}</span>
+      ${tete ? `<span class="pour p${m.a}">à : ${POUR[m.a]}</span>` : ''}${niveau >= 3 && x.de === 'Anonyme' ? '<span class="aide">admin : auteur réel Yasmine R.</span>' : ''}</div>
+    <p>${echap(x.texte)}</p><div class="com-actions">${actions}</div>
+    ${mien && !modifiable && tete ? '<p class="note-regle">Une réponse y est attachée : le message ne se modifie plus.</p>' : ''}</div>`;
+}
+
+function ouvrir(id) {
+  const m = MESSAGES.find((x) => x.id === id);
+  m.nonLu = false;
+  $('#fil').innerHTML = `<div class="titre"><h1>${echap(m.objet)}</h1>${m.brouillon ? '<span class="etat brouillon">brouillon</span>' : ''}</div>
+    ${bulle(m, { tete: true, m })}${m.reps.map((r, i) => bulle(r, { m, i })).join('')}
+    ${m.brouillon ? '<p class="actions-art"><button class="btn">Modifier le brouillon</button><button class="btn principal">Envoyer</button><button class="btn">Supprimer</button></p>'
+      : `<form class="editeur" onsubmit="return false"><label>Votre réponse <span class="aide">(lue par : ${POUR[m.a].toLowerCase()}${m.moi ? '' : ', et l’auteur'})</span><textarea style="min-height:110px"></textarea></label>
+      <div class="editeur-bas"><div class="gauche"><span class="aide">${m.de === 'Anonyme' && m.moi ? 'Vous répondez sous « Anonyme (auteur du message) ».' : `Signée ${MOI}.`}</span></div><div class="droite"><button class="btn principal">Répondre</button></div></div></form>`}`;
+  montrer('fil');
+}
+
+function montrer(v) {
+  document.querySelectorAll('.vue').forEach((s) => { s.hidden = s.id !== `vue-${v}`; });
+  document.querySelectorAll('.maq-vues button').forEach((b) => b.classList.toggle('actif', b.dataset.vue === v || (v === 'fil' && b.dataset.vue === 'fil')));
+  if (v === 'liste') dessinerListe();
+  if (v === 'visiteur') $('#liste-v').innerHTML = MESSAGES.filter((m) => m.a === 0 && !m.brouillon && !m.signale).map((m) => ligne({ ...m, nonLu: false }, '')).join('');
+  scrollTo(0, 0);
+}
+
+function majA() {
+  const anonyme = $('#de').value === 'anonyme';
+  if (anonyme) $('#a').value = '0';
+  $('#a').disabled = anonyme;
+  const v = Number($('#a').value);
+  $('#aide-a').textContent = anonyme ? 'Message anonyme : il s’adresse à tous les visiteurs ; votre nom n’apparaît pas (l’administrateur peut le voir).'
+    : ['Lisible par tous, même sans compte.', 'Lisible par les membres connectés.', 'Lisible par les modérateurs et l’administrateur.', 'Lisible par l’administrateur seulement.'][v];
+}
+
+$('#bienvenue').innerHTML = bienvenue();
+$('#bienvenue-v').innerHTML = bienvenue();
+$('#bienvenue-v').open = true;
+document.addEventListener('click', (e) => {
+  const v = e.target.closest('[data-vue]');
+  if (v) { if (v.dataset.vue === 'fil') ouvrir('m2'); else montrer(v.dataset.vue); return; }
+  const a = e.target.closest('[data-aller]');
+  if (a) { e.preventDefault(); montrer(a.dataset.aller); return; }
+  const o = e.target.closest('[data-onglet]');
+  if (o) { onglet = o.dataset.onglet; dessinerListe(); return; }
+  const l = e.target.closest('[data-ouvrir]');
+  if (l && !$('#vue-visiteur').hidden) return;
+  if (l) ouvrir(l.dataset.ouvrir);
+});
+$('#tout-lu').addEventListener('click', () => { MESSAGES.forEach((m) => { m.nonLu = false; }); dessinerListe(); });
+$('#filtre').addEventListener('input', dessinerListe);
+$('#de').addEventListener('change', majA);
+$('#a').addEventListener('change', majA);
+$('#maq-niveau').addEventListener('change', (e) => { niveau = Number(e.target.value); if (onglet === 'signales' && niveau < 2) onglet = 'nonlus'; dessinerListe(); });
+majA();
+dessinerListe();
+</script>
+</body>
+</html>

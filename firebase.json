@@ -1095,13 +1095,6 @@
     ],
     "rewrites": [
       {
-        "source": "/infolettre/**",
-        "function": {
-          "functionId": "infolettre",
-          "region": "northamerica-northeast1"
-        }
-      },
-      {
         "source": "/articles/libelle/**",
         "destination": "/articles/index.html"
       }
