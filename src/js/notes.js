@@ -8,6 +8,7 @@ import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } fr
 import { compteFiltre } from './aides.js';
 import { ajouterLimite } from './limite.js';
 import { signatureHtml } from './profil-outils.js';
+import { compter, compteurHtml } from './clics.js';
 import { plages, surlignerDans, allerAuPassage, extrait, avecTerme } from './surligner.js';
 
 const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
@@ -233,6 +234,7 @@ async function vueEditeur(contenu, id, params) {
           lot.set(F.doc(db, `notes/${n.id}/versions/${n.nbVersions}`), { titre: n.titre, texte: n.texte, lien: n.lien, le: n.modifieLe });
           lot.update(F.doc(db, `notes/${n.id}`), { ...d, modifieLe: ts, nbVersions: n.nbVersions + 1 });
           await avecDelai(lot.commit());
+          compter(`fil:${n.id}`, { force: true }); // fil modifié : +1 (journal des clics)
         }
         await vueEditeur(contenu, n.id, params);
         const m2 = contenu.querySelector('.form-msg'); m2.style.color = 'var(--discret)'; m2.textContent = 'Enregistré.';
@@ -339,7 +341,7 @@ async function vueForum(contenu, cle) {
         return `<a class="fil-ligne${n.masque ? ' masque' : ''}" href="${avecTerme(`#/fil/${n.id}`, t)}">
             <div><div class="fil-titre">${echapper(titreAffiche(n))}</div>
               ${ext ? `<div class="fil-extrait" dir="auto">${ext}</div>` : ''}
-              <div class="fil-meta"><span>${echapper(n.auteurNom)}</span>${puceLien(n.lien, false)}<span>publié le ${dateCourte(n.publieLe)}</span></div></div>
+              <div class="fil-meta"><span>${echapper(n.auteurNom)}</span>${puceLien(n.lien, false)}<span>publié le ${dateCourte(n.publieLe)}</span>${n.masque ? '' : compteurHtml(`fil:${n.id}`)}</div></div>
             <div class="fil-droite"><b>${n.nbReponses}</b>${n.nbReponses > 1 ? 'réponses' : 'réponse'}<br>activité ${dateCourte(n.activiteLe)}</div></a>`;
       }).join('') || `<p class="vide">${t ? 'Aucun fil ne correspond.' : 'Aucun fil pour l\'instant.'}</p>`;
       zone.querySelectorAll('.fil-titre, .fil-extrait, .fil-meta').forEach((el) => surlignerDans(el, t));
@@ -430,7 +432,7 @@ async function vueFil(contenu, id, q = '') {
   const peutRepondre = note.publie && !note.masque;
   contenu.innerHTML = `<a class="retour" href="#/forum">← Forum</a>
     <div class="fil-tete">
-      <div class="fil-meta">${puceLien(note.lien)}${!note.publie ? '<span class="etat prive">note privée</span>' : ''}</div>
+      <div class="fil-meta">${puceLien(note.lien)}${!note.publie ? '<span class="etat prive">note privée</span>' : ''}${note.publie && !note.masque ? compteurHtml(`fil:${id}`) : ''}</div>
       <h1>${echapper(titre)}</h1>${cite}
       ${blocMessage(note, { tete: true, note })}
     </div>
@@ -447,6 +449,8 @@ async function vueFil(contenu, id, q = '') {
               <button type="button" class="btn" data-compte="inscription">Créer un compte</button></div>`}
     </div>`;
   contenu.querySelector('#repondre')?.addEventListener('submit', (e) => { e.preventDefault(); repondre(contenu, e.target); });
+  // Journal des clics : une ouverture par session (l'auteur compte aussi).
+  if (note.publie && !note.masque) compter(`fil:${id}`);
   // Terme venu du filtre du forum : surligné dans le titre et les messages ; on descend jusqu'au premier passage.
   const premierTitre = surlignerDans(contenu.querySelector('.fil-tete h1'), q);
   contenu.querySelectorAll('.com-texte, .com-meta .auteur').forEach((el) => surlignerDans(el, q));
@@ -475,6 +479,7 @@ async function repondre(contenu, form) {
       });
       await ajouterLimite(lot, db, F, session);
       await avecDelai(lot.commit());
+      compter(`fil:${id}`, { force: true }); // réponse publiée : +1 au fil
       await vueFil(contenu, id);
       return;
     } catch (e) {
@@ -524,6 +529,7 @@ async function actionFil(contenu, b) {
           lot.set(F.doc(db, `${base}/versions/${m.nbVersions}`), { texte: m.texte, le: m.modifieLe ?? m.creeLe });
           lot.update(F.doc(db, base), { texte, modifieLe: ts, nbVersions: m.nbVersions + 1 });
           await avecDelai(lot.commit());
+          compter(`fil:${filCourant.note.id}`, { force: true }); // message du fil modifié : +1 au fil
           vueFil(contenu, filCourant.note.id);
         } catch (err) { f.querySelector('.form-msg').textContent = messageErreur(err); }
       });

@@ -6,6 +6,7 @@
 // Case « Masquer mon nom (publier en Anonyme) » : le document public ne porte alors ni le nom ni le compte ;
 // l'auteur réel est dans temoignages/<id>/prive/auteur (lu par lui seul et l'admin). Règles : firestore.rules.
 import { firebase, avecDelai } from './firebase.js';
+import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
@@ -53,7 +54,7 @@ async function vueListe(contenu) {
       <span class="vignette">${echapper((String(t.titre || '').match(/\p{L}/u) || ['·'])[0])}</span>
       <span class="art-centre"><span class="art-titre" dir="auto">${echapper(t.masque ? 'Témoignage masqué par un modérateur' : t.titre || 'Sans titre')}</span>
         ${t.masque ? '' : `<span class="art-resume" dir="auto">${echapper(extrait(t.texte, 180, filtreListe.trim()))}</span>`}
-        <span class="art-meta"><span>${echapper(signature(t))}</span>${t.masque ? puceMasque : ''}</span></span>
+        <span class="art-meta"><span>${echapper(signature(t))}</span>${t.masque ? puceMasque : compteurHtml(`temoignage:${t.id}`)}</span></span>
       <span class="art-droite">${dateCourte(t.creeLe)}</span>
     </a>`;
   const dessiner = () => {
@@ -122,7 +123,7 @@ async function vueLecture(contenu, id, q = '') {
   contenu.innerHTML = `<a class="retour" href="#/temoignages">← Témoignages</a>
     <article class="art-page">
       <div class="art-meta"><span>${signatureHtml(signature(t), t.anonyme ? null : t.auteurUid)} · ${dateCourte(t.creeLe)}${t.modifieLe ? ` · modifié le ${dateCourte(t.modifieLe)}` : ''}</span>
-        ${t.masque ? puceMasque : ''}</div>
+        ${t.masque ? puceMasque : compteurHtml(`temoignage:${t.id}`)}</div>
       <h1 dir="auto">${echapper(titre || 'Sans titre')}</h1>
       ${t.masque ? `<p class="aide">Masqué par ${echapper(t.masque.parNom)} le ${dateCourte(t.masque.le)}${n >= 2 ? ' — texte visible des modérateurs seulement.' : '.'}</p>` : ''}
       ${t.estAuteur ? `<p class="aide">Votre témoignage${t.anonyme ? ' : publié en Anonyme, votre nom n\'apparaît nulle part sur la page.' : '.'}</p>` : ''}
@@ -137,6 +138,7 @@ async function vueLecture(contenu, id, q = '') {
   const premierTexte = surlignerDans(contenu.querySelector('.corps-art'), q);
   if (!premierTitre) allerAuPassage(premierTexte);
   const msg = contenu.querySelector('.form-msg');
+  if (!t.masque) compter(`temoignage:${t.id}`); // journal des clics : une lecture par session
   contenu.querySelectorAll('[data-tem]').forEach((b) => b.addEventListener('click', async () => {
     msg.textContent = '';
     try { await agir(contenu, t, b.dataset.tem); } catch (e) { msg.textContent = messageErreur(e); }
@@ -283,6 +285,7 @@ async function vueEditeur(contenu, id) {
       lot.set(F.doc(db, `temoignages/${id}/versions/${t.nbVersions}`), { titre: t.titre, texte: t.texte, le: t.modifieLe ?? t.creeLe });
       lot.update(F.doc(db, `temoignages/${id}`), { ...d, ...ident, modifieLe: F.serverTimestamp(), nbVersions: t.nbVersions + 1 });
       await avecDelai(lot.commit());
+      compter(`temoignage:${id}`, { force: true }); // modification enregistrée : +1 (journal des clics)
       location.hash = `#/temoignage/${id}`;
     } catch (err2) { msg.textContent = messageErreur(err2); bouton.disabled = false; }
   });

@@ -1,6 +1,14 @@
 {
   "indexes": [
     {
+      "collectionGroup": "compteurs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "type", "order": "ASCENDING" },
+        { "fieldPath": "n", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "commentaires",
       "queryScope": "COLLECTION",
       "fields": [

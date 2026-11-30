@@ -5,6 +5,7 @@
 // restent dans « Mon compte » (compte.js), pour le propriétaire seulement.
 // Données : profils/{uid} (docs/MODELE-DONNEES.md) ; le nom et la date sont posés par le serveur (changerNom).
 import { firebase, avecDelai } from './firebase.js';
+import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, enrichir, dateCourte, initiale, messageErreur } from './commentaires-format.js';
 import {
@@ -33,6 +34,7 @@ export async function routeProfil(contenu) {
     return;
   }
   dessiner(contenu, uid, profil);
+  compter(`profil:${uid}`); // journal des clics : une visite par session (sa propre visite compte aussi)
   chargerContributions(contenu, uid);
 }
 
@@ -68,7 +70,7 @@ function dessiner(contenu, uid, p, edition = false, msg = '') {
       <header class="profil-tete">
         <div class="avatar profil-avatar" aria-hidden="true">${echapper(initiale(p.nom))}</div>
         <div><h1 dir="auto">${echapper(p.nom)}${moi ? ' <span class="toi">vous</span>' : ''}</h1>
-          <p class="discret">${p.inscritLe ? `Membre depuis ${moisAnnee(p.inscritLe)}` : 'Membre'}</p></div>
+          <p class="discret">${p.inscritLe ? `Membre depuis ${moisAnnee(p.inscritLe)}` : 'Membre'} ${compteurHtml(`profil:${uid}`)}</p></div>
       </header>
       ${actions.length ? `<p class="actions-art">${actions.join(' ')}</p>` : ''}
       <section class="profil-section"><h2>Qui suis-je</h2>${efface}${qui}
@@ -96,6 +98,7 @@ function dessiner(contenu, uid, p, edition = false, msg = '') {
       try {
         const { db, F } = await firebase();
         await F.updateDoc(F.doc(db, `profils/${uid}`), { presentation: texte, majLe: F.serverTimestamp(), efface: null });
+        compter(`profil:${uid}`, { force: true }); // présentation enregistrée : +1 (journal des clics)
         const maj = (await F.getDocFromServer(F.doc(db, `profils/${uid}`))).data();
         dessiner(contenu, uid, maj); chargerContributions(contenu, uid);
       } catch (err) { sortie.textContent = messageErreur(err); bouton.disabled = false; }

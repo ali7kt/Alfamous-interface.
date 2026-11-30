@@ -27,6 +27,8 @@ import { initLecteur, boutonEcouter } from './lecteur.js';
 import { versetVoisin } from './lecteur-outils.js';
 import { initChamps } from './champs.js';
 import { compteFiltre } from './aides.js';
+import { initClics, compter, compteurHtml, chargerPalmares } from './clics.js';
+import { cleRecherche, versetsComptes, requeteDeCle, abreger, libelleCompteur } from './clics-outils.js';
 
 const $ = (sel, racine = document) => racine.querySelector(sel);
 const contenu = $('#contenu');
@@ -122,7 +124,7 @@ function carteVerset(s, x, motsVerset, resultat, contexte = false) {
     resultat.nbCommentaires ? pluriel(resultat.nbCommentaires, 'commentaire') + ' Alfamous' : null,
   ].filter(Boolean) : [];
   return `<article class="verset${contexte ? ' contexte' : ''}${trVisible ? ' tr-visible' : ''}" data-cle="${s}:${x.v}">
-    <div class="verset-entete"><span class="ref-groupe"><a class="ref" href="${lienRequete(`${s}:${x.v}`)}">${s}:${x.v}</a>${boutonEcouter(s, x.v)}<button type="button" class="bouton-tr" data-tr aria-pressed="${trVisible}" aria-label="${trVisible ? 'Masquer' : 'Afficher'} la translittération du verset ${s}:${x.v}" title="Translittération">${ICONE_TR}</button></span><span class="verset-infos"><span>${echapper(nomSourate(s)[1])} · page ${x.page ?? '?'}</span>${caseChoisir(`${s}:${x.v}`)}</span></div>
+    <div class="verset-entete"><span class="ref-groupe"><a class="ref" href="${lienRequete(`${s}:${x.v}`)}">${s}:${x.v}</a>${boutonEcouter(s, x.v)}<button type="button" class="bouton-tr" data-tr aria-pressed="${trVisible}" aria-label="${trVisible ? 'Masquer' : 'Afficher'} la translittération du verset ${s}:${x.v}" title="Translittération">${ICONE_TR}</button></span><span class="verset-infos">${compteurHtml(`verset:${s}:${x.v}`)}<span>${echapper(nomSourate(s)[1])} · page ${x.page ?? '?'}</span>${caseChoisir(`${s}:${x.v}`)}</span></div>
     <p class="ar" lang="ar">${ar}</p>
     <p class="tr">${resultat?.latin && pos ? surlignerMots(x.tr, pos) : echapper(x.tr)}</p>
     ${tradTrouvee ? `<p class="trad"><span class="trad-source" title="Commentaire traditionnel, cité pour la comparaison">${echapper(traductionActive.nom)} (tradition)</span> ${surlignerMots(trad, resultat.positionsTrad)}</p>` : ''}
@@ -183,6 +185,7 @@ async function ouvrirFiche(ref) {
     <p class="lex-fiche" hidden></p>
     <p class="fiche-actions"><a href="${lienRequete(`m:${ar}`)}">Chercher ce mot</a></p>`;
   fiche.hidden = false;
+  compter(`verset:${s}:${v}`); // journal des clics : cliquer un mot du verset, c'est consulter le verset
   encadreLexique($('.lex-fiche', fiche), racine, { court: true });
   $('.fermer', fiche).onclick = () => { fiche.hidden = true; };
 }
@@ -239,6 +242,8 @@ async function vueSourate(s, de = 1, a = null) {
   if (!info) return message(`La sourate ${s} n'existe pas (1 à 114).`);
   const fin = Math.min(a ?? info.versets, info.versets);
   if (de < 1 || de > info.versets) return message(`La sourate ${s} compte ${info.versets} versets.`);
+  // Journal des clics : un verset demandé par sa référence (plage de 10 au plus) est « consulté ».
+  if (a != null) versetsComptes(s, de, fin).forEach(compter);
   const items = [];
   for (let v = de; v <= fin; v++) items.push({ s, v });
   const [ar, lat] = nomSourate(s);
@@ -309,10 +314,12 @@ async function vueMots(termes, langue) {
       commentaires ? 'commentaires Alfamous' : 'commentaires Alfamous indisponibles'].filter(Boolean).join(', ');
   }
   const occ = resultats.reduce((t, r) => t + r.positions.length + (r.positionsTrad?.length || 0), 0);
+  const cleR = resultats.length ? cleRecherche({ type: 'mots', termes, langue }) : null;
+  if (cleR) compter(cleR);
   const affichage = termes.map((t) => (langue === 'ar' ? `<span class="ar" lang="ar">${echapper(t)}</span>` : `« ${echapper(t)} »`)).join(' <span class="plus-terme">+</span> ');
   await afficherVersets(resultats, {
     titre: `<h1>${affichage}</h1>`,
-    resume: `${pluriel(occ, 'mot')} surligné${occ > 1 ? 's' : ''} dans ${pluriel(resultats.length, 'verset')} · ${ou} · ${modeTexte()}`,
+    resume: `${pluriel(occ, 'mot')} surligné${occ > 1 ? 's' : ''} dans ${pluriel(resultats.length, 'verset')} · ${ou} · ${modeTexte()}${cleR ? ` ${compteurHtml(cleR)}` : ''}`,
     avant: blocRepartition(resultats),
     vide: o.contigus ? aideContigus(sans) : undefined,
   });
@@ -331,10 +338,12 @@ async function vueRacines(termes) {
   const { contigus } = options();
   const resultats = chercherRacines(await D.toutLeTexte(), termes, { contigus });
   const sans = contigus && !resultats.length ? chercherRacines(await D.toutLeTexte(), termes).length : 0;
+  const cleR = resultats.length ? cleRecherche({ type: 'racines', termes }) : null;
+  if (cleR) compter(cleR);
   await afficherVersets(resultats, {
     vide: contigus ? aideContigus(sans) : undefined,
     titre: `<h1 lang="ar" class="ar">${termes.map((r) => `<a class="lien-racine-titre" href="${lienRequete(`r:${r}`)}">${echapper(r)}</a>`).join(' <span class="plus-terme">+</span> ')}</h1>`,
-    resume: `racines · ${pluriel(resultats.length, 'verset')} contenant toutes ces racines${contigus ? ' (contiguës)' : ''} · <a href="${lienRequete(`m:${termes.join(' ')}`)}">chercher comme mots</a>`,
+    resume: `racines · ${pluriel(resultats.length, 'verset')} contenant toutes ces racines${contigus ? ' (contiguës)' : ''} · <a href="${lienRequete(`m:${termes.join(' ')}`)}">chercher comme mots</a>${cleR ? ` ${compteurHtml(cleR)}` : ''}`,
     avant: blocRepartition(resultats),
   });
 }
@@ -356,10 +365,12 @@ async function vueRacine(R) {
   const contigus = amisRacine(texte, R, { distanceMax: 1 }).liste;
   const dec = declinaisons(texte, R);
   const nbS = new Set(resultats.map((x) => x.s)).size;
+  const cleR = cleRecherche({ type: 'racines', termes: [R] });
+  compter(cleR);
 
   contenu.innerHTML = `<div class="titre"><h1 class="ar racine-titre" lang="ar">${echapper(R)}</h1>
       <span class="resume">racine · ${pluriel(total, 'occurrence')} dans ${pluriel(resultats.length, 'verset')} et ${pluriel(nbS, 'sourate')} · ${pluriel(dec.formes.length, 'forme')}
-      · <a href="${lienRequete(`m:${R}`)}">chercher comme mot</a></span></div>
+      · <a href="${lienRequete(`m:${R}`)}">chercher comme mot</a> ${compteurHtml(cleR)}</span></div>
     <p class="encadre-lex" hidden></p>
     ${blocRepartition(resultats)}
     <div class="onglets" role="tablist">
@@ -406,6 +417,7 @@ async function vueStats() {
   const { total, racines } = statistiquesRacines(await D.toutLeTexte());
   const lettres = [...new Set(racines.map((r) => r.racine[0]))].sort((a, b) => a.localeCompare(b, 'ar'));
   contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Statistiques des racines</h1><span class="resume">${pluriel(racines.length, 'racine')} · ${pluriel(total, 'mot')}</span></div>
+    <section class="panneau palmares" data-palmares hidden></section>
     <div class="lettres" lang="ar"><button data-l="" class="actif">tout</button>${lettres.map((l) => `<button data-l="${l}">${l}</button>`).join('')}</div>
     <table class="tableau"><thead><tr><th>#</th><th>Racine</th><th>Occurrences</th><th>Part</th></tr></thead><tbody id="stats-corps"></tbody></table>`;
   const dessiner = (l) => {
@@ -417,6 +429,26 @@ async function vueStats() {
     dessiner(b.dataset.l);
   }));
   dessiner('');
+  afficherPalmares($('[data-palmares]', contenu));
+}
+
+// Palmarès « Les plus consultés » (journal des clics) : chargé après le tableau ; caché s'il est vide ou indisponible.
+async function afficherPalmares(zone) {
+  let p;
+  try { p = await chargerPalmares(); } catch (e) { console.warn('Palmarès indisponible :', e?.message || e); return; }
+  if (!zone.isConnected) return;
+  const nb = (cle, n) => `<span class="clics" title="${libelleCompteur(cle, n)}">${abreger(n)}</span>`;
+  const colonne = (titre, lignes) => (lignes.length ? `<div><h3>${titre}</h3><ol>${lignes.join('')}</ol></div>` : '');
+  const html = [
+    colonne('Versets', (p?.versets || []).map((x) => { const r = x.cle.slice(7); return `<li><a href="${lienRequete(r)}">${r}</a> ${nb(x.cle, x.n)}</li>`; })),
+    colonne('Recherches', (p?.recherches || []).map((x) => { const q = requeteDeCle(x.cle); return `<li><a href="${lienRequete(q)}" dir="auto">${echapper(q)}</a> ${nb(x.cle, x.n)}</li>`; })),
+    colonne('Lexique', (p?.lexique || []).map((x) => { const k = x.cle.slice(8); return `<li><a href="#/lexique/${encodeURIComponent(k)}" dir="auto">${echapper(k)}</a> ${nb(x.cle, x.n)}</li>`; })),
+    colonne('Articles', (p?.articles || []).map((x) => `<li><a href="#/article/${encodeURIComponent(x.adresse)}">${echapper(x.titre)}</a> ${nb(x.cle, x.n)}</li>`)),
+    colonne('Forum', (p?.fils || []).map((x) => `<li><a href="#/fil/${encodeURIComponent(x.adresse)}">${echapper(x.titre)}</a> ${nb(x.cle, x.n)}</li>`)),
+  ].join('');
+  if (!html) return;
+  zone.innerHTML = `<h2>Les plus consultés</h2><p class="aide">Une personne compte une fois par visite du site ; visiteurs compris.</p><div class="palmares-colonnes">${html}</div>`;
+  zone.hidden = false;
 }
 
 // ---------- Aide (#/aide) ----------
@@ -451,7 +483,13 @@ function vueAide() {
       <ul>
         <li><b>ME</b> (mot entier) : le mot doit être exactement le terme, et pas seulement le contenir.</li>
         <li><b>MC</b> (mots contigus) : les termes doivent se suivre (dans n'importe quel ordre).</li>
-        <li><b>Icône des statistiques</b> : <a href="#/stats">statistiques des racines</a> (occurrences de chaque racine).</li>
+        <li><b>Icône des statistiques</b> : <a href="#/stats">statistiques des racines</a> (occurrences de chaque racine) et « Les plus consultés ».</li>
+        <li><b>Œil et nombre</b> (ex. <i>1,2 k</i>) : combien de fois chaque objet a été consulté. Un verset compte quand on le demande par sa
+          référence (2:255, ou une plage de 10 versets au plus), qu'on clique sa référence dans une liste, qu'on ouvre ses commentaires ou
+          qu'on clique un de ses mots ; aussi les recherches, les entrées du lexique (mots, racines, expressions), les articles, les fils du
+          forum, les témoignages, les ressources de la Biblio, les profils et chaque commentaire ou interprétation affiché. Les listes montrent
+          les mêmes nombres. Une personne compte une fois par visite du site (visiteurs et auteurs compris) ; chaque modification enregistrée
+          compte en plus. Le nombre exact s'affiche au survol.</li>
         <li><b>Commentaire traditionnel</b> (menu déroulant, « No Comment » par défaut) : un commentaire traditionnel,
           cité seulement pour la comparaison, affiché avec les commentaires de chaque verset.</li>
       </ul>
@@ -663,6 +701,7 @@ definirTraditionnel((cle) => {
 });
 initCommentaires(contenu);
 initChamps();
+initClics(contenu);
 initNotes(contenu);
 initLexique();
 initMembres(contenu);

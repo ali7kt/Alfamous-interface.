@@ -35,6 +35,16 @@ test('Firestore : collection non déclarée fermée à tous', async () => {
   }
 });
 
+// Journal des clics (chantier 3) : les compteurs sont écrits et lus seulement par les Cloud Functions clics et
+// palmares ; le navigateur ne peut ni les gonfler ni lire les recherches des autres.
+test('Firestore : compteurs fermés à tous (passage obligé par la Cloud Function)', async () => {
+  for (const [nom, ctx] of Object.entries(profils())) {
+    const db = ctx.firestore();
+    await assertFails(getDoc(doc(db, 'compteurs/verset-2-255')), `${nom} : lecture`);
+    await assertFails(setDoc(doc(db, 'compteurs/verset-2-255'), { type: 'verset', cle: 'verset:2:255', n: 1000000 }), `${nom} : écriture`);
+  }
+});
+
 test('Storage fermé : personne ne lit ni n\'écrit', async () => {
   for (const [nom, ctx] of Object.entries(profils())) {
     const st = ctx.storage();

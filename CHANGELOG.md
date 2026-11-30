@@ -1,6 +1,35 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — journal des clics (branche `interface/journal-clics`)
+- Chantier 3 du plan d'ergonomie (`docs/DECISIONS.md`, 30 nov. 2026). **Compteurs publics** (œil + nombre, grands
+  nombres abrégés : 999 · 1,2 k · 12 k · 3,4 M · 1,2 Md ; nombre exact au survol) sur :
+  les **versets** (en-tête de chaque carte), les **recherches** de mots et de racines (ligne de résumé), les
+  **articles** publiés, les **fils** du forum et les **profils**. Compteur caché tant qu'il vaut 0.
+- **Dans les listes aussi** (après essai de l'auteur) : articles, forum, lexique, témoignages et Biblio affichent le
+  compteur de chaque élément, pour voir d'un coup d'œil ce qui est le plus lu.
+- Ce qui compte : un verset demandé par sa référence (`2:255`, ou une plage de 10 versets au plus ; une sourate
+  entière ou une page ne compte pas pour chacun de ses versets), cliqué dans une liste, dont on ouvre les commentaires
+  ou dont on clique un mot ; une recherche qui donne des résultats ; une entrée du lexique (mot, racine ou expression)
+  ouverte ; la lecture d'un article publié, d'un témoignage ; l'ouverture d'un fil du forum, d'une ressource de la
+  Biblio ; la visite d'un profil. **Visiteurs anonymes compris** ;
+  **une fois par session** de navigation (`sessionStorage`) ; **l'auteur compte aussi**, et **chaque modification
+  enregistrée** compte +1, même dans la même session (« ça prouve un intérêt », décision de l'auteur).
+- **Un compteur par commentaire** (verset, interprétation du lexique, article) : chaque commentaire affiché compte
+  une lecture quand on ouvre les commentaires ; le tout part en un seul appel au serveur.
+- **« Les plus consultés »** en tête de la page Statistiques : 10 versets, recherches, entrées du lexique, articles et fils du forum
+  (une recherche n'y paraît qu'à partir de 5 sessions, jamais si elle ressemble à une adresse ou à un numéro).
+- Serveur : Cloud Functions `clics` (compter et lire, regroupe les demandes d'une page en un appel) et `palmares`
+  (`functions/clics-outils.js`) ; collection `compteurs` **fermée au navigateur** (personne ne peut gonfler un
+  compteur ni lire les recherches des autres). Index `compteurs (type, n desc)`. Modèle : `docs/MODELE-DONNEES.md`.
+- Navigateur : `src/js/clics.js` (regroupement des appels, remplissage automatique des compteurs qui entrent dans la
+  page), `src/js/clics-outils.js` (abréviation, clés). Aide : ligne « Œil et nombre ». Aucune migration.
+- Tests : `tests/clics.test.mjs` (13 tests), test de fermeture de `compteurs` dans `tests/regles/fermeture.test.mjs`.
+  Essai de bout en bout dans les émulateurs : fonction appelée directement (18 vérifications : anonyme, connecté,
+  brouillon, fil masqué, note privée, clés invalides, palmarès) et Chrome sans fenêtre (22 + 20 + 10 vérifications :
+  session, abréviation, listes, lexique, témoignages, Biblio, commentaires et mots d'un verset, compteur de chaque
+  commentaire, l'auteur qui compte, +1 à chaque modification enregistrée, palmarès, 390 px).
+
 ### Ajouté — profil public « Qui suis-je » (branche `compte/profil-public`)
 - Chantier 2 du plan d'ergonomie (`docs/DECISIONS.md`, 30 nov. 2026) : le profil d'un membre est **visible par tous**,
   visiteurs compris ; courriel et mot de passe restent dans « Mon compte », pour le propriétaire seulement.
