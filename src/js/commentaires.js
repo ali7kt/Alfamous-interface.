@@ -5,6 +5,7 @@
 // - Écrire dès le niveau 1 ; modifier le sien (historique) ; signaler ; masquer (2+) ; supprimer (3).
 // Modèle et règles : docs/MODELE-DONNEES.md, firestore.rules.
 import { firebase, avecDelai } from './firebase.js';
+import { compter as compterClic } from './clics.js';
 import { session, surChangement, demanderConnexion, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } from './commentaires-format.js';
 import { ligneForum } from './notes.js';
@@ -78,6 +79,8 @@ async function basculer(b) {
   } else {
     carte.insertAdjacentHTML('beforeend', `<section class="commentaires" data-com-type="${b.dataset.comType}" data-com-cle="${echapper(b.dataset.comCle)}"><p class="aide">Chargement…</p></section>`);
     b.setAttribute('aria-expanded', 'true');
+    // Journal des clics : ouvrir les commentaires d'un verset, c'est le consulter.
+    if (b.dataset.comType === 'verset') compterClic(`verset:${b.dataset.comCle}`);
     await charger(zoneDe(b));
   }
   libelleBouton(b);

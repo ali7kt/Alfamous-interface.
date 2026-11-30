@@ -70,8 +70,36 @@ test('demande : listes bornées, doublons retirés, une clé comptée n\'est pas
   assert.throws(() => validerDemande({ compter: 'verset:1:1' }), { code: 'invalid-argument' });
   assert.throws(() => validerDemande({ lire: Array.from({ length: 61 }, (_, i) => `verset:2:${i + 1}`) }), { code: 'invalid-argument' });
   assert.throws(() => validerDemande({ compter: Array.from({ length: 11 }, (_, i) => `verset:2:${i + 1}`) }), { code: 'invalid-argument' });
-  assert.throws(() => validerDemande({ compter: ['article:a', 'fil:b', 'profil:c'] }), { code: 'invalid-argument' });
+  assert.throws(() => validerDemande({ compter: ['article:a', 'fil:b', 'profil:c', 'biblio:d'] }), { code: 'invalid-argument' });
   assert.throws(() => validerDemande({ compter: ['verset:999:1'] }), { code: 'invalid-argument' });
+});
+
+test('tous les objets : entrée du lexique (mot, racine, expression), témoignage, ressource de la Biblio', () => {
+  const r = analyserCle('lexique:صوم');
+  assert.equal(r.cle, 'lexique:صوم');
+  assert.match(r.id, /^lexique-[0-9a-f]{32}$/);
+  assert.equal(analyserCle('lexique:  بسم   الله ').cle, 'lexique:بسم الله', 'expression : espaces simples');
+  assert.equal(analyserCle('lexique:Salat').cle, 'lexique:Salat', 'clé gardée telle qu\'enregistrée');
+  assert.notEqual(analyserCle('lexique:صوم').id, analyserCle('recherche:صوم').id);
+  assert.equal(analyserCle('temoignage:abc').id, 'temoignage-abc');
+  assert.equal(analyserCle('biblio:xyz').id, 'biblio-xyz');
+  for (const c of ['lexique:', `lexique:${'ب'.repeat(201)}`, 'lexique:<b>', 'temoignage:a/b', 'biblio:']) {
+    assert.throws(() => analyserCle(c), { code: 'invalid-argument' }, c);
+  }
+  assert.equal(comptable('lexique', { existe: true }), true);
+  assert.equal(comptable('lexique', undefined), false);
+  assert.equal(comptable('temoignage', { titre: 't' }), true);
+  assert.equal(comptable('temoignage', { masque: { par: 'x' } }), false);
+  assert.equal(comptable('biblio', { statut: 'publiee' }), true);
+  assert.equal(comptable('biblio', { statut: 'proposee' }), false);
+  assert.equal(estAuteur('temoignage', { auteurUid: 'moi' }, 'moi', 'temoignage:t'), true);
+  assert.equal(estAuteur('biblio', { proposeParUid: 'moi' }, 'moi', 'biblio:b'), true);
+  assert.equal(estAuteur('biblio', { proposeParUid: 'autre' }, 'moi', 'biblio:b'), false);
+  assert.equal(libelleCompteur('lexique:صوم', 2), '2 consultations');
+  assert.equal(libelleCompteur('temoignage:t', 1), '1 lecture');
+  assert.equal(libelleCompteur('biblio:b', 3), '3 consultations');
+  // Une page : un contenu + sa recherche + une entrée du lexique, au plus 3 objets hors versets.
+  assert.equal(validerDemande({ compter: ['article:a', 'recherche:x', 'lexique:صوم'] }).compter.length, 3);
 });
 
 test('seuls les contenus publics comptent', () => {

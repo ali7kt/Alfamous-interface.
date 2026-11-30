@@ -90,7 +90,7 @@ async function vueListe(contenu, params) {
       <span class="vignette">${image || echapper((String(a.titre || '').match(/\p{L}/u) || ['?'])[0])}</span>
       <span class="art-centre"><span class="art-titre">${echapper(a.titre || 'Sans titre')}</span>
         ${a.resume ? `<span class="art-resume">${echapper(a.resume)}</span>` : ''}
-        <span class="art-meta">${puceFamille(a.famille)}${(a.libelles || []).map((l) => `<span class="libelle">${echapper(l)}</span>`).join('')}${puceEtat(a)}</span></span>
+        <span class="art-meta">${puceFamille(a.famille)}${(a.libelles || []).map((l) => `<span class="libelle">${echapper(l)}</span>`).join('')}${puceEtat(a)}${a.statut === 'publie' ? compteurHtml(`article:${a.id}`) : ''}</span></span>
       <span class="art-droite">${a.statut === 'publie' ? dateCourte(a.publieLe) : `modifié le ${dateCourte(a.modifieLe)}`}</span>
     </a>`;
   };

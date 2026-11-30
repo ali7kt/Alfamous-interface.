@@ -23,6 +23,9 @@ const MESURE = {
   profil: ['visite', 'visites'],
   verset: ['consultation', 'consultations'],
   recherche: ['recherche', 'recherches'],
+  lexique: ['consultation', 'consultations'],
+  temoignage: ['lecture', 'lectures'],
+  biblio: ['consultation', 'consultations'],
 };
 export function libelleCompteur(cle, n) {
   const [un, plusieurs] = MESURE[typeDeCle(cle)] || ['clic', 'clics'];

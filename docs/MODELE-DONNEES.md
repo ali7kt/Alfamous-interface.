@@ -91,14 +91,17 @@ quelques milliers de définitions.
 
 ## `compteurs/{id}` — journal des clics (chantier 3)
 Compteurs publics affichés sur chaque contenu (œil + nombre abrégé : 999, 1,2 k, 3,4 M, 1,2 Md).
-`{ type, cle, n, maj }` ; `type` : `verset` · `recherche` · `article` · `fil` · `profil` ; `cle` : `verset:2:255`,
-`recherche:r:صوم` (requête canonique, minuscules), `article:<id>`, `fil:<id>`, `profil:<uid>` ; identifiant du
-document : `verset-2-255`, `article-<id>`, `fil-<id>`, `profil-<uid>`, `recherche-<empreinte SHA-256, 32 car.>`.
+`{ type, cle, n, maj }` ; `type` : `verset` · `recherche` · `lexique` · `article` · `fil` · `temoignage` · `biblio` ·
+`profil` ; `cle` : `verset:2:255`, `recherche:r:صوم` (requête canonique, minuscules), `lexique:<clé enregistrée>`,
+`article:<id>`, `fil:<id>`, `temoignage:<id>`, `biblio:<id>`, `profil:<uid>` ; identifiant du document :
+`verset-2-255`, `article-<id>`…, `recherche-` et `lexique-<empreinte SHA-256, 32 car.>`.
 **Fermé au navigateur** (règles : rien d'ouvert) : seules les Cloud Functions `clics` (compter et lire, ouverte à
 tous, visiteurs anonymes compris) et `palmares` (« Les plus consultés » de la page Statistiques) y accèdent. Ce qui
-compte : un verset demandé par sa référence (plage de 10 versets au plus ; ni une sourate entière, ni une page), une
-recherche de mots ou de racines qui donne des résultats, un article publié lu, un fil publié non masqué ouvert, un
-profil visité ; jamais l'auteur qui relit son contenu. Une fois par session de navigation (sessionStorage,
+compte : un verset demandé par sa référence (plage de 10 versets au plus ; ni une sourate entière, ni une page),
+dont on ouvre les commentaires ou dont on clique un mot ; une recherche de mots ou de racines qui donne des résultats ;
+une entrée du lexique ouverte (si elle a au moins une interprétation) ; un article publié, un fil publié non masqué,
+un témoignage non masqué, une ressource publiée de la Biblio, un profil ; jamais l'auteur qui relit son contenu. Les
+listes (articles, forum, lexique, témoignages, Biblio) affichent les compteurs sans rien compter. Une fois par session de navigation (sessionStorage,
 `src/js/clics.js`). Palmarès : recherches montrées à partir de 5, sans adresse ni numéro. Index `compteurs
 (type, n desc)`. Code : `functions/clics-outils.js`, `src/js/clics-outils.js` ; tests : `tests/clics.test.mjs`.
 

@@ -185,6 +185,7 @@ async function ouvrirFiche(ref) {
     <p class="lex-fiche" hidden></p>
     <p class="fiche-actions"><a href="${lienRequete(`m:${ar}`)}">Chercher ce mot</a></p>`;
   fiche.hidden = false;
+  compter(`verset:${s}:${v}`); // journal des clics : cliquer un mot du verset, c'est consulter le verset
   encadreLexique($('.lex-fiche', fiche), racine, { court: true });
   $('.fermer', fiche).onclick = () => { fiche.hidden = true; };
 }
@@ -441,6 +442,7 @@ async function afficherPalmares(zone) {
   const html = [
     colonne('Versets', (p?.versets || []).map((x) => { const r = x.cle.slice(7); return `<li><a href="${lienRequete(r)}">${r}</a> ${nb(x.cle, x.n)}</li>`; })),
     colonne('Recherches', (p?.recherches || []).map((x) => { const q = requeteDeCle(x.cle); return `<li><a href="${lienRequete(q)}" dir="auto">${echapper(q)}</a> ${nb(x.cle, x.n)}</li>`; })),
+    colonne('Lexique', (p?.lexique || []).map((x) => { const k = x.cle.slice(8); return `<li><a href="#/lexique/${encodeURIComponent(k)}" dir="auto">${echapper(k)}</a> ${nb(x.cle, x.n)}</li>`; })),
     colonne('Articles', (p?.articles || []).map((x) => `<li><a href="#/article/${encodeURIComponent(x.adresse)}">${echapper(x.titre)}</a> ${nb(x.cle, x.n)}</li>`)),
     colonne('Forum', (p?.fils || []).map((x) => `<li><a href="#/fil/${encodeURIComponent(x.adresse)}">${echapper(x.titre)}</a> ${nb(x.cle, x.n)}</li>`)),
   ].join('');
@@ -482,9 +484,11 @@ function vueAide() {
         <li><b>ME</b> (mot entier) : le mot doit être exactement le terme, et pas seulement le contenir.</li>
         <li><b>MC</b> (mots contigus) : les termes doivent se suivre (dans n'importe quel ordre).</li>
         <li><b>Icône des statistiques</b> : <a href="#/stats">statistiques des racines</a> (occurrences de chaque racine) et « Les plus consultés ».</li>
-        <li><b>Œil et nombre</b> (ex. <i>1,2 k</i>) : combien de fois un verset a été consulté par sa référence (2:255, ou une plage de 10 versets au plus),
-          une recherche faite, un article lu, un fil du forum ouvert, un profil visité. Une personne compte une fois par visite du site
-          (visiteurs compris) ; l'auteur qui relit son propre contenu ne compte pas. Le nombre exact s'affiche au survol.</li>
+        <li><b>Œil et nombre</b> (ex. <i>1,2 k</i>) : combien de fois chaque objet a été consulté. Un verset compte quand on le demande par sa
+          référence (2:255, ou une plage de 10 versets au plus), qu'on clique sa référence dans une liste, qu'on ouvre ses commentaires ou
+          qu'on clique un de ses mots ; aussi les recherches, les entrées du lexique (mots, racines, expressions), les articles, les fils du
+          forum, les témoignages, les ressources de la Biblio et les profils. Les listes montrent les mêmes nombres. Une personne compte une
+          fois par visite du site (visiteurs compris) ; l'auteur qui relit son propre contenu ne compte pas. Le nombre exact s'affiche au survol.</li>
         <li><b>Commentaire traditionnel</b> (menu déroulant, « No Comment » par défaut) : un commentaire traditionnel,
           cité seulement pour la comparaison, affiché avec les commentaires de chaque verset.</li>
       </ul>

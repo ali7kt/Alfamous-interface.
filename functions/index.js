@@ -149,12 +149,17 @@ export const clics = onCall(enveloppe(async (req) => {
   const { compter, lire } = validerDemande(req.data);
   const db = getFirestore();
   const uid = req.auth?.uid || '';
-  const SOURCE = { article: 'articles', fil: 'notes', profil: 'profils' };
-  // Contenu à vérifier (article, fil, profil) : lu avant de compter.
+  const SOURCE = { article: 'articles', fil: 'notes', profil: 'profils', temoignage: 'temoignages', biblio: 'biblio' };
+  // Contenu à vérifier (article, fil, profil, témoignage, ressource) : lu avant de compter.
   const aVerifier = compter.filter((k) => SOURCE[k.type]);
   const sources = aVerifier.length
     ? await db.getAll(...aVerifier.map((k) => db.doc(`${SOURCE[k.type]}/${k.cle.slice(k.type.length + 1)}`))) : [];
   const docs = new Map(aVerifier.map((k, i) => [k.cle, sources[i].exists ? sources[i].data() : undefined]));
+  // Entrée du lexique : existe si au moins une interprétation porte cette clé (pas de collection à part).
+  for (const k of compter.filter((x) => x.type === 'lexique')) {
+    const s = await db.collection('commentaires').where('type', '==', 'lexique').where('cle', '==', k.cle.slice(8)).limit(1).get();
+    docs.set(k.cle, s.empty ? undefined : { existe: true });
+  }
   const retenues = compter.filter((k) => comptable(k.type, docs.get(k.cle)) && !estAuteur(k.type, docs.get(k.cle), uid, k.cle));
   if (retenues.length) {
     const lot = db.batch();
@@ -170,14 +175,14 @@ export const clics = onCall(enveloppe(async (req) => {
   return { comptes, comptees: retenues.map((k) => k.cle) };
 }));
 
-// Palmarès « Les plus consultés » (page Statistiques) : 10 versets, recherches, articles et fils du forum.
+// Palmarès « Les plus consultés » (page Statistiques) : 10 versets, recherches, entrées du lexique, articles et fils du forum.
 // Les recherches ne sont montrées qu'à partir de SEUIL_RECHERCHE_PALMARES sessions et sans adresse ni numéro ;
 // un article retiré ou un fil dépublié ou masqué n'apparaît pas.
 export const palmares = onCall(enveloppe(async () => {
   const db = getFirestore();
   const haut = (type, n) => db.collection('compteurs').where('type', '==', type).orderBy('n', 'desc').limit(n).get()
     .then((s) => s.docs.map((d) => d.data()));
-  const [versets, recherches, articles, fils] = await Promise.all([haut('verset', 10), haut('recherche', 30), haut('article', 20), haut('fil', 20)]);
+  const [versets, recherches, articles, fils, lexique] = await Promise.all([haut('verset', 10), haut('recherche', 30), haut('article', 20), haut('fil', 20), haut('lexique', 15)]);
   const titres = async (liste, collection, garder, titre) => {
     if (!liste.length) return [];
     const snaps = await db.getAll(...liste.map((x) => db.doc(`${collection}/${x.cle.split(':')[1]}`)));
@@ -191,5 +196,10 @@ export const palmares = onCall(enveloppe(async () => {
       .slice(0, 10).map((x) => ({ cle: x.cle, n: x.n })),
     articles: await titres(articles, 'articles', (d) => d.statut === 'publie', (d) => d.titre || 'Sans titre'),
     fils: await titres(fils, 'notes', (d) => d.publie === true && !d.masque, (d) => d.titre || 'Sans titre'),
+    // Entrées du lexique : seulement celles qui ont encore au moins une interprétation.
+    lexique: (await Promise.all(lexique.map(async (x) => {
+      const s = await db.collection('commentaires').where('type', '==', 'lexique').where('cle', '==', x.cle.slice(8)).limit(1).get();
+      return s.empty ? null : { cle: x.cle, n: x.n };
+    }))).filter(Boolean).slice(0, 10),
   };
 }));

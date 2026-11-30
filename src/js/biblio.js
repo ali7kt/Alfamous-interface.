@@ -7,6 +7,7 @@
 //   #/biblio/valider          file des modérateurs : propositions, liens signalés morts, fiches masquées
 // Règles : firestore.rules (collection biblio) ; modèle : docs/MODELE-DONNEES.md.
 import { firebase, avecDelai } from './firebase.js';
+import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
@@ -80,7 +81,7 @@ function ligne(r, t = '', sup = '') {
       <span class="vignette bib-vignette">${echapper(TYPES_BIBLIO[r.type] || r.type)}</span>
       <span class="art-centre"><span class="art-titre" dir="auto">${echapper(r.titre)}</span>
         <span class="art-resume" dir="auto">${echapper(extrait(r.resume, 200, t))}</span>
-        <span class="art-meta">${metaRessource(r)}${puceLiens(r.liens, false)}${puceStatut(r)}</span>${sup}</span>
+        <span class="art-meta">${metaRessource(r)}${puceLiens(r.liens, false)}${puceStatut(r)}${r.statut === 'publiee' ? compteurHtml(`biblio:${r.id}`) : ''}</span>${sup}</span>
       <span class="art-droite">${dateCourte(r.valideLe || r.creeLe)}</span>
     </a>`;
 }
@@ -174,7 +175,7 @@ async function vueFiche(contenu, id, q = '') {
   }[r.statut];
   contenu.innerHTML = `<a class="retour" href="#/biblio">← Biblio</a>
     <article class="art-page bib-fiche">
-      <div class="art-meta">${puceType(r.type)}${puceStatut(r)}</div>
+      <div class="art-meta">${puceType(r.type)}${puceStatut(r)}${r.statut === 'publiee' ? compteurHtml(`biblio:${r.id}`) : ''}</div>
       <h1 dir="auto">${echapper(r.titre)}</h1>
       <div class="art-meta">${metaRessource(r)}</div>
       ${etat ? `<p class="bib-attente">${etat}</p>` : ''}
@@ -193,6 +194,7 @@ async function vueFiche(contenu, id, q = '') {
   contenu.querySelectorAll('.bib-resume, .bib-utilite').forEach((el) => { premier = premier || surlignerDans(el, q); });
   if (!premierTitre) allerAuPassage(premier);
   const msg = contenu.querySelector('.form-msg');
+  if (r.statut === 'publiee') compter(`biblio:${r.id}`); // journal des clics : une consultation par session
   contenu.querySelectorAll('[data-bib]').forEach((b) => b.addEventListener('click', async () => {
     msg.textContent = '';
     try { await agir(contenu, r, b.dataset.bib); } catch (e) { msg.textContent = messageErreur(e); }

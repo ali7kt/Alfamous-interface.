@@ -7,6 +7,7 @@
 // quelques milliers). Publier, modifier, signaler, masquer : même code que les commentaires de versets.
 import * as D from './donnees.js';
 import { firebase, avecDelai } from './firebase.js';
+import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, messageErreur, TEXTE_MAX } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
@@ -95,7 +96,7 @@ async function vueListe(contenu) {
       const extrait = e.derniere ? extraitAutour(e.derniere.texte, 160, saisie) : 'Interprétation masquée par un modérateur.';
       return `<a class="lex-ligne" href="${avecTerme(lienEntree(e.cle), saisie)}">
         <span class="lex-cle"><span class="${estArabe(e.cle) ? 'ar' : ''}" lang="${estArabe(e.cle) ? 'ar' : 'fr'}">${echapper(e.cle)}</span>${racine ? '' : '<span class="etiquette">expression</span>'}</span>
-        <span class="lex-droite"><b>${e.definitions}</b> interprétation${e.definitions > 1 ? 's' : ''}${racine ? `<br>${pluriel(racines[e.cle].length, 'occurrence')}` : ''}</span>
+        <span class="lex-droite"><b>${e.definitions}</b> interprétation${e.definitions > 1 ? 's' : ''}${racine ? `<br>${pluriel(racines[e.cle].length, 'occurrence')}` : ''} ${compteurHtml(`lexique:${e.cle}`)}</span>
         <span class="lex-extrait" dir="auto">${echapper(extrait)}</span></a>`;
     }).join('') || `<p class="vide">${entrees.length ? 'Aucune entrée ne correspond.' : 'Le lexique est vide pour l\'instant.'}</p>`;
     contenu.querySelectorAll('#liste-lex .lex-cle, #liste-lex .lex-extrait').forEach((el) => surlignerDans(el, saisie));
@@ -137,7 +138,7 @@ async function vueEntree(contenu, cleBrute, q = '') {
     <section class="entree-tete">
       <div class="entree-haut">
         <div><h1 class="entree-cle" dir="auto"><span class="${estArabe(cle) ? 'ar' : ''}" lang="${estArabe(cle) ? 'ar' : 'fr'}">${echapper(cle)}</span></h1>
-          <p class="aide">${racine ? 'Racine du Coran' : 'Entrée du lexique'}</p></div>
+          <p class="aide">${racine ? 'Racine du Coran' : 'Entrée du lexique'} ${compteurHtml(`lexique:${cle}`)}</p></div>
         <button type="button" class="btn" data-lex="copier-lien">Copier le lien</button>
       </div>
       ${tete}
@@ -146,6 +147,7 @@ async function vueEntree(contenu, cleBrute, q = '') {
     <div class="lexique bloc"><section class="commentaires" data-com-type="lexique" data-com-cle="${echapper(cle)}"><p class="aide">Chargement…</p></section></div>
     <section class="bloc" id="articles-entree"></section>
     ${proches ? `<section class="bloc" id="proches"></section>` : ''}`;
+  compter(`lexique:${cle}`); // journal des clics : une consultation par session (entrée sans interprétation : refusée par le serveur)
   await Promise.all([
     afficherCommentaires(contenu.querySelector('.commentaires')),
     proches ? dessinerProches(contenu.querySelector('#proches'), cle, racines) : null,
