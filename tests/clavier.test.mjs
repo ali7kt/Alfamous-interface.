@@ -109,6 +109,53 @@ test('clavier compact : trois pages de trois rangées ; ancrer / détacher', () 
   assert.equal(p.hidden, true);
 });
 
+test('clavier latin et bouton de conversion (translittération dans les deux sens)', () => {
+  const { LATIN, convertir } = mod;
+  assert.equal(LATIN.every((r) => r.length === 12), true);
+  const c = $('#fr');
+  ouvrir(c);
+  const p = $('.clavier-ar');
+  const alpha = p.querySelector('[data-action="alphabet"]');
+  const conv = p.querySelector('[data-action="convertir"]');
+  assert.equal(alpha.textContent, 'abc');
+  assert.equal(conv.textContent, 'ع→a');
+  alpha.click();
+  assert.equal(p.querySelector('[data-page="latin"]').hidden, false, 'page latine');
+  assert.equal(p.querySelector('.clavier-nom').textContent, 'Clavier latin');
+  assert.equal(p.querySelector('[data-page="latin"] [data-touche="q"] small').textContent, 'ق', 'rappel de la lettre arabe');
+  assert.equal(alpha.textContent, 'أبج');
+  assert.equal(conv.textContent, 'a→ع');
+  // La page des signes ramène aux lettres latines.
+  const versSignes = p.querySelector('[data-vers="signes"]');
+  versSignes.click();
+  assert.equal(versSignes.textContent, 'abc');
+  versSignes.click();
+  assert.equal(p.querySelector('[data-page="latin"]').hidden, false);
+
+  c.value = '';
+  for (const t of 'ktab') p.querySelector(`[data-page="latin"] [data-touche="${t}"]`).click();
+  assert.equal(c.value, 'ktab');
+  conv.click();
+  assert.equal(c.value, 'كتاب', 'latin → arabe');
+  assert.equal(p.querySelector('[data-page="arabe"]').hidden, false, 'le clavier passe en arabe');
+  conv.click();
+  assert.equal(c.value, 'ktAb', 'arabe → latin');
+  assert.equal(p.querySelector('[data-page="latin"]').hidden, false, 'le clavier repasse en latin');
+
+  // Sélection seulement.
+  c.value = 'chms wa qmr';
+  c.setSelectionRange(0, 4);
+  assert.equal(convertir(c, 'arabe'), true);
+  assert.equal(c.value, 'شمس wa qmr');
+  c.setSelectionRange(0, 0);
+  assert.equal(convertir(c, 'latin'), true, 'sans sélection : tout le champ');
+  assert.equal(c.value, 'chms wa qmr');
+  c.value = '2:255';
+  assert.equal(convertir(c, 'arabe'), false, 'rien à convertir');
+  alpha.click(); // retour à l'arabe pour les tests suivants
+  fermer(false);
+});
+
 test('champ redessiné à chaque frappe (filtre des Articles) : le clavier reste ouvert et suit le nouveau champ', async () => {
   mod.initClavier();
   const zone = document.createElement('div');

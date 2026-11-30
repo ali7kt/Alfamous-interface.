@@ -554,6 +554,12 @@ function vueAide() {
         <li>Rangée du bas : <b>123</b> chiffres et symboles ; <b>◌َ</b> voyelles, chiffres arabes et ponctuation arabe
           (le même bouton, devenu <b>أبج</b>, revient aux lettres) ; <b>+</b> sépare des termes de recherche ;
           <b>⌫</b> efface ; <b>↵</b> lance la recherche (ou passe à la ligne dans un texte).</li>
+        <li><b>abc</b> passe au <b>clavier latin</b> (translittération ; <b>أبج</b> revient à l'arabe). Chaque touche
+          rappelle en petit la lettre arabe qu'elle donne ; sous les touches : th ث, dh ذ, kh خ, ch ش, gh غ, hh ه, ss ص,
+          ddh ض, tt ط, zz ظ. Autres formes : e ع, ç ص, à أ, â آ, ã ٱ, i إ, ô ؤ, î ئ, ā ى, ẗ ة, ʾ ء, # shadda.</li>
+        <li><b>a→ع</b> (clavier latin) convertit le latin en arabe ; <b>ع→a</b> (clavier arabe) convertit l'arabe en
+          latin. La conversion porte sur la sélection, sinon sur tout le champ (dans l'éditeur d'article : sur le mot
+          avant le curseur), puis le clavier passe à l'autre alphabet : un second appui refait la conversion inverse.</li>
       </ul>
     </div>`;
 }
