@@ -5,16 +5,20 @@
 - Le clavier à l'écran a un **mode latin** (bouton **abc** / **أبج** dans la rangée du bas ; l'alphabet choisi est
   gardé dans le navigateur). Page latine : QWERTY en minuscules + à â î ô ç ā ẗ ʾ ã #, avec la lettre arabe obtenue
   rappelée en petit sur chaque touche et une ligne de rappel des formes à deux ou trois lettres (th, kh, ddh…).
-- **Bouton de conversion** : **a→ع** en mode latin, **ع→a** en mode arabe. Il translittère la sélection ; sans sélection,
-  le seul mot qui touche le curseur (dedans, au début ou à la fin). **Jamais tout le champ** (texte mixte arabe,
-  latin, français ; décision de l'auteur). Rien n'est converti si le curseur n'est collé à aucun mot. Puis le clavier passe à l'autre alphabet (un second appui
-  refait la conversion inverse).
+- **Le clavier suit la langue du mot visé par le curseur** (déplacement, clic, frappe) : mot arabe → clavier arabe,
+  mot latin → clavier latin ; sur la page des symboles ou des signes, on y reste.
+- **Bouton de conversion** (**ع→a** / **a→ع**) : il translittère la sélection ; sans sélection, le seul mot qui touche
+  le curseur (dedans, au début ou à la fin). **Jamais tout le champ** (texte mixte arabe, latin, français ; décision de
+  l'auteur) ; rien si le curseur n'est collé à aucun mot. **Le sens vient de la langue détectée du texte visé** (lettres
+  arabes ou latines majoritaires), pas du mode du clavier : convertir un autre mot du même texte marche toujours.
+  Après la conversion, le clavier passe à la langue du mot converti.
 - Table reprise de l'ancienne application (`public/jsZC/FR-AR.js`), dans `src/js/translitteration.js`. Écarts
   voulus : « à » ne donne plus que أ (plus ء) ; ٱ s'écrit « ã » (« â » = آ) ; ة ajouté (« ẗ », norme ISO 233) ;
   espace et « + » ne sont plus échangés ; chiffres arabes → latins, mais les chiffres latins restent (références
   `2:255`) ; la shadda est gardée (« # »). Limite connue de la table d'origine : ط + ه (« tthh ») est relu ظ + ح.
 - Aide (section « Clavier arabe ») complétée. Tests : `tests/translitteration.test.mjs` (4 tests), un test de plus dans
-  `tests/clavier.test.mjs`. Essai dans Chrome sans fenêtre à 420 px de large (9 vérifications). Aucune migration.
+  `tests/clavier.test.mjs`. Essai dans Chrome sans fenêtre à 420 px de large (16 vérifications, dont le suivi du
+  curseur et l'éditeur d'article). Aucune migration.
 ### Ajouté — journal des clics (branche `interface/journal-clics`)
 - Chantier 3 du plan d'ergonomie (`docs/DECISIONS.md`, 30 nov. 2026). **Compteurs publics** (œil + nombre, grands
   nombres abrégés : 999 · 1,2 k · 12 k · 3,4 M · 1,2 Md ; nombre exact au survol) sur :

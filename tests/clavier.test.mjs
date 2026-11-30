@@ -142,32 +142,55 @@ test('clavier latin et bouton de conversion (translittération dans les deux sen
   assert.equal(c.value, 'ktAb', 'arabe → latin');
   assert.equal(p.querySelector('[data-page="latin"]').hidden, false, 'le clavier repasse en latin');
 
-  // Sélection seulement.
+  // La langue du texte visé décide du sens (pas le mode du clavier) ; jamais tout le champ.
   c.value = 'chms wa qmr';
   c.setSelectionRange(0, 4);
-  assert.equal(convertir(c, 'arabe'), true);
+  assert.equal(convertir(c), 'arabe', 'sélection latine → arabe');
   assert.equal(c.value, 'شمس wa qmr');
-  // Sans sélection : seulement le mot qui touche le curseur (dedans, au début, à la fin), jamais tout le champ.
+  c.setSelectionRange(0, 3);
+  assert.equal(convertir(c), 'latin', 'sélection arabe → latin');
+  assert.equal(c.value, 'chms wa qmr');
+  // Sans sélection : seulement le mot qui touche le curseur (dedans, au début, à la fin).
   c.value = 'le mot ktab et qlm ici';
   c.setSelectionRange(9, 9); // dans « ktab »
-  assert.equal(convertir(c, 'arabe'), true);
+  assert.equal(convertir(c), 'arabe');
   assert.equal(c.value, 'le mot كتاب et qlm ici');
-  c.setSelectionRange(15, 15); // au début de « qlm »
-  assert.equal(convertir(c, 'arabe'), true);
+  c.setSelectionRange(15, 15); // au début de « qlm » : marche même si le clavier est passé en arabe entre-temps
+  conv.click();
   assert.equal(c.value, 'le mot كتاب et قلم ici');
   c.setSelectionRange(11, 11); // à la fin de « كتاب »
-  assert.equal(convertir(c, 'latin'), true);
+  conv.click();
   assert.equal(c.value, 'le mot ktAb et قلم ici');
+  assert.equal(p.querySelector('.clavier-nom').textContent, 'Clavier latin', 'clavier dans la langue du mot converti');
   c.value = 'ab  cd';
   c.setSelectionRange(3, 3); // entre deux espaces : collé à aucun mot
-  assert.equal(convertir(c, 'arabe'), false);
+  assert.equal(convertir(c), null);
   assert.equal(c.value, 'ab  cd', 'rien ne bouge');
   assert.deepEqual(mod.bornesMot('ab cd', 2), [0, 2]);
   assert.deepEqual(mod.bornesMot('ab cd', 3), [3, 5]);
   c.value = '2:255';
   c.setSelectionRange(0, 0);
-  assert.equal(convertir(c, 'arabe'), false, 'rien à convertir');
-  alpha.click(); // retour à l'arabe pour les tests suivants
+  assert.equal(convertir(c), null, 'pas de lettres : rien à convertir');
+  assert.equal(mod.langueTexte('kitāb'), 'latin');
+  assert.equal(mod.langueTexte('كتاب'), 'arabe');
+  assert.equal(mod.langueTexte('كتاب ab'), 'arabe', 'lettres majoritaires');
+
+  // Le clavier suit la langue du mot visé par le curseur.
+  c.value = 'qalam قلم';
+  c.setSelectionRange(8, 8);
+  mod.suivreLangue();
+  assert.equal(p.querySelector('[data-page="arabe"]').hidden, false, 'curseur sur un mot arabe : clavier arabe');
+  c.setSelectionRange(2, 2);
+  mod.suivreLangue();
+  assert.equal(p.querySelector('[data-page="latin"]').hidden, false, 'curseur sur un mot latin : clavier latin');
+  p.querySelector('[data-vers="symboles"]').click();
+  c.setSelectionRange(8, 8);
+  mod.suivreLangue();
+  assert.equal(p.querySelector('[data-page="symboles"]').hidden, false, 'page des symboles gardée');
+  assert.equal(p.querySelector('.clavier-nom').textContent, 'Clavier arabe');
+  p.querySelector('[data-vers="symboles"]').click();
+  assert.equal(p.querySelector('[data-page="arabe"]').hidden, false, 'retour aux lettres arabes');
+  c.value = '';
   fermer(false);
 });
 
