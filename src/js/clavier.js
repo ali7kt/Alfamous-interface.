@@ -1,12 +1,16 @@
-// Clavier arabe à l'écran.
+// Clavier arabe (et latin) à l'écran.
 // Une icône collée à chaque champ de saisie de texte (champs texte, zones de texte, éditeur d'article)
 // ouvre un clavier arabe compact : flottant et déplaçable par sa barre du haut, ou ancré en bas de l'écran.
-// Trois pages (lettres ; chiffres et symboles ; voyelles et signes). Ancrage et position sont gardés dans le
-// navigateur. Tant qu'il est ouvert, le clavier du système est masqué (inputmode="none" sur le champ) ;
+// Pages : lettres (arabes ou latines) ; chiffres et symboles ; voyelles et signes. Le bouton « abc / أبج » change
+// d'alphabet ; le bouton de conversion translittère le champ (ou la sélection) depuis l'alphabet du clavier vers
+// l'autre, puis le clavier passe à cet autre alphabet (translitteration.js). Ancrage, position et alphabet sont gardés
+// dans le navigateur. Tant qu'il est ouvert, le clavier du système est masqué (inputmode="none" sur le champ) ;
 // à la fermeture, l'attribut d'avant est remis et le champ reprend le focus, ce qui ramène le clavier du système.
 // Les champs sont décorés par champs.js (MutationObserver) : appeler equiperClavier(champ) suffit.
 
 const ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg>';
+import { arabeVersLatin, latinVersArabe, lettrePour } from './translitteration.js';
+
 const ICONE_ANCRER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="15" width="16" height="5" rx="1"/><path d="M12 4v8M8.5 8.5 12 12l3.5-3.5"/></svg>';
 const ICONE_DETACHER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M8 19h8"/></svg>';
 
@@ -16,6 +20,14 @@ export const RANGEES = [
   ['ش', 'س', 'ي', 'ب', 'ل', 'ا', 'ت', 'ن', 'م', 'ك', 'ط', 'ذ'],
   ['ئ', 'ء', 'ؤ', 'ر', 'ى', 'ة', 'و', 'ز', 'ظ', 'أ', 'إ', 'آ'],
 ];
+// Page des lettres latines (translittération) : QWERTY en minuscules, lettres accentuées et signes de la table.
+export const LATIN = [
+  ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'à', 'â'],
+  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ç', 'î', 'ô'],
+  ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'ā', 'ẗ', 'ʾ', 'ã', '#'],
+];
+// Formes de deux ou trois lettres, rappelées sous la page latine.
+const DIGRAMMES = ['th', 'dh', 'kh', 'ch', 'gh', 'hh', 'ss', 'ddh', 'tt', 'zz'];
 // Page « chiffres et symboles » (de gauche à droite).
 export const SYMBOLES = [
   ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='],
@@ -28,8 +40,9 @@ export const SIGNES = [
   ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '٠', '،', '؛'],
   ['؟', '«', '»', '…', '·', '%', '٪', '&', '~', '^', '$', '`'],
 ];
-const PAGES = { arabe: RANGEES, symboles: SYMBOLES, signes: SIGNES };
-const LIBELLES = { arabe: ['أبج', 'Lettres arabes'], symboles: ['123', 'Chiffres et symboles'], signes: ['◌َ', 'Voyelles et signes'] };
+const PAGES = { arabe: RANGEES, latin: LATIN, symboles: SYMBOLES, signes: SIGNES };
+const LIBELLES = { arabe: ['أبج', 'Lettres arabes'], latin: ['abc', 'Lettres latines (translittération)'], symboles: ['123', 'Chiffres et symboles'], signes: ['◌َ', 'Voyelles et signes'] };
+const ALPHABETS = ['arabe', 'latin'];
 const MARQUE = /^[ً-ْٰ]$/; // voyelles et signes : montrés sur un cercle pointillé
 
 const TYPES_TEXTE = ['text', 'search'];
@@ -77,14 +90,96 @@ let panneau = null;
 let cible = null; // champ relié au clavier ouvert
 let modeAvant = null; // valeur d'inputmode avant l'ouverture (null = absent)
 let page = 'arabe';
+let alphabet = 'arabe'; // page des lettres : 'arabe' ou 'latin'
 let ancre = false;
 
 const boutonDe = (champ) => champ?._boutonClavier || null;
 
-function touche(c) {
+function touche(c, latin = false) {
   const marque = MARQUE.test(c);
   const attr = c.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-  return `<button type="button" tabindex="-1" data-touche="${attr}" aria-label="${attr}"${marque ? ' class="marque"' : ''}>${marque ? `◌${c}` : c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</button>`;
+  // Page latine : la lettre arabe obtenue à la conversion est rappelée en petit sur la touche.
+  const ar = latin ? lettrePour(c) : '';
+  const rappel = ar ? `<small lang="ar">${ar === 'ّ' ? '◌ّ' : ar}</small>` : '';
+  return `<button type="button" tabindex="-1" data-touche="${attr}" aria-label="${attr}"${marque ? ' class="marque"' : ''}>${marque ? `◌${c}` : c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}${rappel}</button>`;
+}
+
+// Mot qui touche la position pos (curseur dedans, au début ou à la fin) : suite de caractères sans espace.
+// Renvoie [début, fin], ou null si le curseur n'est collé à aucun mot.
+export function bornesMot(texte, pos) {
+  let debut = pos;
+  let fin = pos;
+  while (debut > 0 && !/\s/.test(texte[debut - 1])) debut -= 1;
+  while (fin < texte.length && !/\s/.test(texte[fin])) fin += 1;
+  return debut < fin ? [debut, fin] : null;
+}
+
+// Langue d'un texte : 'arabe' ou 'latin' selon les lettres les plus nombreuses (null : aucune lettre).
+const LETTRE_AR = /[ء-يٱ-ۓ]/gu;
+const LETTRE_LAT = /[a-zà-ɏḀ-ỿʾʿʔ]/giu;
+export function langueTexte(texte) {
+  const ar = (String(texte).match(LETTRE_AR) || []).length;
+  const lat = (String(texte).match(LETTRE_LAT) || []).length;
+  if (!ar && !lat) return null;
+  return ar > lat ? 'arabe' : 'latin';
+}
+
+// Texte visé dans le champ : la sélection ; sans sélection, le seul mot qui touche le curseur. Jamais tout le champ :
+// le texte peut mêler arabe, latin et français. Renvoie { texte, remplacer(nouveau) } ou null.
+export function texteVise(champ) {
+  if (editable(champ)) {
+    const sel = champ.ownerDocument.getSelection();
+    if (!sel?.rangeCount || !champ.contains(sel.anchorNode)) return null;
+    let r = sel.getRangeAt(0);
+    if (r.collapsed) {
+      // Curseur entre deux éléments : on prend le nœud de texte qui le touche.
+      let noeud = r.startContainer;
+      let pos = r.startOffset;
+      if (noeud.nodeType !== 3) {
+        const avantN = noeud.childNodes[pos - 1];
+        const apresN = noeud.childNodes[pos];
+        if (avantN?.nodeType === 3) { noeud = avantN; pos = avantN.data.length; } else if (apresN?.nodeType === 3) { noeud = apresN; pos = 0; } else return null;
+      }
+      const b = bornesMot(noeud.data, pos);
+      if (!b) return null;
+      r = champ.ownerDocument.createRange();
+      r.setStart(noeud, b[0]);
+      r.setEnd(noeud, b[1]);
+    }
+    const texte = r.toString();
+    if (!texte) return null;
+    return {
+      texte,
+      remplacer(nouveau) { sel.removeAllRanges(); sel.addRange(r); return document.execCommand('insertText', false, nouveau); },
+    };
+  }
+  let debut = champ.selectionStart ?? champ.value.length;
+  let fin = champ.selectionEnd ?? debut;
+  if (debut === fin) {
+    const b = bornesMot(champ.value, debut);
+    if (!b) return null;
+    [debut, fin] = b;
+  }
+  return {
+    texte: champ.value.slice(debut, fin),
+    remplacer(nouveau) {
+      if (champ.maxLength > 0 && champ.value.length - (fin - debut) + nouveau.length > champ.maxLength) return false;
+      champ.setRangeText(nouveau, debut, fin, 'end');
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    },
+  };
+}
+
+// Translittère le texte visé dans l'autre alphabet que le sien (sa langue est détectée : arabe → latin,
+// latin ou français → arabe). Renvoie la langue du résultat ('arabe' ou 'latin'), ou null si rien n'a changé.
+export function convertir(champ) {
+  const vise = texteVise(champ);
+  const langue = vise && langueTexte(vise.texte);
+  if (!langue) return null;
+  const apres = langue === 'arabe' ? arabeVersLatin(vise.texte) : latinVersArabe(vise.texte);
+  if (apres === vise.texte || !vise.remplacer(apres)) return null;
+  return autre(langue);
 }
 
 function creerPanneau() {
@@ -100,10 +195,12 @@ function creerPanneau() {
       <button type="button" tabindex="-1" data-action="fermer" class="clavier-outil clavier-fermer" title="Fermer le clavier arabe (retour au clavier du système)" aria-label="Fermer le clavier arabe">×</button>
     </div>
     <div class="clavier-rangees">
-      ${Object.entries(PAGES).map(([nom, rangees]) => `<div class="clavier-page ${nom}" data-page="${nom}"${nom === 'arabe' ? ' lang="ar"' : ''}>${rangees.map((r) => `<div class="clavier-rangee">${r.map(touche).join('')}</div>`).join('')}</div>`).join('')}
+      ${Object.entries(PAGES).map(([nom, rangees]) => `<div class="clavier-page ${nom}" data-page="${nom}"${nom === 'arabe' ? ' lang="ar"' : ''}>${rangees.map((r) => `<div class="clavier-rangee">${r.map((c) => touche(c, nom === 'latin')).join('')}</div>`).join('')}${nom === 'latin' ? `<p class="clavier-legende">${DIGRAMMES.map((d) => `<bdi>${d}&nbsp;<span lang="ar">${lettrePour(d)}</span></bdi>`).join(' · ')}</p>` : ''}</div>`).join('')}
       <div class="clavier-rangee clavier-bas">
         <button type="button" tabindex="-1" data-action="page" data-vers="symboles" class="clavier-page-bouton"></button>
         <button type="button" tabindex="-1" data-action="page" data-vers="signes" class="clavier-page-bouton"></button>
+        <button type="button" tabindex="-1" data-action="alphabet" class="clavier-page-bouton"></button>
+        <button type="button" tabindex="-1" data-action="convertir" class="clavier-convertir"></button>
         <button type="button" tabindex="-1" data-touche="+" title="Terme suivant (recherche)">+</button>
         <button type="button" tabindex="-1" data-touche=" " aria-label="Espace">espace</button>
         <button type="button" tabindex="-1" data-action="arriere" title="Effacer" aria-label="Effacer">⌫</button>
@@ -122,29 +219,66 @@ function creerPanneau() {
     }
     if (b.dataset.action === 'fermer') { fermer(true); return; }
     if (b.dataset.action === 'ancrer') { ancrer(!ancre); return; }
-    if (b.dataset.action === 'page') { changerPage(page === b.dataset.vers ? 'arabe' : b.dataset.vers); return; }
+    if (b.dataset.action === 'page') { changerPage(page === b.dataset.vers ? alphabet : b.dataset.vers); return; }
+    if (b.dataset.action === 'alphabet') { changerAlphabet(autre(alphabet), true, true); return; }
     if (document.activeElement !== cible) cible.focus({ preventScroll: true });
+    // Après conversion, le clavier passe à la langue du mot converti.
+    if (b.dataset.action === 'convertir') { const l = convertir(cible); if (l) changerAlphabet(l, false); return; }
     if (b.dataset.touche != null) inserer(cible, b.dataset.touche);
     else if (b.dataset.action === 'arriere') effacerArriere(cible);
     else if (b.dataset.action === 'entree') entree(cible);
   });
   brancherDeplacement(panneau.querySelector('[data-poignee]'));
   window.addEventListener('resize', () => { if (!panneau.hidden && !ancre) placer(positionActuelle()); majMarge(); });
+  // Le clavier suit la langue du mot visé par le curseur (déplacement, clic, frappe).
+  for (const type of ['selectionchange', 'input', 'keyup', 'pointerup']) document.addEventListener(type, planifierSuivi, true);
   document.body.append(panneau);
-  changerPage('arabe');
+  const choisi = pref.lire('clavierAlphabet');
+  changerAlphabet(ALPHABETS.includes(choisi) ? choisi : 'arabe', false, true);
   ancrer(pref.lire('clavierAncre') === true, false);
 }
 
-// Pages : chacun des deux boutons du bas mène à sa page, ou ramène aux lettres si l'on y est déjà.
+const autre = (a) => (a === 'arabe' ? 'latin' : 'arabe');
+
+// Suivi de la langue du mot au curseur : regroupé (un seul calcul par série d'évènements).
+let suiviPrevu = false;
+function planifierSuivi() {
+  if (suiviPrevu || !panneau || panneau.hidden || !cible) return;
+  suiviPrevu = true;
+  setTimeout(() => { suiviPrevu = false; suivreLangue(); }, 0);
+}
+export function suivreLangue() {
+  if (!panneau || panneau.hidden || !cible || document.activeElement !== cible) return;
+  const vise = texteVise(cible);
+  const langue = vise && langueTexte(vise.texte);
+  if (langue && langue !== alphabet) changerAlphabet(langue, false);
+}
+const etiqueter = (b, texte, titre) => { b.textContent = texte; b.title = titre; b.setAttribute('aria-label', titre); };
+
+// Pages : chacun des deux boutons du bas mène à sa page, ou ramène aux lettres (de l'alphabet choisi) si l'on y est déjà.
 function changerPage(nom) {
   page = nom;
   for (const p of panneau.querySelectorAll('[data-page]')) p.hidden = p.dataset.page !== nom;
   for (const b of panneau.querySelectorAll('[data-action="page"]')) {
-    const vers = page === b.dataset.vers ? 'arabe' : b.dataset.vers;
-    b.textContent = LIBELLES[vers][0];
-    b.title = LIBELLES[vers][1];
-    b.setAttribute('aria-label', LIBELLES[vers][1]);
+    const vers = page === b.dataset.vers ? alphabet : b.dataset.vers;
+    etiqueter(b, ...LIBELLES[vers]);
   }
+}
+
+// Alphabet du clavier : nom de la barre du haut, bouton « abc / أبج » et sens du bouton de conversion.
+// Sur la page des symboles ou des signes, on y reste (sauf choix explicite : versLettres).
+function changerAlphabet(nom, enregistrer = true, versLettres = false) {
+  alphabet = nom;
+  if (enregistrer) pref.ecrire('clavierAlphabet', nom);
+  const nomClavier = nom === 'arabe' ? 'Clavier arabe' : 'Clavier latin';
+  panneau.querySelector('.clavier-nom').textContent = nomClavier;
+  panneau.setAttribute('aria-label', nomClavier);
+  etiqueter(panneau.querySelector('[data-action="alphabet"]'), ...LIBELLES[autre(nom)]);
+  const conv = panneau.querySelector('[data-action="convertir"]');
+  if (nom === 'arabe') etiqueter(conv, 'ع→a', "Convertir en latin la sélection, sinon le mot au curseur (sa langue est détectée)");
+  else etiqueter(conv, 'a→ع', 'Convertir en arabe la sélection, sinon le mot au curseur (sa langue est détectée)');
+  changerPage(versLettres || ALPHABETS.includes(page) ? nom : page);
+  if (!panneau.hidden) majMarge();
 }
 
 // Ancré : pleine largeur en bas, la page garde de la place dessous. Flottant : petite fenêtre déplaçable.
@@ -245,11 +379,12 @@ export function ouvrir(champ) {
   if (cible && cible !== champ) delier(false);
   if (cible !== champ) relier(champ);
   const etaitFerme = panneau.hidden;
-  if (etaitFerme) changerPage('arabe');
+  if (etaitFerme) changerPage(alphabet);
   panneau.hidden = false;
   majMarge();
   if (!champ.closest('.entete')) champ.scrollIntoView?.({ block: 'nearest' });
   if (!ancre) { if (etaitFerme) placer(pref.lire('clavierPosition')); eviter(champ); }
+  suivreLangue();
 }
 
 export function fermer(refocus = true) {

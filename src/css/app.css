@@ -818,9 +818,16 @@ body.clavier-ouvert { padding-bottom: var(--hauteur-clavier, 220px); }
 .clavier-ar button.marque { font-size: 22px; }
 .clavier-page.symboles .clavier-rangee { direction: ltr; }
 .clavier-page.symboles button { font: 17px/1 var(--latin) !important; }
-.clavier-bas { grid-template-columns: 1.2fr 1.2fr 1fr 4fr 1.3fr 1.3fr; direction: ltr; }
+/* Page latine (translittération) : lettre arabe obtenue rappelée en petit dans le coin de la touche. */
+.clavier-page.latin .clavier-rangee { direction: ltr; }
+.clavier-ar .clavier-page.latin button { position: relative; font: 18px/1 var(--latin); }
+.clavier-page.latin button small { position: absolute; top: 2px; right: 3px; font: 11px/1 var(--arabe); color: var(--discret); }
+.clavier-legende { margin: 0; text-align: center; font: 12px/1.4 var(--latin); color: var(--discret); direction: ltr; }
+.clavier-legende span { font-family: var(--arabe); font-size: 14px; color: var(--texte); }
+.clavier-bas { grid-template-columns: 1.1fr 1.1fr 1.1fr 1.3fr .9fr 3fr 1.2fr 1.2fr; direction: ltr; }
 .clavier-ar .clavier-bas button { font: 600 15px/1 var(--latin); }
 .clavier-ar .clavier-bas .clavier-page-bouton { font: 600 15px/1 var(--latin); color: var(--accent); }
+.clavier-ar .clavier-bas .clavier-convertir { font: 600 14px/1 var(--latin); color: var(--accent); background: var(--accent-doux); white-space: nowrap; }
 .clavier-ar .clavier-bas [data-touche=' '] { font-weight: 400; color: var(--discret); }
 @media (max-width: 400px) { .clavier-ar .clavier-rangee button { height: 34px; font-size: 18px; } .clavier-rangee { gap: 2px; } }
 @media print { .clavier-ar, .bouton-clavier { display: none !important; } }

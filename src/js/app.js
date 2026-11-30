@@ -554,6 +554,15 @@ function vueAide() {
         <li>Rangée du bas : <b>123</b> chiffres et symboles ; <b>◌َ</b> voyelles, chiffres arabes et ponctuation arabe
           (le même bouton, devenu <b>أبج</b>, revient aux lettres) ; <b>+</b> sépare des termes de recherche ;
           <b>⌫</b> efface ; <b>↵</b> lance la recherche (ou passe à la ligne dans un texte).</li>
+        <li><b>abc</b> passe au <b>clavier latin</b> (translittération ; <b>أبج</b> revient à l'arabe). Chaque touche
+          rappelle en petit la lettre arabe qu'elle donne ; sous les touches : th ث, dh ذ, kh خ, ch ش, gh غ, hh ه, ss ص,
+          ddh ض, tt ط, zz ظ. Autres formes : e ع, ç ص, à أ, â آ, ã ٱ, i إ, ô ؤ, î ئ, ā ى, ẗ ة, ʾ ء, # shadda.</li>
+        <li>Le clavier <b>suit la langue du mot où se trouve le curseur</b> : mot arabe → clavier arabe, mot latin →
+          clavier latin (sur la page des symboles ou des signes, on y reste).</li>
+        <li><b>Conversion</b> (<b>ع→a</b> ou <b>a→ع</b>) : elle porte sur la sélection ; sans sélection, sur le seul mot
+          où se trouve le curseur (dedans, au début ou à la fin, collé au mot). Jamais sur tout le champ : un texte peut
+          mêler arabe, latin et français. Sa langue est détectée (arabe → latin, latin → arabe), puis le clavier passe à
+          la langue du mot converti.</li>
       </ul>
     </div>`;
 }
