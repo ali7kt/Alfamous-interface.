@@ -108,12 +108,31 @@ Maquette : `docs/maquettes/mon-compte.html` (validée le 29 nov. 2026). Écrits 
 
 | Chemin | Contenu | Lecture |
 | --- | --- | --- |
-| `nomsMembres/{uid}` | `{ nom, cle, anciennes }` : nom actuel, clé de comparaison (sans majuscules, accents ni espaces superflues), clés des noms précédents | membres connectés (annuaire des mentions « @ ») |
+| `nomsMembres/{uid}` | `{ nom, cle, anciennes }` : nom actuel, clé de comparaison (sans majuscules, accents ni espaces superflues), clés des noms précédents | membres connectés (unicité des noms ; l'annuaire des mentions est maintenant `profils`) |
 | `nomsHistorique/{uid}` | `{ nom, depuis, anciens: [{ nom, jusqua }] }` : `depuis` = dernier changement (null = jamais changé) | le membre lui-même, admins |
 
 Un nom est **unique** : refusé si un autre compte le porte ou l'a porté (même clé). **Un changement tous les
 30 jours** (le premier nom, à l'inscription ou à la migration, ne compte pas). L'onglet Membres affiche les noms
 précédents et le journal des changements de nom (Cloud Function `membres`).
+
+## `profils/{uid}` — profil public « Qui suis-je »
+Décision du 30 nov. 2026 : visible par tous ; courriel et mot de passe seulement dans « Mon compte ». Route `#/profil/<uid>`
+(l'uid ne change jamais, le nom peut changer), ouverte par une mention `@Nom` ou par la signature d'un contenu.
+
+| Champ | Type | Contenu | Écrit par |
+| --- | --- | --- | --- |
+| `nom`, `cle` | texte | Nom affiché actuel et sa clé (comme `nomsMembres`) | serveur (`changerNom`, `migrer-noms`) |
+| `inscritLe` | horodatage | Création du compte (« Membre depuis ») | serveur, à la création du profil |
+| `presentation` | texte | « Qui suis-je », 0 à 3 000 caractères, texte simple (renvois et mentions) | le titulaire (niveau ≥ 1) |
+| `majLe` | horodatage \| null | Dernière écriture de la présentation (heure du serveur) | titulaire ou modérateur |
+| `efface` | `{ par, parNom, le }` \| null | Présentation effacée par un modérateur ; remis à null quand le titulaire réécrit | modérateur (niveau ≥ 2) |
+
+Lecture publique, liste comprise : c'est aussi l'**annuaire des mentions** (`src/js/mentions.js`), chargé pour tous
+les lecteurs afin que `@Nom` devienne un lien. Aucune création ni suppression par une page. Les contributions
+affichées sur le profil sont lues dans les collections publiques (commentaires, fils publiés, articles publiés) ;
+index `commentaires (auteurUid, creeLe desc)`, `notes (auteurUid, publie, publieLe desc)`,
+`articles (auteurUid, statut, publieLe desc)`. Les témoignages ne sont pas listés (anonymat). Tests :
+`tests/regles/profils.test.mjs`.
 
 ## `limites/{uid}` — limite de fréquence
 `{ debut, n, dernier }` : début de la fenêtre d'une heure, nombre de publications, dernière publication.

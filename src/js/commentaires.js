@@ -9,6 +9,7 @@ import { session, surChangement, demanderConnexion, ouvrirFenetre, fermerFenetre
 import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } from './commentaires-format.js';
 import { ligneForum } from './notes.js';
 import { ajouterLimite } from './limite.js';
+import { signatureHtml } from './profil-outils.js';
 
 const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
 const ICONE_BULLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
@@ -147,7 +148,7 @@ function dessiner(zone, liste) {
     return `<div class="com${c.masque ? ' masque' : ''}" data-id="${c.id}">
       <div class="avatar" aria-hidden="true">${echapper(initiale(c.auteurNom))}</div>
       <div class="com-corps">
-        <div class="com-meta"><span class="auteur">${echapper(c.auteurNom)}</span>${moi ? '<span class="toi">vous</span>' : ''}
+        <div class="com-meta">${signatureHtml(c.auteurNom, c.auteurUid, 'auteur')}${moi ? '<span class="toi">vous</span>' : ''}
           <span>${dateCourte(c.creeLe)}</span>${c.nbVersions > 1 ? `<span title="Modifié le ${dateCourte(c.modifieLe)}">· modifié</span>` : ''}</div>
         ${corps}
         ${acts.length ? `<div class="com-actions">${acts.join('')}</div>` : ''}

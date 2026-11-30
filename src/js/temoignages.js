@@ -10,6 +10,7 @@ import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
 import { ajouterLimite } from './limite.js';
+import { signatureHtml } from './profil-outils.js';
 import { allerAuPassage } from './surligner.js';
 import {
   LIMITES_TEMOIGNAGE, signature, identite, verifierTemoignage, texteEnParagraphes, extrait, surlignerDans,
@@ -120,7 +121,7 @@ async function vueLecture(contenu, id, q = '') {
   else if (t.estAuteur && !t.masque) actions.push('<button class="btn danger" type="button" data-tem="retirer">Retirer mon témoignage</button>');
   contenu.innerHTML = `<a class="retour" href="#/temoignages">← Témoignages</a>
     <article class="art-page">
-      <div class="art-meta"><span>${echapper(signature(t))} · ${dateCourte(t.creeLe)}${t.modifieLe ? ` · modifié le ${dateCourte(t.modifieLe)}` : ''}</span>
+      <div class="art-meta"><span>${signatureHtml(signature(t), t.anonyme ? null : t.auteurUid)} · ${dateCourte(t.creeLe)}${t.modifieLe ? ` · modifié le ${dateCourte(t.modifieLe)}` : ''}</span>
         ${t.masque ? puceMasque : ''}</div>
       <h1 dir="auto">${echapper(titre || 'Sans titre')}</h1>
       ${t.masque ? `<p class="aide">Masqué par ${echapper(t.masque.parNom)} le ${dateCourte(t.masque.le)}${n >= 2 ? ' — texte visible des modérateurs seulement.' : '.'}</p>` : ''}

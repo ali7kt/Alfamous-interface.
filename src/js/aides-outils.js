@@ -5,6 +5,7 @@
 // Les explications longues quittent les champs et leurs abords pour ces infobulles ; le détail reste dans l'onglet Aide.
 import { LIMITES_TEMOIGNAGE } from './temoignages-outils.js';
 import { LIMITES_BIBLIO } from './biblio-outils.js';
+import { PRESENTATION_MAX } from './profil-outils.js';
 
 // Icônes au trait, dans le style de l'icône du clavier (clavier.js).
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
@@ -22,7 +23,7 @@ const RENVOIS = `<p><b>Renvois</b> (deviennent des liens) :</p>
     <tr><td><code>r:<span lang="ar">رحم</span></code></td><td>une racine</td></tr>
     <tr><td><code>m:<span lang="ar">رحم</span>+<span lang="ar">سلم</span></code> · <code>m:abc+xyz</code></td><td>une recherche de mots</td></tr>
   </table>`;
-const MENTIONS = '<p><b>Mentions</b> : <code>@</code> puis le début d\'un nom ; choisissez dans la liste (↑ ↓, Entrée). La personne n\'est pas prévenue.</p>';
+const MENTIONS = '<p><b>Mentions</b> : <code>@</code> puis le début d\'un nom ; choisissez dans la liste (↑ ↓, Entrée). Le nom devient un lien vers son profil ; la personne n\'est pas prévenue.</p>';
 const REGLE_OR = '<p>Règle d\'or : le sens se déduit des occurrences du Coran.</p>';
 const plie = 'sans tenir compte des majuscules, des accents ni des voyelles arabes';
 const SURLIGNE = '<li>Le terme est <mark class="surligne-filtre">surligné</mark> ; l\'élément ouvert le surligne aussi, et le filtre est gardé au retour.</li>';
@@ -121,6 +122,12 @@ export const AIDES = {
     titre: 'Liens',
     html: `<ul><li>Un verset (<code>2:153</code>), une racine en arabe (<span lang="ar">صبر</span>), ou <code>lexique:</code> suivi d'une entrée du lexique.</li>
       <li>Séparés par « · » ou une virgule.</li></ul>`,
+  },
+  presentation: {
+    titre: 'Qui suis-je',
+    html: `<ul><li>Votre présentation est <b>visible par tous</b>, visiteurs compris, sur votre profil.</li>
+      <li>N'y mettez ni courriel ni téléphone : ils restent privés dans « Mon compte ».</li>
+      <li>Modifiable quand vous voulez ; ${PRESENTATION_MAX.toLocaleString('fr-CA')} caractères au plus.</li></ul>${RENVOIS}${MENTIONS}`,
   },
   ecrire: { titre: 'Écrire', html: `${RENVOIS}${MENTIONS}` },
 };

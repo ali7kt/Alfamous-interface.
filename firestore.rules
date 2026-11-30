@@ -48,6 +48,25 @@ service cloud.firestore {
       allow read: if request.auth != null && (uid == moi() || niveau() >= 3);
     }
 
+    // ---------- Profil public « Qui suis-je » (décision du 30 nov. 2026, docs/MODELE-DONNEES.md) ----------
+    // profils/{uid} { nom, cle, inscritLe, presentation, majLe, efface } : lisible par TOUS (visiteurs compris) ;
+    // jamais de courriel. nom, cle, inscritLe : écrits seulement par le serveur (changerNom, migrer-noms).
+    // Le titulaire (courriel vérifié, non bloqué) écrit sa présentation ; un modérateur peut l'effacer (trace « efface »).
+    match /profils/{uid} {
+      function presentationValide() {
+        return request.resource.data.presentation is string && request.resource.data.presentation.size() <= 3000
+          && request.resource.data.majLe == request.time;
+      }
+      allow read: if true;
+      allow update: if request.auth != null && uid == moi() && niveau() >= 1
+        && changes(['presentation', 'majLe', 'efface']) && presentationValide()
+        && request.resource.data.efface == null;
+      allow update: if niveau() >= 2
+        && changes(['presentation', 'majLe', 'efface']) && presentationValide()
+        && request.resource.data.presentation == ''
+        && request.resource.data.efface == { 'par': moi(), 'parNom': monNom(), 'le': request.time };
+    }
+
     // ---------- Limite de fréquence (docs/DROITS.md) ----------
     // 20 publications par heure et par membre (commentaires, notes, réponses, signalements) ;
     // modérateurs et admin exemptés. Chaque publication met à jour limites/{uid} dans le même lot.

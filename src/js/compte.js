@@ -41,7 +41,7 @@ function dessinerEntete() {
   }
   const n = session.niveau;
   const nom = echapper(session.nom || session.utilisateur.email);
-  zone.innerHTML = `<button type="button" class="compte-nom compte-nom-bouton" data-compte="moncompte" title="Mon compte : nom, courriel, mot de passe">${nom}</button>
+  zone.innerHTML = `<button type="button" class="compte-nom compte-nom-bouton" data-compte="moncompte" title="Mon compte : nom, courriel, mot de passe ; lien vers votre profil public">${nom}</button>
     ${!session.nom ? '<button type="button" class="lien-bouton alerte" data-compte="moncompte">choisir un nom</button>' : ''}
     ${n >= 2 ? `<span class="badge-niveau">${NOMS_NIVEAUX[n] || `niveau ${n}`}</span>` : ''}
     ${!session.verifie ? '<button type="button" class="lien-bouton alerte" data-compte="verifier">courriel à vérifier</button>' : ''}
@@ -130,6 +130,8 @@ async function fenetreMonCompte(msg = null, ouverte = 'nom') {
   const sec = (id, titre, actuel, corps) => `<details class="mc-section" name="moncompte"${ouverte === id ? ' open' : ''}>
       <summary><b>${titre}</b><span class="actuel">${actuel}</span></summary>${corps}</details>`;
   ouvrirFenetre(`<h2>Mon compte</h2>
+    <p class="mc-profil">Courriel et mot de passe : visibles de vous seul. Ce que tout le monde voit :
+      <a href="#/profil/${encodeURIComponent(u.uid)}" data-fermer>mon profil public (Qui suis-je)</a>.</p>
     ${sec('nom', 'Nom affiché', echapper(session.nom || '(aucun)'), `<form class="form-moncompte" data-mc="nom">
         <label>${session.nom ? 'Nouveau nom' : 'Nom'} (signature de vos prochains contenus)<input name="nom" required maxlength="60" autocomplete="name" value="${echapper(session.nom)}"${bloque ? ' disabled' : ''}></label>
         <p class="mc-limite">${bloque ? `<b>Prochain changement possible le ${dateCourte(prochain)}</b> (un changement tous les ${DELAI_NOM_JOURS} jours).`

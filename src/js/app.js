@@ -13,6 +13,7 @@ import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexiqu
 import { initHistorique, noterRecherche } from './historique.js';
 import { initSelection, caseChoisir } from './selection.js';
 import { routeMembres, initMembres } from './membres.js';
+import { routeProfil, estRouteProfil } from './profil.js';
 import { initMentions } from './mentions.js';
 import { routeArticles } from './articles.js';
 import { routeTemoignages } from './temoignages.js';
@@ -488,17 +489,22 @@ function vueAide() {
           définitif. Un témoignage masqué par un modérateur ne peut plus être retiré par son auteur.</li>
         <li>Les modérateurs peuvent masquer un témoignage ; l'administrateur peut le supprimer.</li>
       </ul>
-      <h2>Mon compte et mentions</h2>
+      <h2>Mon compte, profil et mentions</h2>
       <ul>
+        <li><b>Profil public « Qui suis-je »</b> : chaque membre a une page lisible par tous, visiteurs compris : son nom,
+          sa date d'inscription, la présentation écrite par le membre et ses contributions publiques (commentaires,
+          interprétations, fils du forum, articles). On l'ouvre en cliquant une mention <b>@Nom</b> ou la signature
+          d'un contenu. Le courriel et le mot de passe n'y figurent jamais.</li>
         <li>Cliquez votre <b>nom</b> en haut de la page pour ouvrir <b>Mon compte</b> : changer votre nom affiché, votre
-          courriel ou votre mot de passe.</li>
+          courriel ou votre mot de passe (visibles de vous seul), et aller à votre profil public pour écrire votre
+          présentation.</li>
         <li><b>Nom affiché</b> : unique parmi les membres, un changement tous les 30 jours. Vos contenus déjà publiés
           gardent l'ancien nom ; les nouveaux portent le nouveau.</li>
         <li><b>Courriel</b> : un lien est envoyé à la nouvelle adresse ; le changement n'a lieu qu'après le clic, puis
           vous vous reconnectez. <b>Mot de passe</b> : l'actuel est demandé.</li>
         <li><b>Mentions</b> : dans un commentaire, une note, une réponse, un message ou un témoignage, tapez <b>@</b> puis
           le début d'un nom ; choisissez dans la liste (↑ ↓, Entrée ou Tab ; Échap pour fermer). La mention s'affiche
-          en couleur. La personne mentionnée n'est pas prévenue.</li>
+          en couleur et devient un lien vers le profil. La personne mentionnée n'est pas prévenue.</li>
       </ul>
       <h2>Clavier arabe</h2>
       <ul>
@@ -517,7 +523,7 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
-function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|aide$)/.test(h) ? 'autre' : 'lecture'; }
+function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|profil\/|aide$)/.test(h) ? 'autre' : 'lecture'; }
 async function router() {
   fiche.hidden = true;
   // Champ principal et réglages visibles seulement dans Lecture (même calcul que dans index.html).
@@ -557,6 +563,12 @@ async function router() {
   if (/^#\/contact(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
     try { await routeContact(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    return;
+  }
+  // Profil public « Qui suis-je » (#/profil/<uid>), ouvert par une mention « @Nom » ou une signature
+  if (estRouteProfil(location.hash)) {
+    $('#requete').value = ''; $('#effacer').hidden = true;
+    try { await routeProfil(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
   // Lexique (#/lexique, #/lexique/<clé>)
@@ -652,7 +664,7 @@ initLecteur({ contenu, naviguer: (hash) => { if (location.hash === hash) return;
 // Connexion ou déconnexion : menu à jour ; Mes Notes et forum redessinés.
 surChangement(() => {
   menuNotes();
-  if (/^#\/(notes|note\/|forum|fil\/|lexique$|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$))/.test(location.hash)) router();
+  if (/^#\/(notes|note\/|forum|fil\/|lexique$|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|profil\/)/.test(location.hash)) router();
   // Messages non lus de Contact (pastille de l'onglet) ; la page Contact les compte elle-même.
   if (!/^#\/contact(\/|$)/.test(location.hash)) compterNonLus();
 });

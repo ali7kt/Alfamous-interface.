@@ -60,6 +60,14 @@ export function journalDesNoms(historiques, limite = 50) {
   return lignes.sort((a, b) => (b.le || 0) - (a.le || 0)).slice(0, limite);
 }
 
+// Profil public « Qui suis-je » (profils/{uid}, lisible par tous) à sa création : nom et date d'inscription posés
+// par le serveur, présentation vide (le membre l'écrit lui-même, firestore.rules). Jamais de courriel ici.
+// inscritMs : date de création du compte (ms) ; une Date est enregistrée comme horodatage par firebase-admin.
+export function profilInitial({ nom, cle, inscritMs }) {
+  const ms = Number.isFinite(inscritMs) ? inscritMs : Date.now();
+  return { nom, cle, inscritLe: new Date(ms), presentation: '', majLe: null, efface: null };
+}
+
 // Migration des comptes plus anciens (scripts/migrer-noms.mjs, aussi utilisée par le peuplement des émulateurs).
 // comptes : [{ uid, displayName, email, customClaims }] → [{ uid, nom, cle, poser }] (poser = revendication à écrire).
 // Les comptes qui ont déjà la revendication « nom » gardent la leur et la réservent en premier ; les autres prennent
