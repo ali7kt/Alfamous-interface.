@@ -46,3 +46,7 @@
 | 2026-11-24 | Pages Blogger (Bienvenue, Contact, Iqra, Abonnement, recherche, modèle, 2 brouillons) non importées comme articles ; à reprendre à part si besoin | Ce ne sont pas des articles |
 | 2026-11-24 | Pages publiques des articles générées au déploiement (statiques) ; seule la production est indexée (alfamous-essai : noindex, robots.txt fermé) | Pages rapides et lisibles par les moteurs sans exécuter l'application ; pas de contenu en double |
 | 2026-11-24 | Redirections 301 de l'ancien blog inscrites dans firebase.json dès maintenant (une par article, puis libellés, flux, pages, archives) ; libellés vers `/articles/libelle/<libellé>` | Prêtes le jour de la bascule du DNS ; Firebase ne remplace pas une variable dans une requête `?…` |
+| 2026-11-30 | Lexique : « définition » devient « interprétation » dans tous les textes affichés (données et noms internes inchangés) | Décision de l'auteur : on ne « définit » pas le Coran, on en propose une lecture |
+| 2026-11-30 | Plan d'ergonomie en trois chantiers : 1. champs allégés (infobulles, interprétation, compteur des filtres) ; 2. profil public « Qui suis-je » ouvert par @Nom ; 3. journal des clics | Demande de l'auteur ; un chantier par conversation |
+| 2026-11-30 | Profil d'un membre (chantier 2) visible par tous les visiteurs ; courriel et mot de passe seulement dans « Mon compte », pour le propriétaire | Décision de l'auteur |
+| 2026-11-30 | Journal des clics (chantier 3) : les visiteurs anonymes comptent dans le total ; grands nombres abrégés (1,2 k, 3,4 M…) | Décision de l'auteur |
