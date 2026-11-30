@@ -16,6 +16,7 @@ import { setGlobalOptions } from 'firebase-functions/v2';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { ErreurMembres, verifierAdmin, validerChangement, niveauDe, revendications, resumeMembre } from './membres-outils.js';
 import { validerNom, cleNom, verifierChangement, revendicationsNom, journalDesNoms, profilInitial } from './noms-outils.js';
+import { validerDemande, comptable, estAuteur, recherchePubliable, SEUIL_RECHERCHE_PALMARES } from './clics-outils.js';
 
 initializeApp();
 setGlobalOptions({ region: 'northamerica-northeast1', maxInstances: 2 });
@@ -138,4 +139,57 @@ export const changerNom = onCall(enveloppe(async (req) => {
   await auth.setCustomUserClaims(uid, revendicationsNom(compte.customClaims, nom));
   await auth.updateUser(uid, { displayName: nom });
   return { nom, avant: actuel };
+}));
+
+// ---------- Journal des clics (chantier 3, functions/clics-outils.js) ----------
+// Ouvert à tous, visiteurs anonymes compris (décision de l'auteur). Compte les clés demandées (contenus publics
+// seulement, jamais l'auteur qui relit son contenu) puis renvoie les totaux des clés comptées et lues.
+// Les compteurs restent fermés au navigateur (firestore.rules) : seul ce serveur les écrit et les lit.
+export const clics = onCall(enveloppe(async (req) => {
+  const { compter, lire } = validerDemande(req.data);
+  const db = getFirestore();
+  const uid = req.auth?.uid || '';
+  const SOURCE = { article: 'articles', fil: 'notes', profil: 'profils' };
+  // Contenu à vérifier (article, fil, profil) : lu avant de compter.
+  const aVerifier = compter.filter((k) => SOURCE[k.type]);
+  const sources = aVerifier.length
+    ? await db.getAll(...aVerifier.map((k) => db.doc(`${SOURCE[k.type]}/${k.cle.slice(k.type.length + 1)}`))) : [];
+  const docs = new Map(aVerifier.map((k, i) => [k.cle, sources[i].exists ? sources[i].data() : undefined]));
+  const retenues = compter.filter((k) => comptable(k.type, docs.get(k.cle)) && !estAuteur(k.type, docs.get(k.cle), uid, k.cle));
+  if (retenues.length) {
+    const lot = db.batch();
+    for (const k of retenues) {
+      lot.set(db.doc(`compteurs/${k.id}`), { type: k.type, cle: k.cle, n: FieldValue.increment(1), maj: FieldValue.serverTimestamp() }, { merge: true });
+    }
+    await lot.commit();
+  }
+  const toutes = [...compter, ...lire];
+  const lus = toutes.length ? await db.getAll(...toutes.map((k) => db.doc(`compteurs/${k.id}`))) : [];
+  const comptes = {};
+  toutes.forEach((k, i) => { comptes[k.cle] = lus[i].exists ? lus[i].get('n') || 0 : 0; });
+  return { comptes, comptees: retenues.map((k) => k.cle) };
+}));
+
+// Palmarès « Les plus consultés » (page Statistiques) : 10 versets, recherches, articles et fils du forum.
+// Les recherches ne sont montrées qu'à partir de SEUIL_RECHERCHE_PALMARES sessions et sans adresse ni numéro ;
+// un article retiré ou un fil dépublié ou masqué n'apparaît pas.
+export const palmares = onCall(enveloppe(async () => {
+  const db = getFirestore();
+  const haut = (type, n) => db.collection('compteurs').where('type', '==', type).orderBy('n', 'desc').limit(n).get()
+    .then((s) => s.docs.map((d) => d.data()));
+  const [versets, recherches, articles, fils] = await Promise.all([haut('verset', 10), haut('recherche', 30), haut('article', 20), haut('fil', 20)]);
+  const titres = async (liste, collection, garder, titre) => {
+    if (!liste.length) return [];
+    const snaps = await db.getAll(...liste.map((x) => db.doc(`${collection}/${x.cle.split(':')[1]}`)));
+    return liste.map((x, i) => ({ x, d: snaps[i].exists ? snaps[i].data() : null }))
+      .filter(({ d }) => d && garder(d)).slice(0, 10)
+      .map(({ x, d }) => ({ cle: x.cle, n: x.n, titre: titre(d), adresse: d.slug || x.cle.split(':')[1] }));
+  };
+  return {
+    versets: versets.map((x) => ({ cle: x.cle, n: x.n })),
+    recherches: recherches.filter((x) => x.n >= SEUIL_RECHERCHE_PALMARES && recherchePubliable(x.cle.slice(10)))
+      .slice(0, 10).map((x) => ({ cle: x.cle, n: x.n })),
+    articles: await titres(articles, 'articles', (d) => d.statut === 'publie', (d) => d.titre || 'Sans titre'),
+    fils: await titres(fils, 'notes', (d) => d.publie === true && !d.masque, (d) => d.titre || 'Sans titre'),
+  };
 }));

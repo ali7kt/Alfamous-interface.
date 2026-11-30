@@ -882,3 +882,14 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .bulle .corps-msg { overflow-wrap: anywhere; }
 .bulle .corps-msg p { margin: 6px 0; }
 .signalements p { margin: 4px 0; font-size: 14px; }
+
+/* ---------- Journal des clics (chantier 3) : œil + nombre abrégé, discret ---------- */
+.clics { display: inline-flex; align-items: center; gap: 3px; color: var(--discret); font-size: 13px; white-space: nowrap; vertical-align: middle; }
+.clics[hidden] { display: none; }
+.clics svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.art-meta .clics, .fil-meta .clics { margin-left: 4px; }
+.palmares h3 { font-size: 14px; margin: 4px 0 6px; }
+.palmares ol { margin: 0; padding-left: 22px; }
+.palmares li { margin: 2px 0; }
+.palmares li .clics { margin-left: 6px; }
+.palmares-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 20px; }

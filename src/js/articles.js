@@ -5,6 +5,7 @@
 //   #/article/<id>/modifier    éditeur : brouillon privé, versions, publication, retrait
 // Modèle et règles : docs/MODELE-DONNEES.md, firestore.rules, storage.rules.
 import { firebase, avecDelai, stockage } from './firebase.js';
+import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
@@ -146,7 +147,7 @@ async function vueLecture(contenu, cle, q = '') {
   contenu.innerHTML = `<a class="retour" href="#/articles">← Articles</a>
     <article class="art-page">
       <div class="art-meta">${puceFamille(a.famille)}${(a.libelles || []).map((l) => `<a class="libelle" href="#/articles?libelle=${encodeURIComponent(l)}">${echapper(l)}</a>`).join('')}
-        <span>${signatureHtml(a.auteurNom, a.auteurUid)}${a.publieLe ? ` · publié le ${dateCourte(a.publieLe)}` : ''}${a.republieLe ? ` · mis à jour le ${dateCourte(a.republieLe)}` : ''}</span>${puceEtat(a)}</div>
+        <span>${signatureHtml(a.auteurNom, a.auteurUid)}${a.publieLe ? ` · publié le ${dateCourte(a.publieLe)}` : ''}${a.republieLe ? ` · mis à jour le ${dateCourte(a.republieLe)}` : ''}</span>${a.statut === 'publie' ? compteurHtml(`article:${a.id}`) : ''}${puceEtat(a)}</div>
       <h1>${echapper(a.titre || 'Sans titre')}</h1>
       ${a.resume ? `<p class="chapeau">${echapper(a.resume)}</p>` : ''}
       ${redacteur() ? `<p class="actions-art">${proprio(a) ? `<a class="btn principal" href="#/article/${encodeURIComponent(a.id)}/modifier">Modifier</a>` : '<span class="aide">Article d\'un autre rédacteur : lecture seule.</span>'}
@@ -159,6 +160,8 @@ async function vueLecture(contenu, cle, q = '') {
     ${(a.liens || []).length ? '<div class="bloc articles-lies"><h2>Articles liés</h2><div class="liste-fils" data-lies></div></div>' : ''}
     ${a.statut === 'publie' ? `<div class="bloc article-coms"><section class="commentaires" data-com-type="article" data-com-cle="${echapper(a.id)}"><p class="aide">Chargement…</p></section></div>` : ''}`;
   lierVersets(contenu.querySelector('.corps-art'));
+  // Journal des clics : une lecture par session (l'auteur qui relit son article ne compte pas : vu par le serveur).
+  if (a.statut === 'publie') compter(`article:${a.id}`);
   // Terme venu du filtre de la liste : surligné dans le titre, le chapeau et le texte.
   const premierHaut = surlignerDans(contenu.querySelector('.art-page h1'), q) || surlignerDans(contenu.querySelector('.art-page .chapeau'), q);
   surlignerDans(contenu.querySelector('.art-page .chapeau'), q);

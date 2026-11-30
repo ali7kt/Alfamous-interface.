@@ -8,6 +8,7 @@ import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } fr
 import { compteFiltre } from './aides.js';
 import { ajouterLimite } from './limite.js';
 import { signatureHtml } from './profil-outils.js';
+import { compter, compteurHtml } from './clics.js';
 import { plages, surlignerDans, allerAuPassage, extrait, avecTerme } from './surligner.js';
 
 const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
@@ -430,7 +431,7 @@ async function vueFil(contenu, id, q = '') {
   const peutRepondre = note.publie && !note.masque;
   contenu.innerHTML = `<a class="retour" href="#/forum">← Forum</a>
     <div class="fil-tete">
-      <div class="fil-meta">${puceLien(note.lien)}${!note.publie ? '<span class="etat prive">note privée</span>' : ''}</div>
+      <div class="fil-meta">${puceLien(note.lien)}${!note.publie ? '<span class="etat prive">note privée</span>' : ''}${note.publie && !note.masque ? compteurHtml(`fil:${id}`) : ''}</div>
       <h1>${echapper(titre)}</h1>${cite}
       ${blocMessage(note, { tete: true, note })}
     </div>
@@ -447,6 +448,8 @@ async function vueFil(contenu, id, q = '') {
               <button type="button" class="btn" data-compte="inscription">Créer un compte</button></div>`}
     </div>`;
   contenu.querySelector('#repondre')?.addEventListener('submit', (e) => { e.preventDefault(); repondre(contenu, e.target); });
+  // Journal des clics : une ouverture par session (l'auteur du fil ne compte pas : vu par le serveur).
+  if (note.publie && !note.masque) compter(`fil:${id}`);
   // Terme venu du filtre du forum : surligné dans le titre et les messages ; on descend jusqu'au premier passage.
   const premierTitre = surlignerDans(contenu.querySelector('.fil-tete h1'), q);
   contenu.querySelectorAll('.com-texte, .com-meta .auteur').forEach((el) => surlignerDans(el, q));
