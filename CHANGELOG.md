@@ -1,6 +1,33 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — profil public « Qui suis-je » (branche `compte/profil-public`)
+- Chantier 2 du plan d'ergonomie (`docs/DECISIONS.md`, 30 nov. 2026) : le profil d'un membre est **visible par tous**,
+  visiteurs compris ; courriel et mot de passe restent dans « Mon compte », pour le propriétaire seulement.
+- **Page `#/profil/<uid>`** (`src/js/profil.js`, `profil-outils.js`) : nom, « Membre depuis … », présentation
+  « Qui suis-je » écrite par le membre (3 000 caractères, renvois `2:255`, `r:…` et mentions `@`), contributions
+  publiques (nombres, derniers commentaires et interprétations, fils du forum, articles ; pas les témoignages, par
+  respect de l'anonymat). Sur son propre profil : « Écrire / Modifier ma présentation » et « Mon compte ».
+- **`@Nom` devient un lien** vers le profil, pour tous les lecteurs (avant : couleur seulement, et seulement pour les
+  membres connectés). La **signature** des commentaires, interprétations, réponses du forum, articles et témoignages
+  signés ouvre aussi le profil (les commentaires importés sans compte restent sans lien).
+- « Mon compte » : lien « mon profil public (Qui suis-je) ».
+- **Modération** : un modérateur peut effacer une présentation ; le membre et les modérateurs voient qui l'a effacée,
+  le membre peut en écrire une autre.
+- Données : `profils/{uid}` (`docs/MODELE-DONNEES.md`), lecture publique ; nom, clé et date d'inscription posés par le
+  serveur (`changerNom`) ; la page n'écrit que la présentation. Il sert aussi d'annuaire des mentions. 3 index ajoutés
+  (contributions d'un membre triées par date). Droits : `docs/DROITS.md`.
+- **Déploiement** : juste après la mise en ligne, relancer `npm run migrer:noms -- --projet essai --ecrire` (puis
+  `prod`) : crée le profil de chaque compte existant (relançable sans risque, la présentation n'est jamais touchée).
+- Tests : `tests/profil.test.mjs` (6 tests), `tests/regles/profils.test.mjs` (4 tests de règles). Essai de bout en bout
+  dans les émulateurs (Chrome sans fenêtre) : 29 vérifications (visiteur, membre, modérateur, largeur 390 px).
+- Aide : section « Mon compte, profil et mentions » ; infobulle de la présentation.
+- **Toujours une sortie** (règle de l'auteur) : vérification de toutes les fenêtres (la fenêtre commune, la fiche d'un
+  mot, le lecteur audio, le clavier arabe et les infobulles avaient déjà leur ×). Ajouts : « ← Retour » sur le profil,
+  l'Aide et les Statistiques (page précédente de l'application, sinon l'accueil ; jamais de sortie du site) ; lien
+  vers la liste dans les messages « Note introuvable », « Fil introuvable » et « Article introuvable » de l'éditeur.
+  Test qui garde la règle (`tests/profil.test.mjs`) ; essai de bout en bout porté à 36 vérifications.
+
 ### Modifié — champs allégés, « interprétation », compteur des filtres (branche `interface/champs-alleges`)
 
 - **Ampoule au lieu de la loupe** dans les filtres (décision de l'auteur après essai) : l'ampoule, à droite à côté du clavier, ouvre l'aide de chaque filtre ; le compteur « affichés / total » se place juste avant elle. Le « ? » reste dans la recherche principale.

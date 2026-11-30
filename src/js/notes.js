@@ -7,6 +7,7 @@ import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
 import { ajouterLimite } from './limite.js';
+import { signatureHtml } from './profil-outils.js';
 import { plages, surlignerDans, allerAuPassage, extrait, avecTerme } from './surligner.js';
 
 const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
@@ -141,7 +142,7 @@ async function vueEditeur(contenu, id, params) {
     try {
       const { db, F } = await firebase();
       const snap = await avecDelai(F.getDocFromServer(F.doc(db, `notes/${id}`)));
-      if (!snap.exists()) { contenu.innerHTML = '<p class="message">Note introuvable.</p>'; return; }
+      if (!snap.exists()) { contenu.innerHTML = '<p class="message">Note introuvable. <a href="#/notes">Mes Notes</a></p>'; return; }
       n = { id, ...snap.data() };
       if (n.auteurUid !== session.utilisateur.uid) { location.hash = `#/fil/${id}`; return; }
       if (n.masque) { contenu.innerHTML = '<p class="message">Ce fil a été masqué par un modérateur : il ne peut plus être modifié.</p>'; return; }
@@ -400,7 +401,7 @@ function blocMessage(m, { tete, note }) {
   else corps = `<p class="com-texte">${enrichir(m.texte, lienRequete)}</p>`;
   return `<div class="message-fil${m.masque ? ' masque' : ''}" data-msg="${tete ? 'note' : m.id}">
     <div class="avatar" aria-hidden="true">${echapper(initiale(m.auteurNom))}</div>
-    <div class="com-corps"><div class="com-meta"><span class="auteur">${echapper(m.auteurNom)}</span>${mien ? '<span class="toi">vous</span>' : ''}
+    <div class="com-corps"><div class="com-meta">${signatureHtml(m.auteurNom, m.auteurUid, 'auteur')}${mien ? '<span class="toi">vous</span>' : ''}
       <span>${dateCourte(tete ? m.publieLe : m.creeLe)}</span>${m.nbVersions > 1 ? '<span>· modifié</span>' : ''}</div>
       ${corps}${acts.length ? `<div class="com-actions">${acts.join('')}</div>` : ''}</div></div>`;
 }
@@ -409,10 +410,10 @@ async function vueFil(contenu, id, q = '') {
   contenu.innerHTML = '<p class="message">Chargement du fil…</p>';
   let donnees;
   try { donnees = await chargerFil(id); } catch (e) {
-    contenu.innerHTML = e?.code === 'permission-denied' ? '<p class="message">Fil introuvable (supprimé, ou redevenu une note privée).</p>' : erreurHtml(e);
+    contenu.innerHTML = e?.code === 'permission-denied' ? '<p class="message">Fil introuvable (supprimé, ou redevenu une note privée). <a href="#/forum">Forum</a></p>' : erreurHtml(e);
     return;
   }
-  if (!donnees) { contenu.innerHTML = '<p class="message">Fil introuvable (supprimé, ou redevenu une note privée).</p>'; return; }
+  if (!donnees) { contenu.innerHTML = '<p class="message">Fil introuvable (supprimé, ou redevenu une note privée). <a href="#/forum">Forum</a></p>'; return; }
   filCourant = donnees;
   const { note, reponses } = donnees;
   let cite = '';

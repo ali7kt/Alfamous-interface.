@@ -37,6 +37,9 @@ Le niveau 1 est déduit du courriel vérifié. Les niveaux 2 et 3 (et 0 pour blo
 | Contact : lire les messages « Membres connectés » ; écrire (signé ou anonyme), brouillons, répondre, signaler ; modifier ou supprimer son message tant qu'il n'a aucune réponse, sa réponse tant qu'elle est la dernière ; non lus | — | ✓ | ✓ | ✓ |
 | Contact : lire les messages « Modérateurs » ; masquer (réversible) ; onglet Signalés, signalements examinés | — | — | ✓ | ✓ |
 | Contact : lire les messages « Administrateurs » ; savoir qui a écrit un message anonyme ; supprimer tout message ou réponse | — | — | — | ✓ |
+| Profil public « Qui suis-je » d'un membre (nom, inscription, présentation, contributions publiques ; jamais le courriel) : lire | ✓ | ✓ | ✓ | ✓ |
+| Profil : écrire et modifier **sa** présentation (courriel et mot de passe restent dans « Mon compte ») | — | ✓ | ✓ | ✓ |
+| Profil : effacer la présentation d'un membre (trace visible du membre et des modérateurs) | — | — | ✓ | ✓ |
 | Supprimer définitivement ; changer le niveau d'un membre (onglet « Membres », pas le sien) | — | — | — | ✓ |
 
 ## Règles complémentaires

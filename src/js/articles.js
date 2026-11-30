@@ -8,6 +8,7 @@ import { firebase, avecDelai, stockage } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
+import { signatureHtml } from './profil-outils.js';
 import { afficherCommentaires } from './commentaires.js';
 import {
   FAMILLES, LIMITES, slugifier, slugValide, nettoyerLibelles, champsCites,
@@ -145,7 +146,7 @@ async function vueLecture(contenu, cle, q = '') {
   contenu.innerHTML = `<a class="retour" href="#/articles">← Articles</a>
     <article class="art-page">
       <div class="art-meta">${puceFamille(a.famille)}${(a.libelles || []).map((l) => `<a class="libelle" href="#/articles?libelle=${encodeURIComponent(l)}">${echapper(l)}</a>`).join('')}
-        <span>${echapper(a.auteurNom)}${a.publieLe ? ` · publié le ${dateCourte(a.publieLe)}` : ''}${a.republieLe ? ` · mis à jour le ${dateCourte(a.republieLe)}` : ''}</span>${puceEtat(a)}</div>
+        <span>${signatureHtml(a.auteurNom, a.auteurUid)}${a.publieLe ? ` · publié le ${dateCourte(a.publieLe)}` : ''}${a.republieLe ? ` · mis à jour le ${dateCourte(a.republieLe)}` : ''}</span>${puceEtat(a)}</div>
       <h1>${echapper(a.titre || 'Sans titre')}</h1>
       ${a.resume ? `<p class="chapeau">${echapper(a.resume)}</p>` : ''}
       ${redacteur() ? `<p class="actions-art">${proprio(a) ? `<a class="btn principal" href="#/article/${encodeURIComponent(a.id)}/modifier">Modifier</a>` : '<span class="aide">Article d\'un autre rédacteur : lecture seule.</span>'}
@@ -234,7 +235,7 @@ async function vueEditeur(contenu, id) {
         avecDelai(F.getDocFromServer(F.doc(db, `articles/${id}`))),
         avecDelai(F.getDocFromServer(F.doc(db, `articles/${id}/atelier/brouillon`))),
       ]);
-      if (!s1.exists()) { contenu.innerHTML = '<p class="message">Article introuvable.</p>'; return; }
+      if (!s1.exists()) { contenu.innerHTML = '<p class="message">Article introuvable. <a href="#/articles">Tous les articles</a></p>'; return; }
       a = { id, ...s1.data() };
       if (!proprio(a)) { contenu.innerHTML = `<p class="message">Cet article appartient à ${echapper(a.auteurNom)} : un modérateur le lit mais ne le modifie pas. <a href="${adresse(a)}">Lire</a></p>`; return; }
       // Atelier absent (création interrompue, ou article importé) : repris du document public.

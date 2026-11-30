@@ -1,30 +1,33 @@
 // Mentions « @Nom » (maquette docs/maquettes/mon-compte.html, vue 7, validée le 29 nov. 2026) :
 //  - pendant la frappe dans un texte publié (textarea name="texte" : commentaires, lexique, forum, Contact,
-//    témoignages), « @ » + une lettre propose les noms inscrits ; ↑ ↓ pour choisir, Entrée ou Tab pour insérer,
-//    Échap pour fermer ;
-//  - à l'affichage, « @Nom » d'un membre inscrit est mis en couleur.
-// Annuaire : nomsMembres (noms seulement), lisible par les membres connectés ; un visiteur ne voit pas les couleurs.
-// Aucune notification à la personne mentionnée.
+//    témoignages, présentation du profil), « @ » + une lettre propose les noms inscrits ; ↑ ↓ pour choisir,
+//    Entrée ou Tab pour insérer, Échap pour fermer ;
+//  - à l'affichage, « @Nom » d'un membre inscrit devient un lien vers son profil public « Qui suis-je »
+//    (#/profil/<uid>, chantier du 30 nov. 2026), pour tous les lecteurs, visiteurs compris.
+// Annuaire : profils/{uid} (nom ; lisible par tous). Aucune notification à la personne mentionnée.
 import { firebase } from './firebase.js';
 import { session, surChangement } from './compte.js';
-import { requeteMention, suggestions, insererMention, decouperMentions } from './mentions-outils.js';
+import { requeteMention, suggestions, insererMention, decouperMentions, cleNom } from './mentions-outils.js';
+import { lienProfil } from './profil-outils.js';
 
 const FRAICHEUR = 5 * 60 * 1000;
 let noms = [];
+let uidParCle = new Map();
 let chargeLe = 0;
 let enCours = null;
 
 async function chargerNoms(forcer = false) {
-  if (session.niveau < 1) { noms = []; return noms; }
   if (!forcer && Date.now() - chargeLe < FRAICHEUR) return noms;
   if (!enCours) {
     enCours = (async () => {
       try {
         const { db, F } = await firebase();
-        const snap = await F.getDocs(F.collection(db, 'nomsMembres'));
-        noms = snap.docs.map((d) => d.data().nom).filter((n) => typeof n === 'string' && n);
+        const snap = await F.getDocs(F.collection(db, 'profils'));
+        const annuaire = snap.docs.map((d) => [d.id, d.data().nom]).filter(([, n]) => typeof n === 'string' && n);
+        noms = annuaire.map(([, n]) => n);
+        uidParCle = new Map(annuaire.map(([uid, n]) => [cleNom(n), uid]));
         chargeLe = Date.now();
-      } catch { /* annuaire indisponible : pas de suggestions */ } finally { enCours = null; }
+      } catch { /* annuaire indisponible : ni suggestions ni liens */ } finally { enCours = null; }
       return noms;
     })();
   }
@@ -58,6 +61,7 @@ function inserer(k) {
 async function surFrappe(champ) {
   const q = requeteMention(champ.value, champ.selectionStart);
   if (!q || champ.selectionStart !== champ.selectionEnd) return fermer();
+  if (session.niveau < 1) return fermer(); // seuls les membres écrivent
   const choix = suggestions((await chargerNoms()).filter((n) => n !== session.nom), q.requete);
   if (!choix.length || document.activeElement !== champ) return fermer();
   if (!liste || liste.champ !== champ) {
@@ -78,7 +82,7 @@ async function surFrappe(champ) {
 
 const estChamp = (el) => el instanceof HTMLTextAreaElement && el.name === 'texte';
 
-// ---------- Couleur à l'affichage ----------
+// ---------- Lien vers le profil à l'affichage ----------
 const ZONES = '.com-texte, .bulle p, .corps-art';
 function colorer(racine) {
   if (!noms.length) return;
@@ -97,10 +101,12 @@ function colorer(racine) {
       const frag = document.createDocumentFragment();
       for (const m of morceaux) {
         if (!m.mention) { frag.append(m.t); continue; }
-        const s = document.createElement('span');
-        s.className = 'mention';
-        s.textContent = m.t;
-        frag.append(s);
+        const uid = uidParCle.get(cleNom(m.t.slice(1)));
+        const a = document.createElement(uid ? 'a' : 'span');
+        a.className = 'mention';
+        if (uid) { a.href = lienProfil(uid); a.title = `Profil de ${m.t.slice(1)}`; }
+        a.textContent = m.t;
+        frag.append(a);
       }
       t.replaceWith(frag);
     }
@@ -131,8 +137,9 @@ export function initMentions() {
     if (!noms.length) return;
     for (const m of mutations) for (const n of m.addedNodes) if (n.nodeType === 1 && !n.closest?.('.mention-liste')) colorer(n);
   }).observe(document.body, { childList: true, subtree: true });
+  // Annuaire public : chargé pour tous dès l'ouverture, puis rechargé à la connexion (nouveau nom, nouveau membre).
+  chargerNoms().then(() => colorer(document.body));
   surChangement(async () => {
-    if (session.niveau < 1) { noms = []; return; }
     await chargerNoms(true);
     colorer(document.body);
   });

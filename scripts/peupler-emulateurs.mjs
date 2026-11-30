@@ -60,7 +60,7 @@ const ESSAIS = {
     { modifieLe: jour(20), nbVersions: 2 }),
   'essai-3': com('112:1', uids[2], 'Modo Essai', '', 21,
     { masque: { par: uids[2], parNom: 'Modo Essai', le: jour(22) } }),
-  'essai-4': com('112:1', uids[3], 'Admin Essai', "[Texte d'essai] Le plus récent s'affiche en haut.", 23),
+  'essai-4': com('112:1', uids[3], 'Admin Essai', "[Texte d'essai] Le plus récent s'affiche en haut. Voir aussi @Membre Essai.", 23),
 };
 for (const [id, data] of Object.entries(ESSAIS)) await db.doc(`commentaires/${id}`).set(data);
 await db.doc('commentaires/essai-2/versions/1').set({ texte: "[Texte d'essai] Première version.", le: jour(19) });
@@ -202,3 +202,9 @@ try {
 // Comptes créés pendant les essais précédents (sans revendication « nom ») : nom posé comme en production
 // (scripts/migrer-noms.mjs), sinon ils ne pourraient plus publier.
 execFileSync(process.execPath, [fileURLToPath(new URL('./migrer-noms.mjs', import.meta.url)), '--ecrire'], { stdio: 'inherit', env: process.env });
+// Profil public « Qui suis-je » (profils/{uid}, créé par la migration ci-dessus) : présentation d'essai du membre.
+await db.doc(`profils/${uids[1]}`).set({
+  presentation: "[Texte d'essai] Je lis le Coran par le Coran depuis quelques années. Sujets : r:بشر, 2:155. Merci à @Admin Essai.",
+  majLe: jour(24), efface: null,
+}, { merge: true });
+console.log(`Profil public d'essai : présentation de Membre Essai (#/profil/${uids[1]}).`);

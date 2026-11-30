@@ -5,7 +5,8 @@
 // Noms affichés (maquette docs/maquettes/mon-compte.html, validée le 29 nov. 2026) :
 //   nomLibre      → le nom est-il libre ? (formulaire d'inscription, avant la création du compte)
 //   changerNom    → choisit (inscription) ou change (Mon compte) son nom : unique, un changement tous les 30 jours ;
-//                   pose la revendication « nom » (signature lue par les règles), nomsMembres et nomsHistorique.
+//                   pose la revendication « nom » (signature lue par les règles), nomsMembres, nomsHistorique
+//                   et le nom du profil public profils/{uid} (« Qui suis-je », lisible par tous).
 // Le niveau de l'appelant est lu dans son jeton : seul un admin (niveau 3, courriel vérifié) est servi.
 // La collection journalNiveaux reste fermée aux clients (firestore.rules) : seules ces fonctions la lisent et l'écrivent.
 import { initializeApp } from 'firebase-admin/app';
@@ -14,7 +15,7 @@ import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { ErreurMembres, verifierAdmin, validerChangement, niveauDe, revendications, resumeMembre } from './membres-outils.js';
-import { validerNom, cleNom, verifierChangement, revendicationsNom, journalDesNoms } from './noms-outils.js';
+import { validerNom, cleNom, verifierChangement, revendicationsNom, journalDesNoms, profilInitial } from './noms-outils.js';
 
 initializeApp();
 setGlobalOptions({ region: 'northamerica-northeast1', maxInstances: 2 });
@@ -119,9 +120,11 @@ export const changerNom = onCall(enveloppe(async (req) => {
   const actuel = compte.customClaims?.nom || '';
   const db = getFirestore();
   const refHisto = db.doc(`nomsHistorique/${uid}`);
+  const refProfil = db.doc(`profils/${uid}`);
   await db.runTransaction(async (tx) => {
     if (await nomPris(tx, cle, uid)) throw new ErreurMembres('already-exists', 'Ce nom est déjà utilisé par un autre membre : choisissez-en un autre.');
     const h = (await tx.get(refHisto)).data() || {};
+    const profilExiste = (await tx.get(refProfil)).exists;
     verifierChangement({ actuel, nouveau: nom, depuisMs: h.depuis?.toMillis?.() ?? null });
     const maintenant = Timestamp.now();
     const anciennes = [...new Set([...(h.anciens || []).map((x) => cleNom(x.nom)), ...(actuel ? [cleNom(actuel)] : [])])].filter((k) => k !== cle);
@@ -129,6 +132,8 @@ export const changerNom = onCall(enveloppe(async (req) => {
     tx.set(refHisto, actuel
       ? { nom, depuis: maintenant, anciens: [...(h.anciens || []), { nom: actuel, jusqua: maintenant }] }
       : { nom, depuis: h.depuis || null, anciens: h.anciens || [] });
+    // Profil public : le nom suit la signature ; la présentation (écrite par le membre) est gardée.
+    tx.set(refProfil, profilExiste ? { nom, cle } : profilInitial({ nom, cle, inscritMs: Date.parse(compte.metadata.creationTime) }), { merge: true });
   });
   await auth.setCustomUserClaims(uid, revendicationsNom(compte.customClaims, nom));
   await auth.updateUser(uid, { displayName: nom });
