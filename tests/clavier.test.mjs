@@ -147,10 +147,25 @@ test('clavier latin et bouton de conversion (translittération dans les deux sen
   c.setSelectionRange(0, 4);
   assert.equal(convertir(c, 'arabe'), true);
   assert.equal(c.value, 'شمس wa qmr');
-  c.setSelectionRange(0, 0);
-  assert.equal(convertir(c, 'latin'), true, 'sans sélection : tout le champ');
-  assert.equal(c.value, 'chms wa qmr');
+  // Sans sélection : seulement le mot qui touche le curseur (dedans, au début, à la fin), jamais tout le champ.
+  c.value = 'le mot ktab et qlm ici';
+  c.setSelectionRange(9, 9); // dans « ktab »
+  assert.equal(convertir(c, 'arabe'), true);
+  assert.equal(c.value, 'le mot كتاب et qlm ici');
+  c.setSelectionRange(15, 15); // au début de « qlm »
+  assert.equal(convertir(c, 'arabe'), true);
+  assert.equal(c.value, 'le mot كتاب et قلم ici');
+  c.setSelectionRange(11, 11); // à la fin de « كتاب »
+  assert.equal(convertir(c, 'latin'), true);
+  assert.equal(c.value, 'le mot ktAb et قلم ici');
+  c.value = 'ab  cd';
+  c.setSelectionRange(3, 3); // entre deux espaces : collé à aucun mot
+  assert.equal(convertir(c, 'arabe'), false);
+  assert.equal(c.value, 'ab  cd', 'rien ne bouge');
+  assert.deepEqual(mod.bornesMot('ab cd', 2), [0, 2]);
+  assert.deepEqual(mod.bornesMot('ab cd', 3), [3, 5]);
   c.value = '2:255';
+  c.setSelectionRange(0, 0);
   assert.equal(convertir(c, 'arabe'), false, 'rien à convertir');
   alpha.click(); // retour à l'arabe pour les tests suivants
   fermer(false);

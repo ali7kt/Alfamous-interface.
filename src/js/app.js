@@ -558,8 +558,9 @@ function vueAide() {
           rappelle en petit la lettre arabe qu'elle donne ; sous les touches : th ث, dh ذ, kh خ, ch ش, gh غ, hh ه, ss ص,
           ddh ض, tt ط, zz ظ. Autres formes : e ع, ç ص, à أ, â آ, ã ٱ, i إ, ô ؤ, î ئ, ā ى, ẗ ة, ʾ ء, # shadda.</li>
         <li><b>a→ع</b> (clavier latin) convertit le latin en arabe ; <b>ع→a</b> (clavier arabe) convertit l'arabe en
-          latin. La conversion porte sur la sélection, sinon sur tout le champ (dans l'éditeur d'article : sur le mot
-          avant le curseur), puis le clavier passe à l'autre alphabet : un second appui refait la conversion inverse.</li>
+          latin. La conversion porte sur la sélection ; sans sélection, sur le seul mot où se trouve le curseur (dedans,
+          au début ou à la fin, collé au mot). Jamais sur tout le champ : un texte peut mêler arabe, latin et français.
+          Ensuite le clavier passe à l'autre alphabet : un second appui refait la conversion inverse.</li>
       </ul>
     </div>`;
 }

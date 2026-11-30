@@ -104,21 +104,52 @@ function touche(c, latin = false) {
   return `<button type="button" tabindex="-1" data-touche="${attr}" aria-label="${attr}"${marque ? ' class="marque"' : ''}>${marque ? `◌${c}` : c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}${rappel}</button>`;
 }
 
-// Translittère le champ : la sélection, sinon tout le champ (éditeur d'article : le mot avant le curseur).
-// vers = 'arabe' (latin → arabe) ou 'latin' (arabe → latin). Renvoie false si rien n'a changé.
+// Mot qui touche la position pos (curseur dedans, au début ou à la fin) : suite de caractères sans espace.
+// Renvoie [début, fin], ou null si le curseur n'est collé à aucun mot.
+export function bornesMot(texte, pos) {
+  let debut = pos;
+  let fin = pos;
+  while (debut > 0 && !/\s/.test(texte[debut - 1])) debut -= 1;
+  while (fin < texte.length && !/\s/.test(texte[fin])) fin += 1;
+  return debut < fin ? [debut, fin] : null;
+}
+
+// Translittère la sélection ; sans sélection, le seul mot qui touche le curseur. Jamais tout le champ : le texte
+// peut mêler arabe, latin et français. vers = 'arabe' (latin → arabe) ou 'latin' (arabe → latin).
+// Renvoie false si rien n'a changé.
 export function convertir(champ, vers) {
   const f = vers === 'arabe' ? latinVersArabe : arabeVersLatin;
   if (editable(champ)) {
     const sel = champ.ownerDocument.getSelection();
     if (!sel?.rangeCount || !champ.contains(sel.anchorNode)) return false;
-    if (sel.isCollapsed) sel.modify?.('extend', 'backward', 'word');
+    if (sel.isCollapsed) {
+      // Curseur entre deux éléments : on prend le nœud de texte qui le touche.
+      let noeud = sel.anchorNode;
+      let pos = sel.anchorOffset;
+      if (noeud.nodeType !== 3) {
+        const avantN = noeud.childNodes[pos - 1];
+        const apresN = noeud.childNodes[pos];
+        if (avantN?.nodeType === 3) { noeud = avantN; pos = avantN.data.length; } else if (apresN?.nodeType === 3) { noeud = apresN; pos = 0; } else return false;
+      }
+      const b = bornesMot(noeud.data, pos);
+      if (!b) return false;
+      const r = champ.ownerDocument.createRange();
+      r.setStart(noeud, b[0]);
+      r.setEnd(noeud, b[1]);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    }
     const avant = sel.toString();
     const apres = f(avant);
     return !!avant && apres !== avant && document.execCommand('insertText', false, apres);
   }
-  let debut = champ.selectionStart ?? 0;
-  let fin = champ.selectionEnd ?? champ.value.length;
-  if (debut === fin) { debut = 0; fin = champ.value.length; }
+  let debut = champ.selectionStart ?? champ.value.length;
+  let fin = champ.selectionEnd ?? debut;
+  if (debut === fin) {
+    const b = bornesMot(champ.value, debut);
+    if (!b) return false;
+    [debut, fin] = b;
+  }
   const avant = champ.value.slice(debut, fin);
   const apres = f(avant);
   if (apres === avant) return false;
@@ -203,8 +234,8 @@ function changerAlphabet(nom, enregistrer = true) {
   panneau.setAttribute('aria-label', nomClavier);
   etiqueter(panneau.querySelector('[data-action="alphabet"]'), ...LIBELLES[autre(nom)]);
   const conv = panneau.querySelector('[data-action="convertir"]');
-  if (nom === 'arabe') etiqueter(conv, 'ع→a', "Convertir l'arabe en latin (la sélection, sinon tout le champ)");
-  else etiqueter(conv, 'a→ع', 'Convertir le latin en arabe (la sélection, sinon tout le champ)');
+  if (nom === 'arabe') etiqueter(conv, 'ع→a', "Convertir l'arabe en latin (la sélection, sinon le mot au curseur)");
+  else etiqueter(conv, 'a→ع', 'Convertir le latin en arabe (la sélection, sinon le mot au curseur)');
   changerPage(nom);
   if (!panneau.hidden) majMarge();
 }

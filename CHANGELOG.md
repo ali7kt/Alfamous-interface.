@@ -5,8 +5,9 @@
 - Le clavier à l'écran a un **mode latin** (bouton **abc** / **أبج** dans la rangée du bas ; l'alphabet choisi est
   gardé dans le navigateur). Page latine : QWERTY en minuscules + à â î ô ç ā ẗ ʾ ã #, avec la lettre arabe obtenue
   rappelée en petit sur chaque touche et une ligne de rappel des formes à deux ou trois lettres (th, kh, ddh…).
-- **Bouton de conversion** : **a→ع** en mode latin, **ع→a** en mode arabe. Il translittère la sélection, sinon tout le
-  champ (éditeur d'article : le mot avant le curseur), puis le clavier passe à l'autre alphabet (un second appui
+- **Bouton de conversion** : **a→ع** en mode latin, **ع→a** en mode arabe. Il translittère la sélection ; sans sélection,
+  le seul mot qui touche le curseur (dedans, au début ou à la fin). **Jamais tout le champ** (texte mixte arabe,
+  latin, français ; décision de l'auteur). Rien n'est converti si le curseur n'est collé à aucun mot. Puis le clavier passe à l'autre alphabet (un second appui
   refait la conversion inverse).
 - Table reprise de l'ancienne application (`public/jsZC/FR-AR.js`), dans `src/js/translitteration.js`. Écarts
   voulus : « à » ne donne plus que أ (plus ء) ; ٱ s'écrit « ã » (« â » = آ) ; ة ajouté (« ẗ », norme ISO 233) ;
