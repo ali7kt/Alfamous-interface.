@@ -51,3 +51,5 @@
 | 2026-11-30 | Profil d'un membre (chantier 2) visible par tous les visiteurs ; courriel et mot de passe seulement dans « Mon compte », pour le propriétaire | Décision de l'auteur |
 | 2026-11-30 | Journal des clics (chantier 3) : les visiteurs anonymes comptent dans le total ; grands nombres abrégés (1,2 k, 3,4 M…) | Décision de l'auteur |
 | 2026-11-30 | Maquette « champs allégés » acceptée (docs/maquettes/champs-alleges.html) : loupe dans les filtres, ampoule dans les zones d'écriture, « ? » dans la recherche principale ; icônes au trait (pas d'émoji) ; compteur « affichés / total » au bout de chaque filtre | « Ok » de l'auteur ; les émojis changent d'aspect d'un appareil à l'autre |
+| 2026-11-30 | Ampoule au lieu de la loupe dans les filtres (à droite, compteur juste avant) ; « ? » gardé pour la recherche principale | Décision de l'auteur après essai : l'ampoule (« idée ») dit mieux « aide » que la loupe |
+| 2026-11-30 | Pas de production avant la fin du chantier 3 ; les PR des chantiers 1 et 2 sont fusionnées dans `main` une fois essayées | Décision de l'auteur : une seule mise en production pour les trois chantiers |

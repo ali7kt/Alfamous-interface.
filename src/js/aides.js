@@ -1,5 +1,5 @@
 // Infobulles des champs et compteur des filtres (maquette docs/maquettes/champs-alleges.html, validée le 30 nov. 2026).
-//  - Loupe (à gauche, dans les filtres), ampoule (zones d'écriture) ou « ? » (recherche principale), à côté de
+//  - Ampoule (filtres et zones d'écriture) ou « ? » (recherche principale), à côté de
 //    l'icône du clavier : un clic ouvre une infobulle ; ×, Échap, un clic ailleurs ou le défilement la ferment.
 //  - Compteur « affichés / total » au bout des filtres : compteFiltre(champ, affiches, total).
 // Les champs sont équipés par champs.js (MutationObserver), juste après l'icône du clavier : les écrans n'ont qu'à
@@ -16,13 +16,13 @@ function fermer({ rendreFocus = false } = {}) {
   bulle = null;
 }
 
-// Sous le champ, alignée à gauche (loupe) ou à droite (ampoule, ?) ; au-dessus s'il manque de place en bas.
+// Sous le champ, alignée à droite (sous l'icône) ; au-dessus s'il manque de place en bas.
 function placer() {
   const { el, bouton, champ } = bulle;
   const r = (champ.closest('.avec-clavier, .recherche .champ') || champ).getBoundingClientRect();
   const largeur = Math.min(420, window.innerWidth - 16);
   el.style.width = `${largeur}px`;
-  const gauche = bouton.classList.contains('loupe') ? r.left : r.right - largeur;
+  const gauche = r.right - largeur;
   el.style.left = `${Math.max(8, Math.min(gauche, window.innerWidth - largeur - 8))}px`;
   const zone = champ.tagName === 'TEXTAREA' ? bouton.getBoundingClientRect() : r;
   const h = el.offsetHeight;
@@ -85,7 +85,7 @@ export function equiperAide(champ) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = `bouton-aide ${icone}`;
-  const titre = icone === 'loupe' ? 'Comment filtrer ?' : icone === 'question' ? 'Comment chercher ?' : 'Conseils pour écrire';
+  const titre = cle === 'recherche' ? 'Comment chercher ?' : cle.startsWith('filtre') ? 'Comment filtrer ?' : 'Conseils pour écrire';
   b.title = titre;
   b.setAttribute('aria-label', titre);
   b.setAttribute('aria-expanded', 'false');
@@ -93,9 +93,9 @@ export function equiperAide(champ) {
   b.innerHTML = ICONES_AIDE[icone];
   b.addEventListener('mousedown', (e) => e.preventDefault()); // le champ garde le focus (et le clavier ouvert)
   b.addEventListener('click', (e) => { e.stopPropagation(); ouvrir(b, champ, cle); });
-  if (icone === 'loupe') env.prepend(b); else env.append(b);
-  champ.classList.add(icone === 'loupe' ? 'a-loupe' : 'a-aide');
-  env.classList.add(icone === 'loupe' ? 'avec-loupe' : 'avec-aide');
+  env.append(b);
+  champ.classList.add('a-aide');
+  env.classList.add('avec-aide');
   if (actif && document.activeElement !== champ) { champ.focus({ preventScroll: true }); if (sel && champ.setSelectionRange) champ.setSelectionRange(...sel); }
   majCompteur(champ);
 }

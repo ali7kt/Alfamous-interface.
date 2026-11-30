@@ -9,7 +9,6 @@ import { LIMITES_BIBLIO } from './biblio-outils.js';
 // Icônes au trait, dans le style de l'icône du clavier (clavier.js).
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
 export const ICONES_AIDE = {
-  loupe: svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/>'),
   ampoule: svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>'),
   question: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/>'),
 };
@@ -38,10 +37,11 @@ const filtre = (titre, ou, { accents = true, plus = '' } = {}) => ({
 export const AIDES = {
   recherche: {
     titre: 'Comment chercher',
-    html: `<div class="exemples">${['2:255', '2:255-257', '19', 'p 50', 'رحم', 'رحم غفر', 'رحمن رحيم', 'r:كتب', 'sabr']
+    html: `<div class="exemples">${['2:255', '2:255-257', '3.1', '3.1-2', '19', 'p 50', 'رحم', 'رحم غفر', 'رحمن رحيم', 'r:كتب', 'sabr']
       .map((q) => `<button type="button" data-exemple="${q}"${/[؀-ۿ]/.test(q) && !q.includes(':') ? ' lang="ar"' : ''}>${q}</button>`).join('')}</div>
       <ul>
         <li>Un verset, une sourate, une page, des mots en arabe ou en lettres latines, des racines.</li>
+        <li>Verset : <code>3:1</code> ou <code>3.1</code> ; plusieurs versets : <code>3:1-2</code> ou <code>3.1-2</code>.</li>
         <li>Plusieurs termes (espace ou <code>+</code>) : les versets contiennent <b>tous</b> les termes.</li>
         <li><code>r:</code> force la racine, <code>m:</code> le mot. Les lettres ا و ي non tapées sont ignorées.</li>
         <li>Le latin est cherché dans la translittération, les commentaires Alfamous et le commentaire traditionnel choisi.</li>
@@ -138,10 +138,11 @@ export function aideDe(d) {
   return null;
 }
 
-// Icône d'une aide : loupe pour les filtres, ? pour la recherche, ampoule pour écrire.
+// Icône d'une aide : ? pour la recherche principale, ampoule partout ailleurs (filtres et zones d'écriture ;
+// la loupe des filtres a été remplacée par l'ampoule le 30 nov. 2026).
 export function iconeDe(cle) {
   if (cle === 'recherche') return 'question';
-  return cle?.startsWith('filtre') ? 'loupe' : 'ampoule';
+  return 'ampoule';
 }
 
 // Compteur d'un filtre : « 12 / 357 » ; « actif » quand le filtre retire des éléments ; « + » quand la liste

@@ -2,12 +2,15 @@
 
 ## [Non publié]
 ### Modifié — champs allégés, « interprétation », compteur des filtres (branche `interface/champs-alleges`)
+
+- **Ampoule au lieu de la loupe** dans les filtres (décision de l'auteur après essai) : l'ampoule, à droite à côté du clavier, ouvre l'aide de chaque filtre ; le compteur « affichés / total » se place juste avant elle. Le « ? » reste dans la recherche principale.
+- **Aide de la recherche** : on peut écrire un verset `3:1` ou `3.1`, plusieurs versets `3:1-2` ou `3.1-2` (exemples cliquables ajoutés).
 - Maquette validée le 30 nov. 2026 : `docs/maquettes/champs-alleges.html` (5 vues). Chantier 1 du plan d'ergonomie
   (`docs/DECISIONS.md`, 30 nov. 2026).
 - **Infobulles des champs** (`src/js/aides.js`, `aides-outils.js`) : les explications longues quittent les champs et
   leurs abords. Une icône au trait, dans le style du clavier, ouvre une courte aide (×, Échap, clic ailleurs ou
   défilement pour la fermer) :
-  - **loupe** au début de chaque filtre (Accueil, Lexique, Articles, Notes, Forum, Biblio, Témoignages, Contact,
+  - **ampoule** au bout de chaque filtre (Accueil, Lexique, Articles, Notes, Forum, Biblio, Témoignages, Contact,
     Membres) : ce que le filtre cherche, surlignage, compteur ;
   - **ampoule** à côté du clavier dans les zones d'écriture (commentaires, interprétations, nouvelle entrée du lexique,
     notes, réponses du forum, messages et réponses de Contact, témoignages, résumé et liens de la Biblio) : renvois

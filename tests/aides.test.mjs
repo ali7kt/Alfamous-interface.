@@ -28,9 +28,9 @@ test('aideDe : attribut data-aide, sinon déduite du champ', () => {
   assert.equal(aideDe({ tag: 'INPUT', type: 'text', name: 'titre' }), null);
 });
 
-test('iconeDe : loupe pour les filtres, ? pour la recherche, ampoule pour écrire', () => {
-  assert.equal(iconeDe('filtre-lexique'), 'loupe');
-  assert.equal(iconeDe('filtre'), 'loupe');
+test('iconeDe : ? pour la recherche, ampoule pour les filtres et pour écrire', () => {
+  assert.equal(iconeDe('filtre-lexique'), 'ampoule');
+  assert.equal(iconeDe('filtre'), 'ampoule');
   assert.equal(iconeDe('recherche'), 'question');
   assert.equal(iconeDe('commentaire'), 'ampoule');
   assert.equal(iconeDe('biblio-liens'), 'ampoule');
@@ -72,15 +72,16 @@ test('plus de « définition » affichée dans le lexique et les commentaires', 
   }
 });
 
-test('equiperAide : loupe au début du filtre, ampoule et ? à côté du clavier ; aucune sur data-aide="non"', () => {
+test('equiperAide : ampoule et ? à côté du clavier ; aucune sur data-aide="non"', () => {
   equiperAide($('#filtre'));
   equiperAide($('#com'));
   equiperAide($('#requete'));
   equiperAide($('#non'));
   equiperAide($('#autre'));
   const f = $('#filtre').parentElement;
-  assert.equal(f.firstElementChild.className, 'bouton-aide loupe');
-  assert.ok($('#filtre').classList.contains('a-loupe'));
+  assert.equal(f.lastElementChild.className, 'bouton-aide ampoule');
+  assert.equal(f.querySelector('.bouton-aide').title, 'Comment filtrer ?');
+  assert.ok($('#filtre').classList.contains('a-aide'));
   assert.ok($('#com').parentElement.querySelector('.bouton-aide.ampoule'));
   assert.ok($('.recherche .champ > .bouton-aide.question'));
   assert.equal($('#non').parentElement.tagName, 'BODY', 'pas d\'enveloppe pour data-aide="non"');
@@ -90,12 +91,12 @@ test('equiperAide : loupe au début du filtre, ampoule et ? à côté du clavier
 });
 
 test('infobulle : ouverte par l\'icône, fermée par ×, Échap ou un clic ailleurs ; une seule à la fois', () => {
-  const loupe = $('.bouton-aide.loupe');
+  const loupe = $('#filtre').parentElement.querySelector('.bouton-aide');
   loupe.click();
   assert.equal(document.querySelectorAll('.infobulle').length, 1);
   assert.equal(loupe.getAttribute('aria-expanded'), 'true');
   assert.match($('.infobulle h4').textContent, /Filtrer le lexique/);
-  $('.bouton-aide.ampoule').click();
+  $('#com').parentElement.querySelector('.bouton-aide').click();
   assert.equal(document.querySelectorAll('.infobulle').length, 1);
   assert.match($('.infobulle h4').textContent, /Écrire un commentaire/);
   assert.equal(loupe.getAttribute('aria-expanded'), 'false');
@@ -118,6 +119,10 @@ test('un exemple de la recherche remplit le champ', () => {
   $('.infobulle [data-exemple="p 50"]').click();
   assert.equal($('#requete').value, 'p 50');
   assert.equal(saisies, 1);
+  $('.bouton-aide.question').click();
+  assert.ok($('.infobulle [data-exemple="3.1-2"]'), 'exemple 3.1-2');
+  assert.match($('.infobulle').textContent, /3\.1-2/);
+  $('.infobulle .fermer-bulle').click();
   assert.equal($('.infobulle'), null);
 });
 

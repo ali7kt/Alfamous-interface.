@@ -715,30 +715,28 @@ button.avec-icone { display: inline-flex; align-items: center; gap: 5px; }
 .bouton-clavier:hover, .bouton-clavier:focus-visible, .bouton-clavier[aria-pressed='true'] { color: var(--accent); background: var(--accent-doux); }
 
 /* ---------- Infobulles des champs et compteur des filtres (aides.js ; maquette docs/maquettes/champs-alleges.html) ---------- */
-/* Loupe (filtres, à gauche), ampoule (écrire) ou « ? » (recherche principale), à gauche du clavier. */
+/* Ampoule (filtres et zones d'écriture) ou « ? » (recherche principale), à gauche du clavier. */
 .bouton-aide {
   position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 28px; padding: 0;
   border: 0; border-radius: 6px; background: transparent; color: var(--discret); cursor: pointer; display: grid; place-items: center;
 }
 .bouton-aide svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .bouton-aide:hover, .bouton-aide:focus-visible, .bouton-aide[aria-expanded='true'] { color: var(--accent); background: var(--accent-doux); }
-.bouton-aide.loupe { left: 4px; }
 .bouton-aide.ampoule, .bouton-aide.question { right: 38px; }
-.avec-clavier > input.a-loupe { padding-left: 36px; }
 .avec-clavier > input.a-aide { padding-right: 72px; }
 .avec-clavier.zone > .bouton-aide { top: 6px; transform: none; z-index: 1; }
 .avec-clavier.zone > textarea.a-aide { padding-right: 74px; }
-.avec-clavier:has(> .a-loupe[hidden], > .a-aide[hidden]) > .bouton-aide { display: none; }
+.avec-clavier:has(> .a-aide[hidden]) > .bouton-aide { display: none; }
 /* Recherche principale : × (effacer) à 38 px, clavier à 6 px, « ? » à leur gauche. */
 .recherche .bouton-aide.question { right: 70px; }
 .recherche input#requete { padding-right: 104px; }
-/* Compteur « affichés / total » au bout du filtre, avant le clavier. */
+/* Compteur « affichés / total » au bout du filtre, avant l'ampoule et le clavier. */
 .compteur-filtre {
-  position: absolute; right: 40px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--discret);
+  position: absolute; right: 72px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--discret);
   font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap;
 }
 .compteur-filtre.actif { color: var(--accent); font-weight: 600; }
-.avec-clavier > input.a-compteur { padding-right: 112px; }
+.avec-clavier > input.a-compteur { padding-right: 144px; }
 /* Masque la croix native des champs « search » (elle chevaucherait le compteur ; Échap ou Effacer vident le champ). */
 input.a-compteur::-webkit-search-cancel-button { display: none; }
 /* L'infobulle : carte flottante (position fixe, placée par aides.js). */

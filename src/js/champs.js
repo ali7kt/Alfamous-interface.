@@ -2,7 +2,7 @@
 //  - une icône devant les boutons « Modifier », « Supprimer… » et « Enregistrer… » ;
 //  - sous chaque champ d'édition (textarea) : « Copier » et « Effacer » (avec « Annuler » pendant quelques secondes).
 //  - une icône de clavier arabe collée à chaque champ de saisie de texte (clavier.js) ;
-//  - à côté, une loupe, une ampoule ou un « ? » qui ouvre l'infobulle d'aide du champ (aides.js).
+//  - à côté, une ampoule ou un « ? » qui ouvre l'infobulle d'aide du champ (aides.js).
 // Les écrans sont dessinés par plusieurs modules : un MutationObserver décore ce qui apparaît, sans toucher à leur code.
 
 import { equiperClavier, initClavier } from './clavier.js';

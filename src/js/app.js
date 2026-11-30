@@ -437,7 +437,7 @@ function vueAide() {
         <li>Cliquez sur un mot arabe pour voir sa lecture, sa racine et son sens.</li>
         <li><b>Accueil</b> (onglet Lecture) : le champ au-dessus des sourates les filtre par numéro (« 18 »), par nom en lettres
           latines (« kahf », « kawthar » ou « kawtar ») ou en arabe (« الكهف », « كهف ») ; Entrée ouvre la première sourate affichée.</li>
-        <li><b>Icônes des champs</b> : la <b>loupe</b> au début d'un filtre, l'<b>ampoule</b> d'une zone d'écriture et le
+        <li><b>Icônes des champs</b> : l'<b>ampoule</b> d'un filtre ou d'une zone d'écriture et le
           <b>?</b> du champ de recherche ouvrent une courte aide (exemples, renvois, règles). Au bout de chaque filtre,
           <b>12 / 357</b> : éléments affichés / total.</li>
         <li><b>Filtres des listes</b> (Lecture, Lexique, Articles, Notes, Forum, Biblio, Témoignages) : le terme tapé est <mark class="surligne-filtre">surligné</mark>
