@@ -10,9 +10,10 @@ ne doit JAMAIS être modifiée depuis ce dépôt.
 - Région des données : `northamerica-northeast1` (Montréal).
 
 ## Règles
-1. Aucune fusion dans `main` et aucun déploiement en **production** sans l'accord explicite de l'auteur.
-   Le site d'**essai** (`alfamous-essai`) : accord permanent (29 nov. 2026), Claude y met en ligne la branche du
-   chantier dès que ses tests passent.
+1. Accord permanent de l'auteur (30 nov. 2026) : **ne jamais lui demander de confirmation** pour fusionner une PR
+   dans `main`, ni pour déployer sur l'**essai** ou en **production**. Claude met en ligne sur l'essai la branche du
+   chantier dès que ses tests passent ; quand l'auteur dit que l'essai est bon, Claude fusionne la PR puis met en
+   production dans la foulée, et dit ce qu'il a fait. Ne pas fusionner une PR que l'auteur n'a pas encore essayée.
 2. Travailler sur une branche, puis pull request vers `main`.
 3. Aucun secret dans Git (clés de compte de service, `.env`, mots de passe SMTP).
    La configuration Web Firebase (`src/config/*.json`) n'est pas un secret.
@@ -24,8 +25,10 @@ ne doit JAMAIS être modifiée depuis ce dépôt.
 9. Essai par l'auteur sur le **site d'essai** https://alfamous-essai.web.app (plus d'essai local, 29 nov. 2026).
    Déroulement : Claude lance tous les tests (unitaires, règles, bout en bout dans les émulateurs), pousse la
    branche (remise à jour sur `main` si nécessaire), ouvre la PR, met la branche en ligne sur l'essai, puis dit à
-   l'auteur quoi essayer → l'auteur essaie → si c'est bon, fusion de la PR → production avec
-   **deployerAlfamous1.bat prod** (toujours `main`, confirmation « PROD »). `deployerAlfamous1.bat` sans argument met
+   l'auteur quoi essayer → l'auteur essaie → si c'est bon, Claude fusionne la PR et met en production avec
+   **deployerAlfamous1.bat prod** (toujours `main` ; le script attend « PROD », que Claude fournit lui-même :
+   `printf 'PROD
+' | ./deployerAlfamous1.bat prod`). `deployerAlfamous1.bat` sans argument met
    en ligne sur l'essai la branche modifiée le plus récemment sur GitHub. Un seul chantier à la fois sur l'essai.
    Une migration de données (ex. `npm run migrer:noms`) se lance juste après la mise en ligne, sur l'essai puis en
    prod. ESSAI_LOCAL.bat reste disponible en secours.
@@ -43,5 +46,6 @@ ne doit JAMAIS être modifiée depuis ce dépôt.
   l'auteur le demande. Il ne modifie pas le dépôt.
 - Les deux ne se parlent pas : l'auteur fait le lien. Une demande cadrée sur claude.ai arrive ici sous forme de
   prompt « Chantier … ».
-- Inchangé : fusion dans `main` et déploiement en production seulement avec l'accord explicite de l'auteur ; jamais de secret
+- Inchangé : fusion dans `main` et déploiement en production après l'essai réussi de l'auteur (sans lui redemander
+  confirmation, règle 1) ; jamais de secret
   dans Git ; `fTabVersets1.js` et `fTabLexique1.js` intouchables ; une conversation = un chantier.

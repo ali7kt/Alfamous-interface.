@@ -1,6 +1,9 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — règles de travail (CLAUDE.md)
+- Règles 1 et 9 : accord permanent de l'auteur (30 nov. 2026), Claude ne demande plus de confirmation pour fusionner
+  une PR ni pour déployer sur l'essai ou en production (après l'essai réussi de l'auteur).
 ### Ajouté — clavier latin et conversion (branche `clavier/translitteration`)
 - Le clavier à l'écran a un **mode latin** (bouton **abc** / **أبج** dans la rangée du bas ; l'alphabet choisi est
   gardé dans le navigateur). Page latine : QWERTY en minuscules + à â î ô ç ā ẗ ʾ ã #, avec la lettre arabe obtenue
