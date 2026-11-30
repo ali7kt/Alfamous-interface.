@@ -1,12 +1,12 @@
 // Commentaires Alfamous sous les versets (maquette validée le 23 nov. 2026, docs/maquettes/commentaires.html),
-// et définitions du lexique (même modèle : type « lexique », clé = entrée ; docs/maquettes/lexique.html).
+// et interprétations du lexique (même modèle : type « lexique », clé = entrée ; docs/maquettes/lexique.html).
 // - Bouton à droite de ⌃ / ⌄ : fermé par défaut, ouvre et ferme les commentaires de CE verset.
 // - Les plus récents en premier ; la liste défile si elle est longue.
 // - Écrire dès le niveau 1 ; modifier le sien (historique) ; signaler ; masquer (2+) ; supprimer (3).
 // Modèle et règles : docs/MODELE-DONNEES.md, firestore.rules.
 import { firebase, avecDelai } from './firebase.js';
 import { session, surChangement, demanderConnexion, ouvrirFenetre, fermerFenetre } from './compte.js';
-import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX, AIDE_RENVOIS } from './commentaires-format.js';
+import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } from './commentaires-format.js';
 import { ligneForum } from './notes.js';
 import { ajouterLimite } from './limite.js';
 
@@ -139,7 +139,7 @@ function dessiner(zone, liste) {
     if (n >= 2 && c.signalements) acts.push(`<span class="signal">⚑ ${c.signalements} signalement${c.signalements > 1 ? 's' : ''}</span>`);
 
     let corps;
-    if (c.masque && n < 2) corps = `<p class="com-texte placeholder">${lexique ? 'Définition masquée' : 'Commentaire masqué'} par un modérateur.</p>`;
+    if (c.masque && n < 2) corps = `<p class="com-texte placeholder">${lexique ? 'Interprétation masquée' : 'Commentaire masqué'} par un modérateur.</p>`;
     else if (c.masque) corps = `<p class="com-texte barre">${enrichir(c.textePrive ?? '', lienRequete)}</p>
         <span class="bandeau-masque">Masqué par ${echapper(c.masque.parNom)} le ${dateCourte(c.masque.le)} — les autres ne voient que la mention « Commentaire masqué »</span>`;
     else corps = `<p class="com-texte">${enrichir(c.texte, lienRequete)}</p>`;
@@ -155,23 +155,23 @@ function dessiner(zone, liste) {
   }).join('');
 
   const ecrire = !session.utilisateur
-    ? `<div class="ecrire connexion">Pour écrire ${lexique ? 'une définition' : 'un commentaire'}, connectez-vous avec un compte au courriel vérifié.<br>
+    ? `<div class="ecrire connexion">Pour écrire ${lexique ? 'une interprétation' : 'un commentaire'}, connectez-vous avec un compte au courriel vérifié.<br>
         <button type="button" class="btn principal" data-compte="connexion">Se connecter</button>
         <button type="button" class="btn" data-compte="inscription">Créer un compte</button></div>`
     : n < 1
       ? '<div class="ecrire connexion">Vérifiez votre courriel pour pouvoir écrire. <button type="button" class="lien-bouton" data-compte="verifier">Que faire ?</button></div>'
       : `<form class="ecrire" data-com-form>
-          <textarea name="texte" maxlength="${TEXTE_MAX}" required placeholder="${lexique ? 'Votre définition de' : 'Votre commentaire sur'} ${echapper(cible)}… (${AIDE_RENVOIS})">${echapper(brouillons.get(k) || '')}</textarea>
-          <div class="ecrire-bas"><span>Publié tout de suite, signé « ${echapper(session.nom)} ». Vous pourrez le modifier, pas le supprimer.</span>
+          <textarea name="texte" maxlength="${TEXTE_MAX}" required data-aide="${lexique ? 'interpretation' : 'commentaire'}" placeholder="${lexique ? 'Votre interprétation de' : 'Votre commentaire sur'} ${echapper(cible)}…">${echapper(brouillons.get(k) || '')}</textarea>
+          <div class="ecrire-bas"><span>${lexique ? 'Signée' : 'Signé'} « ${echapper(session.nom)} »</span>
           <span><span data-compteur>${(brouillons.get(k) || '').length}</span> / ${TEXTE_MAX.toLocaleString('fr-CA')}
           <button class="btn principal">Publier</button></span></div>
           <p class="form-msg" role="alert"></p>
         </form>`;
 
   const fem = lexique ? 'e' : '';
-  zone.innerHTML = `${blocTraditionnel(type, cle)}<div class="com-entete"><h3>${lexique ? 'Définitions' : 'Commentaires Alfamous'} · ${liste.length}</h3>
+  zone.innerHTML = `${blocTraditionnel(type, cle)}<div class="com-entete"><h3>${lexique ? 'Interprétations' : 'Commentaires Alfamous'} · ${liste.length}</h3>
       <span class="discret">${liste.length > 1 ? `les plus récent${fem}s en premier` : ''}${nbMasques ? ` · dont ${nbMasques} masqué${fem}${nbMasques > 1 ? 's' : ''}` : ''}</span></div>
-    ${liste.length ? `<div class="com-liste">${items}</div>` : `<p class="aide">${lexique ? 'Aucune définition pour l\'instant.' : 'Aucun commentaire pour l\'instant.'}</p>`}
+    ${liste.length ? `<div class="com-liste">${items}</div>` : `<p class="aide">${lexique ? 'Aucune interprétation pour l\'instant.' : 'Aucun commentaire pour l\'instant.'}</p>`}
     ${ecrire}
     ${zone.dataset.forum !== 'non' ? '<div class="forum-verset"></div>' : ''}`;
   if (zone.dataset.forum !== 'non') ligneForum(zone.querySelector('.forum-verset'), cle, type);
@@ -202,7 +202,7 @@ export function textesCommentairesVersets() {
 const trouver = (zone, id) => listes.get(`${zone.dataset.comType}|${zone.dataset.comCle}`)?.find((c) => c.id === id);
 const signature = () => ({ par: session.utilisateur.uid, parNom: session.nom });
 
-// Publier un commentaire (verset) ou une définition (lexique), avec le compteur de la limite de fréquence.
+// Publier un commentaire (verset) ou une interprétation (lexique), avec le compteur de la limite de fréquence.
 // L'événement « commentaire-publie » prévient le lexique (liste à recharger).
 export async function publierCommentaire(type, cle, texte) {
   const { db, F } = await firebase();
@@ -238,7 +238,7 @@ async function publier(form) {
 function formulaireModification(zone, c) {
   const el = zone.querySelector(`.com[data-id="${c.id}"] .com-corps`);
   el.querySelector('.com-texte').outerHTML = `<form class="ecrire" data-com-edition="${c.id}">
-      <textarea name="texte" maxlength="${TEXTE_MAX}" required>${echapper(c.texte)}</textarea>
+      <textarea name="texte" maxlength="${TEXTE_MAX}" required data-aide="${zone.dataset.comType === 'lexique' ? 'interpretation' : 'commentaire'}">${echapper(c.texte)}</textarea>
       <div class="ecrire-bas"><span>L'ancienne version reste dans l'historique.</span>
       <span><button type="button" class="btn" data-com-act="annuler">Annuler</button> <button class="btn principal">Enregistrer</button></span></div>
       <p class="form-msg" role="alert"></p></form>`;

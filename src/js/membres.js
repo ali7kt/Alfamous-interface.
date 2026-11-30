@@ -7,6 +7,7 @@ import { firebase } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, messageErreur } from './commentaires-format.js';
 import { plages, surlignerDans } from './surligner.js';
+import { compteFiltre } from './aides.js';
 
 const NIVEAUX = ['0 · bloqué', '1 · membre', '2 · modérateur', '3 · admin'];
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -45,7 +46,7 @@ const ligneMembre = (m) => `<tr class="${m.bloque ? 'bloque' : ''}">
         <td data-l="Vérifié">${m.verifie ? '<span class="pastille ok">vérifié</span>' : '<span class="pastille non">non vérifié</span>'}</td>
         <td data-l="Inscrit le" class="date">${date(m.creeLe)}</td>
         <td data-l="Connexion" class="date">${date(m.vuLe)}</td>
-        <td data-l="Commentaires" class="nombre" title="${nb(m.commentaires)} commentaire(s) de versets + ${nb(m.definitions)} définition(s) du lexique">${m.commentaires === null || m.definitions === null ? '?' : m.commentaires + m.definitions}</td>
+        <td data-l="Commentaires" class="nombre" title="${nb(m.commentaires)} commentaire(s) de versets + ${nb(m.definitions)} interprétation(s) du lexique">${m.commentaires === null || m.definitions === null ? '?' : m.commentaires + m.definitions}</td>
         <td data-l="Forum" class="nombre" title="${nb(m.fils)} fil(s) publié(s) + ${nb(m.reponses)} réponse(s)">${m.fils === null || m.reponses === null ? '?' : m.fils + m.reponses}</td>
         <td data-l="Niveau" class="col-niveau">${celluleNiveau(m)}</td></tr>`;
 
@@ -53,7 +54,7 @@ const ligneMembre = (m) => `<tr class="${m.bloque ? 'bloque' : ''}">
 function dessinerListe(contenu) {
   const { membres } = donnees;
   const liste = filtrer(membres);
-  contenu.querySelector('.compte-filtre').textContent = liste.length === membres.length ? '' : `${liste.length} sur ${membres.length}`;
+  compteFiltre(contenu.querySelector('#filtre-membres'), liste.length, membres.length);
   const corps = contenu.querySelector('table.membres tbody');
   corps.innerHTML = liste.map(ligneMembre).join('') || '<tr><td colspan="7" class="vide">Aucun membre ne correspond.</td></tr>';
   corps.querySelectorAll('.nom, .anciens-noms, .courriel').forEach((el) => surlignerDans(el, saisie.trim()));
@@ -65,15 +66,14 @@ function dessiner(contenu) {
   contenu.innerHTML = `<div class="titre"><h1>Membres</h1>
       <span class="resume">${pluriel(membres.length, 'inscrit')} · ${pluriel(n(3), 'admin')} · ${pluriel(n(2), 'modérateur')} · plus récents en premier</span></div>
     <div class="barre-outils">
-      <input id="filtre-membres" class="art-recherche" type="search" dir="auto" autocomplete="off" spellcheck="false" placeholder="Filtrer les membres : nom, ancien nom, courriel, niveau…" value="${echapper(saisie)}" aria-label="Filtrer les membres">
+      <input id="filtre-membres" class="art-recherche" type="search" dir="auto" autocomplete="off" spellcheck="false" data-aide="filtre-membres" placeholder="Filtrer les membres…" value="${echapper(saisie)}" aria-label="Filtrer les membres">
       <button type="button" class="btn" data-membres="recharger">Actualiser</button>
     </div>
     <div class="barre-outils"><div class="filtres">${[['tous', 'Tous'], ['admins', 'Admins'], ['modos', 'Modérateurs'], ['bloques', 'Bloqués'], ['nonverifies', 'Courriel non vérifié']]
-      .map(([k, l]) => `<button type="button" data-filtre-membres="${k}" class="${filtre === k ? 'actif' : ''}">${l}</button>`).join('')}</div>
-      <span class="aide compte-filtre"></span></div>
+      .map(([k, l]) => `<button type="button" data-filtre-membres="${k}" class="${filtre === k ? 'actif' : ''}">${l}</button>`).join('')}</div></div>
     <table class="membres">
       <thead><tr><th>Membre</th><th>Courriel vérifié</th><th>Inscrit le</th><th>Dernière connexion</th>
-        <th title="Commentaires de versets + définitions du lexique">Commentaires</th><th title="Fils publiés + réponses">Forum</th><th>Niveau</th></tr></thead>
+        <th title="Commentaires de versets + interprétations du lexique">Commentaires</th><th title="Fils publiés + réponses">Forum</th><th>Niveau</th></tr></thead>
       <tbody></tbody></table>
     <section class="panneau journal-niveaux"><h2>Journal des changements de niveau</h2>
       ${journal.length ? journal.map((j) => `<p>${dateHeure(j.le)} · <b>${echapper(j.parNom)}</b> : ${echapper(j.cibleNom)} ${NIVEAUX[j.avant] ?? j.avant} → <b>${NIVEAUX[j.apres] ?? j.apres}</b></p>`).join('')

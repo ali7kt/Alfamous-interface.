@@ -9,6 +9,7 @@
 import { firebase, avecDelai } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
+import { compteFiltre } from './aides.js';
 import { ajouterLimite } from './limite.js';
 import { plages, surlignerDans, allerAuPassage, extrait, avecTerme } from './surligner.js';
 import { texteEnParagraphes } from './temoignages-outils.js';
@@ -101,9 +102,8 @@ async function vueListe(contenu) {
   const dessinerListe = () => {
     const t = filtreTexte.trim();
     const vus = liste.filter((r) => (!filtreType || r.type === filtreType) && (!filtreLangue || r.langue === filtreLangue) && trouve(r, t));
-    contenu.querySelector('.titre .resume').textContent = vus.length === liste.length
-      ? `${pluriel(liste.length, 'ressource')} gratuite${liste.length > 1 ? 's' : ''} · plus récentes d'abord`
-      : `${vus.length} sur ${liste.length}`;
+    contenu.querySelector('.titre .resume').textContent = `${pluriel(liste.length, 'ressource')} gratuite${liste.length > 1 ? 's' : ''} · plus récentes d'abord`;
+    compteFiltre(contenu.querySelector('.filtre-biblio'), vus.length, liste.length);
     const zone = contenu.querySelector('.liste-fils');
     zone.innerHTML = vus.map((r) => ligne(r, t)).join('')
       || `<p class="vide">${liste.length ? 'Aucune ressource ne correspond.' : 'Aucune ressource pour l\'instant : proposez la première !'}</p>`;
@@ -123,7 +123,7 @@ async function vueListe(contenu) {
     </div>
     <div class="barre-outils">
       <input class="art-recherche filtre-biblio" type="search" dir="auto" autocomplete="off" spellcheck="false"
-        placeholder="Filtrer : titre, auteur, résumé, verset, racine…" value="${echapper(filtreTexte)}" aria-label="Filtrer la biblio">
+        data-aide="filtre-biblio" placeholder="Filtrer la biblio…" value="${echapper(filtreTexte)}" aria-label="Filtrer la biblio">
       <select class="choix-langue" aria-label="Langue"><option value="">Toutes langues</option>
         ${Object.entries(LANGUES_BIBLIO).map(([k, l]) => `<option value="${k}"${filtreLangue === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
     </div>
@@ -364,19 +364,18 @@ async function vueEditeur(contenu, id) {
         <label>Auteur(s) <small>(facultatif)</small><input type="text" name="auteurs" maxlength="${L.auteurs}" value="${echapper(r.auteurs)}" dir="auto"></label>
         <label>Année <small>(facultatif)</small><input type="text" name="annee" maxlength="${L.annee}" value="${echapper(r.annee)}"></label>
       </div>
-      <label>Résumé <small>(${L.resumeMin} caractères au moins : de quoi ça traite, ce que ça apporte, ses limites)</small>
-        <textarea name="resume" maxlength="${L.resumeMax}" required dir="auto" rows="7">${echapper(r.resume)}</textarea></label>
+      <label>Résumé
+        <textarea name="resume" data-aide="biblio-resume" maxlength="${L.resumeMax}" required dir="auto" rows="7">${echapper(r.resume)}</textarea></label>
       <div class="compteur" data-compteur></div>
       <label>Pourquoi c'est utile à la recherche coranique <small>(facultatif)</small>
         <textarea name="utilite" maxlength="${L.utilite}" dir="auto" rows="2">${echapper(r.utilite)}</textarea></label>
-      <label>Versets, racines ou entrées du lexique liés <small>(facultatif, séparés par « · » ou une virgule)</small>
-        <input type="text" name="liens" dir="auto" value="${echapper(liensEnTexte(r.liens))}" placeholder="2:153 · صبر · lexique:patience"></label>
-      <p class="aide">Un verset (2:153), une racine en arabe (صبر), ou « lexique: » suivi d'une entrée du lexique.</p>
+      <label>Versets, racines ou entrées du lexique liés <small>(facultatif)</small>
+        <input type="text" name="liens" data-aide="biblio-liens" dir="auto" value="${echapper(liensEnTexte(r.liens))}" placeholder="2:153 · صبر · lexique:patience"></label>
       <label class="case-anonyme"><input type="checkbox" name="gratuit"${id ? ' checked' : ''}> J'atteste que cette ressource est accessible gratuitement et légalement (pas de copie piratée).</label>
       <div class="editeur-bas">
         <div class="gauche"><button class="btn principal" type="submit">${id ? 'Enregistrer' : 'Proposer'}</button>
           <a class="btn" href="${retour}">Annuler</a></div>
-        <span class="aide">${id ? (r.statut === 'refusee' ? 'Enregistrer en fait de nouveau une proposition.' : '') : 'Vous pourrez la modifier tant qu\'elle n\'est pas publiée.'}</span>
+        <span class="aide">${id ? (r.statut === 'refusee' ? 'Enregistrer en fait de nouveau une proposition.' : '') : ''}</span>
       </div>
       <p class="form-msg" role="alert"></p>
     </form>`;

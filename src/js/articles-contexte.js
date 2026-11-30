@@ -1,6 +1,6 @@
 // Panneau « Contexte » de l'éditeur d'articles (privé, sert à écrire) et « Dossier pour Claude » (docs/ARTICLES.md § 2 et 7).
 // Éléments : versets, racines, lexique, sources, fichiers, discussions du forum, Mes Notes liées, vérification
-// (fait / déduction / hypothèse), définitions proposées « à valider », recherches Alfamous, articles liés.
+// (fait / déduction / hypothèse), interprétations proposées « à valider », recherches Alfamous, articles liés.
 import { firebase, avecDelai, stockage } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
@@ -82,7 +82,7 @@ export function creerPanneau(o) {
         ${x.racines.map((r, i) => `<div class="ctx-item"><div><a class="ar" lang="ar" href="${lienRequete(`r:${r}`)}" target="_blank">${echapper(r)}</a> <span class="petit">${occ(r)}</span></div><div class="actions">${retirer('racines', i)}</div></div>`).join('') || vide('Aucune racine.')}
         <div class="ctx-ajout"><input type="text" data-ajout="racines" placeholder="صوم" dir="auto"><button type="button" class="btn" data-ajout-ok="racines">Ajouter</button></div>`)}
       ${section('lexique', 'Entrées du lexique', x.lexique.length, `
-        ${x.lexique.map((k, i) => `<div class="ctx-item"><div><a href="#/lexique/${encodeURIComponent(k)}" target="_blank" dir="auto">${echapper(k)}</a> <span class="petit">définitions reprises dans le dossier</span></div><div class="actions">${retirer('lexique', i)}</div></div>`).join('') || vide('Aucune entrée.')}
+        ${x.lexique.map((k, i) => `<div class="ctx-item"><div><a href="#/lexique/${encodeURIComponent(k)}" target="_blank" dir="auto">${echapper(k)}</a> <span class="petit">interprétations reprises dans le dossier</span></div><div class="actions">${retirer('lexique', i)}</div></div>`).join('') || vide('Aucune entrée.')}
         <div class="ctx-ajout"><input type="text" data-ajout="lexique" placeholder="clé du lexique" dir="auto"><button type="button" class="btn" data-ajout-ok="lexique">Ajouter</button></div>`)}
       ${section('sources', 'Sources et liens', x.sources.length, `
         ${x.sources.map((s, i) => `<div class="ctx-item"><div>${s.url ? `<a href="${echapper(s.url)}" target="_blank" rel="noopener noreferrer">${echapper(s.titre || s.url)}</a>` : echapper(s.titre)}
@@ -102,10 +102,10 @@ export function creerPanneau(o) {
         ${x.verification.map((v, i) => `<div class="ctx-item"><div><span class="verif ${v.type}">${TYPES_VERIF[v.type] || v.type}</span> ${echapper(v.texte)}</div>
           <div class="actions"><label class="cite"><input type="checkbox" data-verifie="${i}" ${v.verifie ? 'checked' : ''}> vérifié</label>${retirer('verification', i)}</div></div>`).join('') || vide('Points à vérifier : faits, déductions, hypothèses.')}
         <div class="ctx-ajout"><select data-verif-type>${Object.entries(TYPES_VERIF).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select><input type="text" data-ajout="verification" placeholder="Point à vérifier"><button type="button" class="btn" data-ajout-ok="verification">Ajouter</button></div>`)}
-      ${section('definitions', 'Définitions proposées', x.definitions.length, `
+      ${section('definitions', 'Interprétations proposées', x.definitions.length, `
         ${x.definitions.map((d, i) => `<div class="ctx-item"><div><b dir="auto">${echapper(d.cle)}</b> <span class="etat ${d.statut === 'publiée' ? 'publie' : 'brouillon'}">${echapper(d.statut)}</span><div class="petit">${echapper(d.texte)}</div></div>
-          <div class="actions">${d.statut !== 'publiée' ? `<button type="button" data-publier-def="${i}">publier au lexique…</button>` : ''}${retirer('definitions', i)}</div></div>`).join('') || vide('Une définition proposée reste « à valider » ; elle n\'est publiée au lexique que sur votre décision.')}
-        <div class="ctx-ajout ctx-source"><input type="text" data-def-cle placeholder="Clé (racine, mot ou expression)" dir="auto"><input type="text" data-def-texte placeholder="Définition proposée"><button type="button" class="btn" data-ajout-ok="definitions">Ajouter</button></div>`)}
+          <div class="actions">${d.statut !== 'publiée' ? `<button type="button" data-publier-def="${i}">publier au lexique…</button>` : ''}${retirer('definitions', i)}</div></div>`).join('') || vide('Une interprétation proposée reste « à valider » ; elle n\'est publiée au lexique que sur votre décision.')}
+        <div class="ctx-ajout ctx-source"><input type="text" data-def-cle placeholder="Clé (racine, mot ou expression)" dir="auto"><input type="text" data-def-texte placeholder="Interprétation proposée"><button type="button" class="btn" data-ajout-ok="definitions">Ajouter</button></div>`)}
       ${section('recherches', 'Recherches Alfamous', x.recherches.length, `
         ${x.recherches.map((r, i) => `<div class="ctx-item"><div><a href="${lienRequete(r.q)}" target="_blank" dir="auto">${echapper(r.q)}</a></div><div class="actions">${retirer('recherches', i)}</div></div>`).join('') || vide('Requêtes à rejouer d\'un clic (ex. r:صوم, صوم 2:183).')}
         <div class="ctx-ajout"><input type="text" data-ajout="recherches" placeholder="r:صوم" dir="auto"><button type="button" class="btn" data-ajout-ok="recherches">Ajouter</button></div>`)}
@@ -176,7 +176,7 @@ export function creerPanneau(o) {
       // Biblio : les ressources choisies deviennent des sources (repérées par leur identifiant de fiche).
       const deja = new Set(liste === 'biblio' ? c().sources.filter((x) => x.biblio).map((x) => x.biblio) : c()[liste].map((x) => x.id));
       ouvrirFenetre(`<h2>${{ notes: 'Notes', biblio: 'Biblio : ressources publiées' }[liste] || 'Articles publiés'}</h2>
-        <input type="search" data-filtre-choix placeholder="Filtrer…">
+        <input type="search" data-filtre-choix data-aide="non" placeholder="Filtrer…">
         <div class="liste-choix">${items.map((it) => `<label class="choix"><input type="checkbox" value="${it.id}" ${deja.has(it.id) ? 'checked disabled' : ''}><span>${echapper(it.titre)} <small class="aide">${echapper(it.info)}</small></span></label>`).join('') || '<p class="aide">Rien à choisir.</p>'}</div>
         <div class="fenetre-bas"><button type="button" class="btn" data-fermer>Annuler</button><button type="button" class="btn principal" data-choix-ok>Ajouter</button></div>`);
       const f = document.querySelector('#fenetre');
@@ -198,9 +198,9 @@ export function creerPanneau(o) {
   function publierDefinition(i) {
     const d = c().definitions[i];
     ouvrirFenetre(`<h2>Publier au lexique</h2>
-      <p>Cette définition sera publiée tout de suite dans le lexique, à l'entrée <b dir="auto">${echapper(d.cle)}</b>, signée « ${echapper(session.nom)} » (modifiable ensuite, avec historique) :</p>
+      <p>Cette interprétation sera publiée tout de suite dans le lexique, à l'entrée <b dir="auto">${echapper(d.cle)}</b>, signée « ${echapper(session.nom)} » (modifiable ensuite, avec historique) :</p>
       <blockquote dir="auto">${echapper(d.texte)}</blockquote>
-      <p class="aide">Règle d'or : le sens se déduit uniquement des occurrences du Coran. Les définitions existantes de cette entrée restent affichées ; un écart se signale, il ne se tranche pas ici.</p>
+      <p class="aide">Règle d'or : le sens se déduit uniquement des occurrences du Coran. Les interprétations existantes de cette entrée restent affichées ; un écart se signale, il ne se tranche pas ici.</p>
       <p class="form-msg" role="alert"></p>
       <div class="fenetre-bas"><button type="button" class="btn" data-fermer>Annuler</button><button type="button" class="btn principal" data-def-ok>Publier au lexique</button></div>`);
     const b = document.querySelector('[data-def-ok]');
@@ -210,7 +210,7 @@ export function creerPanneau(o) {
         await publierCommentaire('lexique', d.cle, d.texte);
         d.statut = 'publiée';
         fermerFenetre(); dessiner(); o.sauver();
-        o.msg.style.color = 'var(--discret)'; o.msg.textContent = `Définition publiée au lexique (${d.cle}). Enregistrez le brouillon pour garder son statut.`;
+        o.msg.style.color = 'var(--discret)'; o.msg.textContent = `Interprétation publiée au lexique (${d.cle}). Enregistrez le brouillon pour garder son statut.`;
       } catch (e) { document.querySelector('#fenetre .form-msg').textContent = messageErreur(e); b.disabled = false; }
     });
   }
@@ -271,7 +271,7 @@ const CONSIGNES = {
   ],
   coran: [
     'Règle d\'or : le sens d\'un mot du Coran se déduit uniquement de ses occurrences dans le Coran (occurrences, amis, amis contigus) ; aucun hadith, tradition orale ni exégèse classique comme source du sens.',
-    'Les définitions doivent être conformes au lexique ci-dessous ; un conflit se signale sans le trancher ; toute nouvelle définition porte le statut « à valider ».',
+    'Les interprétations doivent être conformes au lexique ci-dessous ; un conflit se signale sans le trancher ; toute nouvelle interprétation porte le statut « à valider ».',
   ],
   critiques: ['Hadiths et récits traditionnels peuvent être cités comme objets d\'examen, jamais comme source du sens d\'un mot. Rester pédagogique, sans caricaturer les personnes.'],
   identite: ['Vérifier dates, faits, chiffres et noms officiels ; ne pas appliquer la méthode coranique, sauf si le texte cite le Coran.'],
@@ -312,20 +312,20 @@ export async function construireDossier(d, article) {
   }
   const cles = [...new Set([...x.lexique, ...x.racines, ...x.definitions.map((z) => z.cle)])];
   if (cles.length) {
-    L.push('', '## Lexique — définitions publiées (Firestore, avec signature et date)');
+    L.push('', '## Lexique — interprétations publiées (Firestore, avec signature et date)');
     const { db, F } = await firebase();
     for (const k of cles) {
       L.push('', `### ${k}`);
       try {
         const q = F.query(F.collection(db, 'commentaires'), F.where('type', '==', 'lexique'), F.where('cle', '==', k), F.orderBy('creeLe', 'desc'));
         const defs = (await avecDelai(F.getDocs(q))).docs.map((z) => z.data()).filter((z) => !z.masque && z.texte);
-        if (!defs.length) L.push('(aucune définition publiée)');
+        if (!defs.length) L.push('(aucune interprétation publiée)');
         for (const z of defs) L.push(`- ${z.auteurNom}, ${dateCourte(z.creeLe)} : ${z.texte.replace(/\s+/g, ' ')}`);
       } catch (e) { L.push(`(lexique indisponible : ${messageErreur(e)})`); }
     }
   }
   if (x.definitions.length) {
-    L.push('', '## Définitions proposées dans cet article');
+    L.push('', '## Interprétations proposées dans cet article');
     for (const z of x.definitions) L.push(`- ${z.cle} [${z.statut}] : ${z.texte}`);
   }
   if (x.verification.length) {
@@ -363,7 +363,7 @@ export async function construireDossier(d, article) {
 }
 
 export async function fenetreDossier(d, article) {
-  ouvrirFenetre('<h2>Dossier pour Claude</h2><p class="aide">Préparation (versets copiés des données, définitions du lexique)…</p>');
+  ouvrirFenetre('<h2>Dossier pour Claude</h2><p class="aide">Préparation (versets copiés des données, interprétations du lexique)…</p>');
   let texte;
   try { texte = await construireDossier(d, article); } catch (e) { ouvrirFenetre(`<h2>Dossier pour Claude</h2><p class="erreur">${echapper(messageErreur(e))}</p>`); return; }
   ouvrirFenetre(`<h2>Dossier pour Claude</h2>

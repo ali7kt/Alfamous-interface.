@@ -1,6 +1,34 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — champs allégés, « interprétation », compteur des filtres (branche `interface/champs-alleges`)
+- Maquette validée le 30 nov. 2026 : `docs/maquettes/champs-alleges.html` (5 vues). Chantier 1 du plan d'ergonomie
+  (`docs/DECISIONS.md`, 30 nov. 2026).
+- **Infobulles des champs** (`src/js/aides.js`, `aides-outils.js`) : les explications longues quittent les champs et
+  leurs abords. Une icône au trait, dans le style du clavier, ouvre une courte aide (×, Échap, clic ailleurs ou
+  défilement pour la fermer) :
+  - **loupe** au début de chaque filtre (Accueil, Lexique, Articles, Notes, Forum, Biblio, Témoignages, Contact,
+    Membres) : ce que le filtre cherche, surlignage, compteur ;
+  - **ampoule** à côté du clavier dans les zones d'écriture (commentaires, interprétations, nouvelle entrée du lexique,
+    notes, réponses du forum, messages et réponses de Contact, témoignages, résumé et liens de la Biblio) : renvois
+    (`3:14`, `r:1`, `p50`, `r:رحم`, `m:…`), mentions `@`, règles de publication propres à l'écran ;
+  - **?** dans le champ de recherche (onglet Lecture) : exemples cliquables (ils remplissent le champ), préfixes `r:`
+    et `m:`, ME et MC, lien vers l'Aide.
+  Les champs gardent un texte court (« Verset, page, mot ou racine… », « Filtrer le lexique… », « Votre commentaire sur
+  2:255… ») ; sous les zones d'écriture ne restent que la signature, le compteur et le bouton. Les écrans posent
+  `data-aide="<clé>"` ; `champs.js` équipe les champs juste après l'icône du clavier.
+- **Compteur des filtres** : « affichés / total » au bout de chaque filtre (« 12 / 357 », en couleur quand le filtre
+  retire des éléments ; « 20+ » quand la liste n'est pas entièrement chargée). Il remplace les comptes dispersés
+  (« 12 entrées sur 357 » du Lexique, « 4 sur 20 » de Membres et Biblio, nombre de sourates de l'Accueil) ; les titres
+  gardent le total.
+- **« Définition » devient « interprétation »** dans tout ce qui s'affiche (Lexique, commentaires, Membres, panneau
+  Contexte et dossier pour Claude des articles, données d'essai). Les données Firestore et les noms internes ne
+  changent pas : aucune migration.
+- Tests : `tests/aides.test.mjs` (10 tests : choix de l'aide et de l'icône, compteur, chaque `data-aide` a son texte,
+  plus de « définition » affichée, import de `compteFiltre`, ouverture et fermeture des infobulles dans jsdom). Essai de
+  bout en bout dans les émulateurs (Chrome sans fenêtre) : 31 vérifications, dont la largeur d'un téléphone (390 px)
+  et les suggestions `@` à côté de l'ampoule.
+- Aide : ligne « Icônes des champs ».
 ### Ajouté — Mon compte : nom affiché, courriel, mot de passe ; mentions « @ » (branche `compte/parametres`)
 - Maquette validée le 29 nov. 2026 : `docs/maquettes/mon-compte.html` (7 vues).
 - **Fenêtre « Mon compte »** (`src/js/compte.js`) : le nom en haut de la page devient un bouton. Trois sections :

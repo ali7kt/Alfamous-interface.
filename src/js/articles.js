@@ -7,6 +7,7 @@
 import { firebase, avecDelai, stockage } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
+import { compteFiltre } from './aides.js';
 import { afficherCommentaires } from './commentaires.js';
 import {
   FAMILLES, LIMITES, slugifier, slugValide, nettoyerLibelles, champsCites,
@@ -102,7 +103,7 @@ async function vueListe(contenu, params) {
         <div class="filtres">${[['', 'Toutes'], ...Object.entries(FAMILLES)].map(([k, t]) => `<a class="filtre${famille === k ? ' actif' : ''}" href="${lienFiltre(k, libelle)}">${echapper(t)}</a>`).join('')}</div>
         ${redacteur() ? '<a class="btn principal" href="#/articles/nouveau">+ Nouvel article</a>' : ''}
       </div>
-      <div class="barre-outils"><input class="art-recherche" type="search" placeholder="Filtrer les titres et résumés affichés…" value="${echapper(filtreArticles)}" aria-label="Filtrer"></div>
+      <div class="barre-outils"><input class="art-recherche" type="search" data-aide="filtre-articles" placeholder="Filtrer les articles…" value="${echapper(filtreArticles)}" aria-label="Filtrer"></div>
       <div class="libelles-filtre">Libellés : ${libs.map((l) => `<a class="${libelle === l ? 'actif' : ''}" href="${lienFiltre(famille, libelle === l ? '' : l)}">${echapper(l)}</a>`).join('')}</div>
       ${travail.length ? `<details class="bloc travail" open><summary>Brouillons et articles retirés · ${travail.length} <small>(rédacteurs seulement)</small></summary>
         <div class="liste-fils">${travail.filter(garde).map(ligne).join('') || '<p class="vide">Aucun.</p>'}</div></details>` : ''}
@@ -110,6 +111,7 @@ async function vueListe(contenu, params) {
       ${suite ? '<button class="plus" type="button" data-plus>Articles plus anciens</button>' : ''}`;
     contenu.querySelectorAll('.art-ligne .art-titre, .art-ligne .art-resume').forEach((el) => surlignerDans(el, filtre()));
     const champ = contenu.querySelector('.art-recherche');
+    compteFiltre(champ, vus.length, publies.length, { plus: !!suite });
     champ.addEventListener('input', () => { filtreArticles = champ.value; const pos = champ.selectionStart; dessiner(); const c = contenu.querySelector('.art-recherche'); c.focus(); c.setSelectionRange(pos, pos); });
     contenu.querySelector('[data-plus]')?.addEventListener('click', async (e) => {
       e.target.disabled = true;
