@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Champs allégés</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<!-- Feuille de l'application, liée directement (ouvrir ce fichier depuis le dépôt : docs/maquettes/champs-alleges.html). -->
+<link rel="stylesheet" href="../../src/css/app.css">
+<style>
+/* ---------- Habillage de la maquette ---------- */
+.maq-bandeau { max-width: 920px; margin: 16px auto; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 14px; color: var(--discret); }
+.maq-vues { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.maq-vues button { border: 1px solid var(--bordure); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; color: var(--texte); }
+.maq-vues button.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.vue[hidden] { display: none; }
+.maq-page { max-width: 920px; margin: 0 auto; padding: 0 16px 40px; }
+.maq-notes { font-size: 14px; color: var(--discret); border-top: 1px dashed var(--bordure); margin-top: 24px; padding-top: 10px; }
+.maq-notes li { margin: 4px 0; }
+.maq-avant { font-size: 13px; color: var(--discret); background: var(--fond); border: 1px dashed var(--bordure); border-radius: 8px; padding: 8px 10px; margin: 6px 0 18px; }
+.maq-avant b { color: var(--texte); }
+.maq-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 20px; }
+.maq-table th, .maq-table td { border-bottom: 1px solid var(--bordure); padding: 6px 8px; text-align: left; vertical-align: top; }
+.maq-table th { color: var(--discret); font-weight: 600; }
+.maq-fenetre { position: static; display: block; margin: 16px auto; max-width: 560px; }
+
+/* ---------- NOUVEAU : icônes dans les champs et infobulle ---------- */
+/* Les icônes reprennent le style de l'icône du clavier (trait fin, couleur discrète, accent au survol). */
+.avec-clavier { position: relative; display: flex; align-items: center; }
+.bouton-champ {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 28px; padding: 0;
+  border: 0; border-radius: 6px; background: transparent; color: var(--discret); cursor: pointer; display: grid; place-items: center;
+}
+.bouton-champ svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bouton-champ:hover, .bouton-champ:focus-visible, .bouton-champ[aria-expanded='true'] { color: var(--accent); background: var(--accent-doux); }
+/* Filtres : loupe à gauche, dans le champ. */
+.bouton-champ.loupe { left: 4px; }
+.avec-clavier.a-loupe > input { padding-left: 36px; }
+/* Saisie : ampoule ; recherche principale : point d'interrogation. Juste à gauche du clavier. */
+.bouton-champ.ampoule, .bouton-champ.question { right: 38px; }
+.avec-clavier > input.a-aide { padding-right: 72px; }
+.avec-clavier.zone > .bouton-champ { top: 6px; transform: none; }
+.avec-clavier.zone > textarea.a-aide { padding-right: 76px; }
+/* Compteur du filtre : dans le champ, avant le clavier. */
+.compteur-filtre { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--discret);
+  font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; }
+.compteur-filtre.actif { color: var(--accent); font-weight: 600; }
+.avec-clavier > input.a-compteur { padding-right: 112px; }
+
+/* L'infobulle : petite carte sous le champ, fermée par ×, Échap ou un clic ailleurs. */
+.infobulle { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: min(420px, calc(100vw - 32px));
+  background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.12);
+  padding: 10px 14px 12px; font-size: 14px; line-height: 1.5; color: var(--texte); }
+.infobulle.droite { left: auto; right: 0; }
+.infobulle h4 { margin: 0 30px 6px 0; font-size: 15px; }
+.infobulle p { margin: 4px 0; }
+.infobulle ul { margin: 4px 0; padding-left: 18px; }
+.infobulle li { margin: 2px 0; }
+.infobulle .fermer-bulle { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--discret); cursor: pointer; }
+.infobulle .exemples { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.infobulle .exemples button { border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); border-radius: 999px; padding: 2px 10px; cursor: pointer; font: inherit; font-size: 14px; }
+.infobulle .exemples button:hover { border-color: var(--accent); color: var(--accent); }
+.infobulle .exemples button[lang='ar'] { font-family: var(--arabe); font-size: 17px; }
+.infobulle table { border-collapse: collapse; margin: 4px 0; }
+.infobulle td { padding: 1px 10px 1px 0; vertical-align: top; }
+.infobulle code { background: var(--fond); border-radius: 4px; padding: 0 4px; }
+.infobulle .plus { margin-top: 8px; font-size: 13px; color: var(--discret); }
+.infobulle[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="maq-bandeau"><b>Maquette — Champs allégés, interprétations, compteur des filtres</b> (rien n'est enregistré ; données fictives).
+  Demande de l'auteur (30 nov. 2026) : moins de texte dans et autour des champs ; les explications passent dans une
+  infobulle ouverte par une icône discrète ; « définition » devient « interprétation » ; chaque filtre affiche
+  « affichés / total ». <b>Cliquez les icônes</b> pour ouvrir les infobulles ; un exemple cliqué remplit le champ.
+  <div class="maq-vues">
+    <button class="actif" data-vue="recherche">1. Recherche (Lecture)</button>
+    <button data-vue="filtre">2. Filtre d'une liste</button>
+    <button data-vue="commentaire">3. Écrire un commentaire</button>
+    <button data-vue="lexique">4. Lexique : interprétations</button>
+    <button data-vue="recap">5. Récapitulatif</button>
+  </div>
+</div>
+
+<main class="maq-page">
+
+<!-- ===================== 1. Recherche principale ===================== -->
+<section class="vue" data-vue="recherche">
+  <h2>1. Le champ de recherche (onglet Lecture)</h2>
+  <p class="maq-avant"><b>Avant :</b> exemples longs dans le champ (« 2:255 · p 50 · رحم غفر · رحمن رحيم · sabr »), et l'onglet Aide pour le reste.<br>
+    <b>Après :</b> un texte court, et un <b>?</b> à côté du clavier ; la loupe à droite reste le bouton « Chercher ».</p>
+  <form class="recherche" onsubmit="return false">
+    <div class="champ">
+      <span class="avec-clavier" style="flex:1">
+        <input class="a-aide" id="m-requete" type="text" dir="auto" placeholder="Verset, page, mot ou racine…" aria-label="Rechercher" style="width:100%">
+        <button type="button" class="bouton-champ question" data-bulle="b-recherche" title="Comment chercher ?" aria-label="Comment chercher ?" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg></button>
+        <button type="button" class="bouton-clavier" title="Clavier arabe"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg></button>
+        <div class="infobulle droite" id="b-recherche" hidden>
+          <button type="button" class="fermer-bulle" aria-label="Fermer">×</button>
+          <h4>Comment chercher</h4>
+          <div class="exemples" data-pour="m-requete">
+            <button type="button">2:255</button><button type="button">2:255-257</button><button type="button">19</button>
+            <button type="button">p 50</button><button type="button" lang="ar">رحم</button><button type="button" lang="ar">رحم غفر</button>
+            <button type="button" lang="ar">رحمن رحيم</button><button type="button">r:كتب</button><button type="button">sabr</button>
+          </div>
+          <ul>
+            <li>Plusieurs termes (espace ou <code>+</code>) : les versets contiennent <b>tous</b> les termes.</li>
+            <li><code>r:</code> force la racine, <code>m:</code> le mot. Les ا و ي non tapées sont ignorées.</li>
+            <li>Le latin est cherché dans la translittération et les commentaires.</li>
+            <li><b>ME</b> mot entier · <b>MC</b> mots contigus (cases sous le champ).</li>
+          </ul>
+          <p class="plus">Tout le détail : onglet <a href="#">Aide</a>.</p>
+        </div>
+      </span>
+    </div>
+    <button type="submit" class="bouton-chercher" aria-label="Chercher"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button>
+  </form>
+</section>
+
+<!-- ===================== 2. Filtre d'une liste ===================== -->
+<section class="vue" data-vue="filtre" hidden>
+  <h2>2. Le filtre d'une liste (ici le Lexique)</h2>
+  <p class="maq-avant"><b>Avant :</b> « Chercher une clé ou un mot dans les définitions » ; le compte « 12 entrées sur 357 » sur une autre ligne,
+    à droite des boutons (ailleurs : dans le titre, ou absent).<br>
+    <b>Après :</b> une <b>loupe</b> à gauche dans le champ (elle ouvre l'aide du filtre), un texte court, et le compteur
+    <b>affichés / total</b> au bout du champ, dans tous les onglets.</p>
+
+  <div class="titre"><h1>Lexique</h1><span class="resume">357 entrées · 412 interprétations</span></div>
+  <p class="aide" style="margin:0 0 4px">Sans filtre : le compteur est discret.</p>
+  <div class="barre-outils">
+    <span class="avec-clavier a-loupe" style="flex:1">
+      <button type="button" class="bouton-champ loupe" data-bulle="b-filtre1" title="Comment filtrer ?" aria-label="Comment filtrer ?" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button>
+      <input class="filtre-lexique a-compteur" type="search" dir="auto" placeholder="Filtrer le lexique…" aria-label="Filtrer le lexique" style="width:100%">
+      <span class="compteur-filtre" title="357 entrées affichées sur 357">357 / 357</span>
+      <button type="button" class="bouton-clavier" title="Clavier arabe"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg></button>
+      <div class="infobulle" id="b-filtre1" hidden>
+        <button type="button" class="fermer-bulle" aria-label="Fermer">×</button>
+        <h4>Filtrer le lexique</h4>
+        <ul>
+          <li>Cherche dans les <b>clés</b> et le <b>texte des interprétations</b>.</li>
+          <li>Sans tenir compte des majuscules, des accents ni des voyelles arabes.</li>
+          <li>Le terme est <mark class="surligne-filtre">surligné</mark> ; l'entrée ouverte le surligne aussi, et le filtre est gardé au retour.</li>
+          <li>Le compteur au bout du champ : <b>entrées affichées / total</b>.</li>
+        </ul>
+      </div>
+    </span>
+    <button type="button" class="btn principal">+ Nouvelle entrée</button>
+  </div>
+  <div class="barre-outils"><div class="filtres"><button type="button" class="actif">Toutes</button><button type="button">Racines du Coran</button><button type="button">Expressions et autres</button></div></div>
+
+  <p class="aide" style="margin:18px 0 4px">Avec un filtre (« صبر » et « Racines du Coran ») : le compteur prend la couleur d'accent.</p>
+  <div class="barre-outils">
+    <span class="avec-clavier a-loupe" style="flex:1">
+      <button type="button" class="bouton-champ loupe" title="Comment filtrer ?" aria-label="Comment filtrer ?"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button>
+      <input class="filtre-lexique a-compteur" type="search" dir="auto" value="صبر" aria-label="Filtrer le lexique" style="width:100%">
+      <span class="compteur-filtre actif" title="12 entrées affichées sur 357">12 / 357</span>
+      <button type="button" class="bouton-clavier" title="Clavier arabe"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg></button>
+    </span>
+    <button type="button" class="btn principal">+ Nouvelle entrée</button>
+  </div>
+  <div class="barre-outils"><div class="filtres"><button type="button">Toutes</button><button type="button" class="actif">Racines du Coran</button><button type="button">Expressions et autres</button></div></div>
+
+  <ul class="maq-notes">
+    <li>Même champ partout : Accueil (sourates), Lexique, Articles, Mes Notes, Forum, Biblio, Témoignages, Contact, Membres.</li>
+    <li>Le total compte toute la liste de l'onglet ; « affichés » tient compte de <b>tous</b> les filtres (texte, boutons, famille, libellé, type, langue…).</li>
+    <li>Le compte qui doublait ailleurs (« 12 entrées sur 357 », « 4 sur 20 ») disparaît ; le titre garde seulement le total général.</li>
+    <li>Sur téléphone, le compteur reste dans le champ (il prend ~60 px).</li>
+  </ul>
+</section>
+
+<!-- ===================== 3. Écrire un commentaire ===================== -->
+<section class="vue" data-vue="commentaire" hidden>
+  <h2>3. Écrire un commentaire sur un verset</h2>
+  <p class="maq-avant"><b>Avant :</b> dans le champ, « Votre commentaire sur 2:255… (renvois possibles : 3:14, r:3.14, r:1, p50, r:رحم, m:رحم+سلم, m:abc+xyz) » ;
+    sous le champ, « Publié tout de suite, signé « Amha Nathali ». Vous pourrez le modifier, pas le supprimer. »<br>
+    <b>Après :</b> « Votre commentaire sur 2:255… », une <b>ampoule</b> à côté du clavier ; sous le champ, seulement la signature, le compteur et « Publier ».</p>
+
+  <div class="carte" style="background:var(--surface);border:1px solid var(--bordure);border-radius:12px;padding:12px 14px">
+    <div class="com-entete"><h3>Commentaires Alfamous · 2</h3><span class="discret">les plus récents en premier</span></div>
+    <form class="ecrire" onsubmit="return false">
+      <div class="avec-clavier zone">
+        <textarea class="a-aide" name="texte" placeholder="Votre commentaire sur 2:255…"></textarea>
+        <button type="button" class="bouton-champ ampoule" data-bulle="b-com" title="Conseils pour écrire" aria-label="Conseils pour écrire" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg></button>
+        <button type="button" class="bouton-clavier" style="top:6px;transform:none" title="Clavier arabe"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg></button>
+        <div class="infobulle droite" id="b-com" hidden style="top:40px">
+          <button type="button" class="fermer-bulle" aria-label="Fermer">×</button>
+          <h4>Écrire un commentaire</h4>
+          <p><b>Renvois</b> (deviennent des liens) :</p>
+          <table>
+            <tr><td><code>3:14</code></td><td>un verset</td></tr>
+            <tr><td><code>p50</code></td><td>une page</td></tr>
+            <tr><td><code>r:رحم</code></td><td>une racine</td></tr>
+            <tr><td><code>m:رحم+سلم</code></td><td>des mots (aussi en latin : <code>m:abc+xyz</code>)</td></tr>
+            <tr><td><code>r:3.14</code> · <code>r:1</code></td><td>une recherche Alfamous enregistrée</td></tr>
+          </table>
+          <p><b>Mentions</b> : <code>@</code> puis le début d'un nom, choisir dans la liste.</p>
+          <p><b>Publication</b> : tout de suite, signée de votre nom. Modifiable (avec historique), pas supprimable ; « Masquer » est réservé aux modérateurs.</p>
+        </div>
+      </div>
+      <div class="ecrire-bas"><span>Signé « Amha Nathali »</span>
+        <span><span>0</span> / 4 000 <button class="btn principal">Publier</button></span></div>
+    </form>
+  </div>
+  <ul class="maq-notes">
+    <li>Même ampoule dans toutes les zones de texte publiées : commentaires, interprétations du lexique, notes, forum, Contact, témoignages, Biblio.</li>
+    <li>Les messages d'état restent visibles (connexion requise, « masqué par… », erreurs) : ce ne sont pas des explications.</li>
+  </ul>
+</section>
+
+<!-- ===================== 4. Lexique : interprétations ===================== -->
+<section class="vue" data-vue="lexique" hidden>
+  <h2>4. Lexique : « interprétation » au lieu de « définition »</h2>
+  <p class="maq-avant"><b>Pourquoi :</b> le Coran ne se « définit » pas ; on en propose une lecture, déduite de ses occurrences.</p>
+
+  <div class="carte" style="background:var(--surface);border:1px solid var(--bordure);border-radius:12px;padding:12px 14px">
+    <div class="com-entete"><h3>Interprétations · 2</h3><span class="discret">les plus récentes en premier</span></div>
+    <div class="com-liste">
+      <div class="com"><div class="com-corps"><div class="com-meta"><span class="auteur">Amha Nathali</span> <span>12 nov. 2026</span></div>
+        <p class="com-texte">Annoncer une nouvelle qui transforme le visage (la peau, بشرة) : bonne ou mauvaise selon le contexte. Voir r:بشر.</p></div></div>
+    </div>
+    <form class="ecrire" onsubmit="return false">
+      <div class="avec-clavier zone">
+        <textarea class="a-aide" placeholder="Votre interprétation de بشر…"></textarea>
+        <button type="button" class="bouton-champ ampoule" title="Conseils pour écrire"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg></button>
+        <button type="button" class="bouton-clavier" style="top:6px;transform:none" title="Clavier arabe"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg></button>
+      </div>
+      <div class="ecrire-bas"><span>Signée « Amha Nathali »</span><span>0 / 4 000 <button class="btn principal">Publier</button></span></div>
+    </form>
+  </div>
+
+  <div class="fenetre maq-fenetre">
+    <h2>Nouvelle entrée du lexique</h2>
+    <label>Clé : mot, racine ou expression <input dir="auto" placeholder="بشر"></label>
+    <label>Première interprétation
+      <span class="avec-clavier zone" style="display:block">
+        <textarea class="a-aide" rows="4" placeholder="Texte simple…"></textarea>
+        <button type="button" class="bouton-champ ampoule" data-bulle="b-lex" title="Conseils pour écrire" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg></button>
+        <button type="button" class="bouton-clavier" style="top:6px;transform:none" title="Clavier arabe"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg></button>
+        <span class="infobulle droite" id="b-lex" hidden style="top:40px;display:block">
+          <button type="button" class="fermer-bulle" aria-label="Fermer">×</button>
+          <h4>Nouvelle entrée</h4>
+          <span style="display:block">Les voyelles de la clé sont retirées. Si la clé existe déjà, l'interprétation s'ajoute à cette entrée.</span>
+          <span style="display:block;margin-top:4px">Règle d'or : le sens se déduit des occurrences du Coran.</span>
+          <span style="display:block;margin-top:4px">Renvois : <code>3:14</code> <code>p50</code> <code>r:رحم</code> <code>m:رحم+سلم</code> ; mentions <code>@</code>.</span>
+          <span style="display:block;margin-top:4px">Publiée tout de suite, signée de votre nom.</span>
+        </span>
+      </span></label>
+    <div class="fenetre-bas"><button type="button" class="btn">Annuler</button><button class="btn principal">Publier</button></div>
+  </div>
+</section>
+
+<!-- ===================== 5. Récapitulatif ===================== -->
+<section class="vue" data-vue="recap" hidden>
+  <h2>5. Récapitulatif</h2>
+  <h3>Icônes</h3>
+  <table class="maq-table">
+    <tr><th>Icône</th><th>Où</th><th>Ce qu'elle ouvre</th></tr>
+    <tr><td><b>?</b> (à côté du clavier)</td><td>Champ de recherche de l'onglet Lecture</td><td>Exemples cliquables, préfixes r: m:, ME et MC, lien vers l'Aide</td></tr>
+    <tr><td>Loupe (à gauche, dans le champ)</td><td>Tous les filtres de liste</td><td>Ce que le filtre cherche, surlignage, compteur</td></tr>
+    <tr><td>Ampoule (à côté du clavier)</td><td>Toutes les zones de texte publiées et les fenêtres d'écriture</td><td>Renvois, mentions, règles de publication propres à l'onglet</td></tr>
+  </table>
+  <p class="aide">Icônes dessinées au trait comme celle du clavier (pas d'émoji : leur rendu change d'un appareil à l'autre).
+    Infobulle : clic ou toucher pour l'ouvrir ; × , Échap ou un clic ailleurs pour la fermer ; une seule ouverte à la fois.</p>
+
+  <h3>Textes déplacés dans les infobulles (principaux)</h3>
+  <table class="maq-table">
+    <tr><th>Écran</th><th>Avant (dans ou sous le champ)</th><th>Après</th></tr>
+    <tr><td>Recherche</td><td>« 2:255 · p 50 · رحم غفر · رحمن رحيم · sabr »</td><td>« Verset, page, mot ou racine… » + ?</td></tr>
+    <tr><td>Commentaires, notes, forum, lexique</td><td>« (renvois possibles : 3:14, r:3.14, r:1, p50, r:رحم, m:رحم+سلم, m:abc+xyz) »</td><td>ampoule</td></tr>
+    <tr><td>Commentaires</td><td>« Publié tout de suite, signé « … ». Vous pourrez le modifier, pas le supprimer. »</td><td>« Signé « … » » + ampoule</td></tr>
+    <tr><td>Lexique, nouvelle entrée</td><td>« Si la clé existe déjà, la définition s'ajoute… »</td><td>ampoule</td></tr>
+    <tr><td>Biblio, proposer</td><td>« Un verset (2:153), une racine en arabe (صبر), ou « lexique: »… »</td><td>ampoule</td></tr>
+    <tr><td>Contact, écrire</td><td>« Le brouillon n'est visible que par vous… », « Personne ne reçoit de courriel… »</td><td>ampoule</td></tr>
+    <tr><td>Filtres (9 onglets)</td><td>« Filtrer : titre, auteur, résumé, verset, racine… » et variantes</td><td>« Filtrer les … » + loupe + compteur</td></tr>
+  </table>
+
+  <h3>« Définition » → « interprétation »</h3>
+  <table class="maq-table">
+    <tr><th>Avant</th><th>Après</th></tr>
+    <tr><td>Définitions · 2</td><td>Interprétations · 2</td></tr>
+    <tr><td>357 entrées · 412 définitions</td><td>357 entrées · 412 interprétations</td></tr>
+    <tr><td>Votre définition de بشر…</td><td>Votre interprétation de بشر…</td></tr>
+    <tr><td>Première définition</td><td>Première interprétation</td></tr>
+    <tr><td>Aucune définition pour l'instant.</td><td>Aucune interprétation pour l'instant.</td></tr>
+    <tr><td>Définition masquée par un modérateur.</td><td>Interprétation masquée par un modérateur.</td></tr>
+    <tr><td>Pour écrire une définition, connectez-vous…</td><td>Pour écrire une interprétation, connectez-vous…</td></tr>
+    <tr><td>Articles, panneau Contexte : « Définitions proposées », « publier au lexique… »</td><td>« Interprétations proposées », même bouton</td></tr>
+    <tr><td>Dossier pour Claude : « Lexique — définitions publiées »</td><td>« Lexique — interprétations publiées »</td></tr>
+  </table>
+  <p class="aide">Seuls les textes affichés changent : les données Firestore (type « lexique ») et les noms internes restent tels quels.</p>
+</section>
+
+</main>
+
+<script>
+// Navigation entre les vues de la maquette.
+document.querySelectorAll('.maq-vues button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.maq-vues button').forEach((x) => x.classList.toggle('actif', x === b));
+  document.querySelectorAll('.vue').forEach((v) => { v.hidden = v.dataset.vue !== b.dataset.vue; });
+  fermerTout();
+}));
+// Infobulles : une seule ouverte ; ×, Échap ou clic ailleurs pour fermer.
+function fermerTout() {
+  document.querySelectorAll('.infobulle').forEach((x) => { x.hidden = true; });
+  document.querySelectorAll('[data-bulle]').forEach((x) => x.setAttribute('aria-expanded', 'false'));
+}
+document.addEventListener('click', (e) => {
+  const bouton = e.target.closest('[data-bulle]');
+  if (bouton) {
+    const bulle = document.getElementById(bouton.dataset.bulle);
+    const ouvrir = bulle.hidden;
+    fermerTout();
+    bulle.hidden = !ouvrir;
+    bouton.setAttribute('aria-expanded', String(ouvrir));
+    return;
+  }
+  if (e.target.closest('.fermer-bulle')) return fermerTout();
+  const ex = e.target.closest('.exemples button');
+  if (ex) { const champ = document.getElementById(ex.parentElement.dataset.pour); champ.value = ex.textContent; fermerTout(); champ.focus(); return; }
+  if (!e.target.closest('.infobulle')) fermerTout();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermerTout(); });
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@
 import { firebase, avecDelai } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
+import { compteFiltre } from './aides.js';
 import { ajouterLimite } from './limite.js';
 import { allerAuPassage } from './surligner.js';
 import {
@@ -62,7 +63,7 @@ async function vueListe(contenu) {
       <p class="aide">Des parcours personnels, racontés par celles et ceux qui les ont vécus. Chacun peut signer de son nom ou
         publier en Anonyme.</p>
       <div class="barre-outils">
-        <input class="art-recherche" type="search" placeholder="Filtrer les témoignages affichés…" value="${echapper(filtreListe)}" aria-label="Filtrer">
+        <input class="art-recherche" type="search" data-aide="filtre-temoignages" placeholder="Filtrer les témoignages…" value="${echapper(filtreListe)}" aria-label="Filtrer">
         ${session.niveau >= 1 ? '<a class="btn principal" href="#/temoignages/nouveau">+ Témoigner</a>'
           : session.utilisateur ? '<span class="aide">Vérifiez votre courriel pour témoigner.</span>'
             : '<button class="lien-bouton" type="button" data-compte="connexion">Se connecter pour témoigner</button>'}
@@ -71,6 +72,7 @@ async function vueListe(contenu) {
       ${suite ? '<button class="plus" type="button" data-plus>Témoignages plus anciens</button>' : ''}`;
     contenu.querySelectorAll('.art-ligne .art-centre').forEach((el) => surlignerDans(el, filtreListe));
     const champ = contenu.querySelector('.art-recherche');
+    compteFiltre(champ, vus.length, liste.length, { plus: !!suite });
     champ.addEventListener('input', () => { filtreListe = champ.value; const pos = champ.selectionStart; dessiner(); const c = contenu.querySelector('.art-recherche'); c.focus(); c.setSelectionRange(pos, pos); });
     contenu.querySelector('[data-plus]')?.addEventListener('click', async (e) => {
       e.target.disabled = true;
@@ -233,8 +235,8 @@ async function vueEditeur(contenu, id) {
     <div class="titre"><h1>${id ? 'Modifier mon témoignage' : 'Témoigner'}</h1></div>
     <form class="editeur" id="editeur-tem">
       <label>Titre <input type="text" name="titre" maxlength="${L.titre}" required value="${echapper(t.titre)}" dir="auto"></label>
-      <label>Votre témoignage <small>(${L.texteMin} à ${L.texteMax} caractères ; une ligne vide sépare les paragraphes)</small>
-        <textarea name="texte" maxlength="${L.texteMax}" required dir="auto">${echapper(t.texte)}</textarea></label>
+      <label>Votre témoignage
+        <textarea name="texte" maxlength="${L.texteMax}" required dir="auto" data-aide="temoignage">${echapper(t.texte)}</textarea></label>
       <label class="case-anonyme"><input type="checkbox" name="anonyme"${t.anonyme ? ' checked' : ''}> Masquer mon nom (publier en Anonyme)</label>
       <p class="aide" data-signature></p>
       <div class="editeur-bas">

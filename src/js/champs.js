@@ -1,10 +1,12 @@
 // Aides communes à tous les écrans (commentaires, lexique, notes, forum, articles, membres) :
 //  - une icône devant les boutons « Modifier », « Supprimer… » et « Enregistrer… » ;
 //  - sous chaque champ d'édition (textarea) : « Copier » et « Effacer » (avec « Annuler » pendant quelques secondes).
-//  - une icône de clavier arabe collée à chaque champ de saisie de texte (clavier.js).
+//  - une icône de clavier arabe collée à chaque champ de saisie de texte (clavier.js) ;
+//  - à côté, une ampoule ou un « ? » qui ouvre l'infobulle d'aide du champ (aides.js).
 // Les écrans sont dessinés par plusieurs modules : un MutationObserver décore ce qui apparaît, sans toucher à leur code.
 
 import { equiperClavier, initClavier } from './clavier.js';
+import { equiperAide, initAides } from './aides.js';
 
 const svg = (d) => `<svg class="icone-bouton" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 export const ICONES = {
@@ -103,10 +105,15 @@ function decorer(racine) {
   const CHAMPS = 'input, textarea, [contenteditable="true"]';
   if (racine.matches(CHAMPS)) equiperClavier(racine);
   racine.querySelectorAll(CHAMPS).forEach(equiperClavier);
+  // Puis l'icône d'aide (dans l'enveloppe posée par le clavier).
+  const AIDES = 'input, textarea';
+  if (racine.matches(AIDES)) equiperAide(racine);
+  racine.querySelectorAll(AIDES).forEach(equiperAide);
 }
 
 export function initChamps() {
   initClavier();
+  initAides();
   decorer(document.body);
   new MutationObserver((mutations) => {
     for (const m of mutations) {

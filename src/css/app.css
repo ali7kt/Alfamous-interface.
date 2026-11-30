@@ -167,7 +167,6 @@ code { background: var(--accent-doux); padding: 0 4px; border-radius: 4px; }
 .filtre-sourates { flex: 1; min-width: 0; font-size: 16px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--surface); }
 .filtre-sourates:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .filtre-sourates-ligne .avec-clavier { flex: 1; }
-.filtre-sourates-nb { flex: none; font-size: 14px; }
 .grille-sourates { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
 .grille-sourates a {
   display: flex; justify-content: space-between; align-items: center; gap: 6px; text-decoration: none; color: var(--texte);
@@ -714,6 +713,53 @@ button.avec-icone { display: inline-flex; align-items: center; gap: 5px; }
 .recherche .bouton-clavier { right: 6px; }
 .bouton-clavier svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .bouton-clavier:hover, .bouton-clavier:focus-visible, .bouton-clavier[aria-pressed='true'] { color: var(--accent); background: var(--accent-doux); }
+
+/* ---------- Infobulles des champs et compteur des filtres (aides.js ; maquette docs/maquettes/champs-alleges.html) ---------- */
+/* Ampoule (filtres et zones d'écriture) ou « ? » (recherche principale), à gauche du clavier. */
+.bouton-aide {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 28px; padding: 0;
+  border: 0; border-radius: 6px; background: transparent; color: var(--discret); cursor: pointer; display: grid; place-items: center;
+}
+.bouton-aide svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bouton-aide:hover, .bouton-aide:focus-visible, .bouton-aide[aria-expanded='true'] { color: var(--accent); background: var(--accent-doux); }
+.bouton-aide.ampoule, .bouton-aide.question { right: 38px; }
+.avec-clavier > input.a-aide { padding-right: 72px; }
+.avec-clavier.zone > .bouton-aide { top: 6px; transform: none; z-index: 1; }
+.avec-clavier.zone > textarea.a-aide { padding-right: 74px; }
+.avec-clavier:has(> .a-aide[hidden]) > .bouton-aide { display: none; }
+/* Recherche principale : × (effacer) à 38 px, clavier à 6 px, « ? » à leur gauche. */
+.recherche .bouton-aide.question { right: 70px; }
+.recherche input#requete { padding-right: 104px; }
+/* Compteur « affichés / total » au bout du filtre, avant l'ampoule et le clavier. */
+.compteur-filtre {
+  position: absolute; right: 72px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--discret);
+  font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap;
+}
+.compteur-filtre.actif { color: var(--accent); font-weight: 600; }
+.avec-clavier > input.a-compteur { padding-right: 144px; }
+/* Masque la croix native des champs « search » (elle chevaucherait le compteur ; Échap ou Effacer vident le champ). */
+input.a-compteur::-webkit-search-cancel-button { display: none; }
+/* L'infobulle : carte flottante (position fixe, placée par aides.js). */
+.infobulle {
+  position: fixed; z-index: 1100; background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .14); padding: 10px 14px 12px; font-size: 14px; line-height: 1.5; color: var(--texte);
+  max-height: min(70vh, 520px); overflow: auto;
+}
+.infobulle h4 { margin: 0 30px 6px 0; font-size: 15px; }
+.infobulle p { margin: 4px 0; }
+.infobulle ul { margin: 4px 0; padding-left: 18px; }
+.infobulle li { margin: 2px 0; }
+.infobulle table { border-collapse: collapse; margin: 2px 0 6px; }
+.infobulle td { padding: 1px 10px 1px 0; vertical-align: top; }
+.infobulle code { background: var(--fond); border-radius: 4px; padding: 0 4px; }
+.infobulle [lang='ar'] { font-family: var(--arabe); font-size: 1.15em; unicode-bidi: isolate; }
+.infobulle .fermer-bulle { position: absolute; top: 4px; right: 6px; border: 0; background: none; font-size: 22px; line-height: 1; color: var(--discret); cursor: pointer; padding: 2px 6px; }
+.infobulle .fermer-bulle:hover { color: var(--accent); }
+.infobulle .exemples { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.infobulle .exemples button { border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); border-radius: 999px; padding: 2px 10px; cursor: pointer; font: inherit; }
+.infobulle .exemples button:hover { border-color: var(--accent); color: var(--accent); }
+.infobulle .infobulle-plus { margin-top: 8px; font-size: 13px; color: var(--discret); }
+@media print { .bouton-aide, .infobulle, .compteur-filtre { display: none !important; } }
 /* Le panneau : petite fenêtre flottante, déplaçable par sa barre ; ou ancré en bas (la page garde de la place). */
 body.clavier-ouvert { padding-bottom: var(--hauteur-clavier, 220px); }
 .clavier-ar {

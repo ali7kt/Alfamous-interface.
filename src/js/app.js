@@ -24,6 +24,7 @@ import { initArticlesLiens } from './articles-liens.js';
 import { initLecteur, boutonEcouter } from './lecteur.js';
 import { versetVoisin } from './lecteur-outils.js';
 import { initChamps } from './champs.js';
+import { compteFiltre } from './aides.js';
 
 const $ = (sel, racine = document) => racine.querySelector(sel);
 const contenu = $('#contenu');
@@ -194,15 +195,15 @@ async function vueAccueil() {
   // Les explications et exemples de saisie sont dans l'onglet Aide (#/aide) : l'accueil montre les sourates,
   // avec un champ pour les filtrer (numéro, nom en lettres latines ou en arabe).
   contenu.innerHTML = `<div class="filtre-sourates-ligne">
-      <input class="filtre-sourates" type="search" dir="auto" autocomplete="off" spellcheck="false"
-        placeholder="Chercher une sourate : 18 · kahf · الكهف" aria-label="Chercher une sourate (numéro ou nom)">
-      <span class="filtre-sourates-nb resume" role="status"></span>
+      <input class="filtre-sourates" type="search" dir="auto" autocomplete="off" spellcheck="false" data-aide="filtre-sourates"
+        placeholder="Chercher une sourate…" aria-label="Chercher une sourate (numéro ou nom)">
     </div>
     <div class="grille-sourates">${liste.map((x) => `<a href="${lienRequete(String(x.n))}" data-n="${x.n}">
       <span class="n">${x.n}</span><span>${echapper(nomSourate(x.n)[1])}</span><span class="ar" lang="ar">${echapper(nomSourate(x.n)[0])}</span></a>`).join('')}</div>
     <p class="message" data-aucune-sourate hidden>Aucune sourate ne correspond.</p>`;
   const champ = $('.filtre-sourates', contenu);
   const liens = [...contenu.querySelectorAll('.grille-sourates [data-n]')];
+  compteFiltre(champ, liste.length, liste.length);
   // Filtrer sans redessiner : le champ garde le focus (et le clavier arabe reste ouvert).
   champ.addEventListener('input', () => {
     const gardees = new Set(filtrerSourates(champ.value));
@@ -218,7 +219,7 @@ async function vueAccueil() {
         if (!surlignerDans(nom, q)) surlignerDans(nom, q, { plier: plierDigrammes });
       }
     }
-    $('.filtre-sourates-nb', contenu).textContent = champ.value.trim() ? pluriel(gardees.size, 'sourate') : '';
+    compteFiltre(champ, gardees.size, liste.length);
     $('[data-aucune-sourate]', contenu).hidden = gardees.size > 0;
   });
   // Entrée : ouvre la première sourate affichée.
@@ -436,6 +437,9 @@ function vueAide() {
         <li>Cliquez sur un mot arabe pour voir sa lecture, sa racine et son sens.</li>
         <li><b>Accueil</b> (onglet Lecture) : le champ au-dessus des sourates les filtre par numéro (« 18 »), par nom en lettres
           latines (« kahf », « kawthar » ou « kawtar ») ou en arabe (« الكهف », « كهف ») ; Entrée ouvre la première sourate affichée.</li>
+        <li><b>Icônes des champs</b> : l'<b>ampoule</b> d'un filtre ou d'une zone d'écriture et le
+          <b>?</b> du champ de recherche ouvrent une courte aide (exemples, renvois, règles). Au bout de chaque filtre,
+          <b>12 / 357</b> : éléments affichés / total.</li>
         <li><b>Filtres des listes</b> (Lecture, Lexique, Articles, Notes, Forum, Biblio, Témoignages) : le terme tapé est <mark class="surligne-filtre">surligné</mark>
           (sans tenir compte des majuscules, des accents ni des voyelles arabes). L'élément ouvert depuis une liste filtrée
           surligne aussi le terme et descend jusqu'au premier passage ; le filtre est gardé au retour à la liste.</li>

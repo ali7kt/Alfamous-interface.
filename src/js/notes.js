@@ -4,7 +4,8 @@
 // Modèle et règles : docs/MODELE-DONNEES.md, firestore.rules (collection notes).
 import { firebase, avecDelai } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
-import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX, AIDE_RENVOIS } from './commentaires-format.js';
+import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } from './commentaires-format.js';
+import { compteFiltre } from './aides.js';
 import { ajouterLimite } from './limite.js';
 import { plages, surlignerDans, allerAuPassage, extrait, avecTerme } from './surligner.js';
 
@@ -98,9 +99,8 @@ async function vueMesNotes(contenu) {
     const dessinerListe = () => {
       const t = filtreTexteNotes.trim();
       const liste = notes.filter((n) => (filtreNotes === 'toutes' || (filtreNotes === 'publiees') === n.publie) && trouve(n, t));
-      contenu.querySelector('.titre .resume').textContent = t
-        ? `${pluriel(liste.length, 'note')} sur ${notes.length}`
-        : `${pluriel(notes.length, 'note')} · privées tant qu'elles ne sont pas publiées`;
+      contenu.querySelector('.titre .resume').textContent = `${pluriel(notes.length, 'note')} · privées tant qu'elles ne sont pas publiées`;
+      compteFiltre(contenu.querySelector('.filtre-notes'), liste.length, notes.length);
       const zone = contenu.querySelector('.liste-fils');
       zone.innerHTML = liste.map((n) => {
         // Extrait : début du texte, ou passage trouvé quand le terme n'est pas dans le titre.
@@ -120,7 +120,7 @@ async function vueMesNotes(contenu) {
           <a class="btn principal" href="#/note/nouvelle">+ Nouvelle note</a>
         </div>
         <div class="barre-outils"><input class="art-recherche filtre-notes" type="search" dir="auto" autocomplete="off" spellcheck="false"
-          placeholder="Filtrer mes notes : titre, texte, verset, racine…" value="${echapper(filtreTexteNotes)}" aria-label="Filtrer mes notes"></div>
+          data-aide="filtre-notes" placeholder="Filtrer mes notes…" value="${echapper(filtreTexteNotes)}" aria-label="Filtrer mes notes"></div>
         <div class="liste-fils"></div>`;
       contenu.querySelectorAll('[data-filtre-notes]').forEach((b) => b.addEventListener('click', () => { filtreNotes = b.dataset.filtreNotes; dessiner(); }));
       contenu.querySelector('.filtre-notes').addEventListener('input', (e) => { filtreTexteNotes = e.target.value; dessinerListe(); });
@@ -162,7 +162,7 @@ async function vueEditeur(contenu, id, params) {
           .map(([k, t]) => `<option value="${k}" ${l.type === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <input type="text" name="cle" value="${echapper(l.cle)}" placeholder="112:1 · أحد · expression du lexique" ${l.type === 'aucun' ? 'disabled' : ''} dir="auto">
       </div>
-      <label>Texte<textarea name="texte" maxlength="${NOTE_MAX}" required placeholder="Votre note… (${AIDE_RENVOIS})">${echapper(n.texte)}</textarea></label>
+      <label>Texte<textarea name="texte" maxlength="${NOTE_MAX}" required data-aide="note" placeholder="Votre note…">${echapper(n.texte)}</textarea></label>
       <div class="editeur-bas">
         <div class="gauche">
           ${!n.publie && n.id ? '<button type="button" class="btn" data-note="supprimer">Supprimer</button>' : ''}
@@ -316,12 +316,15 @@ async function vueForum(contenu, cle) {
         chargerReponses().then(() => { if (forumAffiche === fils && contenu.querySelector('.filtre-forum')) dessinerListe(); });
       }
       let liste = fils;
+      // Total du compteur : tous les fils (ceux de la cible quand le forum est ouvert sur un verset ou une racine).
+      const total = cle ? fils.filter((n) => n.lien?.cle === cle).length : fils.length;
       if (cle) liste = liste.filter((n) => n.lien?.cle === cle);
       else if (filtreForum === 'verset') liste = liste.filter((n) => n.lien?.type === 'verset');
       else if (filtreForum === 'racine') liste = liste.filter((n) => n.lien && n.lien.type !== 'verset');
       else if (filtreForum === 'libre') liste = liste.filter((n) => !n.lien);
       liste = liste.filter((n) => trouve(n, t));
-      contenu.querySelector('.titre .resume').textContent = `${pluriel(liste.length, 'fil')} · par dernière activité${enCours ? ' · recherche dans les réponses…' : ''}`;
+      compteFiltre(contenu.querySelector('.filtre-forum'), liste.length, total);
+      contenu.querySelector('.titre .resume').textContent = `${pluriel(total, 'fil')} · par dernière activité${enCours ? ' · recherche dans les réponses…' : ''}`;
       zone.innerHTML = liste.map((n) => {
         // Terme absent du titre : un extrait montre le passage trouvé, dans le texte du fil ou dans une réponse.
         let ext = '';
@@ -349,7 +352,7 @@ async function vueForum(contenu, cle) {
             : '<button class="lien-bouton" data-compte="connexion">Se connecter pour publier ou répondre</button>'}
         </div>
         <div class="barre-outils"><input class="art-recherche filtre-forum" type="search" dir="auto" autocomplete="off" spellcheck="false"
-          placeholder="Filtrer les fils : titre, texte, réponses, auteur, verset…" value="${echapper(filtreTexteForum)}" aria-label="Filtrer les fils du forum"></div>
+          data-aide="filtre-forum" placeholder="Filtrer le forum…" value="${echapper(filtreTexteForum)}" aria-label="Filtrer les fils du forum"></div>
         <div class="liste-fils"></div>`;
       contenu.querySelectorAll('[data-filtre-forum]').forEach((b) => b.addEventListener('click', () => { filtreForum = b.dataset.filtreForum; dessiner(); }));
       contenu.querySelector('.filtre-forum').addEventListener('input', (e) => { filtreTexteForum = e.target.value; dessinerListe(); });
@@ -435,8 +438,8 @@ async function vueFil(contenu, id, q = '') {
       ${reponses.map((r) => blocMessage(r, { tete: false, note })).join('') || '<p class="aide">Aucune réponse pour l\'instant.</p>'}
       ${!peutRepondre ? ''
         : session.niveau >= 1
-          ? `<form class="ecrire" id="repondre"><textarea name="texte" maxlength="${TEXTE_MAX}" required placeholder="Votre réponse… (${AIDE_RENVOIS})"></textarea>
-              <div class="ecrire-bas"><span>Publiée tout de suite, signée « ${echapper(session.nom)} ». Vous pourrez la modifier, pas la supprimer.</span>
+          ? `<form class="ecrire" id="repondre"><textarea name="texte" maxlength="${TEXTE_MAX}" required data-aide="reponse" placeholder="Votre réponse…"></textarea>
+              <div class="ecrire-bas"><span>Signée « ${echapper(session.nom)} »</span>
               <button class="btn principal">Répondre</button></div><p class="form-msg" role="alert"></p></form>`
           : `<div class="ecrire connexion">Pour répondre, connectez-vous avec un compte au courriel vérifié.<br>
               <button type="button" class="btn principal" data-compte="connexion">Se connecter</button>
@@ -505,7 +508,7 @@ async function actionFil(contenu, b) {
     }
     case 'modifier': {
       const corps = contenu.querySelector(`[data-msg="${m.id}"] .com-corps`);
-      corps.querySelector('.com-texte').outerHTML = `<form class="ecrire" data-edition-rep="${m.id}"><textarea name="texte" maxlength="${TEXTE_MAX}" required>${echapper(m.texte)}</textarea>
+      corps.querySelector('.com-texte').outerHTML = `<form class="ecrire" data-edition-rep="${m.id}"><textarea name="texte" maxlength="${TEXTE_MAX}" required data-aide="reponse">${echapper(m.texte)}</textarea>
         <div class="ecrire-bas"><span>L'ancienne version reste dans l'historique.</span>
         <span><button type="button" class="btn" data-annuler>Annuler</button> <button class="btn principal">Enregistrer</button></span></div><p class="form-msg" role="alert"></p></form>`;
       corps.querySelector('.com-actions')?.remove();

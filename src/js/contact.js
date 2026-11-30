@@ -9,6 +9,7 @@
 import { firebase, avecDelai } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
+import { compteFiltre } from './aides.js';
 import { plages, surlignerDans, extrait } from './surligner.js';
 import { texteEnParagraphes } from './temoignages-outils.js';
 import { ajouterLimite } from './limite.js';
@@ -153,7 +154,7 @@ async function vueListe(contenu) {
   contenu.innerHTML = `<div class="titre"><h1>Contact</h1><span class="resume">messagerie d'Alfamous · aucun courriel envoyé</span></div>
     ${bienvenue()}${courrielDirect()}${invitation}
     <div class="barre-msg"><input class="art-recherche filtre-contact" type="search" dir="auto" autocomplete="off" spellcheck="false"
-      placeholder="Filtrer : nom, objet, texte, réponses…" value="${echapper(filtreTexte)}" aria-label="Filtrer les messages">${ecrire}</div>
+      data-aide="filtre-contact" placeholder="Filtrer les messages…" value="${echapper(filtreTexte)}" aria-label="Filtrer les messages">${ecrire}</div>
     ${membre() ? `<div class="filtres onglets-msg">${onglets.map(([k, l]) => `<button type="button" data-onglet="${k}">${l}<span class="nb"></span></button>`).join('')}</div>` : ''}
     <div class="liste-fils liste-msg"></div>
     ${membre() ? '<p class="actions-art"><button type="button" class="btn" data-tout-lu>Tout marquer comme lu</button></p>' : ''}`;
@@ -182,8 +183,9 @@ async function vueListe(contenu) {
       const k = b.dataset.onglet;
       b.querySelector('.nb').textContent = k === 'nonlus' || k === 'signales' ? ` ${etat.messages.filter((m) => dansOnglet(k, m, c)).length}` : '';
     });
-    const liste = etat.messages.filter((m) => dansOnglet(ongletVu(), m, c))
-      .filter((m) => !t || plages(texteFiltre({ ...m, objet: objetAffiche(m), texte: m.masque ? '' : m.texte }, reps(m)), t).length > 0);
+    const dansLOnglet = etat.messages.filter((m) => dansOnglet(ongletVu(), m, c));
+    const liste = dansLOnglet.filter((m) => !t || plages(texteFiltre({ ...m, objet: objetAffiche(m), texte: m.masque ? '' : m.texte }, reps(m)), t).length > 0);
+    compteFiltre(contenu.querySelector('.filtre-contact'), liste.length, dansLOnglet.length);
     const zone = contenu.querySelector('.liste-msg');
     zone.innerHTML = liste.map((m) => {
       const nonLu = estNonLu(m, etat.lus);
@@ -253,9 +255,9 @@ async function vueFormulaire(contenu, { brouillon = null, modifier = null }) {
       </div>
       <p class="aide aide-pour"></p>
       <label>Objet<input type="text" name="objet" maxlength="${LIMITES_MESSAGE.objet}" dir="auto" value="${echapper(d.objet)}" placeholder="En quelques mots"></label>
-      <label>Texte<textarea name="texte" maxlength="${LIMITES_MESSAGE.texte}" dir="auto" placeholder="Votre message…">${echapper(d.texte)}</textarea></label>
+      <label>Texte<textarea name="texte" maxlength="${LIMITES_MESSAGE.texte}" dir="auto" data-aide="message" placeholder="Votre message…">${echapper(d.texte)}</textarea></label>
       <div class="editeur-bas">
-        <div class="gauche"><span class="aide">Personne ne reçoit de courriel : le message attend ses lecteurs ici.</span></div>
+        <div class="gauche"></div>
         <div class="droite">
           ${brouillon ? '<button type="button" class="btn" data-action="effacer">Supprimer le brouillon</button>' : ''}
           ${modifier ? '' : '<button type="button" class="btn" data-action="brouillon">Enregistrer le brouillon</button>'}
@@ -263,7 +265,7 @@ async function vueFormulaire(contenu, { brouillon = null, modifier = null }) {
       </div>
       <p class="form-msg" role="alert"></p>
     </form>
-    ${modifier ? '' : '<p class="aide">Le brouillon n\'est visible que par vous (onglet Envois). Après l\'envoi : modifier ou supprimer tant que personne n\'a répondu.</p>'}`;
+`;
   const f = contenu.querySelector('.form-message');
   const msg = f.querySelector('.form-msg');
   const majPour = () => {
@@ -414,8 +416,8 @@ async function vueMessage(contenu, id) {
       <p><button type="button" class="btn" data-act="examines">Signalements examinés (retirer de « Signalés »)</button></p></section>` : ''}
     ${peutRepondre ? `<form class="editeur form-reponse" novalidate>
       <label>Votre réponse <span class="aide">(lue par : ${lecteurs}${estMien ? '' : ', et l’auteur'})</span>
-        <textarea name="texte" maxlength="${LIMITES_MESSAGE.texte}" dir="auto" style="min-height:110px"></textarea></label>
-      <div class="editeur-bas"><div class="gauche"><span class="aide">${m.anonyme && estMien ? 'Vous répondez sous « Anonyme (auteur du message) ».' : `Signée ${echapper(session.nom)}.`} Aucun courriel n'est envoyé.</span></div>
+        <textarea name="texte" maxlength="${LIMITES_MESSAGE.texte}" dir="auto" data-aide="message-reponse" style="min-height:110px"></textarea></label>
+      <div class="editeur-bas"><div class="gauche"><span class="aide">${m.anonyme && estMien ? 'Vous répondez sous « Anonyme (auteur du message) ».' : `Signée ${echapper(session.nom)}.`}</span></div>
         <div class="droite"><button class="btn principal" type="submit">Répondre</button></div></div>
       <p class="form-msg" role="alert"></p></form>`
       : !membre() ? '<p class="aide">Connectez-vous (courriel vérifié) pour répondre.</p>' : ''}
@@ -463,7 +465,7 @@ async function vueMessage(contenu, id) {
       switch (b.dataset.act) {
         case 'modifier': {
           const zone = contenu.querySelector(`[data-bulle="${r.id}"] .corps-msg`);
-          zone.innerHTML = `<form class="editeur"><textarea name="texte" maxlength="${LIMITES_MESSAGE.texte}" dir="auto">${echapper(r.texte)}</textarea>
+          zone.innerHTML = `<form class="editeur"><textarea name="texte" maxlength="${LIMITES_MESSAGE.texte}" dir="auto" data-aide="message-reponse">${echapper(r.texte)}</textarea>
             <div class="editeur-bas"><span></span><div class="droite"><button type="button" class="btn" data-annuler>Annuler</button>
             <button class="btn principal">Enregistrer</button></div></div><p class="form-msg" role="alert"></p></form>`;
           const f = zone.querySelector('form');

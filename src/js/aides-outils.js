@@ -1,0 +1,157 @@
+// Infobulles des champs (maquette docs/maquettes/champs-alleges.html, validée le 30 nov. 2026) : fonctions pures.
+//  - quelle aide pour quel champ (attribut data-aide, sinon déduite du champ) et quelle icône ;
+//  - le texte du compteur « affichés / total » des filtres ;
+//  - les textes d'aide eux-mêmes (HTML fixe, sans donnée saisie : rien à échapper).
+// Les explications longues quittent les champs et leurs abords pour ces infobulles ; le détail reste dans l'onglet Aide.
+import { LIMITES_TEMOIGNAGE } from './temoignages-outils.js';
+import { LIMITES_BIBLIO } from './biblio-outils.js';
+
+// Icônes au trait, dans le style de l'icône du clavier (clavier.js).
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
+export const ICONES_AIDE = {
+  ampoule: svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>'),
+  question: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/>'),
+};
+
+// ---------- Morceaux communs ----------
+const RENVOIS = `<p><b>Renvois</b> (deviennent des liens) :</p>
+  <table>
+    <tr><td><code>3:14</code> · <code>2:255-257</code></td><td>un ou des versets (aussi <code>r:3.14</code>)</td></tr>
+    <tr><td><code>r:1</code></td><td>une sourate</td></tr>
+    <tr><td><code>p50</code></td><td>une page</td></tr>
+    <tr><td><code>r:<span lang="ar">رحم</span></code></td><td>une racine</td></tr>
+    <tr><td><code>m:<span lang="ar">رحم</span>+<span lang="ar">سلم</span></code> · <code>m:abc+xyz</code></td><td>une recherche de mots</td></tr>
+  </table>`;
+const MENTIONS = '<p><b>Mentions</b> : <code>@</code> puis le début d\'un nom ; choisissez dans la liste (↑ ↓, Entrée). La personne n\'est pas prévenue.</p>';
+const REGLE_OR = '<p>Règle d\'or : le sens se déduit des occurrences du Coran.</p>';
+const plie = 'sans tenir compte des majuscules, des accents ni des voyelles arabes';
+const SURLIGNE = '<li>Le terme est <mark class="surligne-filtre">surligné</mark> ; l\'élément ouvert le surligne aussi, et le filtre est gardé au retour.</li>';
+const COMPTEUR = '<li>Au bout du champ : <b>affichés / total</b>.</li>';
+const filtre = (titre, ou, { accents = true, plus = '' } = {}) => ({
+  titre,
+  html: `<ul><li>Cherche dans ${ou}.</li><li>${accents ? `Sans tenir compte des majuscules, des accents ni des voyelles arabes.` : 'Sans tenir compte des majuscules.'}</li>
+    ${SURLIGNE}${plus}${COMPTEUR}</ul>`,
+});
+
+// ---------- Les aides ----------
+export const AIDES = {
+  recherche: {
+    titre: 'Comment chercher',
+    html: `<div class="exemples">${['2:255', '2:255-257', '3.1', '3.1-2', '19', 'p 50', 'رحم', 'رحم غفر', 'رحمن رحيم', 'r:كتب', 'sabr']
+      .map((q) => `<button type="button" data-exemple="${q}"${/[؀-ۿ]/.test(q) && !q.includes(':') ? ' lang="ar"' : ''}>${q}</button>`).join('')}</div>
+      <ul>
+        <li>Un verset, une sourate, une page, des mots en arabe ou en lettres latines, des racines.</li>
+        <li>Verset : <code>3:1</code> ou <code>3.1</code> ; plusieurs versets : <code>3:1-2</code> ou <code>3.1-2</code>.</li>
+        <li>Plusieurs termes (espace ou <code>+</code>) : les versets contiennent <b>tous</b> les termes.</li>
+        <li><code>r:</code> force la racine, <code>m:</code> le mot. Les lettres ا و ي non tapées sont ignorées.</li>
+        <li>Le latin est cherché dans la translittération, les commentaires Alfamous et le commentaire traditionnel choisi.</li>
+        <li><b>ME</b> : mot entier · <b>MC</b> : mots contigus (cases sous le champ).</li>
+      </ul>`,
+  },
+  'filtre-sourates': {
+    titre: 'Chercher une sourate',
+    html: `<ul><li>Par numéro (<code>18</code>), par nom en lettres latines (<code>kahf</code>, <code>kawthar</code> ou <code>kawtar</code>)
+      ou en arabe (<span lang="ar">الكهف</span>, <span lang="ar">كهف</span>).</li>
+      <li><b>Entrée</b> ouvre la première sourate affichée.</li>${COMPTEUR}</ul>`,
+  },
+  'filtre-lexique': filtre('Filtrer le lexique', 'les clés et le texte des interprétations',
+    { plus: '<li>Se combine avec les boutons Racines du Coran et Expressions.</li>' }),
+  'filtre-articles': filtre('Filtrer les articles', 'les titres et les résumés des articles affichés',
+    { accents: false, plus: '<li>Se combine avec la famille et le libellé choisis ; « Articles plus anciens » complète la liste.</li>' }),
+  'filtre-notes': filtre('Filtrer mes notes', 'le titre, le texte et la cible (verset, racine, entrée du lexique) de vos notes',
+    { plus: '<li>Vos notes privées ne sont visibles que par vous.</li>' }),
+  'filtre-forum': filtre('Filtrer le forum', 'le titre, le texte, les réponses, l\'auteur et la cible des fils'),
+  'filtre-biblio': filtre('Filtrer la biblio', 'le titre, les auteurs, le résumé, l\'utilité et les liens (versets, racines, lexique)',
+    { plus: '<li>Se combine avec le type et la langue.</li>' }),
+  'filtre-temoignages': filtre('Filtrer les témoignages', 'le titre, le texte et la signature des témoignages affichés',
+    { accents: false, plus: '<li>« Témoignages plus anciens » complète la liste.</li>' }),
+  'filtre-contact': filtre('Filtrer les messages', 'le nom, l\'objet, le texte et les réponses',
+    { plus: '<li>Dans l\'onglet choisi (Non lus, Réception, Envois…).</li>' }),
+  'filtre-membres': filtre('Filtrer les membres', 'le nom, les anciens noms, le courriel et le niveau',
+    { plus: '<li>Se combine avec les boutons Admins, Modérateurs, Bloqués…</li>' }),
+  filtre: filtre('Filtrer la liste', 'la liste affichée'),
+
+  commentaire: {
+    titre: 'Écrire un commentaire',
+    html: `${RENVOIS}${MENTIONS}<p><b>Publication</b> : tout de suite, signée de votre nom. Vous pourrez le modifier
+      (avec historique), pas le supprimer.</p>`,
+  },
+  interpretation: {
+    titre: 'Écrire une interprétation',
+    html: `${REGLE_OR}${RENVOIS}${MENTIONS}<p><b>Publication</b> : tout de suite, signée de votre nom. Vous pourrez la modifier
+      (avec historique), pas la supprimer.</p>`,
+  },
+  'lexique-nouvelle': {
+    titre: 'Nouvelle entrée du lexique',
+    html: `<p>Les voyelles de la clé sont retirées. Si la clé existe déjà, l'interprétation s'ajoute à cette entrée.</p>
+      ${REGLE_OR}${RENVOIS}<p><b>Publication</b> : tout de suite, signée de votre nom.</p>`,
+  },
+  note: {
+    titre: 'Écrire une note',
+    html: `<p>La note reste <b>privée</b> (visible par vous seul) tant que vous ne la publiez pas au forum.</p>${RENVOIS}${MENTIONS}`,
+  },
+  reponse: {
+    titre: 'Répondre',
+    html: `${RENVOIS}${MENTIONS}<p><b>Publication</b> : tout de suite, signée de votre nom ; modifiable avec historique.</p>`,
+  },
+  message: {
+    titre: 'Écrire un message',
+    html: `<ul><li>Personne ne reçoit de courriel : le message attend ses lecteurs dans Contact.</li>
+      <li>Le brouillon n'est visible que par vous (onglet Envois).</li>
+      <li>Après l'envoi : modifier ou supprimer tant que personne n'a répondu.</li></ul>${MENTIONS}`,
+  },
+  'message-reponse': {
+    titre: 'Répondre au message',
+    html: `<ul><li>Aucun courriel n'est envoyé : la réponse attend ses lecteurs dans Contact.</li>
+      <li>Modifiable ou supprimable tant qu'elle est la dernière du fil.</li></ul>${MENTIONS}`,
+  },
+  temoignage: {
+    titre: 'Écrire un témoignage',
+    html: `<ul><li>De ${LIMITES_TEMOIGNAGE.texteMin} à ${LIMITES_TEMOIGNAGE.texteMax.toLocaleString('fr-CA')} caractères ; une ligne vide sépare les paragraphes.</li>
+      <li>« Masquer mon nom » : la page affiche « Anonyme » ; vous restez l'auteur et pouvez le modifier.</li>
+      <li>Publié tout de suite ; chaque modification est gardée dans l'historique.</li></ul>${MENTIONS}`,
+  },
+  'biblio-resume': {
+    titre: 'Le résumé',
+    html: `<ul><li>${LIMITES_BIBLIO.resumeMin} caractères au moins.</li>
+      <li>De quoi ça traite, ce que ça apporte, ses limites.</li>
+      <li>Votre proposition reste visible de vous seul (et des modérateurs) jusqu'à sa publication ; vous pouvez la modifier d'ici là.</li></ul>`,
+  },
+  'biblio-liens': {
+    titre: 'Liens',
+    html: `<ul><li>Un verset (<code>2:153</code>), une racine en arabe (<span lang="ar">صبر</span>), ou <code>lexique:</code> suivi d'une entrée du lexique.</li>
+      <li>Séparés par « · » ou une virgule.</li></ul>`,
+  },
+  ecrire: { titre: 'Écrire', html: `${RENVOIS}${MENTIONS}` },
+};
+
+// Quelle aide pour ce champ ? d = { tag, type, name, aide (data-aide), id } ; null = aucune.
+//  - data-aide="non" : aucune ; data-aide="<clé>" : cette aide ;
+//  - le champ de recherche principal (#requete) : « recherche » ;
+//  - un champ de type « search » : filtre générique ; une zone « texte » : écriture générique.
+export function aideDe(d) {
+  if (d.aide === 'non') return null;
+  if (d.aide) return AIDES[d.aide] ? d.aide : null;
+  if (d.id === 'requete') return 'recherche';
+  if (d.tag === 'INPUT' && d.type === 'search') return 'filtre';
+  if (d.tag === 'TEXTAREA' && d.name === 'texte') return 'ecrire';
+  return null;
+}
+
+// Icône d'une aide : ? pour la recherche principale, ampoule partout ailleurs (filtres et zones d'écriture ;
+// la loupe des filtres a été remplacée par l'ampoule le 30 nov. 2026).
+export function iconeDe(cle) {
+  if (cle === 'recherche') return 'question';
+  return 'ampoule';
+}
+
+// Compteur d'un filtre : « 12 / 357 » ; « actif » quand le filtre retire des éléments ; « + » quand la liste
+// n'est pas entièrement chargée (bouton « … plus anciens »).
+export function texteCompte(affiches, total, { plus = false } = {}) {
+  const t = `${total}${plus ? '+' : ''}`;
+  return {
+    texte: `${affiches} / ${t}`,
+    actif: affiches < total,
+    titre: `${affiches} affiché${affiches > 1 ? 's' : ''} sur ${t}`,
+  };
+}

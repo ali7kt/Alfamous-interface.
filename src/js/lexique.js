@@ -8,7 +8,8 @@
 import * as D from './donnees.js';
 import { firebase, avecDelai } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
-import { echapper, messageErreur, TEXTE_MAX, AIDE_RENVOIS } from './commentaires-format.js';
+import { echapper, messageErreur, TEXTE_MAX } from './commentaires-format.js';
+import { compteFiltre } from './aides.js';
 import { afficherCommentaires, publierCommentaire } from './commentaires.js';
 import { blocArticlesLexique } from './articles-liens.js';
 import { normaliserCle, estRacine, racinesProches, grouperEntrees, filtrerEntrees, CLE_MAX } from './lexique-outils.js';
@@ -71,17 +72,16 @@ async function vueListe(contenu) {
   const [defs, racines] = await Promise.all([toutesLesDefinitions(), D.racines()]);
   const entrees = grouperEntrees(defs);
   const nbDefs = defs.filter((d) => !d.masque).length;
-  contenu.innerHTML = `<div class="titre"><h1>Lexique</h1><span class="resume">${pluriel(entrees.length, 'entrée')} · ${pluriel(nbDefs, 'définition')}</span></div>
+  contenu.innerHTML = `<div class="titre"><h1>Lexique</h1><span class="resume">${pluriel(entrees.length, 'entrée')} · ${pluriel(nbDefs, 'interprétation')} · ordre alphabétique arabe</span></div>
     <div class="barre-outils">
-      <input id="filtre-lexique" class="filtre-lexique" type="search" dir="auto" autocomplete="off" spellcheck="false"
-        placeholder="Chercher une clé ou un mot dans les définitions" value="${echapper(saisie)}" aria-label="Filtrer le lexique">
+      <input id="filtre-lexique" class="filtre-lexique" type="search" dir="auto" autocomplete="off" spellcheck="false" data-aide="filtre-lexique"
+        placeholder="Filtrer le lexique…" value="${echapper(saisie)}" aria-label="Filtrer le lexique">
       ${session.niveau >= 1 ? '<button type="button" class="btn principal" data-lex="nouvelle">+ Nouvelle entrée</button>'
         : session.utilisateur ? '' : '<button type="button" class="lien-bouton" data-compte="connexion">Se connecter pour ajouter une entrée</button>'}
     </div>
     <div class="barre-outils">
       <div class="filtres">${[['toutes', 'Toutes'], ['racines', 'Racines du Coran'], ['autres', 'Expressions et autres']]
         .map(([k, l]) => `<button type="button" data-filtre-lex="${k}" class="${filtre === k ? 'actif' : ''}">${l}</button>`).join('')}</div>
-      <span class="aide" id="lex-compte"></span>
     </div>
     <div class="liste-lex" id="liste-lex"></div>`;
 
@@ -89,13 +89,13 @@ async function vueListe(contenu) {
     let liste = filtrerEntrees(entrees, defs, saisie);
     if (filtre === 'racines') liste = liste.filter((e) => estRacine(e.cle, racines));
     else if (filtre === 'autres') liste = liste.filter((e) => !estRacine(e.cle, racines));
-    contenu.querySelector('#lex-compte').textContent = liste.length === entrees.length ? 'ordre alphabétique arabe' : `${pluriel(liste.length, 'entrée')} sur ${entrees.length}`;
+    compteFiltre(contenu.querySelector('#filtre-lexique'), liste.length, entrees.length);
     contenu.querySelector('#liste-lex').innerHTML = liste.map((e) => {
       const racine = estRacine(e.cle, racines);
-      const extrait = e.derniere ? extraitAutour(e.derniere.texte, 160, saisie) : 'Définition masquée par un modérateur.';
+      const extrait = e.derniere ? extraitAutour(e.derniere.texte, 160, saisie) : 'Interprétation masquée par un modérateur.';
       return `<a class="lex-ligne" href="${avecTerme(lienEntree(e.cle), saisie)}">
         <span class="lex-cle"><span class="${estArabe(e.cle) ? 'ar' : ''}" lang="${estArabe(e.cle) ? 'ar' : 'fr'}">${echapper(e.cle)}</span>${racine ? '' : '<span class="etiquette">expression</span>'}</span>
-        <span class="lex-droite"><b>${e.definitions}</b> définition${e.definitions > 1 ? 's' : ''}${racine ? `<br>${pluriel(racines[e.cle].length, 'occurrence')}` : ''}</span>
+        <span class="lex-droite"><b>${e.definitions}</b> interprétation${e.definitions > 1 ? 's' : ''}${racine ? `<br>${pluriel(racines[e.cle].length, 'occurrence')}` : ''}</span>
         <span class="lex-extrait" dir="auto">${echapper(extrait)}</span></a>`;
     }).join('') || `<p class="vide">${entrees.length ? 'Aucune entrée ne correspond.' : 'Le lexique est vide pour l\'instant.'}</p>`;
     contenu.querySelectorAll('#liste-lex .lex-cle, #liste-lex .lex-extrait').forEach((el) => surlignerDans(el, saisie));
@@ -141,7 +141,7 @@ async function vueEntree(contenu, cleBrute, q = '') {
         <button type="button" class="btn" data-lex="copier-lien">Copier le lien</button>
       </div>
       ${tete}
-      <p class="rappel">Le sens d'un mot se déduit de ses occurrences dans le Coran ; les définitions ci-dessous sont celles des membres.</p>
+      <p class="rappel">Le sens d'un mot se déduit de ses occurrences dans le Coran ; les interprétations ci-dessous sont celles des membres.</p>
     </section>
     <div class="lexique bloc"><section class="commentaires" data-com-type="lexique" data-com-cle="${echapper(cle)}"><p class="aide">Chargement…</p></section></div>
     <section class="bloc" id="articles-entree"></section>
@@ -185,11 +185,10 @@ export async function nombreProches(cle) {
 function fenetreNouvelle(cle = '', msg = '') {
   ouvrirFenetre(`<h2>Nouvelle entrée du lexique</h2>
     <form data-lex-nouvelle>
-      <label>Clé : mot, racine ou expression (les voyelles seront retirées)
+      <label>Clé : mot, racine ou expression
         <input name="cle" required maxlength="${CLE_MAX}" dir="auto" value="${echapper(cle)}" placeholder="بشر"></label>
-      <label>Première définition
-        <textarea name="texte" required maxlength="${TEXTE_MAX}" rows="6" placeholder="Texte simple ; ${AIDE_RENVOIS}"></textarea></label>
-      <p class="aide">Si la clé existe déjà, la définition s'ajoute à cette entrée. Publiée tout de suite, signée « ${echapper(session.nom)} ».</p>
+      <label>Première interprétation
+        <textarea name="texte" required maxlength="${TEXTE_MAX}" rows="6" placeholder="Texte simple…" data-aide="lexique-nouvelle"></textarea></label>
       <p class="form-msg" role="alert">${echapper(msg)}</p>
       <div class="fenetre-bas"><button type="button" class="btn" data-fermer>Annuler</button><button class="btn principal">Publier</button></div>
     </form>`);
@@ -201,7 +200,7 @@ async function creerEntree(form) {
   const msg = form.querySelector('.form-msg');
   if (!cle) { msg.textContent = 'Indiquez une clé.'; return; }
   if (cle.length > CLE_MAX) { msg.textContent = `La clé dépasse ${CLE_MAX} caractères.`; return; }
-  if (!texte) { msg.textContent = 'Écrivez la définition.'; return; }
+  if (!texte) { msg.textContent = 'Écrivez l\'interprétation.'; return; }
   const bouton = form.querySelector('.principal');
   bouton.disabled = true; msg.textContent = '';
   try {
@@ -249,9 +248,9 @@ export async function encadreLexique(zone, cle, { court = false } = {}) {
     const ar = arabeOuTexte(cle);
     if (n) {
       const proches = court ? 0 : await nombreProches(cle);
-      zone.innerHTML = `<b>Lexique</b> : ${pluriel(n, 'définition')}${court ? '' : ` pour ${ar}`} · <a href="${lienEntree(cle)}">Ouvrir l'entrée</a>${proches ? ` · ${pluriel(proches, 'racine')} proche${proches > 1 ? 's' : ''}` : ''}`;
+      zone.innerHTML = `<b>Lexique</b> : ${pluriel(n, 'interprétation')}${court ? '' : ` pour ${ar}`} · <a href="${lienEntree(cle)}">Ouvrir l'entrée</a>${proches ? ` · ${pluriel(proches, 'racine')} proche${proches > 1 ? 's' : ''}` : ''}`;
     } else {
-      zone.innerHTML = `<b>Lexique</b> : pas encore d'entrée${court ? '' : ` pour ${ar}`}${session.niveau >= 1 ? ` · <a href="${lienEntree(cle)}">Proposer une définition</a>` : ` · <a href="${lienEntree(cle)}">Voir</a>`}`;
+      zone.innerHTML = `<b>Lexique</b> : pas encore d'entrée${court ? '' : ` pour ${ar}`}${session.niveau >= 1 ? ` · <a href="${lienEntree(cle)}">Proposer une interprétation</a>` : ` · <a href="${lienEntree(cle)}">Voir</a>`}`;
     }
     zone.hidden = false;
   } catch { zone.hidden = true; } // Firebase injoignable : pas d'encadré
