@@ -142,7 +142,7 @@ async function vueEditeur(contenu, id, params) {
     try {
       const { db, F } = await firebase();
       const snap = await avecDelai(F.getDocFromServer(F.doc(db, `notes/${id}`)));
-      if (!snap.exists()) { contenu.innerHTML = '<p class="message">Note introuvable.</p>'; return; }
+      if (!snap.exists()) { contenu.innerHTML = '<p class="message">Note introuvable. <a href="#/notes">Mes Notes</a></p>'; return; }
       n = { id, ...snap.data() };
       if (n.auteurUid !== session.utilisateur.uid) { location.hash = `#/fil/${id}`; return; }
       if (n.masque) { contenu.innerHTML = '<p class="message">Ce fil a été masqué par un modérateur : il ne peut plus être modifié.</p>'; return; }
@@ -410,10 +410,10 @@ async function vueFil(contenu, id, q = '') {
   contenu.innerHTML = '<p class="message">Chargement du fil…</p>';
   let donnees;
   try { donnees = await chargerFil(id); } catch (e) {
-    contenu.innerHTML = e?.code === 'permission-denied' ? '<p class="message">Fil introuvable (supprimé, ou redevenu une note privée).</p>' : erreurHtml(e);
+    contenu.innerHTML = e?.code === 'permission-denied' ? '<p class="message">Fil introuvable (supprimé, ou redevenu une note privée). <a href="#/forum">Forum</a></p>' : erreurHtml(e);
     return;
   }
-  if (!donnees) { contenu.innerHTML = '<p class="message">Fil introuvable (supprimé, ou redevenu une note privée).</p>'; return; }
+  if (!donnees) { contenu.innerHTML = '<p class="message">Fil introuvable (supprimé, ou redevenu une note privée). <a href="#/forum">Forum</a></p>'; return; }
   filCourant = donnees;
   const { note, reponses } = donnees;
   let cite = '';

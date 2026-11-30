@@ -14,6 +14,7 @@ import { initHistorique, noterRecherche } from './historique.js';
 import { initSelection, caseChoisir } from './selection.js';
 import { routeMembres, initMembres } from './membres.js';
 import { routeProfil, estRouteProfil } from './profil.js';
+import { LIEN_RETOUR } from './profil-outils.js';
 import { initMentions } from './mentions.js';
 import { routeArticles } from './articles.js';
 import { routeTemoignages } from './temoignages.js';
@@ -404,7 +405,7 @@ async function vueStats() {
   message('Calcul des statistiques…');
   const { total, racines } = statistiquesRacines(await D.toutLeTexte());
   const lettres = [...new Set(racines.map((r) => r.racine[0]))].sort((a, b) => a.localeCompare(b, 'ar'));
-  contenu.innerHTML = `<div class="titre"><h1>Statistiques des racines</h1><span class="resume">${pluriel(racines.length, 'racine')} · ${pluriel(total, 'mot')}</span></div>
+  contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Statistiques des racines</h1><span class="resume">${pluriel(racines.length, 'racine')} · ${pluriel(total, 'mot')}</span></div>
     <div class="lettres" lang="ar"><button data-l="" class="actif">tout</button>${lettres.map((l) => `<button data-l="${l}">${l}</button>`).join('')}</div>
     <table class="tableau"><thead><tr><th>#</th><th>Racine</th><th>Occurrences</th><th>Part</th></tr></thead><tbody id="stats-corps"></tbody></table>`;
   const dessiner = (l) => {
@@ -423,7 +424,7 @@ async function vueStats() {
 // encadré de l'accueil (onglet Lecture), les exemples de saisie et la note sur la recherche en lettres latines.
 function vueAide() {
   const ex = (q, ar = false) => `<a href="${lienRequete(q)}"${ar ? ' lang="ar"' : ''}>${echapper(q)}</a>`;
-  contenu.innerHTML = `<div class="titre"><h1>Aide</h1><span class="resume">mise à jour au fil de l'application</span></div>
+  contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Aide</h1><span class="resume">mise à jour au fil de l'application</span></div>
     <div class="aide-page">
       <h2>Rechercher</h2>
       <p>Le champ de recherche est dans l'onglet <b>Lecture</b> (la loupe du menu) ; les autres onglets ont leur propre filtre.
@@ -524,6 +525,17 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
 function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|profil\/|aide$)/.test(h) ? 'autre' : 'lecture'; }
+// « ← Retour » (data-retour) : page précédente de l'application s'il y en a une (pile des adresses visitées ;
+// un retour du navigateur la dépile), sinon l'accueil (href). Jamais de sortie de l'application.
+const pileRetour = [];
+window.addEventListener('hashchange', (e) => {
+  const ancien = new URL(e.oldURL).hash || '#/';
+  if (pileRetour.length && pileRetour[pileRetour.length - 1] === location.hash) pileRetour.pop();
+  else pileRetour.push(ancien);
+});
+document.addEventListener('click', (e) => {
+  if (e.target.closest('a[data-retour]') && pileRetour.length) { e.preventDefault(); history.back(); }
+});
 async function router() {
   fiche.hidden = true;
   // Champ principal et réglages visibles seulement dans Lecture (même calcul que dans index.html).

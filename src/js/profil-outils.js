@@ -6,6 +6,11 @@ import { echapper } from './commentaires-format.js';
 
 export const PRESENTATION_MAX = 3000; // même limite que firestore.rules (profils/{uid})
 
+// Retour en arrière des pages ouvertes depuis n'importe où (profil, Aide, Statistiques) : revient à la page
+// précédente de l'application (app.js, data-retour) ; arrivé directement par l'adresse, mène à l'accueil.
+// Règle de l'auteur (30 nov. 2026) : toute fenêtre ou page a un retour, une croix ou un bouton « Annuler ».
+export const LIEN_RETOUR = '<a class="retour" href="#/" data-retour>← Retour</a>';
+
 export const lienProfil = (uid) => `#/profil/${encodeURIComponent(uid)}`;
 
 // uid demandé par l'adresse, ou null si ce n'est pas une adresse de profil.

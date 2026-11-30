@@ -22,6 +22,11 @@
 - Tests : `tests/profil.test.mjs` (6 tests), `tests/regles/profils.test.mjs` (4 tests de règles). Essai de bout en bout
   dans les émulateurs (Chrome sans fenêtre) : 29 vérifications (visiteur, membre, modérateur, largeur 390 px).
 - Aide : section « Mon compte, profil et mentions » ; infobulle de la présentation.
+- **Toujours une sortie** (règle de l'auteur) : vérification de toutes les fenêtres (la fenêtre commune, la fiche d'un
+  mot, le lecteur audio, le clavier arabe et les infobulles avaient déjà leur ×). Ajouts : « ← Retour » sur le profil,
+  l'Aide et les Statistiques (page précédente de l'application, sinon l'accueil ; jamais de sortie du site) ; lien
+  vers la liste dans les messages « Note introuvable », « Fil introuvable » et « Article introuvable » de l'éditeur.
+  Test qui garde la règle (`tests/profil.test.mjs`) ; essai de bout en bout porté à 36 vérifications.
 
 ### Modifié — champs allégés, « interprétation », compteur des filtres (branche `interface/champs-alleges`)
 

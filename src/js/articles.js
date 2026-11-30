@@ -235,7 +235,7 @@ async function vueEditeur(contenu, id) {
         avecDelai(F.getDocFromServer(F.doc(db, `articles/${id}`))),
         avecDelai(F.getDocFromServer(F.doc(db, `articles/${id}/atelier/brouillon`))),
       ]);
-      if (!s1.exists()) { contenu.innerHTML = '<p class="message">Article introuvable.</p>'; return; }
+      if (!s1.exists()) { contenu.innerHTML = '<p class="message">Article introuvable. <a href="#/articles">Tous les articles</a></p>'; return; }
       a = { id, ...s1.data() };
       if (!proprio(a)) { contenu.innerHTML = `<p class="message">Cet article appartient à ${echapper(a.auteurNom)} : un modérateur le lit mais ne le modifie pas. <a href="${adresse(a)}">Lire</a></p>`; return; }
       // Atelier absent (création interrompue, ou article importé) : repris du document public.

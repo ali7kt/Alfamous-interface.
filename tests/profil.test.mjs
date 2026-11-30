@@ -57,3 +57,20 @@ test('limite de la présentation : la même dans la page et dans les règles', (
   const regles = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
   assert.ok(regles.includes(`presentation.size() <= ${PRESENTATION_MAX}`));
 });
+
+// Règle de l'auteur (30 nov. 2026) : toute fenêtre ou page a un retour, une croix ou un bouton « Annuler ».
+test('retour : messages « introuvable » avec un lien ; profil, Aide et Statistiques avec « ← Retour »', () => {
+  const lire = (f) => readFileSync(new URL(`../src/js/${f}`, import.meta.url), 'utf8');
+  for (const f of ['articles.js', 'biblio.js', 'contact.js', 'notes.js', 'temoignages.js', 'profil.js', 'lexique.js']) {
+    for (const ligne of lire(f).split('\n').filter((l) => /innerHTML = .*(introuvable|n'existe pas)/.test(l))) {
+      assert.ok(/<a [^>]*href=|LIEN_RETOUR/.test(ligne), `${f} : ${ligne.trim().slice(0, 120)}`);
+    }
+  }
+  const profil = lire('profil.js');
+  assert.equal((profil.match(/\$\{LIEN_RETOUR\}/g) || []).length, 3);
+  const app = lire('app.js');
+  assert.ok(/\$\{LIEN_RETOUR\}<div class="titre"><h1>Aide/.test(app));
+  assert.ok(/\$\{LIEN_RETOUR\}<div class="titre"><h1>Statistiques/.test(app));
+  // La fenêtre commune pose toujours sa croix.
+  assert.ok(/f\.innerHTML = `<button type="button" class="fermer" data-fermer aria-label="Fermer">×<\/button>\$\{html\}`/.test(lire('compte.js')));
+});
