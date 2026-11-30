@@ -34,7 +34,7 @@ export async function routeProfil(contenu) {
     return;
   }
   dessiner(contenu, uid, profil);
-  compter(`profil:${uid}`); // journal des clics : une visite par session (sa propre visite ne compte pas, vu par le serveur)
+  compter(`profil:${uid}`); // journal des clics : une visite par session (sa propre visite compte aussi)
   chargerContributions(contenu, uid);
 }
 
@@ -98,6 +98,7 @@ function dessiner(contenu, uid, p, edition = false, msg = '') {
       try {
         const { db, F } = await firebase();
         await F.updateDoc(F.doc(db, `profils/${uid}`), { presentation: texte, majLe: F.serverTimestamp(), efface: null });
+        compter(`profil:${uid}`, { force: true }); // présentation enregistrée : +1 (journal des clics)
         const maj = (await F.getDocFromServer(F.doc(db, `profils/${uid}`))).data();
         dessiner(contenu, uid, maj); chargerContributions(contenu, uid);
       } catch (err) { sortie.textContent = messageErreur(err); bouton.disabled = false; }

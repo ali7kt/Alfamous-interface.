@@ -426,6 +426,7 @@ async function vueEditeur(contenu, id) {
       if (session.niveau < 2) Object.assign(maj, { statut: 'proposee', motifRefus: '' });
       lot.update(F.doc(db, `biblio/${id}`), maj);
       await avecDelai(lot.commit());
+      compter(`biblio:${id}`, { force: true }); // modification enregistrée : +1 si la ressource est publiée
       location.hash = `#/biblio/${id}`;
     } catch (err2) { msg.textContent = messageErreur(err2); bouton.disabled = false; }
   });

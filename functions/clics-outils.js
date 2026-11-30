@@ -1,6 +1,7 @@
 // Journal des clics (chantier 3 du plan d'ergonomie) : fonctions pures, testées par npm test (tests/clics.test.mjs).
 // Décisions de l'auteur (30 nov. 2026) : les visiteurs anonymes comptent ; compteurs publics sur chaque contenu ;
-// une même personne compte une fois par session (dédoublonnage dans le navigateur, src/js/clics.js).
+// une même personne compte une fois par session (dédoublonnage dans le navigateur, src/js/clics.js) ; l'auteur compte
+// aussi, et chaque modification enregistrée compte (« ça prouve un intérêt »).
 //
 // Une clé désigne ce qui est compté :
 //   article:<id>       lecture d'un article publié
@@ -11,14 +12,18 @@
 //   lexique:<clé>      ouverture d'une entrée du lexique (mot, racine ou expression ; clé enregistrée, sans voyelles)
 //   temoignage:<id>    lecture d'un témoignage non masqué
 //   biblio:<id>        ouverture d'une ressource publiée de la Biblio
+//   commentaire:<id>   commentaire (verset, lexique, article) affiché quand on ouvre les commentaires
 // Les listes (articles, forum, lexique, témoignages, Biblio) affichent les compteurs sans rien compter.
 // Les compteurs vivent dans compteurs/{id} { type, cle, n, maj } : écrits et lus seulement par le serveur
 // (Cloud Functions clics et palmares), fermés au navigateur par les règles.
 import { createHash } from 'node:crypto';
 import { ErreurMembres } from './membres-outils.js';
 
-export const TYPES = ['article', 'fil', 'profil', 'verset', 'recherche', 'lexique', 'temoignage', 'biblio'];
-export const MAX_COMPTER = 12; // clés comptées par appel (une page : 1 contenu + au plus 10 versets + 1 recherche)
+export const TYPES = ['article', 'fil', 'profil', 'verset', 'recherche', 'lexique', 'temoignage', 'biblio', 'commentaire'];
+// Clés comptées par appel : au plus 10 versets, 40 commentaires et 3 autres objets (contenu, recherche, entrée).
+export const QUOTAS = { verset: 10, commentaire: 40, autre: 3 };
+export const MAX_COMPTER = QUOTAS.verset + QUOTAS.commentaire + QUOTAS.autre;
+export const quotaDe = (type) => (type === 'verset' || type === 'commentaire' ? type : 'autre');
 export const MAX_LIRE = 60; // clés lues par appel (une page de 50 versets + quelques contenus)
 export const RECHERCHE_MAX = 80;
 export const LEXIQUE_MAX = 200; // comme les clés du lexique (src/js/lexique-outils.js)
@@ -46,7 +51,7 @@ export function analyserCle(brute) {
   const i = brute.indexOf(':');
   const type = i > 0 ? brute.slice(0, i) : '';
   const reste = brute.slice(i + 1);
-  if (type === 'article' || type === 'fil' || type === 'temoignage' || type === 'biblio') {
+  if (type === 'article' || type === 'fil' || type === 'temoignage' || type === 'biblio' || type === 'commentaire') {
     if (!ID.test(reste)) throw refus();
     return { type, cle: `${type}:${reste}`, id: `${type}-${reste}` };
   }
@@ -89,32 +94,23 @@ export function validerDemande(data) {
   const compter = liste(data?.compter, MAX_COMPTER, 'compter');
   const dejaComptees = new Set(compter.map((k) => k.cle));
   const lire = liste(data?.lire, MAX_LIRE, 'lire').filter((k) => !dejaComptees.has(k.cle));
-  if (compter.filter((k) => k.type !== 'verset').length > 3 || compter.filter((k) => k.type === 'verset').length > 10) {
-    throw new ErreurMembres('invalid-argument', 'Trop de clés à compter.');
+  for (const [q, max] of Object.entries(QUOTAS)) {
+    if (compter.filter((k) => quotaDe(k.type) === q).length > max) throw new ErreurMembres('invalid-argument', 'Trop de clés à compter.');
   }
   return { compter, lire };
 }
 
 // Contenu public ? (on ne compte que ce que tout visiteur peut voir : article publié, fil publié non masqué,
-// profil existant). doc : données du document Firestore (ou undefined s'il n'existe pas).
+// commentaire non masqué, profil existant…). doc : données du document Firestore (ou undefined s'il n'existe pas).
 export function comptable(type, doc) {
   if (type === 'verset' || type === 'recherche') return true;
   if (!doc) return false;
   if (type === 'article') return doc.statut === 'publie';
   if (type === 'fil') return doc.publie === true && !doc.masque;
-  if (type === 'temoignage') return !doc.masque;
+  if (type === 'temoignage' || type === 'commentaire') return !doc.masque;
   if (type === 'biblio') return doc.statut === 'publiee';
   if (type === 'lexique') return doc.existe === true; // au moins une interprétation de cette clé
   return type === 'profil';
-}
-
-// Le visiteur connecté est-il l'auteur du contenu ? (un auteur qui relit son contenu ne compte pas)
-export function estAuteur(type, doc, uid, cle) {
-  if (!uid) return false;
-  if (type === 'profil') return cle === `profil:${uid}`;
-  if (type === 'article' || type === 'fil' || type === 'temoignage') return doc?.auteurUid === uid;
-  if (type === 'biblio') return doc?.proposeParUid === uid;
-  return false;
 }
 
 // Libellé d'une recherche au palmarès : rien de ce qui ressemble à une adresse ou à un numéro de téléphone

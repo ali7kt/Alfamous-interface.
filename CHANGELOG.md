@@ -13,7 +13,10 @@
   ou dont on clique un mot ; une recherche qui donne des résultats ; une entrée du lexique (mot, racine ou expression)
   ouverte ; la lecture d'un article publié, d'un témoignage ; l'ouverture d'un fil du forum, d'une ressource de la
   Biblio ; la visite d'un profil. **Visiteurs anonymes compris** ;
-  **une fois par session** de navigation (`sessionStorage`) ; l'auteur qui relit son propre contenu ne compte pas.
+  **une fois par session** de navigation (`sessionStorage`) ; **l'auteur compte aussi**, et **chaque modification
+  enregistrée** compte +1, même dans la même session (« ça prouve un intérêt », décision de l'auteur).
+- **Un compteur par commentaire** (verset, interprétation du lexique, article) : chaque commentaire affiché compte
+  une lecture quand on ouvre les commentaires ; le tout part en un seul appel au serveur.
 - **« Les plus consultés »** en tête de la page Statistiques : 10 versets, recherches, entrées du lexique, articles et fils du forum
   (une recherche n'y paraît qu'à partir de 5 sessions, jamais si elle ressemble à une adresse ou à un numéro).
 - Serveur : Cloud Functions `clics` (compter et lire, regroupe les demandes d'une page en un appel) et `palmares`
@@ -21,10 +24,11 @@
   compteur ni lire les recherches des autres). Index `compteurs (type, n desc)`. Modèle : `docs/MODELE-DONNEES.md`.
 - Navigateur : `src/js/clics.js` (regroupement des appels, remplissage automatique des compteurs qui entrent dans la
   page), `src/js/clics-outils.js` (abréviation, clés). Aide : ligne « Œil et nombre ». Aucune migration.
-- Tests : `tests/clics.test.mjs` (12 tests), test de fermeture de `compteurs` dans `tests/regles/fermeture.test.mjs`.
+- Tests : `tests/clics.test.mjs` (13 tests), test de fermeture de `compteurs` dans `tests/regles/fermeture.test.mjs`.
   Essai de bout en bout dans les émulateurs : fonction appelée directement (18 vérifications : anonyme, connecté,
-  auteur, brouillon, fil masqué, note privée, clés invalides, palmarès) et Chrome sans fenêtre (22 + 20 vérifications :
-  session, abréviation, listes, lexique, témoignages, Biblio, commentaires et mots d'un verset, palmarès, 390 px).
+  brouillon, fil masqué, note privée, clés invalides, palmarès) et Chrome sans fenêtre (22 + 20 + 10 vérifications :
+  session, abréviation, listes, lexique, témoignages, Biblio, commentaires et mots d'un verset, compteur de chaque
+  commentaire, l'auteur qui compte, +1 à chaque modification enregistrée, palmarès, 390 px).
 
 ### Ajouté — profil public « Qui suis-je » (branche `compte/profil-public`)
 - Chantier 2 du plan d'ergonomie (`docs/DECISIONS.md`, 30 nov. 2026) : le profil d'un membre est **visible par tous**,

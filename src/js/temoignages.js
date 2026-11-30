@@ -285,6 +285,7 @@ async function vueEditeur(contenu, id) {
       lot.set(F.doc(db, `temoignages/${id}/versions/${t.nbVersions}`), { titre: t.titre, texte: t.texte, le: t.modifieLe ?? t.creeLe });
       lot.update(F.doc(db, `temoignages/${id}`), { ...d, ...ident, modifieLe: F.serverTimestamp(), nbVersions: t.nbVersions + 1 });
       await avecDelai(lot.commit());
+      compter(`temoignage:${id}`, { force: true }); // modification enregistrée : +1 (journal des clics)
       location.hash = `#/temoignage/${id}`;
     } catch (err2) { msg.textContent = messageErreur(err2); bouton.disabled = false; }
   });

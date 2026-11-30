@@ -16,7 +16,7 @@ import { setGlobalOptions } from 'firebase-functions/v2';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { ErreurMembres, verifierAdmin, validerChangement, niveauDe, revendications, resumeMembre } from './membres-outils.js';
 import { validerNom, cleNom, verifierChangement, revendicationsNom, journalDesNoms, profilInitial } from './noms-outils.js';
-import { validerDemande, comptable, estAuteur, recherchePubliable, SEUIL_RECHERCHE_PALMARES } from './clics-outils.js';
+import { validerDemande, comptable, recherchePubliable, SEUIL_RECHERCHE_PALMARES } from './clics-outils.js';
 
 initializeApp();
 setGlobalOptions({ region: 'northamerica-northeast1', maxInstances: 2 });
@@ -143,14 +143,13 @@ export const changerNom = onCall(enveloppe(async (req) => {
 
 // ---------- Journal des clics (chantier 3, functions/clics-outils.js) ----------
 // Ouvert à tous, visiteurs anonymes compris (décision de l'auteur). Compte les clés demandées (contenus publics
-// seulement, jamais l'auteur qui relit son contenu) puis renvoie les totaux des clés comptées et lues.
+// seulement ; l'auteur compte aussi, décision de l'auteur) puis renvoie les totaux des clés comptées et lues.
 // Les compteurs restent fermés au navigateur (firestore.rules) : seul ce serveur les écrit et les lit.
 export const clics = onCall(enveloppe(async (req) => {
   const { compter, lire } = validerDemande(req.data);
   const db = getFirestore();
-  const uid = req.auth?.uid || '';
-  const SOURCE = { article: 'articles', fil: 'notes', profil: 'profils', temoignage: 'temoignages', biblio: 'biblio' };
-  // Contenu à vérifier (article, fil, profil, témoignage, ressource) : lu avant de compter.
+  const SOURCE = { article: 'articles', fil: 'notes', profil: 'profils', temoignage: 'temoignages', biblio: 'biblio', commentaire: 'commentaires' };
+  // Contenu à vérifier (article, fil, profil, témoignage, ressource, commentaire) : lu avant de compter.
   const aVerifier = compter.filter((k) => SOURCE[k.type]);
   const sources = aVerifier.length
     ? await db.getAll(...aVerifier.map((k) => db.doc(`${SOURCE[k.type]}/${k.cle.slice(k.type.length + 1)}`))) : [];
@@ -160,7 +159,7 @@ export const clics = onCall(enveloppe(async (req) => {
     const s = await db.collection('commentaires').where('type', '==', 'lexique').where('cle', '==', k.cle.slice(8)).limit(1).get();
     docs.set(k.cle, s.empty ? undefined : { existe: true });
   }
-  const retenues = compter.filter((k) => comptable(k.type, docs.get(k.cle)) && !estAuteur(k.type, docs.get(k.cle), uid, k.cle));
+  const retenues = compter.filter((k) => comptable(k.type, docs.get(k.cle)));
   if (retenues.length) {
     const lot = db.batch();
     for (const k of retenues) {

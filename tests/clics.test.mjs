@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  analyserCle, validerDemande, comptable, estAuteur, recherchePubliable, normaliserRecherche, NB_VERSETS,
+  analyserCle, validerDemande, comptable, recherchePubliable, normaliserRecherche, NB_VERSETS,
 } from '../functions/clics-outils.js';
 import { abreger, nombreComplet, libelleCompteur, cleRecherche, requeteDeCle, versetsComptes } from '../src/js/clics-outils.js';
 import { analyserRequete } from '../src/js/recherche.js';
@@ -92,9 +92,6 @@ test('tous les objets : entrée du lexique (mot, racine, expression), témoignag
   assert.equal(comptable('temoignage', { masque: { par: 'x' } }), false);
   assert.equal(comptable('biblio', { statut: 'publiee' }), true);
   assert.equal(comptable('biblio', { statut: 'proposee' }), false);
-  assert.equal(estAuteur('temoignage', { auteurUid: 'moi' }, 'moi', 'temoignage:t'), true);
-  assert.equal(estAuteur('biblio', { proposeParUid: 'moi' }, 'moi', 'biblio:b'), true);
-  assert.equal(estAuteur('biblio', { proposeParUid: 'autre' }, 'moi', 'biblio:b'), false);
   assert.equal(libelleCompteur('lexique:صوم', 2), '2 consultations');
   assert.equal(libelleCompteur('temoignage:t', 1), '1 lecture');
   assert.equal(libelleCompteur('biblio:b', 3), '3 consultations');
@@ -116,14 +113,25 @@ test('seuls les contenus publics comptent', () => {
   assert.equal(comptable('profil', undefined), false);
 });
 
-test('l\'auteur qui relit son contenu ne compte pas ; un visiteur anonyme compte', () => {
-  assert.equal(estAuteur('article', { auteurUid: 'moi' }, 'moi', 'article:a'), true);
-  assert.equal(estAuteur('article', { auteurUid: 'autre' }, 'moi', 'article:a'), false);
-  assert.equal(estAuteur('fil', { auteurUid: 'moi' }, 'moi', 'fil:f'), true);
-  assert.equal(estAuteur('profil', {}, 'moi', 'profil:moi'), true);
-  assert.equal(estAuteur('profil', {}, 'moi', 'profil:autre'), false);
-  assert.equal(estAuteur('article', { auteurUid: 'moi' }, '', 'article:a'), false);
-  assert.equal(estAuteur('verset', undefined, 'moi', 'verset:1:1'), false);
+test('un compteur par commentaire : clé, visibilité, quotas d\'un appel', () => {
+  assert.equal(analyserCle('commentaire:Ab12_x').id, 'commentaire-Ab12_x');
+  assert.throws(() => analyserCle('commentaire:a/b'), { code: 'invalid-argument' });
+  assert.equal(comptable('commentaire', { texte: 't', masque: null }), true);
+  assert.equal(comptable('commentaire', { texte: '', masque: { par: 'x' } }), false);
+  assert.equal(comptable('commentaire', undefined), false);
+  assert.equal(libelleCompteur('commentaire:c', 2), '2 lectures');
+  // Une page : 10 versets, 40 commentaires et 3 autres objets au plus par appel.
+  const coms = Array.from({ length: 40 }, (_, i) => `commentaire:c${i}`);
+  const vers = Array.from({ length: 10 }, (_, i) => `verset:2:${i + 1}`);
+  assert.equal(validerDemande({ compter: [...coms, ...vers, 'article:a', 'recherche:x', 'lexique:صوم'] }).compter.length, 53);
+  assert.throws(() => validerDemande({ compter: [...coms, 'commentaire:c40'] }), { code: 'invalid-argument' });
+});
+
+test('l\'auteur compte aussi (décision de l\'auteur) : plus aucune exclusion côté serveur', async () => {
+  const outils = await import('../functions/clics-outils.js');
+  assert.equal(outils.estAuteur, undefined);
+  const index = readFileSync('functions/index.js', 'utf8');
+  assert.doesNotMatch(index, /estAuteur/);
 });
 
 test('palmarès : pas d\'adresse ni de numéro dans les recherches publiées', () => {

@@ -160,7 +160,7 @@ async function vueLecture(contenu, cle, q = '') {
     ${(a.liens || []).length ? '<div class="bloc articles-lies"><h2>Articles liés</h2><div class="liste-fils" data-lies></div></div>' : ''}
     ${a.statut === 'publie' ? `<div class="bloc article-coms"><section class="commentaires" data-com-type="article" data-com-cle="${echapper(a.id)}"><p class="aide">Chargement…</p></section></div>` : ''}`;
   lierVersets(contenu.querySelector('.corps-art'));
-  // Journal des clics : une lecture par session (l'auteur qui relit son article ne compte pas : vu par le serveur).
+  // Journal des clics : une lecture par session (l'auteur compte aussi).
   if (a.statut === 'publie') compter(`article:${a.id}`);
   // Terme venu du filtre de la liste : surligné dans le titre, le chapeau et le texte.
   const premierHaut = surlignerDans(contenu.querySelector('.art-page h1'), q) || surlignerDans(contenu.querySelector('.art-page .chapeau'), q);
@@ -553,6 +553,7 @@ async function vueEditeur(contenu, id) {
     });
     lot.update(F.doc(db, `articles/${a.id}`), art.statut === 'brouillon' ? { nbVersions: n, modifieLe: F.serverTimestamp() } : { nbVersions: n });
     await avecDelai(lot.commit());
+    compter(`article:${a.id}`, { force: true }); // version enregistrée : +1 si l'article est publié (journal des clics)
     a.nbVersions = n;
     return n;
   }
@@ -585,6 +586,7 @@ async function vueEditeur(contenu, id) {
     });
     if (premiere) lot.set(F.doc(db, `slugs/${slug}`), { article: a.id });
     await avecDelai(lot.commit());
+    compter(`article:${a.id}`, { force: true }); // publication : +1 (journal des clics)
     document.dispatchEvent(new CustomEvent('articles-changes'));
     return slug;
   }

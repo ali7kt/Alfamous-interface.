@@ -5,7 +5,7 @@
 // - Écrire dès le niveau 1 ; modifier le sien (historique) ; signaler ; masquer (2+) ; supprimer (3).
 // Modèle et règles : docs/MODELE-DONNEES.md, firestore.rules.
 import { firebase, avecDelai } from './firebase.js';
-import { compter as compterClic } from './clics.js';
+import { compter as compterClic, compteurHtml } from './clics.js';
 import { session, surChangement, demanderConnexion, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } from './commentaires-format.js';
 import { ligneForum } from './notes.js';
@@ -152,7 +152,7 @@ function dessiner(zone, liste) {
       <div class="avatar" aria-hidden="true">${echapper(initiale(c.auteurNom))}</div>
       <div class="com-corps">
         <div class="com-meta">${signatureHtml(c.auteurNom, c.auteurUid, 'auteur')}${moi ? '<span class="toi">vous</span>' : ''}
-          <span>${dateCourte(c.creeLe)}</span>${c.nbVersions > 1 ? `<span title="Modifié le ${dateCourte(c.modifieLe)}">· modifié</span>` : ''}</div>
+          <span>${dateCourte(c.creeLe)}</span>${c.nbVersions > 1 ? `<span title="Modifié le ${dateCourte(c.modifieLe)}">· modifié</span>` : ''}${c.masque ? '' : compteurHtml(`commentaire:${c.id}`)}</div>
         ${corps}
         ${acts.length ? `<div class="com-actions">${acts.join('')}</div>` : ''}
       </div></div>`;
@@ -179,6 +179,8 @@ function dessiner(zone, liste) {
     ${ecrire}
     ${zone.dataset.forum !== 'non' ? '<div class="forum-verset"></div>' : ''}`;
   if (zone.dataset.forum !== 'non') ligneForum(zone.querySelector('.forum-verset'), cle, type);
+  // Journal des clics : chaque commentaire affiché est lu (une fois par session).
+  liste.filter((c) => !c.masque).forEach((c) => compterClic(`commentaire:${c.id}`));
 }
 
 // ---------- Textes de tous les commentaires de versets (recherche en lettres latines) ----------
@@ -263,6 +265,7 @@ async function enregistrer(form) {
     lot.update(F.doc(db, `commentaires/${c.id}`), { texte, modifieLe: F.serverTimestamp(), nbVersions: c.nbVersions + 1 });
     await avecDelai(lot.commit());
     textesVersets = null; // la recherche latine relira les commentaires
+    compterClic(`commentaire:${c.id}`, { force: true }); // modification enregistrée : +1 (décision de l'auteur)
     changement(zone);
     await charger(zone);
   } catch (e) { msg.textContent = messageErreur(e); }

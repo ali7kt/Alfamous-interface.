@@ -487,8 +487,9 @@ function vueAide() {
         <li><b>Œil et nombre</b> (ex. <i>1,2 k</i>) : combien de fois chaque objet a été consulté. Un verset compte quand on le demande par sa
           référence (2:255, ou une plage de 10 versets au plus), qu'on clique sa référence dans une liste, qu'on ouvre ses commentaires ou
           qu'on clique un de ses mots ; aussi les recherches, les entrées du lexique (mots, racines, expressions), les articles, les fils du
-          forum, les témoignages, les ressources de la Biblio et les profils. Les listes montrent les mêmes nombres. Une personne compte une
-          fois par visite du site (visiteurs compris) ; l'auteur qui relit son propre contenu ne compte pas. Le nombre exact s'affiche au survol.</li>
+          forum, les témoignages, les ressources de la Biblio, les profils et chaque commentaire ou interprétation affiché. Les listes montrent
+          les mêmes nombres. Une personne compte une fois par visite du site (visiteurs et auteurs compris) ; chaque modification enregistrée
+          compte en plus. Le nombre exact s'affiche au survol.</li>
         <li><b>Commentaire traditionnel</b> (menu déroulant, « No Comment » par défaut) : un commentaire traditionnel,
           cité seulement pour la comparaison, affiché avec les commentaires de chaque verset.</li>
       </ul>

@@ -234,6 +234,7 @@ async function vueEditeur(contenu, id, params) {
           lot.set(F.doc(db, `notes/${n.id}/versions/${n.nbVersions}`), { titre: n.titre, texte: n.texte, lien: n.lien, le: n.modifieLe });
           lot.update(F.doc(db, `notes/${n.id}`), { ...d, modifieLe: ts, nbVersions: n.nbVersions + 1 });
           await avecDelai(lot.commit());
+          compter(`fil:${n.id}`, { force: true }); // fil modifié : +1 (journal des clics)
         }
         await vueEditeur(contenu, n.id, params);
         const m2 = contenu.querySelector('.form-msg'); m2.style.color = 'var(--discret)'; m2.textContent = 'Enregistré.';
@@ -448,7 +449,7 @@ async function vueFil(contenu, id, q = '') {
               <button type="button" class="btn" data-compte="inscription">Créer un compte</button></div>`}
     </div>`;
   contenu.querySelector('#repondre')?.addEventListener('submit', (e) => { e.preventDefault(); repondre(contenu, e.target); });
-  // Journal des clics : une ouverture par session (l'auteur du fil ne compte pas : vu par le serveur).
+  // Journal des clics : une ouverture par session (l'auteur compte aussi).
   if (note.publie && !note.masque) compter(`fil:${id}`);
   // Terme venu du filtre du forum : surligné dans le titre et les messages ; on descend jusqu'au premier passage.
   const premierTitre = surlignerDans(contenu.querySelector('.fil-tete h1'), q);
@@ -478,6 +479,7 @@ async function repondre(contenu, form) {
       });
       await ajouterLimite(lot, db, F, session);
       await avecDelai(lot.commit());
+      compter(`fil:${id}`, { force: true }); // réponse publiée : +1 au fil
       await vueFil(contenu, id);
       return;
     } catch (e) {
@@ -527,6 +529,7 @@ async function actionFil(contenu, b) {
           lot.set(F.doc(db, `${base}/versions/${m.nbVersions}`), { texte: m.texte, le: m.modifieLe ?? m.creeLe });
           lot.update(F.doc(db, base), { texte, modifieLe: ts, nbVersions: m.nbVersions + 1 });
           await avecDelai(lot.commit());
+          compter(`fil:${filCourant.note.id}`, { force: true }); // message du fil modifié : +1 au fil
           vueFil(contenu, filCourant.note.id);
         } catch (err) { f.querySelector('.form-msg').textContent = messageErreur(err); }
       });

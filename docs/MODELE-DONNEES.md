@@ -100,7 +100,9 @@ tous, visiteurs anonymes compris) et `palmares` (« Les plus consultés » de la
 compte : un verset demandé par sa référence (plage de 10 versets au plus ; ni une sourate entière, ni une page),
 dont on ouvre les commentaires ou dont on clique un mot ; une recherche de mots ou de racines qui donne des résultats ;
 une entrée du lexique ouverte (si elle a au moins une interprétation) ; un article publié, un fil publié non masqué,
-un témoignage non masqué, une ressource publiée de la Biblio, un profil ; jamais l'auteur qui relit son contenu. Les
+un témoignage non masqué, une ressource publiée de la Biblio, un profil ; chaque commentaire non masqué affiché (verset,
+lexique, article : `commentaire:<id>`). L'auteur compte aussi ; une modification enregistrée compte +1 même dans la même
+session. Par appel : 10 versets, 40 commentaires et 3 autres objets au plus. Les
 listes (articles, forum, lexique, témoignages, Biblio) affichent les compteurs sans rien compter. Une fois par session de navigation (sessionStorage,
 `src/js/clics.js`). Palmarès : recherches montrées à partir de 5, sans adresse ni numéro. Index `compteurs
 (type, n desc)`. Code : `functions/clics-outils.js`, `src/js/clics-outils.js` ; tests : `tests/clics.test.mjs`.
