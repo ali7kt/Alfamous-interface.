@@ -31,14 +31,16 @@
       "Bash(LANCER_ALFAMOUS1.bat:*)",
       "Bash(LANCER_EMULATEURS.bat:*)",
       "Bash(npm run fermer\\:emulateurs:*)",
-      "Bash(node scripts/fermer-emulateurs.mjs:*)"
-    ],
-    "ask": [
+      "Bash(node scripts/fermer-emulateurs.mjs:*)",
       "Bash(gh pr merge:*)",
       "Bash(git merge:*)",
       "Bash(firebase deploy:*)",
       "Bash(npx firebase deploy:*)",
       "Bash(deployerAlfamous1.bat:*)",
+      "Bash(./deployerAlfamous1.bat:*)",
+      "Bash(printf:*)"
+    ],
+    "ask": [
       "Bash(npm run importer:*)",
       "Bash(npm run importer\\:articles:*)",
       "Bash(npm run niveau:*)"
