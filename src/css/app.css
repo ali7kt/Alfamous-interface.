@@ -462,6 +462,28 @@ a.btn { text-decoration: none; display: inline-block; }
 .son-lettres-fr { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .son-fr h3 { font-size: 16px; margin: 0 0 2px; }
 
+/* ---------- Clavier parlant (chantier 3) ---------- */
+.bouton-parlant, .cp-mode { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.bouton-parlant svg, .cp-mode svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cp-barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.cp-barre select { font: inherit; font-size: 16px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--surface); color: var(--texte); }
+.cp-mode[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-doux); color: var(--accent); font-weight: 600; }
+#cp-msg:empty { display: none; }
+/* Tableau : la zone de texte (fond transparent) est posée sur un calque qui porte le surlignage, mêmes mesures. */
+.tableau { position: relative; background: var(--surface); border-radius: 12px; margin-bottom: 12px; }
+.tableau.parlant { box-shadow: 0 0 0 2px var(--accent); }
+.tableau-fond { position: absolute; overflow: hidden; color: transparent; border-style: solid; border-color: transparent; pointer-events: none; margin: 0; }
+.tableau-fond mark { background: var(--surligne); color: transparent; border-radius: 3px; }
+.tableau-champ { position: relative; background: transparent; color: var(--texte); font: 18px/1.7 var(--latin); min-height: 16em; resize: none; overflow: hidden;
+  border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: break-word; unicode-bidi: plaintext; text-align: start; }
+.tableau .avec-clavier.zone > textarea.tableau-champ { padding-right: 44px; }
+.cp-voix summary { cursor: pointer; font-weight: 600; }
+.cp-voix-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 16px; margin-top: 10px; }
+.cp-voix-grille fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
+.cp-voix-grille legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+.cp-voix-grille > label { display: grid; gap: 4px; font-size: 15px; }
+.cp-voix-grille select { font: inherit; font-size: 16px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--surface); color: var(--texte); min-width: 0; max-width: 100%; }
+
 /* ---------- Historique sous le champ de recherche (phase 3) ---------- */
 .historique { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); padding: 4px 0; font-size: 15px; max-height: 60vh; overflow-y: auto; }
 .historique h4 { margin: 6px 12px 2px; font-size: 12px; color: var(--discret); font-weight: 600; display: flex; justify-content: space-between; }

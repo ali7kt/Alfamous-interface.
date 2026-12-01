@@ -1,6 +1,29 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — clavier parlant (branche `sons/clavier-parlant`)
+- Chantier 3 (`docs/SONS.md`). Bouton **Clavier parlant** dans l'onglet Sons (`#/sons/clavier`) : un **tableau** (zone
+  de notes) au-dessus du clavier à l'écran, ouvert d'office et ancré en bas le temps de cet écran (la préférence
+  flottant / ancré revient en sortant ; la changer sur cet écran l'enregistre).
+- **Mode muet** (par défaut) : saisie libre, comme l'ancien clavier, conversion arabe ⇄ latin comprise.
+- **Mode parlant** (bouton haut-parleur) : une lettre arabe, française, kabyle ou tifinagh, tapée au clavier à l'écran
+  ou au clavier de l'ordinateur, insère sa **fiche complète sur une nouvelle ligne** et dit le nom de la lettre ;
+  voyelles, signes et espace s'écrivent normalement. **« Toutes les fiches »** insère un alphabet entier (arabe,
+  français, kabyle, tifinagh).
+- **▶ Lire depuis le curseur** : le texte est dit unité par unité et chaque unité est **surlignée** (calque posé
+  derrière la zone de texte, aux mêmes mesures). Unité = syllabe parlée pour l'arabe (lettre + voyelle, avec ses
+  consonnes à soukoun : بِسْ·مِ ; lettres non prononcées surlignées avec leur voisine ; lettre doublée dite) et pour le
+  tifinagh (lu avec la voix arabe : ⵃⴰ → حَ) ; mot entier pour le latin (la voix prononce mal un morceau de mot
+  français). Nombres, références et symboles ne sont pas lus. **■ Arrêter** laisse le curseur après la dernière
+  unité lue.
+- **Voix** : synthèse vocale de l'appareil, voix arabe et voix française au choix, vitesse 0,5 à 1,25 (gardées dans
+  le navigateur) ; message si l'appareil n'a pas de voix arabe. Option « voix des membres » annoncée (chantier 4).
+- Le texte du tableau est gardé dans le navigateur (rien n'est envoyé) ; « Effacer » demande un second clic.
+- `clavier.js` : événement annulable `clavier-touche` envoyé au champ avant chaque touche (un écran peut la prendre à
+  sa charge) ; `ouvrir(champ, { ancre })`.
+- Tests : `tests/clavier-parlant.test.mjs` (6 tests), 1 de plus dans `tests/clavier.test.mjs` ; essai dans Chrome sans
+  fenêtre à 420 px (24 vérifications : clavier ancré, muet / parlant, clavier physique, toutes les fiches, lecture
+  surlignée et alignée, arrêt, texte gardé, effacement, retour) ; essai de l'onglet Sons repassé. Aucune migration.
 ### Ajouté — onglet Sons (branche `sons/onglet`)
 - Chantier 2 (`docs/SONS.md`). Nouvel onglet **Sons** dans le menu, après Lexique (`#/sons`).
 - **Liste** : une carte par son (lettre, translittération, nom, écritures française, kabyle et tifinagh, nombre de

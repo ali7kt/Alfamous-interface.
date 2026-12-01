@@ -220,3 +220,19 @@ test('champ redessiné à chaque frappe (filtre des Articles) : le clavier reste
   assert.equal(zone.querySelector('input').hasAttribute('inputmode'), false, 'inputmode rendu à la fermeture');
   zone.remove();
 });
+
+test('événement « clavier-touche » : un écran peut prendre une touche à sa charge (clavier parlant)', () => {
+  const com = $('#com');
+  equiperClavier(com);
+  ouvrir(com);
+  com.value = '';
+  const vues = [];
+  const prendre = (e) => { vues.push(e.detail.texte); if (e.detail.texte === 'ب') e.preventDefault(); };
+  com.addEventListener('clavier-touche', prendre);
+  $('.clavier-ar [data-touche="ب"]').click();
+  $('.clavier-ar [data-touche="ت"]').click();
+  com.removeEventListener('clavier-touche', prendre);
+  assert.deepEqual(vues, ['ب', 'ت']);
+  assert.equal(com.value, 'ت', 'ب pris par l\'écran, ت écrit');
+  fermer(false);
+});
