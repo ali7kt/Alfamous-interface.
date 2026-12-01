@@ -6,14 +6,15 @@
 //    Touches du clavier à l'écran (événement « clavier-touche ») et du clavier physique (beforeinput).
 //  - « Lire depuis le curseur » : lit le texte unité par unité (syllabe pour l'arabe et le tifinagh, mot pour le
 //    latin) et surligne ce qui est dit, grâce à un calque placé derrière la zone de texte (mêmes mesures).
-//  - Voix : synthèse vocale de l'appareil (voix arabe et voix française au choix, vitesse). Les voix des membres
-//    viendront avec la banque de voix (chantier 4).
+//  - Voix : synthèse vocale de l'appareil par défaut (voix arabe et voix française au choix, vitesse) ; option « voix
+//    des membres » (chantier 4) : une syllabe (un mot latin) enregistrée par un membre est jouée, sinon la synthèse.
 // Le texte du tableau est gardé dans ce navigateur (brouillon) ; il n'est envoyé nulle part.
 import * as D from './donnees.js';
 import { echapper } from './commentaires-format.js';
 import { ouvrir as ouvrirClavier, inserer } from './clavier.js';
 import { ficheDeTouche, langueDeTouche, toutesLesFiches, texteAInserer, unitesDeLecture } from './clavier-parlant-outils.js';
 import { sonDeTouche } from './sons-outils.js';
+import { voixParSyllabe, jouer, arreterVoix, cleVoix } from './banque-voix.js';
 import { LETTRES_FR } from './sons-donnees.js';
 
 const pref = {
@@ -42,7 +43,7 @@ function voixDe(langue) {
 }
 
 // Dit un texte ; la promesse se résout à la fin (ou après un délai, si la voix ne prévient pas).
-function dire(texte, langue) {
+export function dire(texte, langue) {
   const p = parole();
   const vitesse = pref.lire('sonsVitesse', 1);
   const delai = Math.round((900 + [...texte].length * 260) / vitesse);
@@ -79,7 +80,7 @@ function majVoix() {
   const sansArabe = !voix.some((v) => v.lang?.toLowerCase().startsWith('ar'));
   msg.textContent = sansArabe
     ? 'Aucune voix arabe sur cet appareil : l\'arabe sera lu par la voix par défaut (souvent mal). Sous Windows : Paramètres › Heure et langue › Voix › ajouter l\'arabe ; ou essayez Edge, ou un téléphone Android.'
-    : 'La voix de l\'appareil prononce mal certaines syllabes isolées : les voix des membres viendront compléter (banque de voix).';
+    : 'La voix de l\'appareil prononce mal certaines syllabes isolées : choisissez « Voix des membres quand il y en a » pour entendre les enregistrements des membres.';
 }
 
 // ---------- Tableau et calque de surlignage ----------
@@ -148,11 +149,19 @@ function arreter() {
   const l = lecture;
   lecture = null;
   parole()?.cancel();
+  arreterVoix();
   if (!zone) return;
   surligner(null);
   majBoutonLire();
   // Curseur après la dernière unité lue, pour reprendre la lecture là où elle s'est arrêtée.
   if (l && l.i > 0) { const u = l.unites[l.i - 1]; zone.ta.setSelectionRange(u.fin, u.fin); }
+}
+
+// Voix des membres (option) : enregistrement de la syllabe ou du mot s'il y en a un, sinon la synthèse.
+async function direUnite(u, l) {
+  const a = l.voix?.get(cleVoix(u.langue === 'ar' ? 'ar' : 'fr', u.dire))?.[0];
+  if (a) { try { await jouer(a); return; } catch { /* fichier injoignable : synthèse */ } }
+  await direUnite(u, l);
 }
 
 async function suivante(l) {
@@ -172,7 +181,14 @@ function lire() {
   if (!unites.length) { msg.textContent = ta.value.trim() ? 'Rien à lire après le curseur : placez-le plus haut.' : 'Le tableau est vide.'; return; }
   msg.textContent = '';
   parole()?.cancel();
-  lecture = { unites, i: 0 };
+  lecture = { unites, i: 0, voix: null };
+  if (pref.lire('sonsSource', 'ia') === 'membres') {
+    // Les voix arrivent pendant la lecture ; d'ici là, la synthèse.
+    const l = lecture;
+    Promise.all([voixParSyllabe('ar'), voixParSyllabe('fr')])
+      .then(([a, f]) => { l.voix = new Map([...a, ...f]); })
+      .catch(() => { msg.textContent = 'Voix des membres injoignables : voix de l\'appareil.'; });
+  }
   majBoutonLire();
   suivante(lecture);
 }
@@ -212,8 +228,8 @@ export async function vueClavierParlant(contenu) {
     <details class="bloc cp-voix"><summary>Voix et vitesse</summary>
       <div class="cp-voix-grille">
         <fieldset><legend>Voix</legend>
-          <label><input type="radio" name="cp-source" checked> Voix de l'appareil (synthèse)</label>
-          <label class="discret"><input type="radio" name="cp-source" disabled> Voix des membres (bientôt : banque de voix)</label></fieldset>
+          <label><input type="radio" name="cp-source" value="ia"${pref.lire('sonsSource', 'ia') === 'ia' ? ' checked' : ''}> Voix de l'appareil (synthèse)</label>
+          <label><input type="radio" name="cp-source" value="membres"${pref.lire('sonsSource', 'ia') === 'membres' ? ' checked' : ''}> Voix des membres quand il y en a</label></fieldset>
         <label>Voix arabe <select id="cp-voix-ar"></select></label>
         <label>Voix française <select id="cp-voix-fr"></select></label>
         <label>Vitesse <select id="cp-vitesse">${VITESSES.map((v) => `<option value="${v}"${v === pref.lire('sonsVitesse', 1) ? ' selected' : ''}>${String(v).replace('.', ',')}</option>`).join('')}</select></label>
@@ -252,6 +268,7 @@ export async function vueClavierParlant(contenu) {
     effacer.dataset.confirmer = ''; effacer.textContent = 'Effacer';
     ta.focus();
   });
+  contenu.querySelectorAll('input[name="cp-source"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) pref.ecrire('sonsSource', r.value); }));
   contenu.querySelector('#cp-vitesse').addEventListener('change', (e) => pref.ecrire('sonsVitesse', Number(e.target.value)));
   for (const prefixe of ['ar', 'fr']) {
     contenu.querySelector(`#cp-voix-${prefixe}`).addEventListener('change', (e) => pref.ecrire(`sonsVoix-${prefixe}`, e.target.value));

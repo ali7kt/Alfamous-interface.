@@ -2,6 +2,8 @@
 // Les fiches viennent de sons-donnees.js ; les nombres et premiers exemples du Coran de donnees/syllabes.json ;
 // « Plus d'exemples » parcourt le mot à mot (donnees/mots) sourate par sourate. Les commentaires d'un son sont des
 // commentaires de type « son » (clé = identifiant du son), avec le même code que ceux des versets et du lexique.
+// Voix (chantier 4) : 🔊 sur chaque syllabe (la voix d'un membre si elle existe, sinon la voix de l'appareil),
+// 🎙 pour enregistrer la sienne, et la liste « Voix des membres » de ce son (banque-voix.js).
 import * as D from './donnees.js';
 import { echapper, messageErreur } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
@@ -10,7 +12,10 @@ import { SONS, LANGUES, VOYELLES_AR } from './sons-donnees.js';
 import {
   SON_PAR_ID, filtrerSons, syllabesDuSon, motDecoupe, occurrencesDansSourate, lettresFrancaisesDuSon, fiche,
 } from './sons-outils.js';
-import { vueClavierParlant, ICONE_PARLANT } from './clavier-parlant.js';
+import { vueClavierParlant, ICONE_PARLANT, dire } from './clavier-parlant.js';
+import { session } from './compte.js';
+import { chargerVoix, jouer, arreterVoix, fenetreEnregistrer, supprimerVoix, ligneVoix, cleVoix } from './banque-voix.js';
+import { indexerVoix } from './banque-voix-outils.js';
 
 export const lienSon = (id, v = null) => `#/sons/${encodeURIComponent(id)}${v ? `?v=${v}` : ''}`;
 const lienVerset = (ref) => `#/q/${ref.split(':').slice(0, 2).join(':')}`;
@@ -122,7 +127,8 @@ function blocSyllabes(son, index, voyelle) {
         <div class="son-syl-tete"><span class="ar" lang="ar">${echapper(l.cle)}</span>
           <span><b>${echapper(l.din)}</b>${l.fr !== l.din ? ` · ${echapper(l.fr)}` : ''}${l.tfng ? ` · <span class="tf">${echapper(l.tfng)}</span>` : ''}</span>
           <span class="discret">${l.v === '0' ? 'soukoun' : `${NOM_VOYELLE[l.v]}${l.long ? ' longue' : ''}`}</span>
-          <span class="son-syl-nb">${nombre(l.n)} fois</span></div>
+          <span class="son-syl-nb">${nombre(l.n)} fois</span>
+          <span class="son-syl-voix"><button type="button" class="voix-jouer" data-sons="ecouter" title="Écouter" aria-label="Écouter ${echapper(l.cle)}">🔊</button>${membre() ? `<button type="button" class="voix-jouer" data-sons="enregistrer" title="Enregistrer ma voix" aria-label="Enregistrer ma voix pour ${echapper(l.cle)}">🎙</button>` : ''}<small class="discret" data-nb-voix></small></span></div>
         <div class="son-exemples">${exemples}</div>
         ${l.n > l.ex.length ? `<button type="button" class="lien-bouton" data-sons="plus">Plus d'exemples</button>` : ''}
       </div>`;
@@ -149,6 +155,74 @@ async function remplirExemples(contenu) {
       a.outerHTML = exempleHtml(a.dataset.ref, mot, cle).replace('<a ', `<a data-ref="${a.dataset.ref}" `);
     }
   }));
+}
+
+// ---------- Voix ----------
+const membre = () => !!session.utilisateur && session.niveau >= 1;
+let voixFiche = { son: null, liste: [], index: new Map() };
+
+function blocVoix(son) {
+  const invite = session.utilisateur
+    ? (membre() ? '' : '<p class="aide">Vérifiez votre courriel pour enregistrer votre voix.</p>')
+    : '<p class="aide"><button type="button" class="lien-bouton" data-compte="connexion">Connectez-vous</button> pour enregistrer votre voix.</p>';
+  return `<section class="bloc" id="voix-son"><h2>Voix des membres <small data-voix-total>…</small></h2>
+    <ul class="voix-liste"></ul>
+    ${membre() ? `<button type="button" class="btn" data-sons="enregistrer-libre">🎙 Enregistrer ma voix</button>` : invite}
+    <p class="legende">Chaque enregistrement porte le nom de sa langue et un numéro (fr_1, ar_12…). La voix de l'appareil sert quand aucun membre n'a encore enregistré.</p></section>`;
+}
+
+async function remplirVoix(contenu, son) {
+  const zone = contenu.querySelector('#voix-son');
+  if (!zone) return;
+  try {
+    const liste = await chargerVoix({ son: son.id });
+    voixFiche = { son: son.id, liste, index: indexerVoix(liste) };
+  } catch (e) {
+    zone.querySelector('[data-voix-total]').textContent = '';
+    zone.querySelector('.voix-liste').innerHTML = `<li class="aide">Voix indisponibles : ${echapper(messageErreur(e))}</li>`;
+    return;
+  }
+  const { liste, index } = voixFiche;
+  zone.querySelector('[data-voix-total]').textContent = liste.length ? `${liste.length} enregistrement${liste.length > 1 ? 's' : ''}` : '';
+  zone.querySelector('.voix-liste').innerHTML = liste.length
+    ? [...index.values()].flat().map(ligneVoix).join('')
+    : '<li class="aide">Aucun enregistrement pour l\'instant.</li>';
+  contenu.querySelectorAll('.son-syllabe').forEach((ligne) => {
+    const n = index.get(cleVoix('ar', ligne.dataset.cle))?.length ?? 0;
+    ligne.querySelector('[data-nb-voix]').textContent = n ? `${n} voix` : '';
+  });
+}
+
+// 🔊 d'une syllabe : la première voix d'un membre pour cette syllabe, sinon la voix de l'appareil.
+async function ecouter(ligne) {
+  arreterVoix();
+  const cle = ligne.dataset.cle;
+  const a = voixFiche.index.get(cleVoix('ar', cle))?.[0];
+  if (a) { try { await jouer(a); return; } catch { /* fichier injoignable : voix de l'appareil */ } }
+  dire(cle, 'ar');
+}
+
+function apresEnregistrement() {
+  const contenu = document.querySelector('#voix-son')?.closest('main, #contenu') ?? document;
+  const son = SON_PAR_ID[voixFiche.son];
+  if (son) remplirVoix(contenu, son);
+}
+
+async function actionVoix(b) {
+  const li = b.closest('[data-voix-id]');
+  const a = voixFiche.liste.find((x) => x.id === li?.dataset.voixId);
+  if (!a) return;
+  if (b.dataset.voix === 'jouer') { arreterVoix(); jouer(a).catch(() => {}); return; }
+  if (b.dataset.voix === 'supprimer') {
+    // Deux clics : le premier demande confirmation (3 secondes).
+    if (b.dataset.confirmer !== '1') {
+      b.dataset.confirmer = '1'; b.textContent = 'Confirmer la suppression';
+      setTimeout(() => { if (b.isConnected) { b.dataset.confirmer = ''; b.textContent = 'Supprimer'; } }, 3000);
+      return;
+    }
+    b.disabled = true;
+    try { await supprimerVoix(a); apresEnregistrement(); } catch (e) { b.disabled = false; b.textContent = `Erreur : ${messageErreur(e)}`; }
+  }
 }
 
 function blocLangues(son) {
@@ -194,12 +268,14 @@ async function vueFiche(contenu, id, voyelle) {
       ${son.note ? `<p class="rappel">${echapper(son.note)}</p>` : ''}
     </section>
     ${etranger ? '' : blocSyllabes(son, index, voyelle)}
+    ${blocVoix(son)}
     ${blocLangues(son)}
     <div class="lexique bloc"><section class="commentaires" data-com-type="son" data-com-cle="${echapper(son.id)}" data-forum="non"><p class="aide">Chargement…</p></section></div>`;
   suites.clear();
   const actif = contenu.querySelector('.son-syllabe.actif');
   await Promise.all([
     remplirExemples(contenu).catch(() => { /* mot à mot injoignable : les références restent */ }),
+    remplirVoix(contenu, son),
     afficherCommentaires(contenu.querySelector('.commentaires')),
   ]);
   // Après le retour en haut de page du routeur.
@@ -223,7 +299,15 @@ export async function routeSons(contenu) {
 
 export function initSons() {
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-sons="plus"]');
-    if (b) plusExemples(b);
+    const b = e.target.closest('[data-sons]');
+    if (b?.dataset.sons === 'plus') plusExemples(b);
+    else if (b?.dataset.sons === 'ecouter') ecouter(b.closest('.son-syllabe'));
+    else if (b?.dataset.sons === 'enregistrer') fenetreEnregistrer({ son: voixFiche.son, syllabe: b.closest('.son-syllabe').dataset.cle, langue: 'ar', apres: apresEnregistrement });
+    else if (b?.dataset.sons === 'enregistrer-libre') {
+      const son = SON_PAR_ID[voixFiche.son];
+      fenetreEnregistrer({ son: son?.id ?? null, syllabe: son?.arabe === false ? son.fr ?? son.id : son?.ar ?? '', apres: apresEnregistrement });
+    }
+    const v = e.target.closest('#voix-son [data-voix]');
+    if (v) actionVoix(v);
   });
 }

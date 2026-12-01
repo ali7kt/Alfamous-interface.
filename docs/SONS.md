@@ -8,7 +8,7 @@ Idée de l'auteur : un onglet consacré aux **sons du Coran**, relié à une ban
 | 1 | Fiches des sons, découpage du Coran en syllabes, recherche | `sons/fiches` | en production (1er déc. 2026) |
 | 2 | Onglet **Sons** (`#/sons`) : liste, filtre de recherche, fiche, exemples du Coran, commentaires | `sons/onglet` | en production (1er déc. 2026) |
 | 3 | **Clavier parlant** : mode muet / parlant, insertion des fiches, lecture surlignée, voix IA | `sons/clavier-parlant` | sur l'essai |
-| 4 | **Banque de voix** : enregistrement, nommage, Storage, règles, choix voix IA / humaine | — | à faire |
+| 4 | **Banque de voix** : enregistrement, nommage, Storage, règles, choix voix IA / humaine | `sons/banque-voix` | sur l'essai (avec le chantier 3) |
 | 5 | **Apprendre** : alphabet, voyelles, syllabes, Al-Fatiha syllabée, suivi de lecture | — | à faire |
 
 ## 1. Décisions de l'auteur (1er déc. 2026)
@@ -68,12 +68,22 @@ règles fines de tajwīd (durées du madd, qalqala…) ne sont pas codées ; que
 - **Recherche** (`chercherSons`) : « ḥ », « ح », « ħ », « ⵃ », « kh », « ba », « bā », « bou », « clavier »…
 - Les exemples kabyles sont à vérifier par l'auteur (champ `aVerifier`).
 
-## 4. Banque de voix (chantier 4, prévu)
+## 4. Banque de voix (chantier 4)
 
-- Fichiers dans Storage nommés **code de langue + compteur** : `fr_1.webm`, `kab_3.m4a`, `ar_12.webm` (extension
-  donnée par le navigateur). Le compteur par langue est pris par transaction (deux membres n'ont jamais le même numéro).
-- Un document `audios/<nom>` par fichier : son et syllabe enregistrés, mot-exemple (« k comme dans clavier »), auteur,
-  durée. Règles fermées par défaut, ouvertes aux membres connectés, audio seulement, taille limitée ; testées dans
-  l'émulateur.
-- Voix IA par défaut (synthèse du navigateur) ; elle prononce mal une syllabe arabe isolée, d'où l'intérêt des voix
-  humaines, au choix sur chaque fiche.
+- **Où** : fiche d'un son (`#/sons/<son>`) : 🔊 sur chaque syllabe (la voix d'un membre s'il y en a une, sinon la
+  voix de l'appareil), 🎙 pour enregistrer cette syllabe, section « Voix des membres » (écouter, supprimer la sienne),
+  bouton « Enregistrer ma voix » (syllabe libre, n'importe quelle langue). Clavier parlant : option « Voix des membres
+  quand il y en a » (la voix de l'appareil reste celle par défaut).
+- **Enregistrer** (membre au courriel vérifié) : langue, syllabe ou lettre, mot-exemple facultatif (« k comme dans
+  clavier »), 10 secondes au plus, écoute avant l'envoi, « Recommencer ». Format donné par le navigateur : webm
+  (Chrome, Edge, Firefox) ou m4a (Safari).
+- **Nommage** : code de la langue + compteur (`fr_1.webm`, `kab_3.m4a`, `ar_12.webm`). Le compteur
+  `compteursAudio/{langue}` est augmenté dans la même transaction que la fiche `audios/{langue}_{n}` : jamais deux fois
+  le même numéro, même après une suppression. Le fichier `sons/{langue}_{n}.{ext}` est envoyé ensuite ; s'il échoue,
+  la fiche est retirée.
+- **Règles** (testées dans l'émulateur, `tests/regles/audios.test.mjs`) : lecture publique ; création par un membre
+  (langues de `LANGUES_AUDIO`, son connu, 10 s, signé de son nom, limite de 20 publications par heure) ; fichier
+  envoyé une seule fois par l'auteur de la fiche, au nom et au type de la fiche, audio, 1 Mo au plus ; pas de
+  modification ; suppression par l'auteur ou un modérateur (le fichier d'abord, puis la fiche).
+- Langues des enregistrements : arabe, français, anglais, kabyle, allemand, espagnol, italien, grec, maltais,
+  islandais, hébreu (le tifinagh est une écriture : un enregistrement tifinagh est en kabyle).

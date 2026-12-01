@@ -311,6 +311,10 @@ export const LANGUES = {
   de: 'allemand', es: 'espagnol', it: 'italien', el: 'grec', mt: 'maltais', is: 'islandais', he: 'hébreu',
 };
 
+// Langues des enregistrements de la banque de voix (nom des fichiers : fr_1, kab_1…) ; le tifinagh est une écriture,
+// pas une langue. Même liste que langueAudio() de firestore.rules (vérifié par un test).
+export const LANGUES_AUDIO = ['ar', 'fr', 'en', 'kab', 'de', 'es', 'it', 'el', 'mt', 'is', 'he'];
+
 // Fiches des lettres du français : nom de la lettre (prononcé) et syllabes avec un mot-exemple.
 // Format d'une syllabe : « syllabe/voyelle/mot[/son][/emoji] » ; le son par défaut est celui de la lettre.
 // Les emojis 🐑 (bè) et 😒 (bou) sont ceux de l'auteur.

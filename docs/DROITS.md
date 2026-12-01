@@ -24,6 +24,9 @@ Le niveau 1 est déduit du courriel vérifié. Les niveaux 2 et 3 (et 0 pour blo
 | Dépublier son fil (seulement s'il n'a encore aucune réponse d'autrui) | — | ✓ | ✓ | ✓ |
 | Signaler un commentaire aux modérateurs (une fois, pas le sien) | — | ✓ | ✓ | ✓ |
 | Masquer un contenu d'autrui (réversible) | — | — | ✓ | ✓ |
+| Sons : écouter les voix des membres | ✓ | ✓ | ✓ | ✓ |
+| Sons : enregistrer sa voix (10 s, public, signé) ; supprimer la sienne | — | ✓ | ✓ | ✓ |
+| Sons : supprimer la voix d'un autre membre | — | — | ✓ | ✓ |
 | Lire les articles publiés ; commenter un article publié (comme un verset) | lire | ✓ | ✓ | ✓ |
 | Témoignages : lire | ✓ | ✓ | ✓ | ✓ |
 | Témoignages : publier (signé ou « Masquer mon nom ») ; modifier le sien (historique conservé) ; retirer le sien (définitif, sauf s'il est masqué) | — | ✓ | ✓ | ✓ |

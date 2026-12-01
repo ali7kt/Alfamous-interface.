@@ -30,6 +30,23 @@ service firebase.storage {
       allow delete: if proprioArticle(id);
     }
 
+    // Banque de voix (onglet Sons, docs/SONS.md) : sons/{langue}_{n}.{ext}, lecture publique. Envoi une seule fois,
+    // par l'auteur de la fiche Firestore audios/{langue}_{n} (créée juste avant), au nom et au type de la fiche,
+    // 1 Mo au plus ; suppression par l'auteur ou un modérateur (avant la fiche, qui sert à vérifier l'auteur).
+    match /sons/{fichier} {
+      function ficheAudio() {
+        return firestore.get(/databases/(default)/documents/audios/$(fichier.split('[.]')[0])).data;
+      }
+      allow read: if true;
+      allow create: if niveau() >= 1
+        && resource == null // jamais de remplacement
+        && request.resource.size < 1024 * 1024
+        && ficheAudio().fichier == fichier
+        && ficheAudio().auteurUid == request.auth.uid
+        && request.resource.contentType == ficheAudio().type;
+      allow delete: if niveau() >= 2 || (niveau() >= 1 && ficheAudio().auteurUid == request.auth.uid);
+    }
+
     // Fichiers de travail du panneau Contexte (PDF, Word, captures…) : rédacteurs seulement, 25 Mo au plus.
     match /articles/{id}/fichiers/{fichier} {
       allow read: if niveau() >= 2;

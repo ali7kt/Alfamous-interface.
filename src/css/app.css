@@ -484,6 +484,23 @@ a.btn { text-decoration: none; display: inline-block; }
 .cp-voix-grille > label { display: grid; gap: 4px; font-size: 15px; }
 .cp-voix-grille select { font: inherit; font-size: 16px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--surface); color: var(--texte); min-width: 0; max-width: 100%; }
 
+/* ---------- Banque de voix (chantier 4) ---------- */
+.son-syl-voix { display: inline-flex; align-items: center; gap: 4px; }
+.voix-jouer { min-width: 36px; min-height: 36px; border: 1px solid var(--bordure); border-radius: 999px; background: var(--surface); color: var(--texte); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 8px; }
+.voix-jouer:hover, .voix-jouer:focus-visible { border-color: var(--accent); }
+.voix-liste { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; }
+.voix-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 0; border-bottom: 1px solid var(--bordure); }
+.voix-ligne:last-child { border-bottom: 0; }
+.voix-quoi { min-width: 0; overflow-wrap: anywhere; }
+.voix-quoi b { font-size: 18px; }
+.voix-qui { font-size: 13px; margin-inline-start: auto; }
+.form-voix .voix-champs { display: grid; gap: 10px; margin: 10px 0; }
+.form-voix .voix-champs label { display: grid; gap: 4px; }
+.form-voix select, .form-voix input { font: inherit; font-size: 16px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--surface); color: var(--texte); }
+.voix-enreg { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0; }
+.voix-enreg audio { max-width: 100%; }
+.voix-temps { font-variant-numeric: tabular-nums; color: var(--discret); }
+
 /* ---------- Historique sous le champ de recherche (phase 3) ---------- */
 .historique { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); padding: 4px 0; font-size: 15px; max-height: 60vh; overflow-y: auto; }
 .historique h4 { margin: 6px 12px 2px; font-size: 12px; color: var(--discret); font-weight: 600; display: flex; justify-content: space-between; }
