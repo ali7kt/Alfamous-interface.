@@ -71,12 +71,10 @@ export function fenetreEnregistrer({ son = null, syllabe = '', langue = null, ap
   const format = pris ? formatEnregistrement((m) => MediaRecorder.isTypeSupported(m)) : null;
   ouvrirFenetre(`<h2>Enregistrer ma voix</h2>
     <form data-voix-form class="form-voix">
-      <p class="aide">Dites la syllabe (ou la lettre), puis un mot où on l'entend : « k comme dans clavier ». ${DUREE_MAX} secondes au plus.
-        Votre enregistrement sera public, signé « ${echapper(session.nom)} ».</p>
       <div class="voix-champs">
         <label>Langue <select name="langue">${languesAudio().map((l) => `<option value="${l.code}"${l.code === lg ? ' selected' : ''}>${echapper(l.nom)} (${l.code})</option>`).join('')}</select></label>
-        <label>Syllabe ou lettre <input name="syllabe" required maxlength="${SYLLABE_MAX}" dir="auto" value="${echapper(syllabe)}"></label>
-        <label>Dans le mot (facultatif) <input name="mot" maxlength="${MOT_MAX}" dir="auto" placeholder="clavier, بَاب…"></label>
+        <label>Syllabe ou lettre <input name="syllabe" required maxlength="${SYLLABE_MAX}" dir="auto" value="${echapper(syllabe)}" data-aide="voix"></label>
+        <label class="voix-mot">Dans le mot (facultatif) <input name="mot" maxlength="${MOT_MAX}" dir="auto" placeholder="clavier, بَاب…" data-aide="voix"></label>
       </div>
       <div class="voix-enreg">
         ${format ? `<button type="button" class="btn principal" data-voix="enregistrer">● Enregistrer</button>
@@ -84,7 +82,7 @@ export function fenetreEnregistrer({ son = null, syllabe = '', langue = null, ap
           <audio controls hidden></audio>` : '<p class="form-msg">Ce navigateur ne sait pas enregistrer le son (essayez Chrome, Edge, Firefox ou Safari récent).</p>'}
       </div>
       <p class="form-msg" role="alert"></p>
-      <div class="fenetre-bas"><button type="button" class="btn" data-fermer>Annuler</button>
+      <div class="fenetre-bas"><span class="discret voix-signe">Public, signé « ${echapper(session.nom)} »</span><button type="button" class="btn" data-fermer>Annuler</button>
         <button class="btn principal" data-voix="envoyer" disabled>Envoyer</button></div>
     </form>`);
   const f = document.querySelector('#fenetre');

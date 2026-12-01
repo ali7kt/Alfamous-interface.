@@ -494,8 +494,11 @@ a.btn { text-decoration: none; display: inline-block; }
 .voix-quoi { min-width: 0; overflow-wrap: anywhere; }
 .voix-quoi b { font-size: 18px; }
 .voix-qui { font-size: 13px; margin-inline-start: auto; }
-.form-voix .voix-champs { display: grid; gap: 10px; margin: 10px 0; }
-.form-voix .voix-champs label { display: grid; gap: 4px; }
+/* Fenêtre compacte : langue et syllabe sur une ligne, le mot en dessous ; explications dans l'infobulle (ampoule). */
+.form-voix .voix-champs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; margin: 4px 0 6px; }
+.form-voix .voix-champs label { display: grid; gap: 2px; margin: 0; }
+.form-voix .voix-champs .voix-mot { grid-column: 1 / -1; }
+.form-voix .voix-signe { margin-right: auto; font-size: 13px; }
 .form-voix select, .form-voix input { font: inherit; font-size: 16px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--surface); color: var(--texte); }
 .voix-enreg { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0; }
 .voix-enreg audio { max-width: 100%; }
@@ -925,6 +928,8 @@ body.clavier-ouvert { padding-bottom: var(--hauteur-clavier, 220px); }
   padding: 0 5px 6px; user-select: none; -webkit-user-select: none; left: 50%; bottom: 12px;
 }
 .clavier-ar:not(.ancre) { bottom: auto; }
+/* Clavier ancré dans une fenêtre : la fenêtre se raccourcit au-dessus du clavier (et défile si besoin). */
+.fenetre:has(> .clavier-ar.ancre:not([hidden])) { margin-top: 8px; margin-bottom: calc(var(--hauteur-clavier, 220px) + 8px); max-height: calc(100dvh - var(--hauteur-clavier, 220px) - 24px); }
 .clavier-ar.deplace { opacity: .92; box-shadow: 0 14px 40px rgba(0, 0, 0, .3); }
 .clavier-ar.ancre {
   left: 0; right: 0; bottom: 0; top: auto; width: auto; border-radius: 0; border-width: 2px 0 0; border-color: var(--accent);
