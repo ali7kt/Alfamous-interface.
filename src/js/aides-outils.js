@@ -57,6 +57,13 @@ export const AIDES = {
   },
   'filtre-lexique': filtre('Filtrer le lexique', 'les clés et le texte des interprétations',
     { plus: '<li>Se combine avec les boutons Racines du Coran et Expressions.</li>' }),
+  voix: {
+    titre: 'Enregistrer ma voix',
+    html: `<ul><li>Dites la syllabe (ou la lettre), puis un mot où on l'entend : « k comme dans clavier ».</li>
+      <li>10 secondes au plus ; réécoutez avant d'envoyer, ou recommencez.</li>
+      <li>Le fichier est nommé par sa langue et un numéro (fr_1, ar_12).</li>
+      <li>L'enregistrement est <b>public</b> et signé de votre nom ; vous pouvez le supprimer.</li></ul>`,
+  },
   'filtre-sons': {
     titre: 'Chercher un son',
     html: `<ul><li>Par n'importe quelle écriture du son : arabe (<span lang="ar">ح</span>), translittération (<code>ḥ</code>),

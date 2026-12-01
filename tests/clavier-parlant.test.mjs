@@ -63,3 +63,24 @@ test('unitesDeLecture : tifinagh lu en arabe, latin par mot, nombres et symboles
   const u = unitesDeLecture(t);
   assert.equal(u.map((x) => t.slice(x.debut, x.fin)).join(''), t);
 });
+
+test('unitesDeLecture sur les vrais mots du Coran (shadda écrite avant la voyelle) : positions justes partout', () => {
+  const lire = (s) => JSON.parse(readFileSync(new URL(`../donnees/mots/${String(s).padStart(3, '0')}.json`, import.meta.url), 'utf8'));
+  const fatiha = lire(1).versets['1'].map((m) => m[2]);
+  assert.deepEqual(fatiha.flatMap((w) => unitesDeLecture(w).map((u) => w.slice(u.debut, u.fin).normalize('NFC'))),
+    ['بِسْ', 'مِ', 'ٱللَّ', 'هِ', 'ٱلرَّحْ', 'مَٰ', 'نِ', 'ٱلرَّ', 'حِي', 'مِ'].map((x) => x.normalize('NFC')));
+  // Sur deux sourates entières : unités dans l'ordre, sans chevauchement, chacune commence par une lettre.
+  for (const s of [2, 112]) {
+    for (const liste of Object.values(lire(s).versets)) {
+      for (const [, , w] of liste) {
+        const u = unitesDeLecture(w);
+        let fin = 0;
+        for (const x of u) {
+          assert.ok(x.debut >= fin && x.fin > x.debut, `${w} : ${JSON.stringify(u)}`);
+          assert.match(w.slice(x.debut, x.fin), /^[ء-يٱ]/u, w);
+          fin = x.fin;
+        }
+      }
+    }
+  }
+});

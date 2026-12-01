@@ -1,0 +1,254 @@
+// Apprendre (chantier 5, docs/SONS.md) : #/sons/apprendre (les étapes) et #/sons/apprendre/<n> (une étape).
+//  1. L'alphabet : chaque lettre, son nom dit à voix haute, ses formes (seule, début, milieu, fin), lien vers sa fiche.
+//  2. Les voyelles : une lettre au choix avec fatha, kasra, damma, soukoun, voyelles longues, shadda, tanwin.
+//  3. Écouter et choisir : 10 syllabes dites, à reconnaître parmi quatre (même lettre, même voyelle, ou au hasard).
+//  4. Lire un verset : mot à mot (sens et lecture sous chaque mot), syllabe par syllabe avec surlignage, puis le
+//     récitateur du lecteur audio ; Al-Fatiha par défaut, tout verset au choix (?v=2:255).
+// Voix : la voix des membres quand il y en a et que l'option est choisie (comme dans le clavier parlant), sinon la
+// voix de l'appareil. L'avancement (étapes ouvertes, meilleur score) est gardé dans le navigateur.
+import * as D from './donnees.js';
+import { echapper } from './commentaires-format.js';
+import { dire } from './clavier-parlant.js';
+import { voixParSyllabe, jouer, arreterVoix, cleVoix } from './banque-voix.js';
+import { urlAudio } from './lecteur-outils.js';
+import { lireMot } from './sons-outils.js';
+import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot } from './apprendre-outils.js';
+
+const pref = {
+  lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v == null ? defaut : JSON.parse(v); } catch { return defaut; } },
+  ecrire(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch { /* navigation privée */ } },
+};
+const ar = (t) => `<span class="ar" lang="ar">${echapper(t)}</span>`;
+const lienEtape = (n) => `#/sons/apprendre/${n}`;
+
+// ---------- Voix ----------
+let voix = null; // Map clé → enregistrements (option « voix des membres »)
+async function chargerVoixMembres() {
+  if (pref.lire('sonsSource', 'ia') !== 'membres') return null;
+  try { voix = new Map([...(await voixParSyllabe('ar')), ...(await voixParSyllabe('fr'))]); } catch { voix = null; }
+  return voix;
+}
+async function parler(texte, langue = 'ar') {
+  arreterVoix();
+  const a = voix?.get(cleVoix(langue, texte))?.[0];
+  if (a) { try { await jouer(a); return; } catch { /* fichier injoignable : synthèse */ } }
+  await dire(texte, langue);
+}
+
+let lecture = null; // { arret } pendant une lecture suivie
+let recitation = null; // Audio du récitateur
+function toutArreter() {
+  if (lecture) lecture.arret = true;
+  lecture = null;
+  window.speechSynthesis?.cancel();
+  arreterVoix();
+  recitation?.pause();
+  recitation = null;
+  document.querySelectorAll('.app-unite.dite, .app-verset.recite').forEach((el) => el.classList.remove('dite', 'recite'));
+  document.querySelectorAll('[data-app="lire"]').forEach((b) => { b.textContent = '▶ Syllabe par syllabe'; });
+  document.querySelectorAll('[data-app="reciter"]').forEach((b) => { b.textContent = '🎧 Récitateur'; });
+}
+
+// ---------- Avancement ----------
+const avancement = () => pref.lire('sonsApprendre', { vues: [], score: null });
+function marquerVue(n) {
+  const a = avancement();
+  if (!a.vues.includes(n)) { a.vues.push(n); pref.ecrire('sonsApprendre', a); }
+}
+
+const navEtapes = (n) => `<nav class="app-etapes" aria-label="Étapes">${ETAPES.map((e) => `<a href="${lienEtape(e.n)}" class="${e.n === n ? 'actif' : ''}"${e.n === n ? ' aria-current="step"' : ''}>${e.n}. ${echapper(e.titre)}</a>`).join('')}</nav>`;
+const basEtape = (n) => `<div class="app-bas">${n > 1 ? `<a class="btn" href="${lienEtape(n - 1)}">← ${echapper(ETAPES[n - 2].titre)}</a>` : '<span></span>'}
+  ${n < ETAPES.length ? `<a class="btn principal" href="${lienEtape(n + 1)}">${echapper(ETAPES[n].titre)} →</a>` : '<a class="btn" href="#/sons/clavier">Continuer avec le clavier parlant →</a>'}</div>`;
+
+// ---------- Accueil ----------
+function vueAccueil(contenu) {
+  const a = avancement();
+  contenu.innerHTML = `<a class="retour" href="#/sons" data-retour>← Tous les sons</a>
+    <div class="titre"><h1>Apprendre</h1><span class="resume">lire l'arabe du Coran, de la lettre au verset</span></div>
+    <p class="sons-intro">Quatre étapes, dans l'ordre ou non. Touchez une lettre, une syllabe ou un mot pour l'entendre.
+      Les voix des membres remplacent la voix de l'appareil quand l'option est choisie dans le clavier parlant (« Voix et vitesse »).</p>
+    <div class="app-cartes">${ETAPES.map((e) => `<a class="app-carte" href="${lienEtape(e.n)}">
+      <span class="app-num">${e.n}</span><span><b>${echapper(e.titre)}</b>${a.vues.includes(e.n) ? ' <span class="etiquette">vue</span>' : ''}<br>
+      <span class="discret">${echapper(e.resume)}</span>${e.n === 3 && a.score != null ? `<br><span class="discret">Meilleur score : ${a.score} / 10</span>` : ''}</span></a>`).join('')}</div>`;
+}
+
+// ---------- 1. Alphabet ----------
+function vueAlphabet(contenu) {
+  contenu.innerHTML = `${navEtapes(1)}<div class="titre"><h1>1. L'alphabet</h1><span class="resume">28 lettres et la hamza ; de droite à gauche</span></div>
+    <p class="sons-intro">Touchez une lettre pour entendre son nom. Dans le mot, la plupart des lettres se lient à la suivante et
+      changent de forme ; six ne se lient jamais à la suivante (ا د ذ ر ز و).</p>
+    <div class="app-alphabet">${ALPHABET.map((x) => {
+      const f = formes(x.lettre);
+      return `<div class="app-lettre">
+        <button type="button" class="app-grande" data-app="nom" data-dire="${echapper(x.nomAr)}" aria-label="Entendre ${echapper(x.nom)}">${ar(x.lettre)}</button>
+        <span class="app-nom">${echapper(x.nom)} ${ar(x.nomAr)}</span>
+        <span class="app-formes" title="fin · milieu · début (de droite à gauche : début à droite)">${ar(`${f.fin}  ${f.milieu}  ${f.debut}`)}</span>
+        ${f.lieApres ? '' : '<span class="etiquette">ne se lie pas après</span>'}
+        ${x.son ? `<a href="#/sons/${encodeURIComponent(x.son)}" class="app-fiche">fiche</a>` : `<span class="legende">${echapper(x.note)}</span>`}
+      </div>`;
+    }).join('')}</div>
+    <p class="legende">Sous chaque nom : la lettre en fin, au milieu et en début de mot (lu de droite à gauche).</p>${basEtape(1)}`;
+}
+
+// ---------- 2. Voyelles ----------
+function vueVoyelles(contenu) {
+  const choisie = pref.lire('sonsApprendreLettre', 'ب');
+  contenu.innerHTML = `${navEtapes(2)}<div class="titre"><h1>2. Les voyelles</h1><span class="resume">une syllabe = une lettre + une voyelle</span></div>
+    <p class="sons-intro">Trois voyelles brèves s'écrivent au-dessus ou au-dessous de la lettre : <b>fatha</b> (a), <b>kasra</b> (i),
+      <b>damma</b> (ou). Le <b>soukoun</b> dit qu'il n'y a pas de voyelle. Alif, ya et waw allongent la voyelle. La <b>shadda</b>
+      double la lettre ; le <b>tanwin</b> ajoute un n.</p>
+    <label class="app-choix-lettre">Lettre <select id="app-lettre">${ALPHABET.filter((x) => x.son).map((x) => `<option value="${x.lettre}"${x.lettre === choisie ? ' selected' : ''}>${x.lettre} · ${echapper(x.nom)}</option>`).join('')}</select></label>
+    <div class="app-voyelles" id="app-voyelles"></div>${basEtape(2)}`;
+  const dessiner = (l) => {
+    contenu.querySelector('#app-voyelles').innerHTML = voyellesDe(l).map((v) => `<button type="button" class="app-syl" data-app="dire" data-dire="${echapper(v.dire)}">
+      ${ar(v.ar)}<b>${echapper(v.lecture)}</b><span class="discret">${echapper(v.nom)}</span></button>`).join('');
+  };
+  dessiner(choisie);
+  contenu.querySelector('#app-lettre').addEventListener('change', (e) => { pref.ecrire('sonsApprendreLettre', e.target.value); dessiner(e.target.value); });
+}
+
+// ---------- 3. Écouter et choisir ----------
+const QUESTIONS = 10;
+let jeu = null; // { mode, i, bons, question, repondu }
+function vueQuiz(contenu) {
+  const mode = pref.lire('sonsApprendreMode', 'voyelle');
+  contenu.innerHTML = `${navEtapes(3)}<div class="titre"><h1>3. Écouter et choisir</h1><span class="resume">${QUESTIONS} syllabes</span></div>
+    <p class="sons-intro">Touchez <b>▶ Écouter</b>, puis la syllabe entendue. Commencez par les voyelles (même lettre), puis les lettres
+      voisines (ح / ه / خ, س / ص…), là où l'oreille se trompe le plus.</p>
+    <div class="filtres" role="group" aria-label="Difficulté">${[['voyelle', 'Les voyelles'], ['lettre', 'Les lettres'], ['tout', 'Tout']].map(([k, l]) => `<button type="button" data-app-mode="${k}" class="${k === mode ? 'actif' : ''}">${l}</button>`).join('')}</div>
+    <div class="app-quiz bloc" id="app-quiz"></div>${basEtape(3)}`;
+  const zone = contenu.querySelector('#app-quiz');
+  const nouvellePartie = (m) => { jeu = { mode: m, i: 0, bons: 0 }; question(); };
+  function question() {
+    if (jeu.i >= QUESTIONS) {
+      const a = avancement();
+      if (a.score == null || jeu.bons > a.score) { a.score = jeu.bons; pref.ecrire('sonsApprendre', a); }
+      zone.innerHTML = `<p class="app-score"><b>${jeu.bons} / ${QUESTIONS}</b> ${jeu.bons === QUESTIONS ? '— parfait !' : jeu.bons >= 7 ? '— très bien.' : '— on recommence ?'}</p>
+        <p class="discret">Meilleur score : ${avancement().score} / ${QUESTIONS}</p>
+        <button type="button" class="btn principal" data-app="rejouer">Recommencer</button>`;
+      return;
+    }
+    jeu.question = creerQuestion(jeu.mode);
+    jeu.repondu = false;
+    zone.innerHTML = `<div class="app-quiz-haut"><span class="discret">Question ${jeu.i + 1} / ${QUESTIONS} · ${jeu.bons} bonne${jeu.bons > 1 ? 's' : ''}</span>
+        <button type="button" class="btn principal" data-app="ecouter">▶ Écouter</button></div>
+      <div class="app-reponses">${jeu.question.choix.map((k) => `<button type="button" class="app-syl" data-app="repondre" data-cle="${echapper(k)}">${ar(k)}<b>${echapper(lectureCle(k))}</b></button>`).join('')}</div>
+      <p class="form-msg" id="app-verdict" role="status"></p>`;
+    parler(jeu.question.bonne);
+  }
+  zone.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-app]');
+    if (!b || !jeu) return;
+    if (b.dataset.app === 'ecouter') parler(jeu.question.bonne);
+    if (b.dataset.app === 'rejouer') nouvellePartie(jeu.mode);
+    if (b.dataset.app === 'repondre' && !jeu.repondu) {
+      jeu.repondu = true;
+      const juste = b.dataset.cle === jeu.question.bonne;
+      if (juste) jeu.bons++;
+      zone.querySelectorAll('[data-app="repondre"]').forEach((x) => {
+        x.disabled = true;
+        if (x.dataset.cle === jeu.question.bonne) x.classList.add('juste');
+        else if (x === b) x.classList.add('faux');
+      });
+      zone.querySelector('#app-verdict').innerHTML = `${juste ? '✓ Juste' : `✗ C'était ${ar(jeu.question.bonne)} (${echapper(lectureCle(jeu.question.bonne))})`}
+        <button type="button" class="btn" data-app="suivante">${jeu.i + 1 < QUESTIONS ? 'Suivante →' : 'Voir le score'}</button>`;
+    }
+    if (b.dataset.app === 'suivante') { jeu.i++; question(); }
+  });
+  contenu.querySelectorAll('[data-app-mode]').forEach((b) => b.addEventListener('click', () => {
+    contenu.querySelectorAll('[data-app-mode]').forEach((x) => x.classList.toggle('actif', x === b));
+    pref.ecrire('sonsApprendreMode', b.dataset.appMode);
+    nouvellePartie(b.dataset.appMode);
+  }));
+  zone.innerHTML = `<p>Prêt ? Le son part dès que vous commencez.</p><button type="button" class="btn principal" data-app="commencer">Commencer</button>`;
+  zone.querySelector('[data-app="commencer"]').addEventListener('click', () => nouvellePartie(pref.lire('sonsApprendreMode', 'voyelle')));
+}
+
+// ---------- 4. Lire un verset ----------
+async function vueVerset(contenu, ref) {
+  const [s, v] = (ref && /^\d{1,3}:\d{1,3}$/.test(ref) ? ref : '1:1').split(':').map(Number);
+  const [mots, sourates] = await Promise.all([D.mots(s), D.sourates()]);
+  const nb = sourates[s - 1]?.versets ?? 0;
+  const liste = mots.versets[String(v)];
+  if (!liste) { contenu.innerHTML = `${navEtapes(4)}<p class="message">Verset introuvable : ${s}:${v}. <a href="${lienEtape(4)}">Revenir à 1:1</a></p>`; return; }
+  const precedent = v > 1 ? `${s}:${v - 1}` : s > 1 ? `${s - 1}:${sourates[s - 2].versets}` : null;
+  const suivant = v < nb ? `${s}:${v + 1}` : s < 114 ? `${s + 1}:1` : null;
+  const motHtml = (m) => {
+    const [, , arabe, sens] = m;
+    return `<span class="app-mot"><span class="ar" lang="ar">${morceauxMot(arabe).map((x) => (x.unite
+      ? `<span class="app-unite" data-app="dire" data-dire="${echapper(x.unite.dire)}" data-langue="${x.unite.langue}" role="button" tabindex="0">${echapper(x.texte)}</span>`
+      : echapper(x.texte))).join('')}</span>
+      <small class="app-lecture">${echapper(lireMot(arabe))}</small><small class="discret">${echapper(sens || '')}</small></span>`;
+  };
+  contenu.innerHTML = `${navEtapes(4)}<div class="titre"><h1>4. Lire un verset</h1><span class="resume">${s}:${v}${s === 1 ? ' · Al-Fatiha' : ''}</span></div>
+    <p class="sons-intro">Touchez une syllabe pour l'entendre. <b>Syllabe par syllabe</b> lit tout le verset en surlignant chaque syllabe ;
+      <b>Récitateur</b> fait entendre la récitation du verset. Sous chaque mot : sa lecture et son sens.</p>
+    <div class="app-barre">
+      ${precedent ? `<a class="btn" href="${lienEtape(4)}?v=${precedent}" aria-label="Verset précédent">← ${precedent}</a>` : ''}
+      <form class="app-aller" data-app-aller><input name="ref" value="${s}:${v}" inputmode="numeric" aria-label="Verset (sourate:verset)" data-sans-clavier><button class="btn">Aller</button></form>
+      ${suivant ? `<a class="btn" href="${lienEtape(4)}?v=${suivant}" aria-label="Verset suivant">${suivant} →</a>` : ''}
+    </div>
+    <div class="bloc app-verset" dir="rtl">${liste.map(motHtml).join('')}</div>
+    <div class="app-barre"><button type="button" class="btn principal" data-app="lire">▶ Syllabe par syllabe</button>
+      <button type="button" class="btn" data-app="reciter">🎧 Récitateur</button>
+      <a class="btn" href="#/q/${s}:${v}">Ouvrir le verset</a></div>
+    ${basEtape(4)}`;
+  const verset = contenu.querySelector('.app-verset');
+  contenu.querySelector('[data-app-aller]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const r = e.target.ref.value.trim().replace('.', ':');
+    if (/^\d{1,3}:\d{1,3}$/.test(r)) location.hash = `${lienEtape(4)}?v=${r}`;
+  });
+  contenu.querySelector('[data-app="lire"]').addEventListener('click', async (e) => {
+    if (lecture) { toutArreter(); return; }
+    toutArreter();
+    const l = { arret: false };
+    lecture = l;
+    e.target.textContent = '■ Arrêter';
+    await chargerVoixMembres();
+    for (const u of verset.querySelectorAll('.app-unite')) {
+      if (l.arret) return;
+      verset.querySelectorAll('.app-unite.dite').forEach((x) => x.classList.remove('dite'));
+      u.classList.add('dite');
+      await parler(u.dataset.dire, u.dataset.langue);
+    }
+    if (lecture === l) toutArreter();
+  });
+  contenu.querySelector('[data-app="reciter"]').addEventListener('click', (e) => {
+    if (recitation) { toutArreter(); return; }
+    toutArreter();
+    recitation = new Audio(urlAudio(s, v));
+    verset.classList.add('recite');
+    e.target.textContent = '■ Arrêter';
+    recitation.onended = toutArreter;
+    recitation.onerror = () => { toutArreter(); e.target.textContent = 'Récitation injoignable'; };
+    recitation.play().catch(() => toutArreter());
+  });
+}
+
+// ---------- Routage (appelé par sons.js) ----------
+export async function vueApprendre(contenu, chemin, params) {
+  toutArreter();
+  const n = Number(chemin.split('/')[1]) || 0;
+  document.title = `${n ? `${ETAPES[n - 1]?.titre ?? ''} — ` : ''}Apprendre — Sons — Alfamous`;
+  await chargerVoixMembres();
+  if (n) marquerVue(n);
+  if (n === 1) vueAlphabet(contenu);
+  else if (n === 2) vueVoyelles(contenu);
+  else if (n === 3) vueQuiz(contenu);
+  else if (n === 4) await vueVerset(contenu, params.get('v'));
+  else vueAccueil(contenu);
+}
+
+export function initApprendre() {
+  // Une lettre, une syllabe, une unité d'un verset : on l'entend (clic ou Entrée).
+  const entendre = (el) => { if (!lecture) parler(el.dataset.dire, el.dataset.langue || 'ar'); };
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-app="nom"], [data-app="dire"]');
+    if (el && el.closest('#contenu')) entendre(el);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches?.('.app-unite')) entendre(e.target);
+  });
+  window.addEventListener('hashchange', toutArreter);
+}

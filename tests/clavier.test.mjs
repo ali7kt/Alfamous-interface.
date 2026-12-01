@@ -236,3 +236,23 @@ test('événement « clavier-touche » : un écran peut prendre une touche à sa
   assert.equal(com.value, 'ت', 'ب pris par l\'écran, ت écrit');
   fermer(false);
 });
+
+test('champ dans une fenêtre (dialog) : le clavier s\'installe dans la fenêtre, puis revient dans la page à la fermeture', () => {
+  const dlg = document.createElement('dialog');
+  dlg.setAttribute('open', '');
+  dlg.innerHTML = '<input id="dans-fenetre" type="text">';
+  document.body.append(dlg);
+  const champ = dlg.querySelector('input');
+  equiperClavier(champ);
+  ouvrir(champ);
+  const panneau = document.querySelector('.clavier-ar');
+  assert.equal(panneau.parentElement, dlg, 'clavier dans la fenêtre (devant et cliquable)');
+  champ.value = '';
+  panneau.querySelector('[data-touche="ب"]').click();
+  assert.equal(champ.value, 'ب');
+  dlg.removeAttribute('open');
+  dlg.dispatchEvent(new window.Event('close'));
+  assert.equal(panneau.parentElement, document.body, 'revenu dans la page');
+  assert.equal(panneau.hidden, true, 'fermé avec la fenêtre');
+  dlg.remove();
+});

@@ -358,12 +358,17 @@ function entree(champ) {
 
 // Relier le clavier à un champ : clavier du système masqué. Quitter puis reprendre le focus
 // oblige le téléphone à relire inputmode.
+// Écran tactile (téléphone, tablette) : le clavier du système ne se ferme que si le champ perd vraiment le focus
+// (iPhone : quitter et reprendre le focus dans le même instant le laisse ouvert). On rend donc le focus un peu après.
+const tactile = () => typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
 function relier(champ) {
   cible = champ;
   modeAvant = champ.getAttribute('inputmode');
-  if (document.activeElement === champ) champ.blur();
+  const actif = document.activeElement === champ;
+  if (actif) champ.blur();
   champ.setAttribute('inputmode', 'none');
-  champ.focus({ preventScroll: true });
+  if (actif && tactile()) setTimeout(() => { if (cible === champ && champ.isConnected) champ.focus({ preventScroll: true }); }, 80);
+  else champ.focus({ preventScroll: true });
   boutonDe(champ)?.setAttribute('aria-pressed', 'true');
 }
 
@@ -384,6 +389,10 @@ let ancreForcee = false;
 export function ouvrir(champ, options = {}) {
   if (!panneau) creerPanneau();
   if (options.ancre != null && options.ancre !== ancre) { ancrer(options.ancre, false); ancreForcee = true; }
+  // Champ dans une fenêtre (dialog modale) : la fenêtre passe au-dessus de tout et rend le reste de la page inactif ;
+  // le clavier s'installe donc dans la fenêtre pour rester devant et cliquable. Il revient dans la page à la fermeture.
+  const hote = champ.closest?.('dialog[open]') ?? document.body;
+  if (panneau.parentElement !== hote) hote.append(panneau);
   if (cible && cible !== champ) delier(false);
   if (cible !== champ) relier(champ);
   const etaitFerme = panneau.hidden;
@@ -452,6 +461,9 @@ export function initClavier() {
   // Focus sur un autre champ : le clavier le suit s'il est équipé, sinon il se ferme.
   document.addEventListener('focusin', (e) => {
     if (!cible || e.target === cible || panneau?.contains(e.target) || e.target.closest?.('.bouton-clavier')) return;
+    // Un bouton ou un lien qui prend le focus (Annuler, Envoyer, ▶…) ne ferme pas le clavier : sinon la page change de
+    // taille sous le doigt et le toucher tombe à côté. Le clavier se ferme avec la fenêtre ou en changeant d'écran.
+    if (e.target.matches?.('button, a[href], summary, [role="button"]')) return;
     if (e.target.dataset?.clavier && !e.target.disabled) { ouvrir(e.target); return; }
     // Champ redessiné à chaque frappe (filtres des Articles et des Membres) : l'ancien a disparu et le nouveau
     // reçoit le focus avant d'avoir son icône. Le clavier le suit : clavier du système masqué tout de suite,
@@ -461,4 +473,11 @@ export function initClavier() {
   });
   // Changement d'écran : le clavier se ferme sans rappeler le clavier du système.
   window.addEventListener('hashchange', () => fermer(false));
+  // Fenêtre fermée alors que le clavier y était : il se ferme et revient dans la page (l'événement « close » ne
+  // remonte pas : on l'écoute à la descente).
+  document.addEventListener('close', (e) => {
+    if (!panneau || !e.target.contains?.(panneau)) return;
+    fermer(false);
+    document.body.append(panneau);
+  }, true);
 }

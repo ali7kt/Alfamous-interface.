@@ -7,9 +7,9 @@ Idée de l'auteur : un onglet consacré aux **sons du Coran**, relié à une ban
 | --- | --- | --- | --- |
 | 1 | Fiches des sons, découpage du Coran en syllabes, recherche | `sons/fiches` | en production (1er déc. 2026) |
 | 2 | Onglet **Sons** (`#/sons`) : liste, filtre de recherche, fiche, exemples du Coran, commentaires | `sons/onglet` | en production (1er déc. 2026) |
-| 3 | **Clavier parlant** : mode muet / parlant, insertion des fiches, lecture surlignée, voix IA | `sons/clavier-parlant` | sur l'essai |
-| 4 | **Banque de voix** : enregistrement, nommage, Storage, règles, choix voix IA / humaine | `sons/banque-voix` | sur l'essai (avec le chantier 3) |
-| 5 | **Apprendre** : alphabet, voyelles, syllabes, Al-Fatiha syllabée, suivi de lecture | — | à faire |
+| 3 | **Clavier parlant** : mode muet / parlant, insertion des fiches, lecture surlignée, voix IA | `sons/clavier-parlant` | en production (1er déc. 2026) |
+| 4 | **Banque de voix** : enregistrement, nommage, Storage, règles, choix voix IA / humaine | `sons/banque-voix` | en production (1er déc. 2026) |
+| 5 | **Apprendre** : alphabet, voyelles, syllabes, Al-Fatiha syllabée, suivi de lecture | `sons/apprendre` | sur l'essai |
 
 ## 1. Décisions de l'auteur (1er déc. 2026)
 
@@ -87,3 +87,22 @@ règles fines de tajwīd (durées du madd, qalqala…) ne sont pas codées ; que
   modification ; suppression par l'auteur ou un modérateur (le fichier d'abord, puis la fiche).
 - Langues des enregistrements : arabe, français, anglais, kabyle, allemand, espagnol, italien, grec, maltais,
   islandais, hébreu (le tifinagh est une écriture : un enregistrement tifinagh est en kabyle).
+
+## 5. Apprendre (chantier 5)
+
+Bouton « Apprendre » de l'onglet Sons (`#/sons/apprendre`) : quatre étapes, dans l'ordre ou non (`#/sons/apprendre/<n>`).
+
+1. **L'alphabet** : alif, les 27 consonnes et la hamza, de droite à gauche ; le nom de chaque lettre dit au toucher ;
+   ses formes en fin, au milieu et en début de mot (liant invisible U+200D) ; les six lettres qui ne se lient pas à la
+   suivante (ا د ذ ر ز و) ; lien vers la fiche du son.
+2. **Les voyelles** : une lettre au choix avec fatha, kasra, damma, soukoun, les trois voyelles longues, la shadda et le
+   tanwin ; chaque forme à écouter.
+3. **Écouter et choisir** : 10 syllabes dites, à reconnaître parmi quatre ; « Les voyelles » (même lettre), « Les
+   lettres » (même voyelle, sons voisins proposés d'abord : ح / ه / خ, س / ص…), « Tout ». Meilleur score gardé.
+4. **Lire un verset** : Al-Fatiha par défaut, tout verset au choix (`?v=2:255`, champ « Aller », ← →) ; sous chaque mot,
+   sa lecture et son sens (mot à mot du classeur) ; chaque syllabe parlée se touche pour l'entendre ; « Syllabe par
+   syllabe » lit le verset en surlignant ; « Récitateur » fait entendre la récitation du verset (même source que le
+   lecteur audio).
+
+Voix : celle des membres quand l'option est choisie dans le clavier parlant, sinon celle de l'appareil. Avancement
+(étapes vues, meilleur score) gardé dans le navigateur.
