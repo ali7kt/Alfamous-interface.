@@ -45,6 +45,23 @@ Lecture publique. Affichage : les plus récents en premier (`where type/cle`, `o
 - **Démasquer** (niveau ≥ 2) : remettre `texte` depuis `prive/texte`, `masque = null`, supprimer `prive/texte`.
 - **Supprimer définitivement** (niveau 3) : supprimer les sous-collections puis le document.
 
+## `audios/{langue}_{n}` et `compteursAudio/{langue}` — banque de voix (onglet Sons, docs/SONS.md)
+| Champ | Type | Contenu |
+| --- | --- | --- |
+| `langue` | texte | Code de la langue (`LANGUES_AUDIO` de `src/js/sons-donnees.js` : ar, fr, en, kab…) |
+| `n` | nombre | Numéro dans la langue (l'identifiant est `{langue}_{n}`) |
+| `son` | texte \| null | Son de la fiche où l'enregistrement a été fait (`ḥ`, `b`…) |
+| `syllabe` | texte | Syllabe ou lettre prononcée (≤ 20 caractères : `بَ`, `ba`) |
+| `mot` | texte | Mot-exemple, facultatif (≤ 60 caractères : « clavier ») |
+| `fichier` | texte | Nom du fichier Storage `sons/…` : `{langue}_{n}.webm` (ou `.m4a`, `.ogg`, `.mp3`) |
+| `type` | texte | `audio/webm`, `audio/mp4`, `audio/ogg` ou `audio/mpeg` |
+| `duree` | nombre | Secondes (≤ 15) |
+| `auteurUid`, `auteurNom` | texte | Auteur (nom du jeton) |
+| `creeLe` | horodatage | Heure du serveur |
+
+`compteursAudio/{langue}` `{ n }` : dernier numéro donné, augmenté dans la même transaction que la fiche (lisible des
+membres connectés seulement). Pas de modification d'une fiche ; suppression par l'auteur ou un modérateur.
+
 ## `notes/{id}` — Mes Notes et forum
 Une note est **privée** (`publie: false`, lue par son auteur seulement) ; « Publier » en fait un **fil du forum**
 (`publie: true`, lu par tous, visiteurs compris).

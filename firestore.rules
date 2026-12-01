@@ -218,6 +218,55 @@ service cloud.firestore {
       }
     }
 
+    // ---------- Banque de voix (onglet Sons, chantier 4, docs/SONS.md) ----------
+    // audios/{langue}_{n} : un enregistrement d'un membre ; le fichier est dans Storage, sons/{langue}_{n}.{ext}.
+    // Le numéro vient de compteursAudio/{langue} { n }, augmenté dans la même transaction : jamais deux fois le même
+    // numéro, même après une suppression. Langues : LANGUES_AUDIO de src/js/sons-donnees.js (vérifié par un test).
+    function langueAudio(l) { return l in ['ar', 'fr', 'en', 'kab', 'de', 'es', 'it', 'el', 'mt', 'is', 'he']; }
+    match /compteursAudio/{langue} {
+      allow read: if niveau() >= 1;
+      allow create: if niveau() >= 1 && langueAudio(langue)
+        && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1
+        && existsAfter(/databases/$(database)/documents/audios/$(langue + '_1'));
+      allow update: if niveau() >= 1
+        && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1
+        && existsAfter(/databases/$(database)/documents/audios/$(langue + '_' + string(request.resource.data.n)));
+    }
+    match /audios/{id} {
+      function compteur(l) { return /databases/$(database)/documents/compteursAudio/$(l); }
+      // Numéro suivant du compteur de la langue, écrit dans la même transaction.
+      function numeroSuivant(d) {
+        return getAfter(compteur(d.langue)).data.n == d.n
+          && (exists(compteur(d.langue)) ? get(compteur(d.langue)).data.n == d.n - 1 : d.n == 1);
+      }
+      allow read: if true;
+      allow create: if niveau() >= 1
+        && monNom().size() > 0
+        && request.resource.data.keys().hasOnly(
+             ['langue', 'n', 'son', 'syllabe', 'mot', 'fichier', 'type', 'duree', 'auteurUid', 'auteurNom', 'creeLe'])
+        && request.resource.data.keys().hasAll(
+             ['langue', 'n', 'son', 'syllabe', 'mot', 'fichier', 'type', 'duree', 'auteurUid', 'auteurNom', 'creeLe'])
+        && langueAudio(request.resource.data.langue)
+        && request.resource.data.n is int && request.resource.data.n >= 1
+        && id == request.resource.data.langue + '_' + string(request.resource.data.n)
+        && numeroSuivant(request.resource.data)
+        && (request.resource.data.son == null || request.resource.data.son in ['ʾ', 'b', 't', 'ṯ', 'ǧ', 'ḥ', 'ḫ', 'd', 'ḏ',
+              'r', 'z', 's', 'š', 'ṣ', 'ḍ', 'ṭ', 'ẓ', 'ʿ', 'ġ', 'f', 'q', 'k', 'l', 'm', 'n', 'h', 'w', 'y', 'p', 'v', 'g',
+              'ž', 'č', 'ñ', 'ŋ'])
+        && request.resource.data.syllabe is string && request.resource.data.syllabe.size() >= 1 && request.resource.data.syllabe.size() <= 20
+        && request.resource.data.mot is string && request.resource.data.mot.size() <= 60
+        && request.resource.data.type in ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg']
+        && request.resource.data.fichier == id + '.'
+             + {'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3'}[request.resource.data.type]
+        && request.resource.data.duree is number && request.resource.data.duree > 0 && request.resource.data.duree <= 15
+        && request.resource.data.auteurUid == moi()
+        && request.resource.data.auteurNom == monNom()
+        && request.resource.data.creeLe == request.time
+        && limiteOk();
+      // Pas de modification ; suppression par l'auteur ou un modérateur (le fichier d'abord, tant que la fiche existe).
+      allow delete: if niveau() >= 2 || (niveau() >= 1 && resource.data.auteurUid == moi());
+    }
+
     // ---------- Témoignages (onglet Témoignages, docs/MODELE-DONNEES.md) ----------
     // Publiés tout de suite par un membre (niveau ≥ 1), lus par tous. « Masquer mon nom » (anonyme) : le document
     // public ne porte ni le compte ni le nom ; l'auteur réel est dans prive/auteur, lu par lui seul et par l'admin.

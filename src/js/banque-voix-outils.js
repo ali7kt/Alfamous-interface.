@@ -1,0 +1,63 @@
+// Banque de voix (chantier 4, docs/SONS.md) : fonctions pures.
+// Un enregistrement = un fichier Storage sons/{langue}_{n}.{ext} et sa fiche Firestore audios/{langue}_{n}
+// { langue, n, son, syllabe, mot, fichier, type, duree, auteurUid, auteurNom, creeLe }.
+// Nommage voulu par l'auteur : code de la langue + compteur (fr_1, fr_2, kab_1, ar_1…), extension selon le format.
+import { LANGUES_AUDIO, LANGUES } from './sons-donnees.js';
+
+export const DUREE_MAX = 10;          // secondes d'enregistrement (la règle Firestore tolère jusqu'à 15)
+export const TAILLE_MAX = 1024 * 1024; // octets (règle Storage)
+export const SYLLABE_MAX = 20;
+export const MOT_MAX = 60;
+export const EXTENSIONS = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3' };
+
+// Format d'enregistrement que le navigateur sait produire : { mime (pour MediaRecorder), type (enregistré), ext }.
+// Chrome, Edge, Firefox : webm (opus) ; Safari : mp4. estPris = MediaRecorder.isTypeSupported.
+export function formatEnregistrement(estPris) {
+  for (const mime of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg']) {
+    if (estPris(mime)) { const type = mime.split(';')[0]; return { mime, type, ext: EXTENSIONS[type] }; }
+  }
+  return null;
+}
+
+// Type de base d'un Blob enregistré (« audio/webm;codecs=opus » → « audio/webm »), ou null s'il n'est pas accepté.
+export function typeDeBase(t) {
+  const type = String(t || '').split(';')[0].trim().toLowerCase();
+  return EXTENSIONS[type] ? type : null;
+}
+
+export const identifiant = (langue, n) => `${langue}_${n}`;
+export const nomFichier = (langue, n, type) => `${identifiant(langue, n)}.${EXTENSIONS[type]}`;
+
+// Langue proposée pour une syllabe : arabe si elle contient une lettre arabe, sinon français.
+export const langueProposee = (syllabe) => (/[؀-ۿ]/.test(syllabe || '') ? 'ar' : 'fr');
+
+// Liste des langues pour le formulaire : [{ code, nom }].
+export const languesAudio = () => LANGUES_AUDIO.map((code) => ({ code, nom: LANGUES[code] ?? code }));
+
+// Vérifie un enregistrement avant l'envoi ; renvoie le message d'erreur, ou null.
+export function verifierEnregistrement({ langue, syllabe, mot, duree, type, taille }) {
+  if (!LANGUES_AUDIO.includes(langue)) return 'Choisissez la langue de l\'enregistrement.';
+  const s = String(syllabe || '').trim();
+  if (!s) return 'Indiquez la syllabe ou la lettre prononcée.';
+  if (s.length > SYLLABE_MAX) return `La syllabe dépasse ${SYLLABE_MAX} caractères.`;
+  if (String(mot || '').trim().length > MOT_MAX) return `Le mot-exemple dépasse ${MOT_MAX} caractères.`;
+  if (!typeDeBase(type)) return 'Format audio non pris en charge par ce navigateur.';
+  if (!(duree > 0)) return 'Enregistrez d\'abord votre voix.';
+  if (duree > DUREE_MAX + 1) return `L'enregistrement dépasse ${DUREE_MAX} secondes.`;
+  if (taille > TAILLE_MAX) return 'Le fichier dépasse 1 Mo : enregistrez plus court.';
+  return null;
+}
+
+// Clé de recherche d'une voix : langue + syllabe (NFC, espaces retirés, minuscules pour le latin).
+export const cleVoix = (langue, syllabe) => `${langue}|${String(syllabe || '').normalize('NFC').trim().toLowerCase()}`;
+
+// Voix rangées par clé, les plus anciennes d'abord (la première enregistrée sert par défaut) : Map clé → [fiches].
+export function indexerVoix(liste) {
+  const m = new Map();
+  for (const a of [...liste].sort((x, y) => (x.creeLe?.toMillis?.() ?? 0) - (y.creeLe?.toMillis?.() ?? 0) || x.n - y.n)) {
+    const k = cleVoix(a.langue, a.syllabe);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(a);
+  }
+  return m;
+}

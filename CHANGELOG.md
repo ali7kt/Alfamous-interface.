@@ -1,6 +1,24 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — banque de voix (branche `sons/banque-voix`, construite sur le clavier parlant)
+- Chantier 4 (`docs/SONS.md`). Sur la fiche d'un son : **🔊** sur chaque syllabe (la voix d'un membre s'il y en a
+  une, sinon la voix de l'appareil), **🎙** pour enregistrer cette syllabe, section **« Voix des membres »** (écouter,
+  supprimer la sienne en deux clics) et « Enregistrer ma voix » (syllabe libre, toute langue).
+- **Enregistrement** (membre au courriel vérifié) : langue, syllabe ou lettre, mot-exemple facultatif (« k comme dans
+  clavier »), 10 s au plus, écoute avant l'envoi, « Recommencer » ; fenêtre avec × et Annuler (le micro est coupé).
+- **Nommage voulu par l'auteur** : code de la langue + compteur (`fr_1.webm`, `ar_12.webm`, `kab_3.m4a`) ; le compteur
+  `compteursAudio/{langue}` est augmenté dans la même transaction que la fiche `audios/{langue}_{n}`, puis le fichier
+  part dans Storage (`sons/…`) ; si l'envoi échoue, la fiche est retirée.
+- **Clavier parlant** : option « Voix des membres quand il y en a » active (voix de l'appareil par défaut) : une
+  syllabe arabe (un mot latin) enregistrée par un membre est jouée à sa place.
+- **Règles Firestore et Storage** (nouvelles collections `audios`, `compteursAudio` ; dossier Storage `sons/`) :
+  lecture publique ; création par un membre, numéro suivant obligatoire, langues et sons connus, 15 s, limite de
+  fréquence ; fichier envoyé une fois, par l'auteur de la fiche, audio, 1 Mo ; suppression par l'auteur ou un modérateur.
+- Aide, `docs/SONS.md`, `docs/MODELE-DONNEES.md`, `docs/DROITS.md`. Tests : `tests/banque-voix.test.mjs` (6),
+  `tests/regles/audios.test.mjs` (7, Firestore et Storage dans l'émulateur) ; essai dans Chrome sans fenêtre avec
+  micro simulé (16 vérifications : enregistrer, ar_1 puis ar_2, écouter depuis Storage, clavier parlant avec la voix
+  du membre, supprimer). Aucune migration.
 ### Ajouté — clavier parlant (branche `sons/clavier-parlant`)
 - Chantier 3 (`docs/SONS.md`). Bouton **Clavier parlant** dans l'onglet Sons (`#/sons/clavier`) : un **tableau** (zone
   de notes) au-dessus du clavier à l'écran, ouvert d'office et ancré en bas le temps de cet écran (la préférence

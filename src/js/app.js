@@ -508,7 +508,12 @@ function vueAide() {
           <b>muet</b>, on écrit librement (conversion arabe ⇄ latin comprise). En mode <b>parlant</b>, une lettre arabe,
           française, kabyle ou tifinagh insère sa fiche sur une nouvelle ligne et dit son nom ; « Toutes les fiches » insère
           tout un alphabet. <b>▶ Lire</b> part du curseur et surligne chaque syllabe dite (chaque mot pour le latin). La voix est
-          celle de l'appareil (réglable dans « Voix et vitesse ») ; le texte reste dans votre navigateur.</li>
+          celle de l'appareil (réglable dans « Voix et vitesse »), ou celle des membres quand il y en a ; le texte reste dans
+          votre navigateur.</li>
+        <li><b>Voix des membres</b> : sur la fiche d'un son, 🔊 fait entendre une syllabe (la voix d'un membre s'il y en a
+          une, sinon celle de l'appareil) ; connecté, 🎙 enregistre la vôtre (10 secondes : la syllabe, puis un mot où on
+          l'entend, « k comme dans clavier »). Chaque enregistrement est public, signé, et nommé par sa langue et un numéro
+          (fr_1, ar_12…) ; vous pouvez supprimer les vôtres.</li>
       </ul>
       <h2>Biblio</h2>
       <ul>
