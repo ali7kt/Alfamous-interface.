@@ -24,7 +24,7 @@ cpSync(join(RACINE, 'src'), DIST, { recursive: true, filter: (f) => !f.startsWit
 const D = join(DIST, 'donnees');
 mkdirSync(join(D, 'traductions'), { recursive: true });
 for (const dossier of ['texte', 'mots']) cpSync(join(RACINE, 'donnees', dossier), join(D, dossier), { recursive: true });
-for (const f of ['racines.json', 'sourates.json']) cpSync(join(RACINE, 'donnees', f), join(D, f));
+for (const f of ['racines.json', 'sourates.json', 'syllabes.json']) cpSync(join(RACINE, 'donnees', f), join(D, f));
 cpSync(join(RACINE, 'donnees/traductions/langues.json'), join(D, 'traductions/langues.json'));
 
 // Traductions tanzil présentes sur ce poste (téléchargées par « npm run traductions »).

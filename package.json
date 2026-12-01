@@ -9,6 +9,7 @@
     "test": "node --test tests/*.test.mjs",
     "convertir": "node scripts/convertir-classeur.mjs",
     "traductions": "node scripts/telecharger-traductions.mjs",
+    "syllabes": "node scripts/construire-syllabes.mjs",
     "construire": "node scripts/construire.mjs",
     "servir": "node scripts/servir.mjs",
     "servir:dist": "node scripts/servir.mjs --dist",
