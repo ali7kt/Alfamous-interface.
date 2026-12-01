@@ -56,14 +56,22 @@ export function texteAInserer(valeur, pos, texte) {
 // ---------- Lecture ----------
 
 // Positions des syllabes d'un mot arabe dans le texte (le tatwīl est sauté) : [{ debut, fin, syl }].
+// On avance lettre par lettre, chaque lettre avec tous ses signes, quel que soit leur ordre : le texte du Coran écrit
+// la shadda avant la voyelle (لّ َ), le découpage travaille sur la forme normalisée (لَّ).
+const SIGNE_OU_TATWIL = /[ـً-ٰٟۖ-ۭ]/;
 function syllabesPlacees(mot, origine) {
   const res = [];
   let p = 0;
   for (const syl of syllabes(mot)) {
     const ecrit = syl.geminee || (syl.tanwin && syl.v === '0') ? '' : syl.ar;
+    let lettres = [...ecrit.replace(/آ/g, 'ا')].filter((c) => ARABE.test(c)).length;
     while (mot[p] === 'ـ') p++;
     const debut = p;
-    for (const c of ecrit) { while (mot[p] === 'ـ') p++; if (mot[p] === c) p++; }
+    while (lettres > 0 && p < mot.length) {
+      if (ARABE.test(mot[p]) || mot[p] === 'آ') lettres--;
+      p++;
+      while (p < mot.length && SIGNE_OU_TATWIL.test(mot[p])) p++;
+    }
     res.push({ debut: origine + debut, fin: origine + p, syl });
   }
   return res;

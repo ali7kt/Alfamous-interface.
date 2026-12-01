@@ -1,6 +1,21 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — Apprendre (branche `sons/apprendre`)
+- Chantier 5 (`docs/SONS.md`, § 5). Bouton **Apprendre** dans l'onglet Sons (`#/sons/apprendre`), quatre étapes :
+  **l'alphabet** (nom de chaque lettre dit au toucher, formes en fin, milieu et début de mot, lettres qui ne se
+  lient pas, lien vers la fiche) ; **les voyelles** (une lettre au choix : fatha, kasra, damma, soukoun, voyelles
+  longues, shadda, tanwin) ; **Écouter et choisir** (10 syllabes à reconnaître parmi quatre : voyelles, lettres
+  voisines, ou tout ; meilleur score gardé) ; **Lire un verset** (Al-Fatiha par défaut, tout verset au choix ; lecture
+  et sens sous chaque mot ; chaque syllabe à écouter ; lecture syllabe par syllabe surlignée ; récitateur).
+- Voix des membres quand l'option est choisie, sinon voix de l'appareil. Avancement gardé dans le navigateur.
+- Tests : `tests/apprendre.test.mjs` (6) ; essai dans Chrome sans fenêtre (20 vérifications) ; essais de l'onglet
+  Sons, du clavier parlant et de la banque de voix repassés. Aucune migration.
+### Corrigé — repérage des syllabes dans le texte du Coran
+- Le texte du Coran écrit la shadda avant la voyelle (لّ puis َ) ; le repérage des syllabes parlées (clavier parlant,
+  Lire un verset) comparait avec la forme normalisée et se décalait après chaque shadda (ٱللَّهِ mal découpé quand on
+  collait un verset dans le tableau). Il avance désormais lettre par lettre, signes compris, quel que soit leur ordre.
+  Test sur toute la sourate 2 et la sourate 112.
 ### Ajouté — banque de voix (branche `sons/banque-voix`, construite sur le clavier parlant)
 - Chantier 4 (`docs/SONS.md`). Sur la fiche d'un son : **🔊** sur chaque syllabe (la voix d'un membre s'il y en a
   une, sinon la voix de l'appareil), **🎙** pour enregistrer cette syllabe, section **« Voix des membres »** (écouter,

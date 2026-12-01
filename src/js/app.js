@@ -11,6 +11,7 @@ import { initNotes, routeNotes, menuNotes } from './notes.js';
 import { initCommentaires, boutonCommentaires, definirTraditionnel, textesCommentairesVersets } from './commentaires.js';
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
 import { routeSons, initSons } from './sons.js';
+import { initApprendre } from './apprendre.js';
 import { initHistorique, noterRecherche } from './historique.js';
 import { initSelection, caseChoisir } from './selection.js';
 import { routeMembres, initMembres } from './membres.js';
@@ -510,6 +511,10 @@ function vueAide() {
           tout un alphabet. <b>▶ Lire</b> part du curseur et surligne chaque syllabe dite (chaque mot pour le latin). La voix est
           celle de l'appareil (réglable dans « Voix et vitesse »), ou celle des membres quand il y en a ; le texte reste dans
           votre navigateur.</li>
+        <li><b>Apprendre</b> (bouton de l'onglet Sons) : quatre étapes pour lire l'arabe du Coran : l'alphabet et les
+          formes des lettres, les voyelles (shadda et tanwin compris), « Écouter et choisir » (reconnaître une syllabe
+          entendue), puis « Lire un verset » syllabe par syllabe, avec la lecture et le sens sous chaque mot et le
+          récitateur.</li>
         <li><b>Voix des membres</b> : sur la fiche d'un son, 🔊 fait entendre une syllabe (la voix d'un membre s'il y en a
           une, sinon celle de l'appareil) ; connecté, 🎙 enregistre la vôtre (10 secondes : la syllabe, puis un mot où on
           l'entend, « k comme dans clavier »). Chaque enregistrement est public, signé, et nommé par sa langue et un numéro
@@ -742,6 +747,7 @@ initClics(contenu);
 initNotes(contenu);
 initLexique();
 initSons();
+initApprendre();
 initMembres(contenu);
 initMentions();
 initHistorique({ lexique: clesLexique });

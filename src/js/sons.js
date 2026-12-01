@@ -16,6 +16,7 @@ import { vueClavierParlant, ICONE_PARLANT, dire } from './clavier-parlant.js';
 import { session } from './compte.js';
 import { chargerVoix, jouer, arreterVoix, fenetreEnregistrer, supprimerVoix, ligneVoix, cleVoix } from './banque-voix.js';
 import { indexerVoix } from './banque-voix-outils.js';
+import { vueApprendre } from './apprendre.js';
 
 export const lienSon = (id, v = null) => `#/sons/${encodeURIComponent(id)}${v ? `?v=${v}` : ''}`;
 const lienVerset = (ref) => `#/q/${ref.split(':').slice(0, 2).join(':')}`;
@@ -39,6 +40,7 @@ async function vueListe(contenu) {
     <div class="barre-outils">
       <input id="filtre-sons" class="filtre-lexique" type="search" dir="auto" autocomplete="off" spellcheck="false" data-aide="filtre-sons"
         placeholder="ح, ḥ, ħ, ⵃ, kh, ba, bou, clavier…" value="${echapper(saisie)}" aria-label="Chercher un son">
+      <a class="btn bouton-parlant" href="#/sons/apprendre"><span aria-hidden="true">📖</span><span>Apprendre</span></a>
       <a class="btn bouton-parlant" href="#/sons/clavier">${ICONE_PARLANT}<span>Clavier parlant</span></a>
     </div>
     <div class="barre-outils"><div class="filtres">${[['tous', 'Tous'], ['arabe', 'Sons de l\'arabe'], ['autres', 'Absents de l\'arabe']]
@@ -289,6 +291,7 @@ export async function routeSons(contenu) {
   if (!m) return false;
   try {
     if (m[1] === 'clavier') await vueClavierParlant(contenu);
+    else if (m[1] === 'apprendre' || m[1]?.startsWith('apprendre/')) await vueApprendre(contenu, m[1], new URLSearchParams(qs || ''));
     else if (m[1]) await vueFiche(contenu, decodeURIComponent(m[1]), new URLSearchParams(qs || '').get('v'));
     else { document.title = 'Sons — Alfamous'; await vueListe(contenu); }
   } catch (e) {
