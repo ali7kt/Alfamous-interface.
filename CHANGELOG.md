@@ -1,6 +1,20 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — fiches des sons (branche `sons/fiches`)
+- Chantier 1 de l'onglet **Sons** (cadrage : `docs/SONS.md`). Rien de visible dans l'application pour l'instant :
+  ce sont les données et les fonctions qui serviront à l'onglet Sons et au clavier parlant.
+- `src/js/sons-donnees.js` : **35 sons** (28 de l'arabe + p, v, g, j, tch, gn, ng), chacun avec ses écritures (API,
+  translittération savante, arabe, français, anglais, kabyle, tifinagh), les langues qui ont ce son (maltais ħ pour ح,
+  allemand ch pour خ, anglais th, h…), mots-exemples, sons voisins ; voyelles arabes, françaises et kabyles ;
+  syllabes des lettres françaises avec mot-exemple et équivalent arabe exact ou approchant (bè ≈ بَ 🐑).
+- `src/js/sons-outils.js` : `syllabes(mot)` découpe un mot du Coran selon les décisions de l'auteur (syllabe =
+  lettre + fatha, kasra, damma ou soukoun ; shadda = lettre doublée ; tanwin = voyelle + n ; voyelle longue = forme
+  dérivée), avec les petits signes du texte uthmani (alif suscrit, petit waw et ya, madda, petit zéro, iqlāb) ;
+  `fiche(touche, langue)` (arabe, français, kabyle, tifinagh) ; `chercherSons` par n'importe quelle écriture.
+- `npm run syllabes` → `donnees/syllabes.json` (20 ko, copié par la construction) : 290 659 syllabes prononcées,
+  **196 syllabes distinctes = 28 sons × 7 formes**, chacune avec son nombre et ses 5 premiers exemples.
+- Tests : `tests/sons.test.mjs` (9 tests, dont la vérification que l'index est à jour). Aucune migration.
 ### Modifié — règles de travail (CLAUDE.md)
 - Règles 1 et 9 : accord permanent de l'auteur (30 nov. 2026), Claude ne demande plus de confirmation pour fusionner
   une PR ni pour déployer sur l'essai ou en production (après l'essai réussi de l'auteur).

@@ -1,0 +1,79 @@
+# Sons — cadrage (1er déc. 2026)
+
+Idée de l'auteur : un onglet consacré aux **sons du Coran**, relié à une banque de sons de toutes les langues, avec un
+**clavier parlant** et un parcours pour **apprendre l'arabe**. Le travail est découpé en chantiers :
+
+| # | Chantier | Branche | État |
+| --- | --- | --- | --- |
+| 1 | Fiches des sons, découpage du Coran en syllabes, recherche | `sons/fiches` | fait, à relire par l'auteur |
+| 2 | Onglet **Sons** (`#/sons`) : liste, filtre de recherche, fiche, exemples du Coran, commentaires | — | à faire |
+| 3 | **Clavier parlant** : mode muet / parlant, insertion des fiches, lecture surlignée, voix IA | — | à faire |
+| 4 | **Banque de voix** : enregistrement, nommage, Storage, règles, choix voix IA / humaine | — | à faire |
+| 5 | **Apprendre** : alphabet, voyelles, syllabes, Al-Fatiha syllabée, suivi de lecture | — | à faire |
+
+## 1. Décisions de l'auteur (1er déc. 2026)
+
+1. **Un son est le pivot** entre toutes les écritures : lettre arabe, tifinagh, kabyle latin, français, anglais,
+   alphabet phonétique international (API) et translittération savante (DIN 31635, celle des données du Coran).
+   On trouve la fiche par n'importe laquelle de ces écritures.
+2. **Syllabe** = une lettre + fatha (a), kasra (i), damma (u) ou soukoun. La damma se lit « ou » ; « o » est une variante.
+3. **Shadda** = la lettre doublée : la lettre avec soukoun, puis la lettre avec sa voyelle (رَبِّ → ra·b·bi).
+4. **Tanwin** = la voyelle, puis un n avec soukoun (كِتَابٌ → ki·tā·bu·n).
+5. **Voyelle longue** = forme dérivée de la brève (بَا = bā, dérivée de بَ = ba).
+6. **Hamza** : un seul son ʾ, quel que soit son support (أ إ ؤ ئ ء).
+7. Langues de départ : arabe, français, anglais, kabyle latin et tifinagh ; les autres viendront au fil de l'eau
+   (les emprunts citent déjà l'allemand, l'espagnol, le grec, le maltais…).
+8. Nom de l'onglet : **Sons**.
+
+## 2. Découpage du Coran en syllabes (`syllabes()`, `src/js/sons-outils.js`)
+
+Règles d'écriture (texte uthmani de tanzil.net) en plus des décisions ci-dessus :
+
+| Écrit | Traitement | Exemple |
+| --- | --- | --- |
+| ا ى après fatha, و après damma, ي ى après kasra, sans signe | allongent la syllabe d'avant | قَالُوا۟ → qā·lū ; فِى → fī |
+| alif suscrit ٰ (même porté par و ou ى), petit waw ۥ, petit ya ۦ | allongent la syllabe | ٱلصَّلَوٰةَ → ṣ·ṣa·lā·ta ; لَهُۥ → la·hū |
+| madda ٓ | allongement plus long (drapeau `madda`) | جَآءَ → ǧā·ʾa |
+| ٱ (alif de liaison) | « liaison » : muet dans la lecture continue | |
+| lettre au petit zéro ۟, alif après tanwin | « muette » | كَفَرُوا۟, عَلِيمًا |
+| consonne sans signe suivie d'une shadda | « assimilée » (lām solaire, idġām dans le mot) | ٱلشَّمْسِ → š·ša·m·si |
+| autre consonne sans signe | syllabe avec soukoun, drapeau `cache` (nūn ou mīm nasalisé) | مِن → mi·n |
+| و ou ي sans signe après fatha | diphtongue : consonne avec soukoun | عَصَوا۟ → ʿa·ṣa·w |
+| petit mīm ۢ (iqlāb) | le n se dit m | سَمِيعٌۢ → sa·mī·ʿu·m |
+| ة | t | |
+| nom divin | le ā non écrit est rétabli | ٱللَّهِ → l·lā·hi |
+| mot sans voyelle (الٓمٓ) | lettres épelées par leur nom | alif·lām·mīm |
+
+Résultat sur les 77 399 mots (`npm run syllabes` → `donnees/syllabes.json`, 20 ko) : **290 659 syllabes prononcées,
+196 syllabes distinctes = 28 sons × 7 formes** (a, i, u, soukoun, ā, ī, ū). Toutes existent dans le Coran ; la plus
+fréquente est نْ (14 364), la plus rare غِي (21). Lettres non prononcées : 13 481 liaisons, 7 147 muettes,
+5 326 assimilées, 77 lettres épelées. On ne stocke pas les syllabes une à une : l'index garde le nombre et les
+5 premiers exemples (`s:v:m`) de chaque syllabe ; la fiche découpe les mots à la volée.
+
+Limites connues : le découpage se fait mot par mot (l'assimilation d'un mot sur le suivant n'est pas vue) ; les
+règles fines de tajwīd (durées du madd, qalqala…) ne sont pas codées ; quelques graphies uniques (وَجِا۟ىٓءَ 39:69,
+مَجْر-ىٰهَا 11:41) donnent une lettre muette de trop.
+
+## 3. Fiches (`src/js/sons-donnees.js`)
+
+- **35 sons** : les 28 de l'arabe, et 7 sons étrangers à l'arabe (p, v, g, j de « jour », tch, gn, ng) avec la
+  lettre arabe la plus proche (≈) et la lettre ajoutée par d'autres langues (پ ڤ ڨ ژ چ).
+- Pour chaque son : graphies (API, DIN, arabe, français, anglais, kabyle, tifinagh), nom de la lettre arabe,
+  **emprunts** (langues qui ont ce son : maltais ħ pour ح, allemand ch pour خ, anglais th pour ث et ذ, anglais h
+  pour ه…), mots-exemples, **variantes** (sons voisins : b ↔ p ↔ v ↔ f), note.
+- **Lettres du français** : nom prononcé (« bé ») et syllabes avec un mot-exemple ; chaque syllabe a son
+  équivalent arabe, exact ou approchant (≈) : bo ≈ بُ, bè ≈ بَ 🐑.
+- **Fiche d'une touche** (`fiche(touche, langue, index)`) en arabe (7 formes et exemples du Coran), français,
+  kabyle latin ou tifinagh ; `ficheTexte()` la met en lignes pour le tableau du clavier parlant.
+- **Recherche** (`chercherSons`) : « ḥ », « ح », « ħ », « ⵃ », « kh », « ba », « bā », « bou », « clavier »…
+- Les exemples kabyles sont à vérifier par l'auteur (champ `aVerifier`).
+
+## 4. Banque de voix (chantier 4, prévu)
+
+- Fichiers dans Storage nommés **code de langue + compteur** : `fr_1.webm`, `kab_3.m4a`, `ar_12.webm` (extension
+  donnée par le navigateur). Le compteur par langue est pris par transaction (deux membres n'ont jamais le même numéro).
+- Un document `audios/<nom>` par fichier : son et syllabe enregistrés, mot-exemple (« k comme dans clavier »), auteur,
+  durée. Règles fermées par défaut, ouvertes aux membres connectés, audio seulement, taille limitée ; testées dans
+  l'émulateur.
+- Voix IA par défaut (synthèse du navigateur) ; elle prononce mal une syllabe arabe isolée, d'où l'intérêt des voix
+  humaines, au choix sur chaque fiche.

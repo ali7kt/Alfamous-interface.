@@ -8,6 +8,7 @@ Ne pas modifier à la main : corriger le classeur, exporter, relancer le script.
 | `texte/NNN.json` | `{ sourate, versets: [{ v, ar, racines[], page, tr }] }` — arabe, racines du verset, page Warsh, translittération |
 | `mots/NNN.json` | `{ sourate, versets: { "v": [[translittération, racine, arabe, sens], …] } }` — mot à mot produit par la fonction VBA de l'auteur (référence pour les racines) |
 | `racines.json` | `{ racine: ["s:v:n", …] }` — toutes les occurrences de chaque racine |
+| `syllabes.json` | `{ mots, syllabes, nonPrononcees, cles: { "بَ": { son, v, long, n, ex[] } } }` — index des syllabes du Coran, produit par `npm run syllabes` (voir `docs/SONS.md`) |
 | `sourates.json` | `[{ n, versets, pageDebut, pageFin }]` |
 | `traductions/` | Traductions tanzil.net (fichiers non versionnés) |
 
