@@ -44,7 +44,7 @@ test('texteCompte : affichés / total, actif seulement si le filtre retire des �
 });
 
 test('chaque data-aide posé dans les écrans a son texte', () => {
-  const src = ['app', 'lexique', 'commentaires', 'notes', 'articles', 'temoignages', 'biblio', 'contact', 'membres', 'articles-contexte']
+  const src = ['app', 'lexique', 'commentaires', 'notes', 'articles', 'temoignages', 'biblio', 'contact', 'membres', 'articles-contexte', 'sons']
     .map((f) => readFileSync(new URL(`../src/js/${f}.js`, import.meta.url), 'utf8')).join('\n');
   const cles = new Set();
   for (const m of src.matchAll(/data-aide="([^"$]+)"/g)) cles.add(m[1]);

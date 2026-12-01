@@ -57,6 +57,13 @@ export const AIDES = {
   },
   'filtre-lexique': filtre('Filtrer le lexique', 'les clés et le texte des interprétations',
     { plus: '<li>Se combine avec les boutons Racines du Coran et Expressions.</li>' }),
+  'filtre-sons': {
+    titre: 'Chercher un son',
+    html: `<ul><li>Par n'importe quelle écriture du son : arabe (<span lang="ar">ح</span>), translittération (<code>ḥ</code>),
+      phonétique (<code>ħ</code>), tifinagh (<code>ⵃ</code>), kabyle (<code>ɛ</code>), français (<code>kh</code>, <code>ch</code>).</li>
+      <li>Par syllabe : <code>ba</code>, <code>bou</code>, <code>bā</code>, <code>ḥi</code> ouvre la fiche sur cette syllabe.</li>
+      <li>Par mot-exemple : <code>clavier</code> → k.</li>${COMPTEUR}</ul>`,
+  },
   'filtre-articles': filtre('Filtrer les articles', 'les titres et les résumés des articles affichés',
     { accents: false, plus: '<li>Se combine avec la famille et le libellé choisis ; « Articles plus anciens » complète la liste.</li>' }),
   'filtre-notes': filtre('Filtrer mes notes', 'le titre, le texte et la cible (verset, racine, entrée du lexique) de vos notes',

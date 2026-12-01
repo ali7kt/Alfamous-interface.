@@ -17,6 +17,7 @@ export const sourates = () => charger('sourates.json');
 export const texte = (s) => charger(`texte/${num(s)}.json`);
 export const mots = (s) => charger(`mots/${num(s)}.json`);
 export const racines = () => charger('racines.json');
+export const syllabes = () => charger('syllabes.json'); // index des syllabes du Coran (onglet Sons)
 export const langues = () => charger('traductions/langues.json');
 export const traductionsDisponibles = () => charger('traductions/disponibles.json').catch(() => []);
 

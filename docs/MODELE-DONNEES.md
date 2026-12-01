@@ -15,11 +15,11 @@ d'un autre nom. Le `displayName` du profil (champ `name` du jeton), modifiable d
 par les règles. Un compte sans revendication `nom` ne publie rien. Les contenus déjà publiés gardent le nom de leur
 publication (rien n'est réécrit quand on change de nom).
 
-## `commentaires/{id}` — commentaires Alfamous (versets et lexique)
+## `commentaires/{id}` — commentaires Alfamous (versets, lexique, articles, sons)
 | Champ | Type | Contenu |
 | --- | --- | --- |
-| `type` | `'verset'` \| `'lexique'` | Ce qui est commenté |
-| `cle` | texte | Verset `s:v` (ex. `112:1`) ou expression du lexique (≤ 200 caractères) |
+| `type` | `'verset'` \| `'lexique'` \| `'article'` \| `'son'` | Ce qui est commenté |
+| `cle` | texte | Verset `s:v` (ex. `112:1`), expression du lexique (≤ 200 caractères), identifiant de l'article, ou son (`ḥ`, `ʿ`… : un des 35 identifiants de `src/js/sons-donnees.js`) |
 | `auteurUid` | texte \| null | Compte de l'auteur (null pour les commentaires importés de l'ancienne application) |
 | `auteurNom` | texte | Nom affiché (signature) |
 | `texte` | texte | 1 à 4 000 caractères, texte simple ; vide si le commentaire est masqué |
