@@ -218,14 +218,18 @@ function creerPanneau() {
       else { fermer(false); return; }
     }
     if (b.dataset.action === 'fermer') { fermer(true); return; }
-    if (b.dataset.action === 'ancrer') { ancrer(!ancre); return; }
+    if (b.dataset.action === 'ancrer') { ancreForcee = false; ancrer(!ancre); return; } // choix de l'utilisateur : enregistré
     if (b.dataset.action === 'page') { changerPage(page === b.dataset.vers ? alphabet : b.dataset.vers); return; }
     if (b.dataset.action === 'alphabet') { changerAlphabet(autre(alphabet), true, true); return; }
     if (document.activeElement !== cible) cible.focus({ preventScroll: true });
     // Après conversion, le clavier passe à la langue du mot converti.
     if (b.dataset.action === 'convertir') { const l = convertir(cible); if (l) changerAlphabet(l, false); return; }
-    if (b.dataset.touche != null) inserer(cible, b.dataset.touche);
-    else if (b.dataset.action === 'arriere') effacerArriere(cible);
+    if (b.dataset.touche != null) {
+      // Un écran peut prendre la touche à sa charge en annulant l'événement (clavier parlant : la fiche de la lettre).
+      const Ev = cible.ownerDocument.defaultView.CustomEvent; // celui de la page du champ (jsdom compris)
+      const ev = new Ev('clavier-touche', { detail: { texte: b.dataset.touche }, cancelable: true });
+      if (cible.dispatchEvent(ev)) inserer(cible, b.dataset.touche);
+    } else if (b.dataset.action === 'arriere') effacerArriere(cible);
     else if (b.dataset.action === 'entree') entree(cible);
   });
   brancherDeplacement(panneau.querySelector('[data-poignee]'));
@@ -374,8 +378,12 @@ function delier(refocus) {
   if (refocus && champ.isConnected && !champ.disabled) { champ.blur(); champ.focus({ preventScroll: true }); }
 }
 
-export function ouvrir(champ) {
+// options.ancre : ancrer (true) ou faire flotter (false) le clavier le temps de cet écran, sans changer la préférence
+// enregistrée (clavier parlant : le tableau au-dessus du clavier) ; la préférence revient à la fermeture.
+let ancreForcee = false;
+export function ouvrir(champ, options = {}) {
   if (!panneau) creerPanneau();
+  if (options.ancre != null && options.ancre !== ancre) { ancrer(options.ancre, false); ancreForcee = true; }
   if (cible && cible !== champ) delier(false);
   if (cible !== champ) relier(champ);
   const etaitFerme = panneau.hidden;
@@ -390,6 +398,7 @@ export function ouvrir(champ) {
 export function fermer(refocus = true) {
   if (!panneau || panneau.hidden) return;
   panneau.hidden = true;
+  if (ancreForcee) { ancreForcee = false; ancrer(pref.lire('clavierAncre') === true, false); }
   majMarge();
   delier(refocus);
 }

@@ -6,8 +6,8 @@ Idée de l'auteur : un onglet consacré aux **sons du Coran**, relié à une ban
 | # | Chantier | Branche | État |
 | --- | --- | --- | --- |
 | 1 | Fiches des sons, découpage du Coran en syllabes, recherche | `sons/fiches` | en production (1er déc. 2026) |
-| 2 | Onglet **Sons** (`#/sons`) : liste, filtre de recherche, fiche, exemples du Coran, commentaires | `sons/onglet` | sur l'essai |
-| 3 | **Clavier parlant** : mode muet / parlant, insertion des fiches, lecture surlignée, voix IA | — | à faire |
+| 2 | Onglet **Sons** (`#/sons`) : liste, filtre de recherche, fiche, exemples du Coran, commentaires | `sons/onglet` | en production (1er déc. 2026) |
+| 3 | **Clavier parlant** : mode muet / parlant, insertion des fiches, lecture surlignée, voix IA | `sons/clavier-parlant` | sur l'essai |
 | 4 | **Banque de voix** : enregistrement, nommage, Storage, règles, choix voix IA / humaine | — | à faire |
 | 5 | **Apprendre** : alphabet, voyelles, syllabes, Al-Fatiha syllabée, suivi de lecture | — | à faire |
 

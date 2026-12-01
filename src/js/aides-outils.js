@@ -64,6 +64,14 @@ export const AIDES = {
       <li>Par syllabe : <code>ba</code>, <code>bou</code>, <code>bā</code>, <code>ḥi</code> ouvre la fiche sur cette syllabe.</li>
       <li>Par mot-exemple : <code>clavier</code> → k.</li>${COMPTEUR}</ul>`,
   },
+  tableau: {
+    titre: 'Clavier parlant',
+    html: `<ul><li><b>Muet</b> : on écrit librement ; le bouton de conversion du clavier passe un mot de l'arabe au latin et inversement.</li>
+      <li><b>Parlant</b> : une lettre arabe, française, kabyle ou tifinagh insère sa fiche (syllabes, équivalents, exemples) et dit son nom.
+        Voyelles, signes et espace s'écrivent normalement.</li>
+      <li><b>▶ Lire</b> : à partir du curseur, chaque syllabe arabe (chaque mot latin) est dite et surlignée ; <b>■</b> arrête.</li>
+      <li>Le texte reste dans ce navigateur jusqu'à « Effacer ».</li></ul>`,
+  },
   'filtre-articles': filtre('Filtrer les articles', 'les titres et les résumés des articles affichés',
     { accents: false, plus: '<li>Se combine avec la famille et le libellé choisis ; « Articles plus anciens » complète la liste.</li>' }),
   'filtre-notes': filtre('Filtrer mes notes', 'le titre, le texte et la cible (verset, racine, entrée du lexique) de vos notes',

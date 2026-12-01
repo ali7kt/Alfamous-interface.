@@ -10,6 +10,7 @@ import { SONS, LANGUES, VOYELLES_AR } from './sons-donnees.js';
 import {
   SON_PAR_ID, filtrerSons, syllabesDuSon, motDecoupe, occurrencesDansSourate, lettresFrancaisesDuSon, fiche,
 } from './sons-outils.js';
+import { vueClavierParlant, ICONE_PARLANT } from './clavier-parlant.js';
 
 export const lienSon = (id, v = null) => `#/sons/${encodeURIComponent(id)}${v ? `?v=${v}` : ''}`;
 const lienVerset = (ref) => `#/q/${ref.split(':').slice(0, 2).join(':')}`;
@@ -33,6 +34,7 @@ async function vueListe(contenu) {
     <div class="barre-outils">
       <input id="filtre-sons" class="filtre-lexique" type="search" dir="auto" autocomplete="off" spellcheck="false" data-aide="filtre-sons"
         placeholder="ح, ḥ, ħ, ⵃ, kh, ba, bou, clavier…" value="${echapper(saisie)}" aria-label="Chercher un son">
+      <a class="btn bouton-parlant" href="#/sons/clavier">${ICONE_PARLANT}<span>Clavier parlant</span></a>
     </div>
     <div class="barre-outils"><div class="filtres">${[['tous', 'Tous'], ['arabe', 'Sons de l\'arabe'], ['autres', 'Absents de l\'arabe']]
       .map(([k, l]) => `<button type="button" data-filtre-sons="${k}" class="${groupe === k ? 'actif' : ''}">${l}</button>`).join('')}</div></div>
@@ -210,7 +212,8 @@ export async function routeSons(contenu) {
   const m = chemin.match(/^#\/sons(?:\/(.+))?$/);
   if (!m) return false;
   try {
-    if (m[1]) await vueFiche(contenu, decodeURIComponent(m[1]), new URLSearchParams(qs || '').get('v'));
+    if (m[1] === 'clavier') await vueClavierParlant(contenu);
+    else if (m[1]) await vueFiche(contenu, decodeURIComponent(m[1]), new URLSearchParams(qs || '').get('v'));
     else { document.title = 'Sons — Alfamous'; await vueListe(contenu); }
   } catch (e) {
     contenu.innerHTML = `<p class="message erreur">Sons indisponibles : ${echapper(messageErreur(e))}</p>`;

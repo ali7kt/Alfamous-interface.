@@ -504,6 +504,11 @@ function vueAide() {
           dans le Coran et des mots où elle se trouve (surlignée). « Plus d'exemples » en ajoute 20 à la fois.</li>
         <li>Le filtre trouve un son par n'importe quelle écriture (ح, ḥ, ħ, ⵃ, kh), une syllabe (ba, bou, ḥi) ou un
           mot-exemple (clavier). Les membres peuvent commenter chaque son.</li>
+        <li><b>Clavier parlant</b> (bouton de l'onglet Sons) : un tableau au-dessus du clavier à l'écran. En mode
+          <b>muet</b>, on écrit librement (conversion arabe ⇄ latin comprise). En mode <b>parlant</b>, une lettre arabe,
+          française, kabyle ou tifinagh insère sa fiche sur une nouvelle ligne et dit son nom ; « Toutes les fiches » insère
+          tout un alphabet. <b>▶ Lire</b> part du curseur et surligne chaque syllabe dite (chaque mot pour le latin). La voix est
+          celle de l'appareil (réglable dans « Voix et vitesse ») ; le texte reste dans votre navigateur.</li>
       </ul>
       <h2>Biblio</h2>
       <ul>
