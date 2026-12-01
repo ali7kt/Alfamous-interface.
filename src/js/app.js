@@ -10,6 +10,7 @@ import { initCompte, surChangement } from './compte.js';
 import { initNotes, routeNotes, menuNotes } from './notes.js';
 import { initCommentaires, boutonCommentaires, definirTraditionnel, textesCommentairesVersets } from './commentaires.js';
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
+import { routeSons, initSons } from './sons.js';
 import { initHistorique, noterRecherche } from './historique.js';
 import { initSelection, caseChoisir } from './selection.js';
 import { routeMembres, initMembres } from './membres.js';
@@ -493,6 +494,17 @@ function vueAide() {
         <li><b>Commentaire traditionnel</b> (menu déroulant, « No Comment » par défaut) : un commentaire traditionnel,
           cité seulement pour la comparaison, affiché avec les commentaires de chaque verset.</li>
       </ul>
+      <h2>Sons</h2>
+      <ul>
+        <li>L'onglet <a href="#/sons">Sons</a> a une fiche pour chacun des 28 sons de l'arabe et des 7 sons qui n'y
+          existent pas (p, v, g, j, tch, gn, ng). Elle donne ses écritures (arabe, translittération, français, anglais, kabyle,
+          tifinagh, phonétique), les langues qui ont ce son, des mots-exemples et les sons voisins.</li>
+        <li><b>Syllabe</b> = une lettre suivie de fatha (a), kasra (i), damma (ou) ou soukoun. La shadda double la lettre
+          (رَبِّ = ra·b·bi) ; le tanwin ajoute un n (كِتَابٌ = ki·tā·bu·n). La fiche montre chaque syllabe du son, son nombre
+          dans le Coran et des mots où elle se trouve (surlignée). « Plus d'exemples » en ajoute 20 à la fois.</li>
+        <li>Le filtre trouve un son par n'importe quelle écriture (ح, ḥ, ħ, ⵃ, kh), une syllabe (ba, bou, ḥi) ou un
+          mot-exemple (clavier). Les membres peuvent commenter chaque son.</li>
+      </ul>
       <h2>Biblio</h2>
       <ul>
         <li>L'onglet <a href="#/biblio">Biblio</a> réunit des ressources <b>gratuites et légales</b> utiles à la recherche
@@ -571,7 +583,7 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
-function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|profil\/|aide$)/.test(h) ? 'autre' : 'lecture'; }
+function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|sons(\/|$)|profil\/|aide$)/.test(h) ? 'autre' : 'lecture'; }
 // « ← Retour » (data-retour) : page précédente de l'application s'il y en a une (pile des adresses visitées ;
 // un retour du navigateur la dépile), sinon l'accueil (href). Jamais de sortie de l'application.
 const pileRetour = [];
@@ -628,6 +640,12 @@ async function router() {
   if (estRouteProfil(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
     try { await routeProfil(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    return;
+  }
+  // Sons (#/sons, #/sons/<son>)
+  if (/^#\/sons(\/|$)/.test(location.hash)) {
+    $('#requete').value = ''; $('#effacer').hidden = true;
+    try { await routeSons(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
   // Lexique (#/lexique, #/lexique/<clé>)
@@ -713,6 +731,7 @@ initChamps();
 initClics(contenu);
 initNotes(contenu);
 initLexique();
+initSons();
 initMembres(contenu);
 initMentions();
 initHistorique({ lexique: clesLexique });
@@ -724,7 +743,7 @@ initLecteur({ contenu, naviguer: (hash) => { if (location.hash === hash) return;
 // Connexion ou déconnexion : menu à jour ; Mes Notes et forum redessinés.
 surChangement(() => {
   menuNotes();
-  if (/^#\/(notes|note\/|forum|fil\/|lexique$|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|profil\/)/.test(location.hash)) router();
+  if (/^#\/(notes|note\/|forum|fil\/|lexique$|sons\/|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|profil\/)/.test(location.hash)) router();
   // Messages non lus de Contact (pastille de l'onglet) ; la page Contact les compte elle-même.
   if (!/^#\/contact(\/|$)/.test(location.hash)) compterNonLus();
 });

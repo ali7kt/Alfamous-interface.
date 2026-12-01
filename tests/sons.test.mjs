@@ -3,7 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SONS, LETTRES_FR, VOYELLES_FR } from '../src/js/sons-donnees.js';
-import { syllabes, cleSyllabe, lireMot, lireSyllabe, fiche, ficheTexte, chercherSons, sonDeTouche } from '../src/js/sons-outils.js';
+import {
+  syllabes, cleSyllabe, lireMot, lireSyllabe, fiche, ficheTexte, chercherSons, sonDeTouche,
+  filtrerSons, syllabesDuSon, motDecoupe, occurrencesDansSourate, lettresFrancaisesDuSon,
+} from '../src/js/sons-outils.js';
 import { construireIndex } from '../scripts/construire-syllabes.mjs';
 
 const lire = (s) => JSON.parse(readFileSync(new URL(`../donnees/mots/${String(s).padStart(3, '0')}.json`, import.meta.url), 'utf8'));
@@ -113,4 +116,47 @@ test('donnees/syllabes.json est à jour : 196 syllabes (28 sons × 7 formes), to
   assert.deepEqual(fichier, index, 'relancer npm run syllabes');
   assert.equal(Object.keys(index.cles).length, 196);
   assert.equal(index.mots, 77399);
+});
+
+test('règles Firestore : les commentaires de type « son » acceptent exactement les identifiants des fiches', () => {
+  const regles = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
+  const m = regles.match(/d\.type == 'son' && d\.cle in \[([^\]]+)\]/);
+  assert.ok(m, 'règle du type son introuvable');
+  const ids = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+  assert.deepEqual(ids, SONS.map((s) => s.id));
+});
+
+test("filtrerSons : tous sans saisie, exacts d'abord, puis début d'écriture ou de mot-exemple", () => {
+  assert.equal(filtrerSons('').length, SONS.length);
+  assert.deepEqual(filtrerSons('ḥa'), [{ son: 'ḥ', voyelle: 'a' }]);
+  assert.deepEqual(filtrerSons('cl'), [{ son: 'k', voyelle: null }], 'début de « clavier »');
+  assert.equal(filtrerSons('k')[0].son, 'k');
+  assert.deepEqual(filtrerSons('§§'), []);
+});
+
+test("syllabesDuSon : 7 lignes, total = somme ; rien pour un son absent de l'arabe", () => {
+  const index = JSON.parse(readFileSync(new URL('../donnees/syllabes.json', import.meta.url), 'utf8'));
+  const { lignes, total } = syllabesDuSon('ḥ', index);
+  assert.deepEqual(lignes.map((l) => l.cle), ['حَ', 'حَا', 'حِ', 'حِي', 'حُ', 'حُو', 'حْ']);
+  assert.equal(total, lignes.reduce((s, l) => s + l.n, 0));
+  const tous = SONS.filter((s) => s.arabe !== false).reduce((s, x) => s + syllabesDuSon(x.id, index).total, 0);
+  assert.equal(tous, index.syllabes, 'chaque syllabe prononcée appartient à un son');
+  assert.deepEqual(syllabesDuSon('p', index), { lignes: [], total: 0 });
+});
+
+test("motDecoupe : le mot se recompose à l'identique, la syllabe cherchée est repérée", () => {
+  for (const mot of ['ٱلرَّحْمَٰنِ', 'كِتَٰبٌ', 'سَمِيعٌۢ', 'قَالُوا۟', 'ٱللَّهِ', 'رَبِّ']) {
+    assert.equal(motDecoupe(mot).map((x) => x.ar).join(''), mot, mot);
+  }
+  const d = motDecoupe('رَبِّ', 'بِ');
+  assert.deepEqual(d.map((x) => [x.din, x.cible]), [['ra', false], ['b', false], ['bi', true]]);
+});
+
+test('occurrencesDansSourate et lettresFrancaisesDuSon', () => {
+  const fatiha = lire(1);
+  const occ = occurrencesDansSourate(fatiha, 'حِي');
+  assert.deepEqual(occ.map((o) => o.ref), ['1:1:4', '1:3:2']);
+  assert.deepEqual(lettresFrancaisesDuSon('s'), ['c', 's']);
+  assert.deepEqual(lettresFrancaisesDuSon('ž'), ['g', 'j']);
+  assert.deepEqual(lettresFrancaisesDuSon('ʿ'), []);
 });

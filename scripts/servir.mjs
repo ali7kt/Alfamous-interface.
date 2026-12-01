@@ -26,7 +26,7 @@ const TYPES = {
 function resoudre(chemin) {
   if (modeDist) return join(RACINE, 'dist', chemin);
   if (chemin.startsWith('/donnees/')) {
-    const ok = /^\/donnees\/(texte|mots)\/\d{3}\.json$|^\/donnees\/(racines|sourates)\.json$|^\/donnees\/traductions\/[\w.-]+\.(txt|json)$/.test(chemin);
+    const ok = /^\/donnees\/(texte|mots)\/\d{3}\.json$|^\/donnees\/(racines|sourates|syllabes)\.json$|^\/donnees\/traductions\/[\w.-]+\.(txt|json)$/.test(chemin);
     return ok ? join(RACINE, chemin) : null;
   }
   if (chemin.startsWith('/config/')) return null;

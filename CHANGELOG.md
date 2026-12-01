@@ -1,6 +1,23 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — onglet Sons (branche `sons/onglet`)
+- Chantier 2 (`docs/SONS.md`). Nouvel onglet **Sons** dans le menu, après Lexique (`#/sons`).
+- **Liste** : une carte par son (lettre, translittération, nom, écritures française, kabyle et tifinagh, nombre de
+  syllabes dans le Coran). Filtre comme celui du Lexique : par n'importe quelle écriture (ح, ḥ, ħ, ⵃ, kh), par syllabe
+  (ba, bou, ḥi : la fiche s'ouvre sur cette syllabe), par mot-exemple (clavier → k), avec le compteur « affichés / total »
+  et son infobulle ; boutons Tous · Sons de l'arabe · Absents de l'arabe.
+- **Fiche d'un son** (`#/sons/<son>`) : écritures (API, translittération, français, anglais, kabyle, tifinagh), note ;
+  les **7 syllabes** (a, ā, i, ī, u, ū, soukoun) avec leur nombre dans le Coran et 5 mots où elles se trouvent (la syllabe
+  en couleur, la lecture syllabe par syllabe, le clic ouvre le verset) ; **« Plus d'exemples »** en ajoute 20 à la fois,
+  dans l'ordre du Coran ; langues qui ont ce son, mots-exemples, sons voisins, lettres du français qui le donnent.
+- **Commentaires des membres** sur chaque son (type `son`, clé = le son ; même fonctionnement que ceux des versets :
+  modifier, historique, signaler, masquer). Règles Firestore : le type `son` n'accepte que les 35 sons des fiches
+  (un test vérifie que la liste des règles reste celle des données).
+- Aide : section « Sons ». Police Noto Sans Tifinagh ajoutée. Le serveur local sert `donnees/syllabes.json`.
+- Tests : 5 de plus dans `tests/sons.test.mjs`, 1 de plus dans les règles (`tests/regles/commentaires.test.mjs`) ;
+  essai dans Chrome sans fenêtre à 420 px de large sur les émulateurs (24 vérifications : filtre, fiche, exemples,
+  « Plus d'exemples », son inconnu, commentaire publié, aucune erreur dans la console). Aucune migration.
 ### Ajouté — fiches des sons (branche `sons/fiches`)
 - Chantier 1 de l'onglet **Sons** (cadrage : `docs/SONS.md`). Rien de visible dans l'application pour l'instant :
   ce sont les données et les fonctions qui serviront à l'onglet Sons et au clavier parlant.

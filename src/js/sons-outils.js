@@ -288,3 +288,61 @@ export function chercherSons(requete) {
   return [...res.values()].sort((a, b) => b.score - a.score || SONS.findIndex((s) => s.id === a.son) - SONS.findIndex((s) => s.id === b.son));
 }
 
+
+// ---------- Onglet Sons (liste, fiche) ----------
+
+// Filtre de la liste, pendant la frappe : d'abord les résultats exacts de chercherSons (son, syllabe, mot-exemple),
+// puis les sons dont une écriture, un nom ou un mot-exemple commence par la saisie (« cl » → k par « clavier »).
+// Sans saisie : tous les sons, dans l'ordre des fiches. Renvoie [{ son, voyelle }].
+export function filtrerSons(requete) {
+  const q = plier(requete);
+  if (!q) return SONS.map((s) => ({ son: s.id, voyelle: null }));
+  const res = chercherSons(q).map(({ son, voyelle }) => ({ son, voyelle }));
+  const vus = new Set(res.map((x) => x.son));
+  for (const son of SONS) {
+    if (vus.has(son.id)) continue;
+    const mots = [...ecrituresDuSon(son), ...Object.values(son.exemples || {}).flatMap((m) => plier(m).split(/[\s(),]+/))];
+    if (mots.some((m) => m && m.startsWith(q))) { res.push({ son: son.id, voyelle: null }); vus.add(son.id); }
+  }
+  return res;
+}
+
+// Syllabes d'un son présentes dans l'index (ordre a, ā, i, ī, u, ū, soukoun) et total des occurrences dans le Coran.
+export function syllabesDuSon(id, index) {
+  const son = SON_PAR_ID[id];
+  if (!son || son.arabe === false) return { lignes: [], total: 0 };
+  const lignes = [];
+  for (const code of ['a', 'i', 'u', '0']) {
+    for (const long of code === '0' ? [false] : [false, true]) {
+      const syl = { son: id, v: code, long, type: 'syllabe' };
+      const cle = cleSyllabe(syl);
+      const e = index?.cles?.[cle];
+      lignes.push({ cle, v: code, long, din: lireSyllabe(syl, 'din'), fr: lireSyllabe(syl, 'fr'), tfng: lireSyllabe(syl, 'tfng') || null, n: e?.n ?? 0, ex: e?.ex ?? [] });
+    }
+  }
+  return { lignes, total: lignes.reduce((t, l) => t + l.n, 0) };
+}
+
+// Mot du Coran découpé en syllabes, avec la syllabe cherchée repérée : [{ ar, din, cible }]. ar = ce qui est écrit :
+// vide pour la 1re moitié d'une lettre doublée et pour le n du tanwin (ils ne sont pas écrits à part).
+export function motDecoupe(mot, cle) {
+  return syllabes(mot).map((s) => ({
+    ar: s.geminee || (s.tanwin && s.v === '0') ? '' : s.ar, din: lireSyllabe(s, 'din'), cible: !!cle && cleSyllabe(s) === cle,
+  }));
+}
+
+// Occurrences d'une syllabe dans une sourate (contenu de donnees/mots/NNN.json) : [{ ref: 's:v:m', mot }].
+export function occurrencesDansSourate(sourate, cle) {
+  const res = [];
+  for (const [v, liste] of Object.entries(sourate.versets)) {
+    liste.forEach((m, i) => { if (syllabes(m[2]).some((s) => cleSyllabe(s) === cle)) res.push({ ref: `${sourate.sourate}:${v}:${i + 1}`, mot: m[2] }); });
+  }
+  return res;
+}
+
+// Lettres du français qui donnent ce son (lettre principale ou syllabe particulière : c → s devant e, i).
+export function lettresFrancaisesDuSon(id) {
+  return Object.entries(LETTRES_FR)
+    .filter(([, d]) => d.son === id || (d.syllabes || '').split('|').some((x) => x.split('/')[3] === id))
+    .map(([l]) => l);
+}

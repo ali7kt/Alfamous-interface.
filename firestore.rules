@@ -23,6 +23,9 @@ service cloud.firestore {
     function cibleValide(d) {
       return (d.type == 'verset' && d.cle is string && d.cle.matches('^[0-9]{1,3}:[0-9]{1,3}$'))
         || (d.type == 'lexique' && d.cle is string && d.cle.size() >= 1 && d.cle.size() <= 200)
+        // Son (onglet Sons, docs/SONS.md) : seulement les sons des fiches (identifiants de src/js/sons-donnees.js).
+        || (d.type == 'son' && d.cle in ['ʾ', 'b', 't', 'ṯ', 'ǧ', 'ḥ', 'ḫ', 'd', 'ḏ', 'r', 'z', 's', 'š', 'ṣ', 'ḍ', 'ṭ',
+              'ẓ', 'ʿ', 'ġ', 'f', 'q', 'k', 'l', 'm', 'n', 'h', 'w', 'y', 'p', 'v', 'g', 'ž', 'č', 'ñ', 'ŋ'])
         // Article : on ne commente qu'un article publié (cle = identifiant de l'article).
         || (d.type == 'article' && d.cle is string && d.cle.matches('^[A-Za-z0-9_-]{1,64}$')
             && get(/databases/$(database)/documents/articles/$(d.cle)).data.statut == 'publie');

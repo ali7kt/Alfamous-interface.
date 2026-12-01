@@ -83,6 +83,16 @@ test('niveau 1 écrit un commentaire valide (verset et lexique)', async () => {
   await assertSucceeds(creer('membre', 'commentaires/n2', nouveau({ type: 'lexique', cle: 'صمد' })));
 });
 
+test('commentaire d\'un son : seulement les sons des fiches', async () => {
+  await assertSucceeds(creer('membre', 'commentaires/s1', nouveau({ type: 'son', cle: 'ḥ' })));
+  await assertSucceeds(creer('membre', 'commentaires/s2', nouveau({ type: 'son', cle: 'ʿ' })));
+  await assertSucceeds(creer('membre', 'commentaires/s3', nouveau({ type: 'son', cle: 'ŋ' })));
+  await assertFails(creer('membre', 'commentaires/s4', nouveau({ type: 'son', cle: 'ح' })));
+  await assertFails(creer('membre', 'commentaires/s5', nouveau({ type: 'son', cle: 'x' })));
+  await assertFails(creer('membre', 'commentaires/s6', nouveau({ type: 'son', cle: '' })));
+  await assertFails(creer(null, 'commentaires/s7', nouveau({ type: 'son', cle: 'b' })));
+});
+
 test('visiteur et courriel non vérifié ne peuvent pas écrire', async () => {
   await assertFails(creer(null, 'commentaires/n1', nouveau()));
   await assertFails(creer('nonVerifie', 'commentaires/n1', nouveau({ auteurUid: 'nv', auteurNom: 'Non Vérifié' })));
