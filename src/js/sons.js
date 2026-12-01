@@ -17,6 +17,7 @@ import { session } from './compte.js';
 import { chargerVoix, jouer, arreterVoix, fenetreEnregistrer, supprimerVoix, ligneVoix, cleVoix } from './banque-voix.js';
 import { indexerVoix } from './banque-voix-outils.js';
 import { vueApprendre } from './apprendre.js';
+import { fenetreSerie } from './serie-voix.js';
 
 export const lienSon = (id, v = null) => `#/sons/${encodeURIComponent(id)}${v ? `?v=${v}` : ''}`;
 const lienVerset = (ref) => `#/q/${ref.split(':').slice(0, 2).join(':')}`;
@@ -42,6 +43,7 @@ async function vueListe(contenu) {
         placeholder="ح, ḥ, ħ, ⵃ, kh, ba, bou, clavier…" value="${echapper(saisie)}" aria-label="Chercher un son">
       <a class="btn bouton-parlant" href="#/sons/apprendre"><span aria-hidden="true">📖</span><span>Apprendre</span></a>
       <a class="btn bouton-parlant" href="#/sons/clavier">${ICONE_PARLANT}<span>Clavier parlant</span></a>
+      ${membre() ? '<button type="button" class="btn bouton-parlant" data-sons="serie" title="Enregistrer les 196 syllabes à la suite">🎙 En série</button>' : ''}
     </div>
     <div class="barre-outils"><div class="filtres">${[['tous', 'Tous'], ['arabe', 'Sons de l\'arabe'], ['autres', 'Absents de l\'arabe']]
       .map(([k, l]) => `<button type="button" data-filtre-sons="${k}" class="${groupe === k ? 'actif' : ''}">${l}</button>`).join('')}</div></div>
@@ -169,7 +171,8 @@ function blocVoix(son) {
     : '<p class="aide"><button type="button" class="lien-bouton" data-compte="connexion">Connectez-vous</button> pour enregistrer votre voix.</p>';
   return `<section class="bloc" id="voix-son"><h2>Voix des membres <small data-voix-total>…</small></h2>
     <ul class="voix-liste"></ul>
-    ${membre() ? `<button type="button" class="btn" data-sons="enregistrer-libre">🎙 Enregistrer ma voix</button>` : invite}
+    ${membre() ? `<div class="app-barre"><button type="button" class="btn" data-sons="enregistrer-libre">🎙 Enregistrer ma voix</button>
+      ${son.arabe === false ? '' : `<button type="button" class="btn" data-sons="serie" data-depart="${echapper(son.ar + 'َ')}" title="Les 7 syllabes de cette lettre, puis les suivantes">🎙 En série</button>`}</div>` : invite}
     <p class="legende">Chaque enregistrement porte le nom de sa langue et un numéro (fr_1, ar_12…). La voix de l'appareil sert quand aucun membre n'a encore enregistré.</p></section>`;
 }
 
@@ -306,6 +309,7 @@ export function initSons() {
     if (b?.dataset.sons === 'plus') plusExemples(b);
     else if (b?.dataset.sons === 'ecouter') ecouter(b.closest('.son-syllabe'));
     else if (b?.dataset.sons === 'enregistrer') fenetreEnregistrer({ son: voixFiche.son, syllabe: b.closest('.son-syllabe').dataset.cle, langue: 'ar', apres: apresEnregistrement });
+    else if (b?.dataset.sons === 'serie') fenetreSerie({ depart: b.dataset.depart || null, apres: b.dataset.depart ? apresEnregistrement : null });
     else if (b?.dataset.sons === 'enregistrer-libre') {
       const son = SON_PAR_ID[voixFiche.son];
       fenetreEnregistrer({ son: son?.id ?? null, syllabe: son?.arabe === false ? son.fr ?? son.id : son?.ar ?? '', apres: apresEnregistrement });

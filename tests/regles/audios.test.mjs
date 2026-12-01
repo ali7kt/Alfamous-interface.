@@ -133,3 +133,10 @@ test('Storage : suppression par l\'auteur ou un modérateur, pas par un autre me
   await assertSucceeds(deleteObject(ref(st('membre'), 'sons/en_1.webm')));
   await assertSucceeds(deleteObject(ref(st('modo'), 'sons/en_2.webm')));
 });
+
+test('WAV (morceaux de l\'enregistrement en série) : fiche et fichier acceptés', async () => {
+  await assertSucceeds(publier('membre', 'kab', 1, { extra: { type: 'audio/wav', fichier: 'kab_1.wav' } }));
+  await assertFails(publier('membre', 'kab', 2, { extra: { type: 'audio/wav', fichier: 'kab_2.webm' } }), 'extension');
+  await assertSucceeds(envoyer('membre', 'kab_1.wav', 'audio/wav'));
+  await assertFails(envoyer('membre', 'kab_1.webm', 'audio/webm'), 'autre nom que la fiche');
+});

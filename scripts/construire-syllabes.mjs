@@ -2,6 +2,8 @@
 // Découpe chaque mot de donnees/mots/ en syllabes (src/js/sons-outils.js) et compte, pour chaque syllabe prononcée
 // (clé : lettre de base + signe + lettre de prolongation, ex. بَ, بَا, بْ), son nombre d'occurrences et ses premiers
 // exemples (« s:v:m » = sourate, verset, rang du mot). Compte aussi les lettres non prononcées par type.
+// mots : 2 mots proposés pour l'enregistrement en série (banque de voix) : ceux qui commencent par la syllabe
+// d'abord, puis les plus fréquents, puis les plus courts ; 20 caractères au plus (limite du champ « syllabe »).
 // À relancer si le découpage ou le texte change ; le test tests/sons.test.mjs vérifie que l'index est à jour.
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -11,21 +13,33 @@ import { syllabes, cleSyllabe } from '../src/js/sons-outils.js';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const EXEMPLES = 5;
+const MOTS_PROPOSES = 2;
+const MOT_MAX = 20;
 
 export function construireIndex(lireSourate) {
   const cles = {};
   const autres = { liaison: 0, muette: 0, assimilee: 0, nom: 0 };
   let mots = 0, prononcees = 0;
+  const formes = {}; // clé → Map(mot écrit → { n, ref, debut })
   for (let s = 1; s <= 114; s++) {
     const d = lireSourate(s);
     for (const [v, liste] of Object.entries(d.versets)) {
       liste.forEach((m, i) => {
         mots++;
         const ref = `${s}:${v}:${i + 1}`;
-        for (const syl of syllabes(m[2])) {
+        const decoupe = syllabes(m[2]);
+        const premiere = cleSyllabe(decoupe.find((x) => cleSyllabe(x) && !x.geminee) ?? {}); // 1re syllabe dite (pas la moitié d'une lettre doublée)
+        for (const syl of decoupe) {
           const cle = cleSyllabe(syl);
           if (!cle) { autres[syl.type]++; continue; }
           prononcees++;
+          const mot = m[2].normalize('NFC');
+          if ([...mot].length <= MOT_MAX) {
+            const fm = (formes[cle] ??= new Map());
+            const x = fm.get(mot) ?? { n: 0, ref, debut: premiere === cle };
+            x.n++;
+            fm.set(mot, x);
+          }
           const e = (cles[cle] ??= { son: syl.son, v: syl.v, long: syl.long, n: 0, ex: [] });
           e.n++;
           if (e.ex.length < EXEMPLES && !e.ex.includes(ref)) e.ex.push(ref);
@@ -35,6 +49,11 @@ export function construireIndex(lireSourate) {
   }
   // Ordre stable : par nombre décroissant, puis par clé.
   const tri = Object.fromEntries(Object.entries(cles).sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0])));
+  for (const [cle, e] of Object.entries(tri)) {
+    e.mots = [...(formes[cle] ?? new Map())]
+      .sort((a, b) => Number(b[1].debut) - Number(a[1].debut) || b[1].n - a[1].n || [...a[0]].length - [...b[0]].length || a[0].localeCompare(b[0]))
+      .slice(0, MOTS_PROPOSES).map(([ar, x]) => ({ ar, ref: x.ref, n: x.n }));
+  }
   return { mots, syllabes: prononcees, nonPrononcees: autres, cles: tri };
 }
 

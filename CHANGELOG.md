@@ -1,6 +1,17 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — enregistrement en série (branche `sons/serie-voix`, proposé par l'auteur)
+- Bouton **« 🎙 En série »** (liste des sons ; fiche d'une lettre pour commencer par elle) : une fenêtre préremplie
+  parcourt les **196 syllabes** (◀ ▶) : lettre par lettre, fatha, fatha longue, kasra, kasra longue, damma, damma
+  longue, **soukoun** ; pour chacune, **2 mots du Coran** proposés (modifiables) ; « sauter celles déjà faites ».
+- **Une prise par syllabe** : « syllabe … mot … mot » ; la prise est **découpée sur les silences**, chaque morceau
+  s'écoute (▶), puis la syllabe et chaque mot partent comme des enregistrements à part (WAV 16 kHz, `ar_N.wav`) ;
+  la fenêtre passe ensuite à la syllabe suivante. Mauvais nombre de morceaux : message, prise entière possible.
+- `donnees/syllabes.json` : 2 mots proposés par syllabe (`mots`), calculés par `npm run syllabes`.
+- Règles Firestore : format `audio/wav` (extension `.wav`) accepté.
+- Tests : `tests/serie-voix.test.mjs` (5), 1 de plus dans les règles ; essai dans Chrome avec un faux micro (un WAV
+  « son … son … son ») : 16 vérifications. Aucune migration.
 ### Ajouté — Apprendre (branche `sons/apprendre`)
 - Chantier 5 (`docs/SONS.md`, § 5). Bouton **Apprendre** dans l'onglet Sons (`#/sons/apprendre`), quatre étapes :
   **l'alphabet** (nom de chaque lettre dit au toucher, formes en fin, milieu et début de mot, lettres qui ne se

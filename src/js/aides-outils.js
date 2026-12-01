@@ -57,6 +57,14 @@ export const AIDES = {
   },
   'filtre-lexique': filtre('Filtrer le lexique', 'les clés et le texte des interprétations',
     { plus: '<li>Se combine avec les boutons Racines du Coran et Expressions.</li>' }),
+  serie: {
+    titre: 'Enregistrer en série',
+    html: `<ul><li>◀ ▶ parcourent les 196 syllabes : chaque lettre avec fatha, fatha longue, kasra, kasra longue, damma, damma longue, soukoun.</li>
+      <li>Syllabe et mots sont préremplis (mots du Coran) ; modifiez-les au besoin.</li>
+      <li>● Enregistrer, puis lisez <b>la syllabe, puis chaque mot</b>, avec une pause d'une demi-seconde entre chacun ; ■ Arrêter.</li>
+      <li>La prise est découpée sur les pauses : écoutez chaque morceau (▶), puis Envoyer. La syllabe et chaque mot deviennent des enregistrements à part (ar_1, ar_2…).</li>
+      <li>Après l'envoi, la fenêtre passe à la syllabe suivante.</li></ul>`,
+  },
   voix: {
     titre: 'Enregistrer ma voix',
     html: `<ul><li>Dites la syllabe (ou la lettre), puis un mot où on l'entend : « k comme dans clavier ».</li>
