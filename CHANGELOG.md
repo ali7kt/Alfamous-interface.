@@ -13,8 +13,10 @@
   l'auteur « De la lettre au texte » (lettre = proton, syllabe = atome, mot, phrase = molécule… ; ʿarabī = construction
   logique et sophistiquée).
 - **À propos** (`#/apropos`, lien dans l'Aide et le pied de page) : la mission et le mot maître chokr (شكر), contraire
-  de kofr (كفر) : « répandre la vérité, diffuser la science » (interprétation de l'auteur dans le lexique). Texte
-  provisoire, à remplacer par la version rédigée avec Claude Auteur.
+  de kofr (كفر). Texte rédigé avec Claude Auteur (2 déc. 2026) : les 7 versets qui réunissent les deux racines
+  (2:152, 5:89, 14:7, 27:40, 31:12, 39:7, 76:3, vérifiés dans racines.json), trois cités en arabe (vérifiés dans
+  donnees/texte) avec une traduction de travail à valider (شكر = manifester, كفر = voiler) ; mission ; comment y prendre part.
+- Page Sons : « 35 lettres (28 de l'alphabet coranique + 7 d'autres langues) · 196 syllabes (sons) du Coran ».
 - Tests : `tests/superposition.test.mjs` (2) ; essai dans Chrome (11 vérifications) ; essais Sons, clavier parlant,
   voix, Apprendre, fenêtres repassés.
 ### Ajouté — enregistrement en série (branche `sons/serie-voix`, proposé par l'auteur)

@@ -669,26 +669,46 @@ function vueAide() {
 }
 
 // ---------- À propos (#/apropos) ----------
-// Mission du projet ; mot maître : chokr (شكر), antonyme de kofr (كفر), selon l'interprétation de l'auteur dans le
-// lexique. Texte provisoire, à remplacer par la version rédigée avec Claude Auteur (le projet claude.ai de l'auteur).
+// Mission du projet ; mot maître : chokr (شكر), antonyme de kofr (كفر). Texte rédigé avec Claude Auteur (projet
+// claude.ai de l'auteur, 2 déc. 2026) d'après les définitions et l'article « Kofr VS Chokr » de l'auteur. Versets
+// vérifiés dans donnees/texte (identiques) ; les 7 versets qui réunissent les deux racines viennent de racines.json.
+// Traductions : traduction de travail (شكر = manifester, كفر = voiler), à valider par l'auteur.
+const VERSETS_CHOKR_KOFR = ['2:152', '5:89', '14:7', '27:40', '31:12', '39:7', '76:3'];
 function vueAPropos() {
+  const verset = (ref, ar, fr) => `<figure class="apropos-verset"><blockquote lang="ar" dir="rtl">${ar}</blockquote>
+      <figcaption>« ${fr} » (<a href="${lienRequete(ref)}">${ref}</a>)</figcaption></figure>`;
   contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>À propos d'Alfamous</h1><span class="resume">l'atelier du codex</span></div>
     <div class="aide-page apropos">
       <p class="apropos-mot"><bdi lang="ar">شُكْر</bdi> <span class="discret">chokr</span> ≠ <bdi lang="ar">كُفْر</bdi> <span class="discret">kofr</span></p>
-      <h2>Le mot maître : chokr</h2>
-      <p>Le Coran oppose <b>chokr</b> (<a href="#/lexique/%D8%B4%D9%83%D8%B1" lang="ar">شكر</a>) à <b>kofr</b>
-        (<a href="#/lexique/%D9%83%D9%81%D8%B1" lang="ar">كفر</a>). Si kofr est l'acte de <b>voiler la vérité</b>, chokr, son contraire,
-        n'est pas d'abord une politesse de reconnaissance : c'est <b>répandre la vérité, diffuser la science</b>.</p>
-      <h2>La mission</h2>
-      <p>Alfamous est un atelier pour étudier le texte coranique <b>par le texte</b> : chaque mot se comprend par ses occurrences,
-        ses racines et ses voisins dans le Coran lui-même. Tout ce que l'atelier propose sert ce travail et sa diffusion :</p>
-      <ul>
-        <li>la <b>recherche</b> par verset, mot et racine, le mot à mot, les racines voisines, les statistiques ;</li>
-        <li>le <b>lexique</b> et les <b>commentaires signés</b> des membres, à côté des commentaires traditionnels cités pour comparaison ;</li>
-        <li>les <b>sons</b> du Coran, de la lettre au texte, et une banque de voix des membres ;</li>
-        <li>les <b>articles</b>, le <b>forum</b>, la <b>Biblio</b> de ressources gratuites et les <b>témoignages</b>.</li>
-      </ul>
-      <p>Chercher, comprendre et partager ce qu'on a compris : c'est la part de chokr que chacun peut y prendre.</p>
+      <h2>Le mot maître : chokr et kofr</h2>
+      <p>Dans le Coran, chokr (<a href="#/lexique/%D8%B4%D9%83%D8%B1" lang="ar">شكر</a>) a un contraire constant : kofr
+        (<a href="#/lexique/%D9%83%D9%81%D8%B1" lang="ar">كفر</a>). <b>Sept versets</b> réunissent les deux racines
+        (${VERSETS_CHOKR_KOFR.map((r) => `<a href="${lienRequete(r)}">${r}</a>`).join(', ')}). Si le kofr consiste à <b>voiler la vérité</b>,
+        le chokr n'est pas d'abord un « merci » : c'est <b>rendre visible le bien reçu, répandre la vérité, diffuser la science</b>.
+        Le texte pose lui-même l'alternative :</p>
+      ${verset('2:152', 'فَٱذْكُرُونِىٓ أَذْكُرْكُمْ وَٱشْكُرُوا۟ لِى وَلَا تَكْفُرُونِ', 'Souvenez-vous de Moi, Je Me souviendrai de vous ; manifestez pour Moi (<i>waškurū lī</i>) et ne voilez pas (<i>walā takfurūni</i>).')}
+      ${verset('14:7', 'وَإِذْ تَأَذَّنَ رَبُّكُمْ لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ وَلَئِن كَفَرْتُمْ إِنَّ عَذَابِى لَشَدِيدٌ', 'Et lorsque votre Seigneur annonça : si vous manifestez (<i>šakartum</i>), Je vous donnerai davantage ; si vous voilez (<i>kafartum</i>), Mon châtiment est rude.')}
+      ${verset('76:3', 'إِنَّا هَدَيْنَـٰهُ ٱلسَّبِيلَ إِمَّا شَاكِرًا وَإِمَّا كَفُورًا', 'Nous lui avons montré le chemin : qu\'il soit manifestant (<i>šākiran</i>) ou voilant (<i>kafūran</i>).')}
+      <p>Le choix est donc simple : montrer ce que l'on a reçu, ou le couvrir.</p>
+      <h2>La mission d'Alfamous</h2>
+      <p>Alfamous est un <b>atelier de chokr</b>. Il met le texte du Coran à la portée de chacun, pour qu'on le lise par lui-même :
+        recherche par verset, par mot et par racine, mot à mot, racines voisines, sons du Coran de la lettre au texte. Le sens d'un mot
+        se cherche dans ses occurrences, pas dans ce qu'on en a dit. Ce qu'on y trouve ne reste pas caché : lexique et commentaires
+        signés, articles, forum, Biblio de ressources gratuites, témoignages. Le code lui-même est ouvert (licence GPL v3) : rien n'est
+        voilé, pas même l'outil.</p>
+      <h2>Comment y prendre part</h2>
+      <h3>Chercher</h3>
+      <ul><li>lancer une recherche par verset, mot ou racine ;</li>
+        <li>suivre un mot dans toutes ses occurrences et dans ses racines voisines.</li></ul>
+      <h3>Comprendre</h3>
+      <ul><li>lire le mot à mot, écouter le texte, apprendre les sons de la lettre au verset ;</li>
+        <li>comparer, douter, vérifier avant de conclure.</li></ul>
+      <h3>Partager</h3>
+      <ul><li>proposer au <a href="#/lexique">lexique</a> votre interprétation d'un mot, en la signant ;</li>
+        <li>commenter un verset ou un <a href="#/articles">article</a> ;</li>
+        <li>enregistrer votre voix dans la banque des <a href="#/sons">sons</a> ;</li>
+        <li>témoigner de ce que cette lecture a changé pour vous (<a href="#/temoignages">Témoignages</a>).</li></ul>
+      <p><b>Chaque recherche partagée est un acte de chokr : la vérité reçue, rendue visible.</b></p>
       <p class="discret">Code ouvert (licence GPL v3) : <a href="https://github.com/amhanathali/alfamous1">source</a> ·
         <a href="#/aide">Aide</a> · <a href="#/contact">Contact</a></p>
     </div>`;
