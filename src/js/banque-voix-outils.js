@@ -2,11 +2,14 @@
 // Un enregistrement = un fichier Storage sons/{langue}_{n}.{ext} et sa fiche Firestore audios/{langue}_{n}
 // { langue, n, son, syllabe, mot, fichier, type, duree, auteurUid, auteurNom, creeLe }.
 // Nommage voulu par l'auteur : code de la langue + compteur (fr_1, fr_2, kab_1, ar_1…), extension selon le format.
-import { LANGUES_AUDIO, LANGUES } from './sons-donnees.js';
+import { LANGUES_AUDIO, LANGUES, LETTRES_FR } from './sons-donnees.js';
+import { syllabes, cleSyllabe } from './sons-outils.js';
 
 export const DUREE_MAX = 10;          // secondes d'enregistrement (la règle Firestore tolère jusqu'à 15)
 export const TAILLE_MAX = 1024 * 1024; // octets (règle Storage)
-export const SYLLABE_MAX = 20;
+// Terme enregistré (champ « syllabe » de la fiche) : une syllabe, un mot (un mot arabe vocalisé dépasse souvent 20
+// caractères) ou une courte expression.
+export const SYLLABE_MAX = 40;
 export const MOT_MAX = 60;
 // WAV : morceaux découpés d'une prise (enregistrement en série), encodés dans le navigateur.
 export const EXTENSIONS = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/wav': 'wav' };
@@ -39,8 +42,8 @@ export const languesAudio = () => LANGUES_AUDIO.map((code) => ({ code, nom: LANG
 export function verifierEnregistrement({ langue, syllabe, mot, duree, type, taille }) {
   if (!LANGUES_AUDIO.includes(langue)) return 'Choisissez la langue de l\'enregistrement.';
   const s = String(syllabe || '').trim();
-  if (!s) return 'Indiquez la syllabe ou la lettre prononcée.';
-  if (s.length > SYLLABE_MAX) return `La syllabe dépasse ${SYLLABE_MAX} caractères.`;
+  if (!s) return 'Indiquez ce que vous lisez : syllabe, lettre, mot ou terme.';
+  if (s.length > SYLLABE_MAX) return `Le terme dépasse ${SYLLABE_MAX} caractères.`;
   if (String(mot || '').trim().length > MOT_MAX) return `Le mot-exemple dépasse ${MOT_MAX} caractères.`;
   if (!typeDeBase(type)) return 'Format audio non pris en charge par ce navigateur.';
   if (!(duree > 0)) return 'Enregistrez d\'abord votre voix.';
@@ -61,4 +64,38 @@ export function indexerVoix(liste) {
     m.get(k).push(a);
   }
   return m;
+}
+
+// ---------- Formulaire unique : détection de la langue et de la nature ----------
+// Un seul champ « ce que je lis » ; on en déduit :
+//  - la langue : écriture arabe → ar ; tifinagh → kab ; latin → la langue choisie (français par défaut) ;
+//  - la nature : « syllabe » (une seule syllabe dite : بَ, بَا, ba, bou), « mot » (un seul mot : ses syllabes vont
+//    dans le champ facultatif quand il est arabe) ou « terme » (plusieurs mots, expression) ;
+//  - le son de la syllabe (fiche à laquelle l'enregistrement se rattache), quand il est connu.
+// Renvoie { terme, langue, nature, son, syllabes: [clés], facultatif }.
+const VOYELLES_LATINES = 'aeiouyàâäéèêëîïôöùûü';
+export function analyserTerme(texte, langueLatine = 'fr') {
+  const terme = String(texte || '').normalize('NFC').trim().replace(/\s+/g, ' ');
+  const vide = { terme, langue: null, nature: null, son: null, syllabes: [], facultatif: '' };
+  if (!terme) return vide;
+  const plusieurs = terme.includes(' ');
+  if (/[؀-ۿ]/.test(terme)) {
+    if (plusieurs) return { ...vide, langue: 'ar', nature: 'terme' };
+    const dites = syllabes(terme).filter((s) => cleSyllabe(s));
+    const cles = dites.map(cleSyllabe);
+    // Syllabe : enregistrée sous sa forme de base (أَ → ءَ), celle que 🔊 et le clavier parlant cherchent.
+    if (cles.length === 1) return { ...vide, terme: cles[0], langue: 'ar', nature: 'syllabe', son: dites[0].son, syllabes: cles };
+    return { ...vide, langue: 'ar', nature: 'mot', son: null, syllabes: cles, facultatif: cles.join(' ') };
+  }
+  if (/[ⴰ-⵿]/.test(terme)) return { ...vide, langue: 'kab', nature: plusieurs ? 'terme' : [...terme].length <= 2 ? 'syllabe' : 'mot' };
+  if (plusieurs) return { ...vide, langue: langueLatine, nature: 'terme' };
+  // Syllabe latine : une lettre seule, ou des consonnes puis des voyelles, 4 lettres au plus (ba, bou, cha, tchi).
+  const bas = terme.toLowerCase();
+  // Une lettre seule (b, k) compte comme une syllabe : la lettre avec soukoun.
+  const syllabe = [...bas].length === 1 || bas.length <= 4 && new RegExp(`^[^${VOYELLES_LATINES}]{0,3}[${VOYELLES_LATINES}]{1,3}$`, 'u').test(bas);
+  if (syllabe) {
+    const lettre = LETTRES_FR[bas[0]];
+    return { ...vide, langue: langueLatine, nature: 'syllabe', son: langueLatine === 'fr' && lettre ? lettre.son : null };
+  }
+  return { ...vide, langue: langueLatine, nature: 'mot' };
 }

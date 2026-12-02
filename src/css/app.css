@@ -577,6 +577,15 @@ a.btn { text-decoration: none; display: inline-block; }
 .apropos-verset blockquote { margin: 0; font-family: var(--arabe); font-size: 24px; line-height: 1.9; }
 .apropos-verset figcaption { font-size: 15px; color: var(--discret); }
 
+/* ---------- Enregistreur unique (chantier B) ---------- */
+.form-voix .voix-champs .voix-terme { grid-column: 1 / -1; }
+.form-voix .voix-nature { grid-column: 1 / -1; margin: -2px 0 2px; font-size: 13px; min-height: 1.2em; }
+.serie-modes { margin: 0 0 6px; }
+.serie-verset { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 6px; }
+.fenetre .serie-verset label { margin: 0; display: grid; gap: 2px; }
+.serie-verset input { width: 7em; }
+.pastille-voix { position: fixed; z-index: 1000; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); font-size: 15px; min-height: 40px; }
+
 /* ---------- Historique sous le champ de recherche (phase 3) ---------- */
 .historique { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); padding: 4px 0; font-size: 15px; max-height: 60vh; overflow-y: auto; }
 .historique h4 { margin: 6px 12px 2px; font-size: 12px; color: var(--discret); font-weight: 600; display: flex; justify-content: space-between; }

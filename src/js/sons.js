@@ -43,7 +43,7 @@ async function vueListe(contenu) {
         placeholder="ح, ḥ, ħ, ⵃ, kh, ba, bou, clavier…" value="${echapper(saisie)}" aria-label="Chercher un son">
       <a class="btn bouton-parlant" href="#/sons/apprendre"><span aria-hidden="true">📖</span><span>Apprendre</span></a>
       <a class="btn bouton-parlant" href="#/sons/clavier">${ICONE_PARLANT}<span>Clavier parlant</span></a>
-      ${membre() ? '<button type="button" class="btn bouton-parlant" data-sons="serie" title="Enregistrer les 196 syllabes à la suite">🎙 En série</button>' : ''}
+      ${membre() ? '<button type="button" class="btn bouton-parlant" data-sons="serie" title="Les 196 syllabes, les mots du Coran, ou ce que vous voulez">🎙 Enregistrer ma voix</button>' : ''}
     </div>
     <div class="barre-outils"><div class="filtres">${[['tous', 'Tous'], ['arabe', 'Sons de l\'arabe'], ['autres', 'Absents de l\'arabe']]
       .map(([k, l]) => `<button type="button" data-filtre-sons="${k}" class="${groupe === k ? 'actif' : ''}">${l}</button>`).join('')}</div></div>
@@ -171,8 +171,7 @@ function blocVoix(son) {
     : '<p class="aide"><button type="button" class="lien-bouton" data-compte="connexion">Connectez-vous</button> pour enregistrer votre voix.</p>';
   return `<section class="bloc" id="voix-son"><h2>Voix des membres <small data-voix-total>…</small></h2>
     <ul class="voix-liste"></ul>
-    ${membre() ? `<div class="app-barre"><button type="button" class="btn" data-sons="enregistrer-libre">🎙 Enregistrer ma voix</button>
-      ${son.arabe === false ? '' : `<button type="button" class="btn" data-sons="serie" data-depart="${echapper(son.ar + 'َ')}" title="Les 7 syllabes de cette lettre, puis les suivantes">🎙 En série</button>`}</div>` : invite}
+    ${membre() ? '<div class="app-barre"><button type="button" class="btn" data-sons="enregistrer-libre" title="Les syllabes de cette lettre et leurs mots, puis la suite">🎙 Enregistrer ma voix</button></div>' : invite}
     <p class="legende">Chaque enregistrement porte le nom de sa langue et un numéro (fr_1, ar_12…). La voix de l'appareil sert quand aucun membre n'a encore enregistré.</p></section>`;
 }
 
@@ -308,11 +307,13 @@ export function initSons() {
     const b = e.target.closest('[data-sons]');
     if (b?.dataset.sons === 'plus') plusExemples(b);
     else if (b?.dataset.sons === 'ecouter') ecouter(b.closest('.son-syllabe'));
-    else if (b?.dataset.sons === 'enregistrer') fenetreEnregistrer({ son: voixFiche.son, syllabe: b.closest('.son-syllabe').dataset.cle, langue: 'ar', apres: apresEnregistrement });
-    else if (b?.dataset.sons === 'serie') fenetreSerie({ depart: b.dataset.depart || null, apres: b.dataset.depart ? apresEnregistrement : null });
+    // Un seul enregistreur, prérempli : une syllabe ouvre le mode Syllabes sur elle, avec ses mots proposés.
+    else if (b?.dataset.sons === 'enregistrer') fenetreEnregistrer({ syllabe: b.closest('.son-syllabe').dataset.cle, apres: apresEnregistrement });
+    else if (b?.dataset.sons === 'serie') fenetreSerie({ apres: null });
     else if (b?.dataset.sons === 'enregistrer-libre') {
+      // Fiche d'une lettre arabe : sa 1re syllabe (fatha) ; son étranger à l'arabe : mode Libre sur sa lettre.
       const son = SON_PAR_ID[voixFiche.son];
-      fenetreEnregistrer({ son: son?.id ?? null, syllabe: son?.arabe === false ? son.fr ?? son.id : son?.ar ?? '', apres: apresEnregistrement });
+      fenetreEnregistrer({ syllabe: son?.arabe === false ? son.fr ?? son.id : `${son?.ar ?? ''}َ`, apres: apresEnregistrement });
     }
     const v = e.target.closest('#voix-son [data-voix]');
     if (v) actionVoix(v);

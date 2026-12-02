@@ -33,8 +33,9 @@ test('verifierEnregistrement : message clair pour chaque oubli', () => {
   const ok = { langue: 'fr', syllabe: 'ba', mot: 'bateau', duree: 2, type: 'audio/webm', taille: 30000 };
   assert.equal(verifierEnregistrement(ok), null);
   assert.match(verifierEnregistrement({ ...ok, langue: 'tfng' }), /langue/);
-  assert.match(verifierEnregistrement({ ...ok, syllabe: ' ' }), /syllabe/);
-  assert.match(verifierEnregistrement({ ...ok, syllabe: 'x'.repeat(21) }), /20/);
+  assert.match(verifierEnregistrement({ ...ok, syllabe: ' ' }), /syllabe, lettre, mot ou terme/);
+  assert.equal(verifierEnregistrement({ ...ok, syllabe: 'x'.repeat(40) }), null, 'un mot arabe vocalisé tient');
+  assert.match(verifierEnregistrement({ ...ok, syllabe: 'x'.repeat(41) }), /40/);
   assert.match(verifierEnregistrement({ ...ok, mot: 'm'.repeat(61) }), /60/);
   assert.match(verifierEnregistrement({ ...ok, type: 'video/mp4' }), /Format/);
   assert.match(verifierEnregistrement({ ...ok, duree: 0 }), /Enregistrez/);
@@ -63,4 +64,21 @@ test('règles : mêmes langues, extensions et sons que les données', () => {
   const audio = regles.match(/request\.resource\.data\.son in \[([^\]]+)\]/)[1];
   const commentaires = regles.match(/d\.type == 'son' && d\.cle in \[([^\]]+)\]/)[1];
   assert.deepEqual(sons(audio), sons(commentaires));
+});
+
+test('analyserTerme : langue, nature, son et syllabes déduits du seul champ', async () => {
+  const { analyserTerme } = await import('../src/js/banque-voix-outils.js');
+  const a = (t, l) => { const r = analyserTerme(t, l); return [r.langue, r.nature, r.son, r.terme, r.facultatif]; };
+  assert.deepEqual(a('بَ'), ['ar', 'syllabe', 'b', 'بَ', '']);
+  assert.deepEqual(a('أَ'), ['ar', 'syllabe', 'ʾ', 'ءَ', ''], 'syllabe enregistrée sous sa forme de base');
+  assert.deepEqual(a('بَا'), ['ar', 'syllabe', 'b', 'بَا', '']);
+  assert.deepEqual(a('بِسْمِ'), ['ar', 'mot', null, 'بِسْمِ', 'بِ سْ مِ'], 'mot : ses syllabes dans le champ facultatif');
+  assert.deepEqual(a('بِسْمِ ٱللَّهِ'), ['ar', 'terme', null, 'بِسْمِ ٱللَّهِ', '']);
+  assert.deepEqual(a('ba'), ['fr', 'syllabe', 'b', 'ba', '']);
+  assert.deepEqual(a('k'), ['fr', 'syllabe', 'k', 'k', ''], 'une lettre seule');
+  assert.deepEqual(a('clavier'), ['fr', 'mot', null, 'clavier', '']);
+  assert.deepEqual(a('k comme clavier'), ['fr', 'terme', null, 'k comme clavier', '']);
+  assert.deepEqual(a('house', 'en').slice(0, 2), ['en', 'mot'], 'latin : la langue choisie');
+  assert.deepEqual(a('ⵃⴰ').slice(0, 2), ['kab', 'syllabe']);
+  assert.deepEqual(a('  ').slice(0, 2), [null, null]);
 });

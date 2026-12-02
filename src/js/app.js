@@ -12,6 +12,7 @@ import { initCommentaires, boutonCommentaires, definirTraditionnel, textesCommen
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
 import { routeSons, initSons } from './sons.js';
 import { initApprendre } from './apprendre.js';
+import { initSelectionVoix } from './selection-voix.js';
 import { initHistorique, noterRecherche } from './historique.js';
 import { initSelection, caseChoisir } from './selection.js';
 import { routeMembres, initMembres } from './membres.js';
@@ -542,11 +543,16 @@ function rubriquesAide() {
           le sens sous chaque mot et le récitateur.</li>
       </ul>`],
       ['Voix des membres', `<ul>
-        <li>Sur la fiche d'un son, 🔊 fait entendre une syllabe (la voix d'un membre s'il y en a une, sinon celle de l'appareil) ;
-          connecté, 🎙 enregistre la vôtre (10 secondes : la syllabe, puis un mot où on l'entend, « k comme dans clavier »).
+        <li>Sur la fiche d'un son, 🔊 fait entendre une syllabe (la voix d'un membre s'il y en a une, sinon celle de l'appareil).
           Chaque enregistrement est public, signé, et nommé par sa langue et un numéro (fr_1, ar_12…) ; vous pouvez supprimer les vôtres.</li>
-        <li><b>En série</b> : la fenêtre parcourt les 196 syllabes avec deux mots proposés ; lisez la syllabe puis les mots, avec une
-          courte pause entre chacun : la prise est découpée et chaque morceau devient un enregistrement.</li>
+        <li><b>Une seule fenêtre « Enregistrer ma voix »</b>, préremplie selon l'endroit d'où on l'ouvre (🎙 d'une syllabe, d'une fiche,
+          d'un verset, pastille d'un terme sélectionné). Trois modes :
+          <b>Syllabes</b> (◀ ▶ parcourent les 196 syllabes, avec deux mots du Coran proposés ; lisez la syllabe puis les mots, avec une
+          courte pause entre chacun : la prise est découpée et chaque morceau devient un enregistrement) ;
+          <b>Mots du Coran</b> (les mots défilent verset après verset ; la prise est le mot seul et ses syllabes l'accompagnent) ;
+          <b>Libre</b> (tapez ce que vous lisez : syllabe, lettre, mot ou expression ; la langue et la nature sont reconnues, et le champ
+          suivant se remplit seul : les mots d'une syllabe, les syllabes d'un mot).</li>
+        <li><b>N'importe quel terme</b> : sélectionnez-le dans la page, puis touchez la pastille « 🎙 Enregistrer ».</li>
       </ul>`],
     ] },
     { id: 'articles', icone: '📰', titre: 'Articles', sous: [
@@ -869,6 +875,7 @@ initNotes(contenu);
 initLexique();
 initSons();
 initApprendre();
+initSelectionVoix();
 initMembres(contenu);
 initMentions();
 initHistorique({ lexique: clesLexique });
