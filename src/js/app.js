@@ -454,14 +454,13 @@ async function afficherPalmares(zone) {
 }
 
 // ---------- Aide (#/aide) ----------
-// Page tenue à jour au fil de l'avancement de l'application. Seule place des explications : celles de l'ancien
-// encadré de l'accueil (onglet Lecture), les exemples de saisie et la note sur la recherche en lettres latines.
-function vueAide() {
+// Une rubrique par onglet, dans l'ordre du menu, chacune avec ses sous-rubriques ; sommaire en tête (demande de
+// l'auteur, 2 déc. 2026). Le sommaire fait défiler sans changer d'adresse (#/aide reste l'adresse de la page).
+function rubriquesAide() {
   const ex = (q, ar = false) => `<a href="${lienRequete(q)}"${ar ? ' lang="ar"' : ''}>${echapper(q)}</a>`;
-  contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Aide</h1><span class="resume">mise à jour au fil de l'application</span></div>
-    <div class="aide-page">
-      <h2>Rechercher</h2>
-      <p>Le champ de recherche est dans l'onglet <b>Lecture</b> (la loupe du menu) ; les autres onglets ont leur propre filtre.
+  return [
+    { id: 'lecture', icone: '🔍', titre: 'Lecture et recherche', sous: [
+      ['Rechercher', `<p>Le champ de recherche est dans l'onglet <b>Lecture</b> (la loupe du menu) ; les autres onglets ont leur propre filtre.
         Cherchez un verset (${ex('2:255')}), une sourate (${ex('19')}), une page (${ex('p 50')}),
         un ou plusieurs mots en arabe ou en lettres latines, ou une ou plusieurs racines.</p>
       <ul>
@@ -471,32 +470,56 @@ function vueAide() {
           Les lettres ا و ي non tapées sont ignorées, comme dans l'ancienne application (« كتب » trouve ٱلْكِتَـٰبُ).</li>
         <li><span aria-hidden="true">ℹ️</span> Le latin est cherché dans la translittération, les commentaires Alfamous et le commentaire traditionnel choisi.</li>
         <li>Cliquez sur un mot arabe pour voir sa lecture, sa racine et son sens.</li>
-        <li><b>Accueil</b> (onglet Lecture) : le champ au-dessus des sourates les filtre par numéro (« 18 »), par nom en lettres
+        <li><b>Accueil</b> : le champ au-dessus des sourates les filtre par numéro (« 18 »), par nom en lettres
           latines (« kahf », « kawthar » ou « kawtar ») ou en arabe (« الكهف », « كهف ») ; Entrée ouvre la première sourate affichée.</li>
-        <li><b>Icônes des champs</b> : l'<b>ampoule</b> d'un filtre ou d'une zone d'écriture et le
-          <b>?</b> du champ de recherche ouvrent une courte aide (exemples, renvois, règles). Au bout de chaque filtre,
-          <b>12 / 357</b> : éléments affichés / total.</li>
-        <li><b>Filtres des listes</b> (Lecture, Lexique, Articles, Notes, Forum, Biblio, Témoignages) : le terme tapé est <mark class="surligne-filtre">surligné</mark>
-          (sans tenir compte des majuscules, des accents ni des voyelles arabes). L'élément ouvert depuis une liste filtrée
-          surligne aussi le terme et descend jusqu'au premier passage ; le filtre est gardé au retour à la liste.</li>
       </ul>
-      <p class="exemples-aide">Exemples de saisie : ${ex('2:255')} ${ex('2:255-257')} ${ex('p 50')} ${ex('رحم', true)} ${ex('رحم غفر', true)} ${ex('رحمن رحيم', true)} ${ex('r:كتب')} ${ex('sabr')}</p>
-      <h2>Réglages sous le champ de recherche</h2>
-      <ul>
+      <p class="exemples-aide">Exemples de saisie : ${ex('2:255')} ${ex('2:255-257')} ${ex('p 50')} ${ex('رحم', true)} ${ex('رحم غفر', true)} ${ex('رحمن رحيم', true)} ${ex('r:كتب')} ${ex('sabr')}</p>`],
+      ['Réglages sous le champ', `<ul>
         <li><b>ME</b> (mot entier) : le mot doit être exactement le terme, et pas seulement le contenir.</li>
         <li><b>MC</b> (mots contigus) : les termes doivent se suivre (dans n'importe quel ordre).</li>
+        <li><b>Commentaire traditionnel</b> (menu déroulant, « No Comment » par défaut) : un commentaire traditionnel,
+          cité seulement pour la comparaison, affiché avec les commentaires de chaque verset.</li>
+      </ul>`],
+      ['Écouter le Coran', `<ul>
+        <li>Le bouton rond <b>écouter</b>, à droite de la référence de chaque verset, lance la récitation à partir de ce verset ;
+          la lecture continue de verset en verset (et de sourate en sourate), le verset en cours est encadré et la page le suit.</li>
+        <li>La fenêtre de lecture (en bas) : lecture/pause, précédent/suivant, vitesse (0,75 à 1,5), « Reprendre à » (2:255, 3, p 50),
+          réduire en pastille, fermer. Elle reste ouverte quand on change d'onglet.</li>
+      </ul>`],
+      ['Statistiques et compteurs', `<ul>
         <li><b>Icône des statistiques</b> : <a href="#/stats">statistiques des racines</a> (occurrences de chaque racine) et « Les plus consultés ».</li>
         <li><b>Œil et nombre</b> (ex. <i>1,2 k</i>) : combien de fois chaque objet a été consulté. Un verset compte quand on le demande par sa
           référence (2:255, ou une plage de 10 versets au plus), qu'on clique sa référence dans une liste, qu'on ouvre ses commentaires ou
-          qu'on clique un de ses mots ; aussi les recherches, les entrées du lexique (mots, racines, expressions), les articles, les fils du
-          forum, les témoignages, les ressources de la Biblio, les profils et chaque commentaire ou interprétation affiché. Les listes montrent
-          les mêmes nombres. Une personne compte une fois par visite du site (visiteurs et auteurs compris) ; chaque modification enregistrée
-          compte en plus. Le nombre exact s'affiche au survol.</li>
-        <li><b>Commentaire traditionnel</b> (menu déroulant, « No Comment » par défaut) : un commentaire traditionnel,
-          cité seulement pour la comparaison, affiché avec les commentaires de chaque verset.</li>
-      </ul>
-      <h2>Sons</h2>
-      <ul>
+          qu'on clique un de ses mots ; aussi les recherches, les entrées du lexique, les articles, les fils du forum, les témoignages,
+          les ressources de la Biblio, les profils et chaque commentaire ou interprétation affiché. Une personne compte une fois par visite
+          du site (visiteurs et auteurs compris) ; chaque modification enregistrée compte en plus. Le nombre exact s'affiche au survol.</li>
+      </ul>`],
+    ] },
+    { id: 'lexique', icone: '📚', titre: 'Lexique', sous: [
+      ['Les entrées', `<ul>
+        <li>L'onglet <a href="#/lexique">Lexique</a> réunit les <b>interprétations</b> des membres pour un mot, une racine ou une expression.
+          Le sens d'un mot se déduit de ses occurrences dans le Coran : les interprétations restent celles de leurs auteurs.</li>
+        <li>Le filtre cherche dans les clés et le texte ; les boutons « Racines du Coran » et « Expressions et autres » trient la liste.</li>
+        <li>La fiche d'une racine donne ses occurrences, versets et sourates, et ses <b>racines proches</b> (au moins deux lettres
+          qui se suivent, en sens direct ou inverse) : rapprochement par les lettres, pas par le sens.</li>
+      </ul>`],
+      ['Écrire une interprétation', `<ul>
+        <li>Connecté (courriel vérifié) : « + Nouvelle entrée », ou écrire sous une entrée existante. Publié tout de suite, signé de
+          votre nom ; modifiable (historique conservé). Les modérateurs peuvent masquer.</li>
+      </ul>`],
+    ] },
+    { id: 'sons', icone: '🎵', titre: 'Sons', sous: [
+      ['De la lettre au texte', `<p>Réflexion de l'auteur. Avec la définition retenue (une lettre suivie de fatha, kasra, damma ou soukoun),
+        <b>un son est une syllabe</b>, et la syllabe à soukoun est la lettre elle-même : l'<b>atome premier</b> d'une langue.</p>
+        <ul>
+          <li>Par analogie avec les éléments chimiques, la lettre seule (soukoun) est un <b>proton</b>, un noyau.</li>
+          <li>Ajoutez une fatha, une kasra ou une damma : on obtient une syllabe, comme un <b>atome d'hydrogène</b> (ionisé, sans
+            électron, ou avec un ou deux électrons).</li>
+          <li>Plusieurs syllabes assemblées donnent des <b>mots</b> (des atomes différents) ; des mots assemblés, des <b>phrases</b>
+            (des molécules) ; puis des <b>paragraphes</b> (des cellules) et un <b>texte</b>, construit comme un organe, un corps.</li>
+        </ul>
+        <p>C'est pour cette raison que le Coran se dit <span lang="ar">عَرَبِيّ</span> (ʿarabī) : une construction logique et sophistiquée.</p>`],
+      ['Les fiches des sons', `<ul>
         <li>L'onglet <a href="#/sons">Sons</a> a une fiche pour chacun des 28 sons de l'arabe et des 7 sons qui n'y
           existent pas (p, v, g, j, tch, gn, ng). Elle donne ses écritures (arabe, translittération, français, anglais, kabyle,
           tifinagh, phonétique), les langues qui ont ce son, des mots-exemples et les sons voisins.</li>
@@ -505,79 +528,109 @@ function vueAide() {
           dans le Coran et des mots où elle se trouve (surlignée). « Plus d'exemples » en ajoute 20 à la fois.</li>
         <li>Le filtre trouve un son par n'importe quelle écriture (ح, ḥ, ħ, ⵃ, kh), une syllabe (ba, bou, ḥi) ou un
           mot-exemple (clavier). Les membres peuvent commenter chaque son.</li>
-        <li><b>Clavier parlant</b> (bouton de l'onglet Sons) : un tableau au-dessus du clavier à l'écran. En mode
-          <b>muet</b>, on écrit librement (conversion arabe ⇄ latin comprise). En mode <b>parlant</b>, une lettre arabe,
-          française, kabyle ou tifinagh insère sa fiche sur une nouvelle ligne et dit son nom ; « Toutes les fiches » insère
-          tout un alphabet. <b>▶ Lire</b> part du curseur et surligne chaque syllabe dite (chaque mot pour le latin). La voix est
-          celle de l'appareil (réglable dans « Voix et vitesse »), ou celle des membres quand il y en a ; le texte reste dans
-          votre navigateur.</li>
-        <li><b>Apprendre</b> (bouton de l'onglet Sons) : quatre étapes pour lire l'arabe du Coran : l'alphabet et les
-          formes des lettres, les voyelles (shadda et tanwin compris), « Écouter et choisir » (reconnaître une syllabe
-          entendue), puis « Lire un verset » syllabe par syllabe, avec la lecture et le sens sous chaque mot et le
-          récitateur.</li>
-        <li><b>Voix des membres</b> : sur la fiche d'un son, 🔊 fait entendre une syllabe (la voix d'un membre s'il y en a
-          une, sinon celle de l'appareil) ; connecté, 🎙 enregistre la vôtre (10 secondes : la syllabe, puis un mot où on
-          l'entend, « k comme dans clavier »). Chaque enregistrement est public, signé, et nommé par sa langue et un numéro
-          (fr_1, ar_12…) ; vous pouvez supprimer les vôtres. <b>En série</b> : la fenêtre parcourt les 196 syllabes avec
-          deux mots proposés ; lisez la syllabe puis les mots, avec une courte pause entre chacun : la prise est découpée
-          et chaque morceau devient un enregistrement.</li>
-      </ul>
-      <h2>Biblio</h2>
-      <ul>
+      </ul>`],
+      ['Clavier parlant', `<ul>
+        <li>Un tableau au-dessus du clavier à l'écran. En mode <b>muet</b>, on écrit librement (conversion arabe ⇄ latin comprise).
+          En mode <b>parlant</b>, une lettre arabe, française, kabyle ou tifinagh insère sa fiche sur une nouvelle ligne et dit son nom ;
+          « Toutes les fiches » insère tout un alphabet.</li>
+        <li><b>▶ Lire</b> part du curseur et surligne chaque syllabe dite (chaque mot pour le latin). La voix est celle de l'appareil
+          (réglable dans « Voix et vitesse »), ou celle des membres quand il y en a ; le texte reste dans votre navigateur.</li>
+      </ul>`],
+      ['Apprendre', `<ul>
+        <li>Quatre étapes pour lire l'arabe du Coran : l'alphabet et les formes des lettres, les voyelles (shadda et tanwin compris),
+          « Écouter et choisir » (reconnaître une syllabe entendue), puis « Lire un verset » syllabe par syllabe, avec la lecture et
+          le sens sous chaque mot et le récitateur.</li>
+      </ul>`],
+      ['Voix des membres', `<ul>
+        <li>Sur la fiche d'un son, 🔊 fait entendre une syllabe (la voix d'un membre s'il y en a une, sinon celle de l'appareil) ;
+          connecté, 🎙 enregistre la vôtre (10 secondes : la syllabe, puis un mot où on l'entend, « k comme dans clavier »).
+          Chaque enregistrement est public, signé, et nommé par sa langue et un numéro (fr_1, ar_12…) ; vous pouvez supprimer les vôtres.</li>
+        <li><b>En série</b> : la fenêtre parcourt les 196 syllabes avec deux mots proposés ; lisez la syllabe puis les mots, avec une
+          courte pause entre chacun : la prise est découpée et chaque morceau devient un enregistrement.</li>
+      </ul>`],
+    ] },
+    { id: 'articles', icone: '📰', titre: 'Articles', sous: [
+      ['Lire et commenter', `<ul>
+        <li>L'onglet <a href="#/articles">Articles</a> présente les articles publiés : filtre par texte, famille et libellé ;
+          « Articles plus anciens » complète la liste. Les membres connectés commentent un article comme un verset.</li>
+        <li>Les rédacteurs (modérateurs) écrivent, publient et retirent leurs articles ; l'administrateur peut tout modifier.</li>
+      </ul>`],
+    ] },
+    { id: 'notes', icone: '🗒️', titre: 'Notes et Forum', sous: [
+      ['Mes Notes', `<ul>
+        <li>L'onglet <a href="#/notes">Notes</a> (connecté) garde vos notes <b>privées</b>, liées si vous voulez à un verset, une racine,
+          une entrée du lexique ou un article.</li>
+      </ul>`],
+      ['Forum', `<ul>
+        <li>« Publier au forum » fait d'une note un <b>fil</b> lisible par tous, auquel les membres répondent. Vous pouvez dépublier
+          votre fil tant qu'il n'a pas de réponse d'un autre membre.</li>
+      </ul>`],
+    ] },
+    { id: 'biblio', icone: '📖', titre: 'Biblio', sous: [
+      ['Les ressources', `<ul>
         <li>L'onglet <a href="#/biblio">Biblio</a> réunit des ressources <b>gratuites et légales</b> utiles à la recherche
           coranique (articles, livres, audio, vidéos, sites), chacune avec un résumé ; filtre par texte, type et langue.</li>
-        <li><b>Proposer</b> : connectez-vous (courriel vérifié), puis « + Proposer une ressource ». Le résumé fait
+      </ul>`],
+      ['Proposer une ressource', `<ul>
+        <li>Connectez-vous (courriel vérifié), puis « + Proposer une ressource ». Le résumé fait
           300 caractères au moins (de quoi ça traite, ce que ça apporte, ses limites) ; vous attestez que l'accès est gratuit
           et légal. Liens possibles vers des versets (2:153), des racines (صبر) ou le lexique (« lexique: » puis l'entrée).</li>
         <li>Votre proposition reste visible de vous seul (et des modérateurs) jusqu'à sa <b>publication par un modérateur</b> ;
           en cas de refus, le motif s'affiche et vous pouvez la corriger. « Signaler un lien mort » prévient les modérateurs.</li>
-      </ul>
-      <h2>Contact : la messagerie d'Alfamous</h2>
-      <ul>
+      </ul>`],
+    ] },
+    { id: 'temoignages', icone: '💬', titre: 'Témoignages', sous: [
+      ['Lire et témoigner', `<ul>
+        <li>L'onglet <a href="#/temoignages">Témoignages</a> réunit des parcours personnels, lisibles par tous, les plus récents d'abord.</li>
+        <li><b>Témoigner</b> : connectez-vous (courriel vérifié), puis « + Témoigner ». Le témoignage est publié tout de suite ;
+          une ligne vide sépare les paragraphes.</li>
+      </ul>`],
+      ['Anonymat et retrait', `<ul>
+        <li><b>Masquer mon nom (publier en Anonyme)</b> : la page affiche « Anonyme » ; ni votre nom ni votre compte n'y
+          figurent. Vous restez l'auteur : vous pouvez le modifier, et cocher ou décocher la case plus tard
+          (chaque modification est gardée dans l'historique).</li>
+        <li><b>Retirer mon témoignage</b> : il disparaît du site avec son historique ; c'est définitif. Un témoignage masqué par un
+          modérateur ne peut plus être retiré par son auteur. Les modérateurs peuvent masquer ; l'administrateur peut supprimer.</li>
+      </ul>`],
+    ] },
+    { id: 'contact', icone: '✉️', titre: 'Contact', sous: [
+      ['La messagerie d\'Alfamous', `<ul>
         <li>L'onglet <a href="#/contact">Contact</a> est une boîte de messages propre au projet : on y écrit, on y répond, et
           les réponses vous attendent ici. <b>Aucun courriel n'est envoyé</b> (ni notification, ni infolettre).</li>
         <li><b>« + Ajouter un message »</b> (connecté, courriel vérifié) : « De » (votre nom, ou Anonyme), « À » (tous les
           visiteurs, membres connectés, modérateurs, administrateurs), objet et texte ; « Enregistrer le brouillon » ou
           « Envoyer ». Un message anonyme s'adresse à tous les visiteurs ; seul l'administrateur voit son auteur.</li>
+      </ul>`],
+      ['Lire, répondre, signaler', `<ul>
         <li>Onglets : <b>Non lus</b> (un message redevient non lu à chaque nouvelle réponse, jusqu'à ce que vous l'ouvriez),
           Réception, Envois (vos messages et brouillons), Répondus, Tous. Le nombre de non lus s'affiche sur l'onglet Contact.</li>
         <li>Modifier ou supprimer son message tant que personne n'a répondu ; sa réponse, tant qu'elle est la dernière du fil.
           « Signaler » prévient les modérateurs (onglet Signalés), qui peuvent masquer ; l'administrateur peut supprimer.</li>
         <li>Pour écrire par courriel, hors de l'application : <a href="mailto:${COURRIEL_CONTACT}">${COURRIEL_CONTACT}</a>.</li>
-      </ul>
-      <h2>Témoignages</h2>
-      <ul>
-        <li>L'onglet <a href="#/temoignages">Témoignages</a> réunit des parcours personnels, lisibles par tous, les plus récents d'abord.</li>
-        <li><b>Témoigner</b> : connectez-vous (courriel vérifié), puis « + Témoigner ». Le témoignage est publié tout de suite ;
-          une ligne vide sépare les paragraphes.</li>
-        <li><b>Masquer mon nom (publier en Anonyme)</b> : la page affiche « Anonyme » ; ni votre nom ni votre compte n'y
-          figurent. Vous restez l'auteur : vous pouvez le modifier, et cocher ou décocher la case plus tard
-          (chaque modification est gardée dans l'historique).</li>
-        <li><b>Retirer mon témoignage</b> (bouton sur votre témoignage) : il disparaît du site avec son historique ; c'est
-          définitif. Un témoignage masqué par un modérateur ne peut plus être retiré par son auteur.</li>
-        <li>Les modérateurs peuvent masquer un témoignage ; l'administrateur peut le supprimer.</li>
-      </ul>
-      <h2>Mon compte, profil et mentions</h2>
-      <ul>
-        <li><b>Profil public « Qui suis-je »</b> : chaque membre a une page lisible par tous, visiteurs compris : son nom,
-          sa date d'inscription, la présentation écrite par le membre et ses contributions publiques (commentaires,
-          interprétations, fils du forum, articles). On l'ouvre en cliquant une mention <b>@Nom</b> ou la signature
-          d'un contenu. Le courriel et le mot de passe n'y figurent jamais.</li>
-        <li>Cliquez votre <b>nom</b> en haut de la page pour ouvrir <b>Mon compte</b> : changer votre nom affiché, votre
-          courriel ou votre mot de passe (visibles de vous seul), et aller à votre profil public pour écrire votre
-          présentation.</li>
-        <li><b>Nom affiché</b> : unique parmi les membres, un changement tous les 30 jours. Vos contenus déjà publiés
-          gardent l'ancien nom ; les nouveaux portent le nouveau.</li>
-        <li><b>Courriel</b> : un lien est envoyé à la nouvelle adresse ; le changement n'a lieu qu'après le clic, puis
-          vous vous reconnectez. <b>Mot de passe</b> : l'actuel est demandé.</li>
-        <li><b>Mentions</b> : dans un commentaire, une note, une réponse, un message ou un témoignage, tapez <b>@</b> puis
-          le début d'un nom ; choisissez dans la liste (↑ ↓, Entrée ou Tab ; Échap pour fermer). La mention s'affiche
-          en couleur et devient un lien vers le profil. La personne mentionnée n'est pas prévenue.</li>
-      </ul>
-      <h2>Clavier arabe</h2>
-      <ul>
-        <li>L'icône de clavier, collée à chaque champ de saisie (recherche, titres, filtres, commentaires, notes, éditeur
-          d'article…), ouvre un <b>clavier arabe</b> compact. Le clavier du téléphone est alors masqué.</li>
+      </ul>`],
+    ] },
+    { id: 'compte', icone: '👤', titre: 'Mon compte, profil et mentions', sous: [
+      ['Profil public « Qui suis-je »', `<ul>
+        <li>Chaque membre a une page lisible par tous, visiteurs compris : son nom, sa date d'inscription, la présentation écrite par
+          le membre et ses contributions publiques. On l'ouvre en cliquant une mention <b>@Nom</b> ou la signature d'un contenu.
+          Le courriel et le mot de passe n'y figurent jamais.</li>
+      </ul>`],
+      ['Mon compte', `<ul>
+        <li>Cliquez votre <b>nom</b> en haut de la page : changer votre nom affiché, votre courriel ou votre mot de passe (visibles de
+          vous seul), et aller à votre profil public pour écrire votre présentation.</li>
+        <li><b>Nom affiché</b> : unique parmi les membres, un changement tous les 30 jours. Vos contenus déjà publiés gardent l'ancien nom.</li>
+        <li><b>Courriel</b> : un lien est envoyé à la nouvelle adresse ; le changement n'a lieu qu'après le clic, puis vous vous
+          reconnectez. <b>Mot de passe</b> : l'actuel est demandé.</li>
+      </ul>`],
+      ['Mentions', `<ul>
+        <li>Dans un commentaire, une note, une réponse, un message ou un témoignage, tapez <b>@</b> puis le début d'un nom ; choisissez
+          dans la liste (↑ ↓, Entrée ou Tab ; Échap pour fermer). La mention devient un lien vers le profil. La personne n'est pas prévenue.</li>
+      </ul>`],
+    ] },
+    { id: 'outils', icone: '⌨️', titre: 'Outils communs : clavier, aides, filtres', sous: [
+      ['Clavier arabe', `<ul>
+        <li>L'icône de clavier, collée à chaque champ de saisie, ouvre un <b>clavier arabe</b> compact ; le clavier du téléphone est
+          alors masqué. Dans une fenêtre, le clavier se place devant elle.</li>
         <li>Barre du haut : faites-la <b>glisser</b> pour déplacer le clavier (sa place est gardée) ; l'icône voisine
           l'<b>ancre</b> en bas de l'écran ou le rend flottant ; <b>×</b> ferme le clavier arabe et rend le clavier habituel.</li>
         <li>Rangée du bas : <b>123</b> chiffres et symboles ; <b>◌َ</b> voyelles, chiffres arabes et ponctuation arabe
@@ -586,13 +639,58 @@ function vueAide() {
         <li><b>abc</b> passe au <b>clavier latin</b> (translittération ; <b>أبج</b> revient à l'arabe). Chaque touche
           rappelle en petit la lettre arabe qu'elle donne ; sous les touches : th ث, dh ذ, kh خ, ch ش, gh غ, hh ه, ss ص,
           ddh ض, tt ط, zz ظ. Autres formes : e ع, ç ص, à أ, â آ, ã ٱ, i إ, ô ؤ, î ئ, ā ى, ẗ ة, ʾ ء, # shadda.</li>
-        <li>Le clavier <b>suit la langue du mot où se trouve le curseur</b> : mot arabe → clavier arabe, mot latin →
-          clavier latin (sur la page des symboles ou des signes, on y reste).</li>
-        <li><b>Conversion</b> (<b>ع→a</b> ou <b>a→ع</b>) : elle porte sur la sélection ; sans sélection, sur le seul mot
-          où se trouve le curseur (dedans, au début ou à la fin, collé au mot). Jamais sur tout le champ : un texte peut
-          mêler arabe, latin et français. Sa langue est détectée (arabe → latin, latin → arabe), puis le clavier passe à
-          la langue du mot converti.</li>
+        <li>Le clavier <b>suit la langue du mot où se trouve le curseur</b>. <b>Conversion</b> (<b>ع→a</b> ou <b>a→ع</b>) : sur la
+          sélection, sinon sur le seul mot où se trouve le curseur, jamais sur tout le champ.</li>
+      </ul>`],
+      ['Aides des champs et filtres', `<ul>
+        <li>L'<b>ampoule</b> d'un champ et le <b>?</b> du champ de recherche ouvrent une courte aide (exemples, renvois, règles) ; elle
+          s'affiche devant tout, fenêtres comprises. Au bout de chaque filtre, <b>12 / 357</b> : éléments affichés / total.</li>
+        <li><b>Filtres des listes</b> : le terme tapé est <mark class="surligne-filtre">surligné</mark> (sans tenir compte des majuscules,
+          des accents ni des voyelles arabes) ; l'élément ouvert depuis une liste filtrée le surligne aussi, et le filtre est gardé au retour.</li>
+      </ul>`],
+    ] },
+  ];
+}
+
+function vueAide() {
+  const rubriques = rubriquesAide();
+  contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Aide</h1><span class="resume">une rubrique par onglet · <a href="#/apropos">À propos d'Alfamous</a></span></div>
+    <nav class="aide-sommaire" aria-label="Sommaire de l'aide">${rubriques.map((r) => `<div><a href="#/aide" data-aide-vers="${r.id}"><span aria-hidden="true">${r.icone}</span> ${r.titre}</a>
+      <span class="aide-sous">${r.sous.map(([t], k) => `<a href="#/aide" data-aide-vers="${r.id}-${k}">${t}</a>`).join(' · ')}</span></div>`).join('')}</nav>
+    <div class="aide-page">${rubriques.map((r) => `<section class="aide-rubrique" id="aide-${r.id}">
+      <h2><span aria-hidden="true">${r.icone}</span> ${r.titre}</h2>
+      ${r.sous.map(([t, html], k) => `<h3 id="aide-${r.id}-${k}">${t}</h3>${html}`).join('')}
+      <p class="aide-haut"><a href="#/aide" data-aide-vers="haut">↑ Sommaire</a></p></section>`).join('')}</div>`;
+  contenu.querySelectorAll('[data-aide-vers]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const cible = a.dataset.aideVers === 'haut' ? contenu.querySelector('.aide-sommaire') : contenu.querySelector(`#aide-${a.dataset.aideVers}`);
+    cible?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }));
+}
+
+// ---------- À propos (#/apropos) ----------
+// Mission du projet ; mot maître : chokr (شكر), antonyme de kofr (كفر), selon l'interprétation de l'auteur dans le
+// lexique. Texte provisoire, à remplacer par la version rédigée avec Claude Auteur (le projet claude.ai de l'auteur).
+function vueAPropos() {
+  contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>À propos d'Alfamous</h1><span class="resume">l'atelier du codex</span></div>
+    <div class="aide-page apropos">
+      <p class="apropos-mot"><bdi lang="ar">شُكْر</bdi> <span class="discret">chokr</span> ≠ <bdi lang="ar">كُفْر</bdi> <span class="discret">kofr</span></p>
+      <h2>Le mot maître : chokr</h2>
+      <p>Le Coran oppose <b>chokr</b> (<a href="#/lexique/%D8%B4%D9%83%D8%B1" lang="ar">شكر</a>) à <b>kofr</b>
+        (<a href="#/lexique/%D9%83%D9%81%D8%B1" lang="ar">كفر</a>). Si kofr est l'acte de <b>voiler la vérité</b>, chokr, son contraire,
+        n'est pas d'abord une politesse de reconnaissance : c'est <b>répandre la vérité, diffuser la science</b>.</p>
+      <h2>La mission</h2>
+      <p>Alfamous est un atelier pour étudier le texte coranique <b>par le texte</b> : chaque mot se comprend par ses occurrences,
+        ses racines et ses voisins dans le Coran lui-même. Tout ce que l'atelier propose sert ce travail et sa diffusion :</p>
+      <ul>
+        <li>la <b>recherche</b> par verset, mot et racine, le mot à mot, les racines voisines, les statistiques ;</li>
+        <li>le <b>lexique</b> et les <b>commentaires signés</b> des membres, à côté des commentaires traditionnels cités pour comparaison ;</li>
+        <li>les <b>sons</b> du Coran, de la lettre au texte, et une banque de voix des membres ;</li>
+        <li>les <b>articles</b>, le <b>forum</b>, la <b>Biblio</b> de ressources gratuites et les <b>témoignages</b>.</li>
       </ul>
+      <p>Chercher, comprendre et partager ce qu'on a compris : c'est la part de chokr que chacun peut y prendre.</p>
+      <p class="discret">Code ouvert (licence GPL v3) : <a href="https://github.com/amhanathali/alfamous1">source</a> ·
+        <a href="#/aide">Aide</a> · <a href="#/contact">Contact</a></p>
     </div>`;
 }
 
@@ -600,7 +698,7 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
-function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|sons(\/|$)|profil\/|aide$)/.test(h) ? 'autre' : 'lecture'; }
+function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|sons(\/|$)|profil\/|aide$|apropos$)/.test(h) ? 'autre' : 'lecture'; }
 // « ← Retour » (data-retour) : page précédente de l'application s'il y en a une (pile des adresses visitées ;
 // un retour du navigateur la dépile), sinon l'accueil (href). Jamais de sortie de l'application.
 const pileRetour = [];
@@ -671,6 +769,7 @@ async function router() {
     try { await routeLexique(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
+  if (location.hash === '#/apropos') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'À propos — Alfamous'; vueAPropos(); window.scrollTo(0, 0); return; }
   if (location.hash === '#/aide') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Aide — Alfamous'; vueAide(); window.scrollTo(0, 0); return; }
   if (location.hash === '#/stats') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Statistiques — Alfamous'; return vueStats().catch(erreur); }
   const m = location.hash.match(/^#\/q\/(.*)$/);
