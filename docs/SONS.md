@@ -102,6 +102,13 @@ règles fines de tajwīd (durées du madd, qalqala…) ne sont pas codées ; que
   syllabe est enregistrée sous sa forme de base (أَ → ءَ). **N'importe quel terme** : le sélectionner dans la page, puis la
   pastille « 🎙 Enregistrer ». Série : mode **Mots du Coran** (verset après verset ; prise = le mot seul, ses syllabes en
   champ facultatif ; bouton « 🎙 Enregistrer les mots de ce verset » dans Apprendre › Lire un verset).
+- **Menu des termes** (chantier C, 2 déc. 2026, `selection-voix.js` et `termes-outils.js` → `commandesTerme`) :
+  une sélection hors des champs (double-clic sur un mot) ouvre un menu selon le terme (écouter, rechercher, fiche du
+  mot, racine, fiche du son, en arabe, enregistrer, copier) ; plusieurs mots → « Rechercher ces mots ». Un simple clic
+  sur un mot de verset ouvre sa fiche (🔊 🎙 sur le mot et ses syllabes). Tout bouton `data-terme-act="ecouter|enregistrer"`
+  (avec `data-terme`, `data-langue`) fonctionne partout. `#/q/…?v=s:v` ouvre la liste des résultats sur ce verset.
+- **Navigateur de mots** (fiche d'un son) : un mot à la fois sous chaque syllabe, ◀ ▶ dans les `nm` mots qui la
+  contiennent (index `donnees/syllabes.json`), chargés sourate par sourate ; 🔊 🎙 ; le clic cherche le mot (`?v=`).
 - Langues des enregistrements : arabe, français, anglais, kabyle, allemand, espagnol, italien, grec, maltais,
   islandais, hébreu (le tifinagh est une écriture : un enregistrement tifinagh est en kabyle).
 

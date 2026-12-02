@@ -584,7 +584,6 @@ a.btn { text-decoration: none; display: inline-block; }
 .serie-verset { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 6px; }
 .fenetre .serie-verset label { margin: 0; display: grid; gap: 2px; }
 .serie-verset input { width: 7em; }
-.pastille-voix { position: fixed; z-index: 1000; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); font-size: 15px; min-height: 40px; }
 
 /* ---------- Historique sous le champ de recherche (phase 3) ---------- */
 .historique { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); padding: 4px 0; font-size: 15px; max-height: 60vh; overflow-y: auto; }
@@ -1076,3 +1075,23 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .palmares li { margin: 2px 0; }
 .palmares li .clics { margin-left: 6px; }
 .palmares-colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 20px; }
+
+/* ---------- Mots d'une syllabe (un à la fois) et menu des termes (chantier C) ---------- */
+.son-mots { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "prec mot suiv" "actions actions actions"; align-items: center; gap: 4px 8px; margin-top: 4px; }
+.son-mots [data-sons="mot-prec"] { grid-area: prec; }
+.son-mots [data-sons="mot-suiv"] { grid-area: suiv; }
+.son-mots .son-mot-zone { grid-area: mot; display: flex; justify-content: center; min-width: 0; }
+.son-mots .son-mot-actions { grid-area: actions; display: flex; justify-content: center; align-items: center; gap: 6px; }
+.son-mots .btn { min-width: 40px; min-height: 40px; }
+.son-mots.charge .son-mot-zone { opacity: .5; }
+.menu-terme { position: fixed; z-index: 1000; display: flex; flex-wrap: wrap; gap: 4px; max-width: min(360px, calc(100vw - 16px)); padding: 6px; background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .22); }
+.menu-terme-titre { flex-basis: 100%; font-size: 13px; color: var(--discret); padding: 0 4px 2px; }
+.menu-terme button { border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 14px; cursor: pointer; min-height: 36px; }
+.menu-terme button:hover, .menu-terme button:focus-visible { border-color: var(--accent); }
+.verset.cible { box-shadow: 0 0 0 3px var(--accent); transition: box-shadow .3s; }
+.fiche-mot-tete { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fiche-mot-tete .ar { font-size: 32px; }
+.fiche-syllabes { display: flex; flex-wrap: wrap; gap: 6px; }
+.syl-puce { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--bordure); border-radius: 999px; padding: 0 4px 0 8px; }
+.syl-puce .ar { font-size: 22px; }
+.syl-puce .voix-jouer { min-width: 30px; min-height: 30px; padding: 0 4px; border: 0; }

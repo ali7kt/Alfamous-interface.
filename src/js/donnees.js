@@ -17,7 +17,8 @@ export const sourates = () => charger('sourates.json');
 export const texte = (s) => charger(`texte/${num(s)}.json`);
 export const mots = (s) => charger(`mots/${num(s)}.json`);
 export const racines = () => charger('racines.json');
-export const syllabes = () => charger('syllabes.json'); // index des syllabes du Coran (onglet Sons)
+// « ?v= » : à changer quand l'index change de forme (les fichiers de donnees/ sont gardés 24 h par le navigateur).
+export const syllabes = () => charger('syllabes.json?v=2'); // index des syllabes du Coran (onglet Sons), v2 : nm
 export const langues = () => charger('traductions/langues.json');
 export const traductionsDisponibles = () => charger('traductions/disponibles.json').catch(() => []);
 

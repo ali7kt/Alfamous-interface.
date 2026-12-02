@@ -1,6 +1,21 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — menu des termes, navigateur de mots (branche `sons/termes`, chantier C, demandes de l'auteur du 2 déc. 2026)
+- **Menu des termes** (`selection-voix.js`, `termes-outils.js`) : un double-clic sur un mot (ou toute sélection) ouvre un
+  menu dont les commandes dépendent du terme : 🔊 Écouter, 🔍 Rechercher, 📄 Fiche du mot et 🌱 Racine (mot d'un verset),
+  🎵 Fiche du son (syllabe arabe), 🔍 En arabe (latin : kitab → كتب), 🎙 Enregistrer (membres), 📋 Copier. **Plusieurs
+  mots** : « Rechercher ces mots » (versets qui les contiennent tous). Remplace la pastille « 🎙 Enregistrer ».
+- **Simple clic** sur un mot d'un verset : sa fiche, après un court délai (un double-clic l'annule). La **fiche du mot**
+  a 🔊 🎙 sur le mot et sur chacune de ses **syllabes**, et « Chercher ce mot » ouvre la liste sur le verset d'origine.
+- **Recherche ouverte sur un verset** : `#/q/…?v=s:v` fait défiler la liste des résultats jusqu'au verset (surligné
+  4 secondes), en chargeant les pages qu'il faut.
+- **Fiche d'un son** : sous chaque syllabe, **un seul mot du Coran à la fois** (au lieu d'une liste), ◀ ▶ pour avancer
+  ou reculer dans tous les mots qui la contiennent (« 6 / 3 270 », chargés sourate par sourate), 🔊 et 🎙 sur le mot ;
+  le toucher cherche ce mot et ouvre la liste sur son verset. Index des syllabes : nombre de mots par syllabe (`nm`).
+- L'index des syllabes est demandé en `syllabes.json?v=2` : les fichiers de `donnees/` sont gardés 24 h par le
+  navigateur, l'ancien index (sans `nm`) masquait le navigateur de mots (essai de l'auteur) ; repli sur `n` s'il revient.
+- Tests : 3 de plus (commandes du menu) ; essai dans Chrome (20 vérifications). Aucune migration, règles inchangées.
 ### Ajouté — un seul enregistreur (branche `sons/enregistreur-unique`, chantier B)
 - **Une seule fenêtre « Enregistrer ma voix »** (essai de l'auteur : depuis une syllabe, les mots n'étaient pas proposés,
   contrairement à la série) : l'ancien formulaire et la série sont fusionnés en un enregistreur appelé avec des arguments

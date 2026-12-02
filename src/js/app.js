@@ -6,7 +6,8 @@ import {
   declinaisons, statistiquesRacines, repartitionParSourate,
 } from './recherche.js';
 import { NOMS_SOURATES, filtrerSourates } from './sourates.js';
-import { initCompte, surChangement } from './compte.js';
+import { initCompte, surChangement, session } from './compte.js';
+import { analyserTerme } from './banque-voix-outils.js';
 import { initNotes, routeNotes, menuNotes } from './notes.js';
 import { initCommentaires, boutonCommentaires, definirTraditionnel, textesCommentairesVersets } from './commentaires.js';
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
@@ -177,24 +178,40 @@ async function ouvrirFiche(ref) {
   if (!w) return;
   const [tr, racineMot, ar, sens] = w;
   const racine = t.versets.find((x) => x.v === v)?.racines[i] || racineMot;
+  // 🔊 / 🎙 sur le mot et sur chacune de ses syllabes (selection-voix.js : data-terme-act).
+  const membre = !!session.utilisateur && session.niveau >= 1;
+  const boutons = (terme) => `<button type="button" class="voix-jouer" data-terme-act="ecouter" data-terme="${echapper(terme)}" data-langue="ar" aria-label="Écouter ${echapper(terme)}">🔊</button>${membre ? `<button type="button" class="voix-jouer" data-terme-act="enregistrer" data-terme="${echapper(terme)}" aria-label="Enregistrer ${echapper(terme)}">🎙</button>` : ''}`;
+  const syl = analyserTerme(ar).syllabes;
   fiche.innerHTML = `<button class="fermer" aria-label="Fermer">×</button>
-    <p class="ar" lang="ar">${echapper(ar)}</p>
+    <p class="fiche-mot-tete"><span class="ar" lang="ar">${echapper(ar)}</span> ${boutons(ar)}</p>
     <dl>
       <dt>Lecture</dt><dd><em>${echapper(tr)}</em></dd>
       <dt>Racine</dt><dd><a href="${lienRequete(`r:${racine}`)}" lang="ar" class="ar lien-racine">${echapper(racine)}</a></dd>
       <dt>Sens</dt><dd>${echapper(sens) || '—'}</dd>
+      ${syl.length > 1 ? `<dt>Syllabes</dt><dd class="fiche-syllabes">${syl.map((x) => `<span class="syl-puce"><span class="ar" lang="ar">${echapper(x)}</span>${boutons(x)}</span>`).join('')}</dd>` : ''}
       <dt>Position</dt><dd>${s}:${v}, mot ${i + 1}</dd>
     </dl>
     <p class="lex-fiche" hidden></p>
-    <p class="fiche-actions"><a href="${lienRequete(`m:${ar}`)}">Chercher ce mot</a></p>`;
+    <p class="fiche-actions"><a href="${lienRequete(`m:${ar}`)}?v=${s}:${v}">Chercher ce mot</a> <span class="discret">(la liste s'ouvre sur ce verset)</span></p>`;
   fiche.hidden = false;
   compter(`verset:${s}:${v}`); // journal des clics : cliquer un mot du verset, c'est consulter le verset
   encadreLexique($('.lex-fiche', fiche), racine, { court: true });
   $('.fermer', fiche).onclick = () => { fiche.hidden = true; };
 }
-contenu.addEventListener('click', (e) => { const el = e.target.closest('.mot[data-ref]'); if (el) ouvrirFiche(el.dataset.ref); });
+// Simple clic sur un mot : sa fiche, après un court délai ; un double-clic l'annule (il sélectionne le mot et ouvre le
+// menu des termes, selection-voix.js).
+let ficheEnAttente = null;
+contenu.addEventListener('click', (e) => {
+  const el = e.target.closest('.mot[data-ref]');
+  if (!el) return;
+  clearTimeout(ficheEnAttente);
+  if (e.detail >= 2) return;
+  ficheEnAttente = setTimeout(() => ouvrirFiche(el.dataset.ref), 260);
+});
+document.addEventListener('fiche-mot', (e) => { if (e.detail?.ref) ouvrirFiche(e.detail.ref); });
 contenu.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const el = e.target.closest('.mot[data-ref]'); if (el) ouvrirFiche(el.dataset.ref); } });
 fiche.addEventListener('click', (e) => { if (e.target.closest('a')) fiche.hidden = true; });
+// Les boutons 🔊 / 🎙 de la fiche ne la ferment pas (ils sont gérés par selection-voix.js).
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fiche.hidden = true; });
 
 // ---------- Vues simples ----------
@@ -526,7 +543,8 @@ function rubriquesAide() {
           tifinagh, phonétique), les langues qui ont ce son, des mots-exemples et les sons voisins.</li>
         <li><b>Syllabe</b> = une lettre suivie de fatha (a), kasra (i), damma (ou) ou soukoun. La shadda double la lettre
           (رَبِّ = ra·b·bi) ; le tanwin ajoute un n (كِتَابٌ = ki·tā·bu·n). La fiche montre chaque syllabe du son, son nombre
-          dans le Coran et des mots où elle se trouve (surlignée). « Plus d'exemples » en ajoute 20 à la fois.</li>
+          dans le Coran et, sous elle, un mot du Coran qui la contient (surlignée) : ◀ ▶ passent d'un mot à l'autre (« 6 / 3 270 »),
+          🔊 le fait entendre, 🎙 l'enregistre. Toucher le mot le cherche dans tout le Coran et ouvre la liste sur son verset.</li>
         <li>Le filtre trouve un son par n'importe quelle écriture (ح, ḥ, ħ, ⵃ, kh), une syllabe (ba, bou, ḥi) ou un
           mot-exemple (clavier). Les membres peuvent commenter chaque son.</li>
       </ul>`],
@@ -552,7 +570,16 @@ function rubriquesAide() {
           <b>Mots du Coran</b> (les mots défilent verset après verset ; la prise est le mot seul et ses syllabes l'accompagnent) ;
           <b>Libre</b> (tapez ce que vous lisez : syllabe, lettre, mot ou expression ; la langue et la nature sont reconnues, et le champ
           suivant se remplit seul : les mots d'une syllabe, les syllabes d'un mot).</li>
-        <li><b>N'importe quel terme</b> : sélectionnez-le dans la page, puis touchez la pastille « 🎙 Enregistrer ».</li>
+        <li><b>N'importe quel terme</b> : sélectionnez-le dans la page (double-clic sur un mot), puis « 🎙 Enregistrer » dans le menu
+          qui s'ouvre ; la fiche d'un mot a aussi 🔊 🎙 sur le mot et sur chacune de ses syllabes.</li>
+      </ul>`],
+      ['Menu des termes', `<ul>
+        <li><b>Un clic</b> sur un mot d'un verset ouvre sa fiche (racine, lecture, sens, syllabes, 🔊 🎙, « Chercher ce mot »).</li>
+        <li><b>Un double-clic</b> (ou un appui long sur téléphone) sélectionne le mot et ouvre un menu selon le terme : 🔊 Écouter,
+          🔍 Rechercher (la liste s'ouvre sur le verset d'origine), 📄 Fiche du mot, 🌱 Racine, 🎙 Enregistrer (membres), 📋 Copier.
+          Une syllabe arabe propose aussi 🎵 Fiche du son ; un mot en lettres latines, 🔍 En arabe (kitab → كتب).</li>
+        <li><b>Plusieurs mots</b> sélectionnés : 🔊 Écouter, 🔍 Rechercher ces mots (versets qui les contiennent tous), 🎙 Enregistrer,
+          📋 Copier.</li>
       </ul>`],
     ] },
     { id: 'articles', icone: '📰', titre: 'Articles', sous: [
@@ -798,8 +825,10 @@ async function router() {
   if (location.hash === '#/apropos') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'À propos — Alfamous'; vueAPropos(); window.scrollTo(0, 0); return; }
   if (location.hash === '#/aide') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Aide — Alfamous'; vueAide(); window.scrollTo(0, 0); return; }
   if (location.hash === '#/stats') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Statistiques — Alfamous'; return vueStats().catch(erreur); }
-  const m = location.hash.match(/^#\/q\/(.*)$/);
+  // « ?v=2:255 » : verset cible (clic sur un mot d'exemple) : la liste des résultats défile jusqu'à lui.
+  const m = location.hash.match(/^#\/q\/([^?]*)(?:\?v=(\d{1,3}:\d{1,3}))?$/);
   const q = m ? decodeURIComponent(m[1]).trim() : '';
+  const versetCible = m?.[2] ?? null;
   $('#requete').value = q;
   $('#effacer').hidden = !q;
   try {
@@ -812,7 +841,24 @@ async function router() {
     if (r.type === 'page') return await vuePage(r.page);
     if (r.type === 'racines') return await vueRacines(r.termes);
     if (r.type === 'mots') return await vueMots(r.termes, r.langue);
-  } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+  } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); if (versetCible) allerAuVerset(versetCible); }
+}
+
+// Fait défiler les résultats jusqu'au verset cible (en chargeant les versets suivants s'il le faut) et l'encadre.
+async function allerAuVerset(ref) {
+  for (let garde = 0; garde < 200; garde++) {
+    const carte = contenu.querySelector(`.verset[data-cle="${ref}"]`);
+    if (carte) {
+      carte.classList.add('cible');
+      carte.scrollIntoView({ block: 'center' });
+      setTimeout(() => carte.classList.remove('cible'), 4000);
+      return;
+    }
+    const plus = contenu.querySelector('.plus');
+    if (!plus) return;
+    plus.click();
+    await new Promise((r) => setTimeout(r, 120));
+  }
 }
 function erreur(e) { console.error(e); message(`<span class="erreur">Erreur : ${echapper(e.message)}</span>`); }
 
