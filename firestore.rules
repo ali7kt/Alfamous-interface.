@@ -255,9 +255,9 @@ service cloud.firestore {
               'ž', 'č', 'ñ', 'ŋ'])
         && request.resource.data.syllabe is string && request.resource.data.syllabe.size() >= 1 && request.resource.data.syllabe.size() <= 20
         && request.resource.data.mot is string && request.resource.data.mot.size() <= 60
-        && request.resource.data.type in ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg']
+        && request.resource.data.type in ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg', 'audio/wav']
         && request.resource.data.fichier == id + '.'
-             + {'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3'}[request.resource.data.type]
+             + {'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/wav': 'wav'}[request.resource.data.type]
         && request.resource.data.duree is number && request.resource.data.duree > 0 && request.resource.data.duree <= 15
         && request.resource.data.auteurUid == moi()
         && request.resource.data.auteurNom == monNom()

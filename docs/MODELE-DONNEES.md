@@ -53,8 +53,8 @@ Lecture publique. Affichage : les plus récents en premier (`where type/cle`, `o
 | `son` | texte \| null | Son de la fiche où l'enregistrement a été fait (`ḥ`, `b`…) |
 | `syllabe` | texte | Syllabe ou lettre prononcée (≤ 20 caractères : `بَ`, `ba`) |
 | `mot` | texte | Mot-exemple, facultatif (≤ 60 caractères : « clavier ») |
-| `fichier` | texte | Nom du fichier Storage `sons/…` : `{langue}_{n}.webm` (ou `.m4a`, `.ogg`, `.mp3`) |
-| `type` | texte | `audio/webm`, `audio/mp4`, `audio/ogg` ou `audio/mpeg` |
+| `fichier` | texte | Nom du fichier Storage `sons/…` : `{langue}_{n}.webm` (ou `.m4a`, `.ogg`, `.mp3`, `.wav`) |
+| `type` | texte | `audio/webm`, `audio/mp4`, `audio/ogg`, `audio/mpeg` ou `audio/wav` (morceaux de l'enregistrement en série) |
 | `duree` | nombre | Secondes (≤ 15) |
 | `auteurUid`, `auteurNom` | texte | Auteur (nom du jeton) |
 | `creeLe` | horodatage | Heure du serveur |

@@ -518,7 +518,9 @@ function vueAide() {
         <li><b>Voix des membres</b> : sur la fiche d'un son, 🔊 fait entendre une syllabe (la voix d'un membre s'il y en a
           une, sinon celle de l'appareil) ; connecté, 🎙 enregistre la vôtre (10 secondes : la syllabe, puis un mot où on
           l'entend, « k comme dans clavier »). Chaque enregistrement est public, signé, et nommé par sa langue et un numéro
-          (fr_1, ar_12…) ; vous pouvez supprimer les vôtres.</li>
+          (fr_1, ar_12…) ; vous pouvez supprimer les vôtres. <b>En série</b> : la fenêtre parcourt les 196 syllabes avec
+          deux mots proposés ; lisez la syllabe puis les mots, avec une courte pause entre chacun : la prise est découpée
+          et chaque morceau devient un enregistrement.</li>
       </ul>
       <h2>Biblio</h2>
       <ul>

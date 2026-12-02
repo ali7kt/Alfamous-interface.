@@ -552,6 +552,17 @@ a.btn { text-decoration: none; display: inline-block; }
 :root[data-theme='sombre'] .app-syl.juste { border-color: #81c784; box-shadow: 0 0 0 2px #81c784 inset; }
 :root[data-theme='sombre'] .app-syl.faux { border-color: #ef9a9a; box-shadow: 0 0 0 2px #ef9a9a inset; }
 
+/* ---------- Enregistrement en série ---------- */
+.serie-tete { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.serie-tete .btn { min-width: 44px; min-height: 40px; font-size: 18px; }
+.serie-syl { font-size: 40px; line-height: 1.3; color: var(--accent); min-width: 1.5em; text-align: center; }
+.serie-rang { font-size: 14px; line-height: 1.4; }
+.fenetre label.serie-sauter { display: flex; gap: 6px; align-items: center; margin: 4px 0; font-size: 14px; }
+.fenetre label.serie-sauter input { width: auto; margin: 0; }
+.serie-morceaux { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
+.serie-morceaux li { display: flex; align-items: center; gap: 8px; }
+.serie-morceaux b { font-size: 20px; font-weight: 400; }
+
 /* ---------- Historique sous le champ de recherche (phase 3) ---------- */
 .historique { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); padding: 4px 0; font-size: 15px; max-height: 60vh; overflow-y: auto; }
 .historique h4 { margin: 6px 12px 2px; font-size: 12px; color: var(--discret); font-weight: 600; display: flex; justify-content: space-between; }

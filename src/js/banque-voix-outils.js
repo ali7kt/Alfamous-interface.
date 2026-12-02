@@ -8,7 +8,8 @@ export const DUREE_MAX = 10;          // secondes d'enregistrement (la règle Fi
 export const TAILLE_MAX = 1024 * 1024; // octets (règle Storage)
 export const SYLLABE_MAX = 20;
 export const MOT_MAX = 60;
-export const EXTENSIONS = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3' };
+// WAV : morceaux découpés d'une prise (enregistrement en série), encodés dans le navigateur.
+export const EXTENSIONS = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/wav': 'wav' };
 
 // Format d'enregistrement que le navigateur sait produire : { mime (pour MediaRecorder), type (enregistré), ext }.
 // Chrome, Edge, Firefox : webm (opus) ; Safari : mp4. estPris = MediaRecorder.isTypeSupported.

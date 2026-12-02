@@ -9,7 +9,7 @@ Idée de l'auteur : un onglet consacré aux **sons du Coran**, relié à une ban
 | 2 | Onglet **Sons** (`#/sons`) : liste, filtre de recherche, fiche, exemples du Coran, commentaires | `sons/onglet` | en production (1er déc. 2026) |
 | 3 | **Clavier parlant** : mode muet / parlant, insertion des fiches, lecture surlignée, voix IA | `sons/clavier-parlant` | en production (1er déc. 2026) |
 | 4 | **Banque de voix** : enregistrement, nommage, Storage, règles, choix voix IA / humaine | `sons/banque-voix` | en production (1er déc. 2026) |
-| 5 | **Apprendre** : alphabet, voyelles, syllabes, Al-Fatiha syllabée, suivi de lecture | `sons/apprendre` | sur l'essai |
+| 5 | **Apprendre** : alphabet, voyelles, syllabes, Al-Fatiha syllabée, suivi de lecture | `sons/apprendre` | en production (1er déc. 2026) |
 
 ## 1. Décisions de l'auteur (1er déc. 2026)
 
@@ -85,6 +85,15 @@ règles fines de tajwīd (durées du madd, qalqala…) ne sont pas codées ; que
   (langues de `LANGUES_AUDIO`, son connu, 10 s, signé de son nom, limite de 20 publications par heure) ; fichier
   envoyé une seule fois par l'auteur de la fiche, au nom et au type de la fiche, audio, 1 Mo au plus ; pas de
   modification ; suppression par l'auteur ou un modérateur (le fichier d'abord, puis la fiche).
+- **Enregistrement en série** (proposé par l'auteur, branche `sons/serie-voix`) : bouton « 🎙 En série » (liste des
+  sons, et fiche d'une lettre pour commencer par elle). La fenêtre parcourt les 196 syllabes (◀ ▶) : lettre par lettre,
+  fatha, fatha longue, kasra, kasra longue, damma, damma longue, soukoun ; syllabe et **2 mots du Coran** préremplis
+  (`mots` de `donnees/syllabes.json` : ceux qui commencent par la syllabe, puis les plus fréquents, puis les plus
+  courts). On lit d'une traite « syllabe … mot … mot » ; la prise est **découpée sur les silences** (énergie par
+  tranches de 20 ms, silence d'au moins 0,25 s, morceaux en trop fusionnés), chaque morceau s'écoute, puis la syllabe
+  et chaque mot partent comme des enregistrements à part, en **WAV** 16 kHz mono (`ar_N.wav`). Si le découpage ne
+  donne pas le bon nombre de morceaux : message, et la prise entière peut partir comme syllabe. Après l'envoi, la
+  fenêtre passe à la syllabe suivante ; « sauter celles déjà faites » (les siennes).
 - Langues des enregistrements : arabe, français, anglais, kabyle, allemand, espagnol, italien, grec, maltais,
   islandais, hébreu (le tifinagh est une écriture : un enregistrement tifinagh est en kabyle).
 
