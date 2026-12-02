@@ -17,10 +17,10 @@ import { session } from './compte.js';
 import { chargerVoix, jouer, arreterVoix, fenetreEnregistrer, supprimerVoix, ligneVoix, cleVoix } from './banque-voix.js';
 import { indexerVoix } from './banque-voix-outils.js';
 import { vueApprendre } from './apprendre.js';
+import { normaliserArabe } from './arabe.js';
 import { fenetreSerie } from './serie-voix.js';
 
 export const lienSon = (id, v = null) => `#/sons/${encodeURIComponent(id)}${v ? `?v=${v}` : ''}`;
-const lienVerset = (ref) => `#/q/${ref.split(':').slice(0, 2).join(':')}`;
 const nombre = (n) => n.toLocaleString('fr-CA');
 const ar = (t) => `<span class="ar" lang="ar">${echapper(t)}</span>`;
 const vide = '<span class="discret">—</span>';
@@ -78,87 +78,100 @@ async function vueListe(contenu) {
 
 // ---------- Fiche d'un son ----------
 
-// Un mot du Coran, la syllabe cherchée surlignée, avec sa lecture et sa référence (lien vers le verset).
+// Un mot du Coran, la syllabe cherchée surlignée, avec sa lecture et sa référence. Le clic cherche ce mot dans tout le
+// Coran, et la liste des versets s'ouvre sur celui-ci (#/q/m:…?v=s:v, demande de l'auteur du 2 déc. 2026).
 function exempleHtml(ref, mot, cle) {
   const d = motDecoupe(mot, cle);
   const arabe = d.map((x) => (x.cible && x.ar ? `<mark>${echapper(x.ar)}</mark>` : echapper(x.ar))).join('');
   const lecture = d.filter((x) => x.din).map((x) => (x.cible ? `<b>${echapper(x.din)}</b>` : echapper(x.din))).join('·');
   const [s, v] = ref.split(':');
-  return `<a class="son-ex" href="${lienVerset(ref)}" title="Verset ${s}:${v}"><span class="ar" lang="ar">${arabe}</span><small>${lecture}</small><small class="discret">${s}:${v}</small></a>`;
+  const recherche = `#/q/${encodeURIComponent(`m:${normaliserArabe(mot)}`)}?v=${s}:${v}`;
+  return `<a class="son-ex" href="${recherche}" title="Chercher ce mot ; la liste s'ouvre sur ${s}:${v}"><span class="ar" lang="ar">${arabe}</span><small>${lecture}</small><small class="discret">${s}:${v}</small></a>`;
 }
 
-const PAR_LOT = 20;
-// clé de syllabe → { sourate suivante à lire, mots trouvés pas encore montrés, références déjà montrées }
-const suites = new Map();
+// ---------- Navigateur de mots (un mot à la fois sous chaque syllabe) ----------
+// Mots chargés à la demande, dans l'ordre du Coran : d'abord les exemples de l'index, puis une sourate à la fois.
+// clé de syllabe → { mots: [{ ref, mot }], vus: Set(ref), sourate (suivante à lire), reste: [à ajouter], fini }
+const listes = new Map();
 
-// 20 mots de plus, dans l'ordre du Coran (une sourate lue à la fois ; le reste attend le lot suivant).
-// On compte des mots : un mot peut contenir deux fois la syllabe, d'où « mots montrés » et non « x sur n ».
-async function plusExemples(bouton) {
-  const ligne = bouton.closest('.son-syllabe');
-  const cle = ligne.dataset.cle;
-  const zone = ligne.querySelector('.son-exemples');
-  const etat = suites.get(cle) ?? { sourate: 1, reste: [], vus: new Set([...zone.querySelectorAll('.son-ex')].map((a) => a.dataset.ref)) };
-  suites.set(cle, etat);
-  bouton.disabled = true; bouton.textContent = 'Recherche…';
-  const trouves = [];
-  try {
-    while (trouves.length < PAR_LOT) {
-      if (!etat.reste.length) {
-        if (etat.sourate > 114) break;
-        etat.reste = occurrencesDansSourate(await D.mots(etat.sourate), cle);
-        etat.sourate++;
-        continue;
-      }
-      const o = etat.reste.shift();
-      if (!etat.vus.has(o.ref)) { etat.vus.add(o.ref); trouves.push(o); }
+async function listeMots(cle, exemples) {
+  if (listes.has(cle)) return listes.get(cle);
+  const etat = { mots: [], vus: new Set(), sourate: 1, reste: [], fini: false };
+  for (const ref of exemples) {
+    const [s, v, m] = ref.split(':');
+    const mot = (await D.mots(Number(s))).versets[v]?.[Number(m) - 1]?.[2];
+    if (mot) { etat.mots.push({ ref, mot }); etat.vus.add(ref); }
+  }
+  listes.set(cle, etat);
+  return etat;
+}
+
+// Charge jusqu'à avoir le mot de rang k (ou la fin du Coran).
+async function chargerJusqua(cle, etat, k) {
+  while (etat.mots.length <= k && !etat.fini) {
+    if (!etat.reste.length) {
+      if (etat.sourate > 114) { etat.fini = true; break; }
+      etat.reste = occurrencesDansSourate(await D.mots(etat.sourate), cle);
+      etat.sourate++;
+      continue;
     }
-  } catch (e) { bouton.disabled = false; bouton.textContent = `Erreur : ${messageErreur(e)} — réessayer`; return; }
-  zone.insertAdjacentHTML('beforeend', trouves.map((o) => exempleHtml(o.ref, o.mot, cle).replace('<a ', `<a data-ref="${o.ref}" `)).join(''));
-  if (etat.sourate > 114 && !etat.reste.length) bouton.remove();
-  else { bouton.disabled = false; bouton.textContent = `Plus d'exemples (${nombre(etat.vus.size)} mots montrés)`; }
+    const o = etat.reste.shift();
+    if (!etat.vus.has(o.ref)) { etat.vus.add(o.ref); etat.mots.push(o); }
+  }
 }
 
+async function afficherMot(ligne, k, index) {
+  const cle = ligne.dataset.cle;
+  const total = index.cles[cle]?.nm ?? 0;
+  const nav = ligne.querySelector('.son-mots');
+  if (!nav || !total) return;
+  nav.classList.add('charge');
+  try {
+    const etat = await listeMots(cle, index.cles[cle]?.ex ?? []);
+    await chargerJusqua(cle, etat, k);
+    const i = Math.max(0, Math.min(k, etat.mots.length - 1));
+    const { ref, mot } = etat.mots[i] ?? {};
+    if (!mot) return;
+    nav.dataset.k = String(i);
+    nav.querySelector('.son-mot-zone').innerHTML = exempleHtml(ref, mot, cle);
+    nav.querySelector('.son-mot-rang').textContent = `${nombre(i + 1)} / ${nombre(total)}`;
+    nav.querySelector('[data-sons="mot-prec"]').disabled = i === 0;
+    nav.querySelector('[data-sons="mot-suiv"]').disabled = i + 1 >= total || (etat.fini && i + 1 >= etat.mots.length);
+    nav.querySelectorAll('[data-terme-act]').forEach((b) => { b.dataset.terme = mot; b.setAttribute('aria-label', `${b.dataset.termeAct === 'ecouter' ? 'Écouter' : 'Enregistrer'} ${mot}`); });
+  } catch (e) {
+    nav.querySelector('.son-mot-zone').innerHTML = `<span class="discret">Mots indisponibles : ${echapper(messageErreur(e))}</span>`;
+  } finally { nav.classList.remove('charge'); }
+}
+
+let indexFiche = null;
 function blocSyllabes(son, index, voyelle) {
+  indexFiche = index;
   const { lignes, total } = syllabesDuSon(son.id, index);
   return `<section class="bloc"><h2>Syllabes dans le Coran <small>${nombre(total)} au total</small></h2>
     <div class="son-syllabes">${lignes.map((l) => {
       const actif = voyelle && l.v === voyelle && !l.long;
-      const exemples = l.ex.map((ref) => {
-        const [s, v] = ref.split(':');
-        return `<a data-ref="${ref}" data-a-remplir class="son-ex" href="${lienVerset(ref)}"><small class="discret">${s}:${v}</small></a>`;
-      }).join('');
+      const nm = index.cles[l.cle]?.nm ?? 0;
       return `<div class="son-syllabe${actif ? ' actif' : ''}" data-cle="${echapper(l.cle)}" data-n="${l.n}" id="syl-${l.v}${l.long ? 'l' : ''}">
         <div class="son-syl-tete"><span class="ar" lang="ar">${echapper(l.cle)}</span>
           <span><b>${echapper(l.din)}</b>${l.fr !== l.din ? ` · ${echapper(l.fr)}` : ''}${l.tfng ? ` · <span class="tf">${echapper(l.tfng)}</span>` : ''}</span>
           <span class="discret">${l.v === '0' ? 'soukoun' : `${NOM_VOYELLE[l.v]}${l.long ? ' longue' : ''}`}</span>
           <span class="son-syl-nb">${nombre(l.n)} fois</span>
           <span class="son-syl-voix"><button type="button" class="voix-jouer" data-sons="ecouter" title="Écouter" aria-label="Écouter ${echapper(l.cle)}">🔊</button>${membre() ? `<button type="button" class="voix-jouer" data-sons="enregistrer" title="Enregistrer ma voix" aria-label="Enregistrer ma voix pour ${echapper(l.cle)}">🎙</button>` : ''}<small class="discret" data-nb-voix></small></span></div>
-        <div class="son-exemples">${exemples}</div>
-        ${l.n > l.ex.length ? `<button type="button" class="lien-bouton" data-sons="plus">Plus d'exemples</button>` : ''}
+        ${nm ? `<div class="son-mots" data-k="0">
+          <button type="button" class="btn" data-sons="mot-prec" aria-label="Mot précédent" disabled>◀</button>
+          <span class="son-mot-zone"><span class="discret">…</span></span>
+          <button type="button" class="btn" data-sons="mot-suiv" aria-label="Mot suivant">▶</button>
+          <span class="son-mot-actions"><span class="son-mot-rang discret">1 / ${nombre(nm)}</span>
+            <button type="button" class="voix-jouer" data-terme-act="ecouter" data-langue="ar" data-terme="" title="Écouter le mot">🔊</button>${membre() ? '<button type="button" class="voix-jouer" data-terme-act="enregistrer" data-terme="" title="Enregistrer ce mot">🎙</button>' : ''}</span>
+        </div>` : ''}
       </div>`;
     }).join('')}</div>
-    <p class="legende">Le clic sur un mot ouvre son verset. Shadda = lettre doublée (soukoun puis voyelle) ; tanwin = voyelle puis n.</p></section>`;
+    <p class="legende">◀ ▶ : les mots du Coran qui contiennent la syllabe ; le clic sur un mot le cherche dans tout le Coran et ouvre la liste sur son verset. Shadda = lettre doublée (soukoun puis voyelle) ; tanwin = voyelle puis n.</p></section>`;
 }
 
-// Les premiers exemples de l'index n'ont que leur référence : on va chercher les mots (une sourate à la fois).
+// Premier mot de chaque syllabe (les mots de l'index sont lus une sourate à la fois).
 async function remplirExemples(contenu) {
-  const liens = [...contenu.querySelectorAll('[data-a-remplir]')];
-  const parSourate = new Map();
-  for (const a of liens) {
-    const s = Number(a.dataset.ref.split(':')[0]);
-    if (!parSourate.has(s)) parSourate.set(s, []);
-    parSourate.get(s).push(a);
-  }
-  await Promise.all([...parSourate].map(async ([s, liste]) => {
-    const d = await D.mots(s);
-    for (const a of liste) {
-      const [, v, m] = a.dataset.ref.split(':');
-      const mot = d.versets[v]?.[Number(m) - 1]?.[2];
-      if (!mot) continue;
-      const cle = a.closest('.son-syllabe').dataset.cle;
-      a.outerHTML = exempleHtml(a.dataset.ref, mot, cle).replace('<a ', `<a data-ref="${a.dataset.ref}" `);
-    }
-  }));
+  await Promise.all([...contenu.querySelectorAll('.son-syllabe')].map((ligne) => afficherMot(ligne, 0, indexFiche)));
 }
 
 // ---------- Voix ----------
@@ -275,7 +288,7 @@ async function vueFiche(contenu, id, voyelle) {
     ${blocVoix(son)}
     ${blocLangues(son)}
     <div class="lexique bloc"><section class="commentaires" data-com-type="son" data-com-cle="${echapper(son.id)}" data-forum="non"><p class="aide">Chargement…</p></section></div>`;
-  suites.clear();
+  listes.clear(); // mots rechargés à chaque fiche
   const actif = contenu.querySelector('.son-syllabe.actif');
   await Promise.all([
     remplirExemples(contenu).catch(() => { /* mot à mot injoignable : les références restent */ }),
@@ -305,7 +318,11 @@ export async function routeSons(contenu) {
 export function initSons() {
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sons]');
-    if (b?.dataset.sons === 'plus') plusExemples(b);
+    if (b?.dataset.sons === 'mot-prec' || b?.dataset.sons === 'mot-suiv') {
+      const ligne = b.closest('.son-syllabe');
+      const k = Number(ligne.querySelector('.son-mots').dataset.k) + (b.dataset.sons === 'mot-suiv' ? 1 : -1);
+      afficherMot(ligne, k, indexFiche);
+    }
     else if (b?.dataset.sons === 'ecouter') ecouter(b.closest('.son-syllabe'));
     // Un seul enregistreur, prérempli : une syllabe ouvre le mode Syllabes sur elle, avec ses mots proposés.
     else if (b?.dataset.sons === 'enregistrer') fenetreEnregistrer({ syllabe: b.closest('.son-syllabe').dataset.cle, apres: apresEnregistrement });
