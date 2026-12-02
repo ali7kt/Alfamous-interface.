@@ -71,3 +71,13 @@ test('encoderWav et reechantillonner', () => {
   assert.equal(r.length, 16000);
   assert.ok(Math.abs(r[8000] - 0.5) < 0.001);
 });
+
+test('modeInitial : une syllabe arabe ouvre le mode Syllabes sur elle ; un autre terme, le mode Libre', async () => {
+  const { modeInitial } = await import('../src/js/serie-voix-outils.js');
+  assert.deepEqual(modeInitial({ terme: 'بَ' }), { mode: 'syllabes', depart: 'بَ' });
+  assert.deepEqual(modeInitial({ terme: 'أَ' }), { mode: 'syllabes', depart: 'ءَ' }, 'forme de base');
+  assert.deepEqual(modeInitial({ terme: 'بِسْمِ' }), { mode: 'libre', depart: null });
+  assert.deepEqual(modeInitial({ terme: 'ba' }), { mode: 'libre', depart: null });
+  assert.deepEqual(modeInitial({}), { mode: 'syllabes', depart: null }, 'sans argument : la série des syllabes');
+  assert.deepEqual(modeInitial({ mode: 'mots', terme: 'بَ' }), { mode: 'mots', depart: null }, 'mode imposé');
+});

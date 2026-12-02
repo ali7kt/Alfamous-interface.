@@ -2,6 +2,12 @@
 
 ## [Non publié]
 ### Ajouté — un seul enregistreur (branche `sons/enregistreur-unique`, chantier B)
+- **Une seule fenêtre « Enregistrer ma voix »** (essai de l'auteur : depuis une syllabe, les mots n'étaient pas proposés,
+  contrairement à la série) : l'ancien formulaire et la série sont fusionnés en un enregistreur appelé avec des arguments
+  qui le préremplissent, en trois modes : **Libre**, **Syllabes**, **Mots du Coran**. 🎙 d'une syllabe ouvre le mode Syllabes
+  sur elle, avec ses deux mots ; le bouton de la fiche d'une lettre, sa première syllabe ; la pastille, le mode Libre.
+  Ce que devient la prise dépend de la nature du terme : syllabe suivie de mots → découpée (la syllabe et chaque mot,
+  avec ses syllabes) ; mot ou terme → une seule prise. Tout part en WAV.
 - **Enregistrer ma voix** : un seul champ « Ce que je lis ». La langue (écriture arabe, tifinagh ou latine), la nature
   (**syllabe**, **mot** ou **terme**) et le champ facultatif se déduisent en direct : pour une syllabe, « Dans le mot » ;
   pour un mot arabe, **ses syllabes**, remplies seules ; pour une expression, une note. Une syllabe est enregistrée sous

@@ -94,6 +94,8 @@ règles fines de tajwīd (durées du madd, qalqala…) ne sont pas codées ; que
   et chaque mot partent comme des enregistrements à part, en **WAV** 16 kHz mono (`ar_N.wav`). Si le découpage ne
   donne pas le bon nombre de morceaux : message, et la prise entière peut partir comme syllabe. Après l'envoi, la
   fenêtre passe à la syllabe suivante ; « sauter celles déjà faites » (les siennes).
+- **Une seule fenêtre « Enregistrer ma voix »** (`serie-voix.js`, fusion demandée par l'auteur le 2 déc. 2026), préremplie par ses
+  arguments, en trois modes : Libre, Syllabes, Mots du Coran ; la nature du terme décide du découpage de la prise.
 - **Un seul enregistreur** (chantier B, 2 déc. 2026) : un seul champ « ce que je lis » ; la langue (écriture arabe → ar,
   tifinagh → kab, latin → langue choisie), la **nature** (syllabe, mot ou terme) et le champ facultatif se déduisent
   (`analyserTerme`) : pour une syllabe, le mot où on l'entend ; pour un mot arabe, ses syllabes, remplies seules. Une

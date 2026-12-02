@@ -5,6 +5,7 @@
 //  - l'encodage des morceaux en WAV (16 bits, mono, 16 kHz) : découper un fichier compressé n'est pas fiable.
 import { ALPHABET } from './apprendre-outils.js';
 import { cleSyllabe, lireSyllabe } from './sons-outils.js';
+import { analyserTerme } from './banque-voix-outils.js';
 
 const FORMES = [['a', false], ['a', true], ['i', false], ['i', true], ['u', false], ['u', true], ['0', false]];
 
@@ -101,4 +102,14 @@ export function encoderWav(echantillons, frequence) {
     v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
   }
   return new Uint8Array(tampon);
+}
+
+// Mode choisi d'après les arguments : une syllabe arabe de la série ouvre le mode Syllabes sur elle ; un autre terme,
+// le mode Libre ; rien du tout, la série des syllabes.
+export function modeInitial({ mode = null, terme = '' } = {}) {
+  if (mode) return { mode, depart: null };
+  if (!String(terme).trim()) return { mode: 'syllabes', depart: null };
+  const a = analyserTerme(terme);
+  if (a.langue === 'ar' && a.nature === 'syllabe' && SERIE.some((x) => x.cle === a.terme)) return { mode: 'syllabes', depart: a.terme };
+  return { mode: 'libre', depart: null };
 }
