@@ -10,6 +10,7 @@
 
 const ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg>';
 import { arabeVersLatin, latinVersArabe, lettrePour } from './translitteration.js';
+import { premierPlan } from './superposition.js';
 
 const ICONE_ANCRER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="15" width="16" height="5" rx="1"/><path d="M12 4v8M8.5 8.5 12 12l3.5-3.5"/></svg>';
 const ICONE_DETACHER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M8 19h8"/></svg>';
@@ -391,8 +392,7 @@ export function ouvrir(champ, options = {}) {
   if (options.ancre != null && options.ancre !== ancre) { ancrer(options.ancre, false); ancreForcee = true; }
   // Champ dans une fenêtre (dialog modale) : la fenêtre passe au-dessus de tout et rend le reste de la page inactif ;
   // le clavier s'installe donc dans la fenêtre pour rester devant et cliquable. Il revient dans la page à la fermeture.
-  const hote = champ.closest?.('dialog[open]') ?? document.body;
-  if (panneau.parentElement !== hote) hote.append(panneau);
+  premierPlan(panneau, champ);
   if (cible && cible !== champ) delier(false);
   if (cible !== champ) relier(champ);
   const etaitFerme = panneau.hidden;

@@ -5,6 +5,7 @@
 // Les champs sont équipés par champs.js (MutationObserver), juste après l'icône du clavier : les écrans n'ont qu'à
 // poser data-aide="<clé>" (aides-outils.js) ; sans attribut, l'aide est déduite du champ.
 import { AIDES, ICONES_AIDE, aideDe, iconeDe, texteCompte } from './aides-outils.js';
+import { premierPlan } from './superposition.js';
 
 let bulle = null; // { el, bouton, champ }
 
@@ -43,7 +44,7 @@ function ouvrir(bouton, champ, cle) {
   el.innerHTML = `<button type="button" class="fermer-bulle" aria-label="Fermer" title="Fermer">×</button>
     <h4>${aide.titre}</h4>${aide.html}
     ${cle === 'recherche' ? '<p class="infobulle-plus">Tout le détail : onglet <a href="#/aide">Aide</a>.</p>' : ''}`;
-  document.body.append(el);
+  premierPlan(el, champ); // dans la fenêtre du champ s'il y en a une, devant les autres bulles
   bulle = { el, bouton, champ };
   bouton.setAttribute('aria-expanded', 'true');
   placer();
@@ -133,4 +134,6 @@ export function initAides() {
   window.addEventListener('scroll', (e) => { if (bulle && !bulle.el.contains(e.target)) fermer(); }, true);
   window.addEventListener('resize', () => fermer());
   window.addEventListener('hashchange', () => fermer());
+  // Fenêtre fermée : sa bulle aussi (l'événement « close » ne remonte pas : on l'écoute à la descente).
+  document.addEventListener('close', (e) => { if (bulle && e.target.contains?.(bulle.el)) fermer(); }, true);
 }

@@ -16,7 +16,7 @@
     // Thème choisi avant l'affichage (évite un éclair blanc).
     try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
     // Champ de recherche seulement dans Lecture : vue connue avant l'affichage (même calcul que vueDuLien, app.js).
-    document.documentElement.dataset.vue = /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|sons(\/|$)|profil\/|aide$)/.test(location.hash) ? 'autre' : 'lecture';
+    document.documentElement.dataset.vue = /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|sons(\/|$)|profil\/|aide$|apropos$)/.test(location.hash) ? 'autre' : 'lecture';
     // blog.alfamous.ca (après la bascule depuis Blogger) : l'accueil mène aux articles, l'atelier reste sur atelier.alfamous.ca.
     if (location.hostname === 'blog.alfamous.ca' && !location.hash) location.replace('/articles/');
     // forum.alfamous.ca : l'accueil ouvre directement l'onglet Forum.
@@ -67,7 +67,8 @@
   <footer class="pied">
     Alfamous1 — code sous licence GPL v3 ·
     <a href="https://github.com/amhanathali/alfamous1">source</a> ·
-    commentaires traditionnels (comparaison) : <a href="https://tanzil.net/trans/">tanzil.net</a>
+    commentaires traditionnels (comparaison) : <a href="https://tanzil.net/trans/">tanzil.net</a> ·
+    <a href="#/apropos">À propos</a>
   </footer>
 
   <script type="module" src="js/app.js"></script>

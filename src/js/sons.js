@@ -35,7 +35,7 @@ async function vueListe(contenu) {
   contenu.innerHTML = '<p class="message">Chargement des sons…</p>';
   const index = await D.syllabes();
   const totaux = Object.fromEntries(SONS.map((s) => [s.id, syllabesDuSon(s.id, index).total]));
-  contenu.innerHTML = `<div class="titre"><h1>Sons</h1><span class="resume">${SONS.length} sons · ${Object.keys(index.cles).length} syllabes du Coran · ${nombre(index.syllabes)} syllabes prononcées</span></div>
+  contenu.innerHTML = `<div class="titre"><h1>Sons</h1><span class="resume">${SONS.length} lettres (${SONS.filter((s) => s.arabe !== false).length} de l'alphabet coranique + ${SONS.filter((s) => s.arabe === false).length} d'autres langues) · ${Object.keys(index.cles).length} syllabes (sons) du Coran · ${nombre(index.syllabes)} syllabes prononcées</span></div>
     <p class="sons-intro">Une syllabe = une lettre suivie de fatha (a), kasra (i), damma (ou) ou soukoun. Chaque son relie ses écritures :
       arabe, translittération, français, anglais, kabyle et tifinagh.</p>
     <div class="barre-outils">

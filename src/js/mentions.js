@@ -9,6 +9,7 @@ import { firebase } from './firebase.js';
 import { session, surChangement } from './compte.js';
 import { requeteMention, suggestions, insererMention, decouperMentions, cleNom } from './mentions-outils.js';
 import { lienProfil } from './profil-outils.js';
+import { premierPlan } from './superposition.js';
 
 const FRAICHEUR = 5 * 60 * 1000;
 let noms = [];
@@ -72,8 +73,8 @@ async function surFrappe(champ) {
     ul.setAttribute('aria-label', 'Membres à mentionner');
     // mousedown : choisir sans faire perdre le focus au champ.
     ul.addEventListener('mousedown', (e) => { const li = e.target.closest('li'); if (li) { e.preventDefault(); inserer(Number(li.dataset.k)); } });
-    // Dans une fenêtre (<dialog>), la liste doit être dans la fenêtre pour s'afficher au-dessus.
-    (champ.closest('dialog') || document.body).appendChild(ul);
+    // Dans une fenêtre (<dialog>), la liste doit être dans la fenêtre pour s'afficher au-dessus (superposition.js).
+    premierPlan(ul, champ);
     liste = { ul, champ };
   }
   Object.assign(liste, { debut: q.debut, curseur: champ.selectionStart, choix, i: 0 });

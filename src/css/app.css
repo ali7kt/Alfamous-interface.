@@ -563,6 +563,20 @@ a.btn { text-decoration: none; display: inline-block; }
 .serie-morceaux li { display: flex; align-items: center; gap: 8px; }
 .serie-morceaux b { font-size: 20px; font-weight: 400; }
 
+/* ---------- Aide : sommaire et rubriques ; À propos ---------- */
+.aide-sommaire { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 16px; margin: 0 0 16px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px; }
+.aide-sommaire > div > a { font-weight: 600; text-decoration: none; }
+.aide-sous { display: block; font-size: 13px; color: var(--discret); line-height: 1.6; }
+.aide-sous a { color: var(--discret); }
+.aide-rubrique { scroll-margin-top: 120px; border-top: 1px solid var(--bordure); padding-top: 6px; }
+.aide-rubrique h3 { font-size: 16px; margin: 14px 0 4px; scroll-margin-top: 120px; }
+.aide-haut { font-size: 13px; text-align: end; margin: 6px 0 0; }
+.apropos-mot { font-size: 22px; text-align: center; margin: 6px 0 14px; }
+.apropos-mot [lang="ar"] { font-family: var(--arabe); font-size: 40px; }
+.apropos-verset { margin: 12px 0; padding: 8px 14px; border-inline-start: 3px solid var(--accent); background: var(--surface); border-radius: 8px; }
+.apropos-verset blockquote { margin: 0; font-family: var(--arabe); font-size: 24px; line-height: 1.9; }
+.apropos-verset figcaption { font-size: 15px; color: var(--discret); }
+
 /* ---------- Historique sous le champ de recherche (phase 3) ---------- */
 .historique { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); padding: 4px 0; font-size: 15px; max-height: 60vh; overflow-y: auto; }
 .historique h4 { margin: 6px 12px 2px; font-size: 12px; color: var(--discret); font-weight: 600; display: flex; justify-content: space-between; }
