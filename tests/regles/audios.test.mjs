@@ -140,3 +140,12 @@ test('WAV (morceaux de l\'enregistrement en série) : fiche et fichier acceptés
   await assertSucceeds(envoyer('membre', 'kab_1.wav', 'audio/wav'));
   await assertFails(envoyer('membre', 'kab_1.webm', 'audio/webm'), 'autre nom que la fiche');
 });
+
+test('nature (syllabe, mot, terme) facultative ; terme jusqu\'à 40 caractères', async () => {
+  await assertSucceeds(publier('membre', 'ar', 1, { extra: { nature: 'mot', syllabe: 'ٱلْعَٰلَمِينَ', mot: 'لْ عَا لَ مِي نَ', son: null } }));
+  await assertSucceeds(publier('membre', 'ar', 2, { extra: { nature: 'syllabe' } }));
+  await assertSucceeds(publier('membre', 'ar', 3), 'sans nature (anciennes versions de l\'application)');
+  await assertFails(publier('membre', 'ar', 4, { extra: { nature: 'phrase' } }));
+  await assertSucceeds(publier('membre', 'ar', 4, { extra: { nature: 'terme', syllabe: 'x'.repeat(40) } }));
+  await assertFails(publier('membre', 'ar', 5, { extra: { syllabe: 'x'.repeat(41) } }));
+});

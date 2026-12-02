@@ -1,6 +1,21 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — un seul enregistreur (branche `sons/enregistreur-unique`, chantier B)
+- **Enregistrer ma voix** : un seul champ « Ce que je lis ». La langue (écriture arabe, tifinagh ou latine), la nature
+  (**syllabe**, **mot** ou **terme**) et le champ facultatif se déduisent en direct : pour une syllabe, « Dans le mot » ;
+  pour un mot arabe, **ses syllabes**, remplies seules ; pour une expression, une note. Une syllabe est enregistrée sous
+  sa forme de base (أَ → ءَ), celle que 🔊 retrouve.
+- **N'importe quel terme** : en sélectionnant un mot ou une expression dans la page (versets, fiches, articles…), un
+  membre voit une pastille « 🎙 Enregistrer » qui ouvre le formulaire prérempli.
+- **Série « Mots du Coran »** (onglet de la fenêtre En série, et bouton « 🎙 Enregistrer les mots de ce verset » dans
+  Apprendre › Lire un verset) : ◀ ▶ parcourent les mots d'un verset à l'autre, « Verset » pour y aller ; la prise est
+  le mot seul (blancs retirés), ses syllabes vont dans le champ facultatif. En série de syllabes, les mots enregistrés
+  ont désormais la nature « mot » (sans son).
+- Données : champ `nature` (facultatif, pour les versions déjà ouvertes de l'application) ; terme jusqu'à 40 caractères.
+  Règles Firestore mises à jour et testées dans l'émulateur.
+- Tests : 1 de plus (`analyserTerme`), 1 de plus dans les règles ; essai dans Chrome (16 vérifications) ; essais
+  voix, série, fenêtres, Aide, Apprendre, clavier, Sons repassés. Aucune migration.
 ### Modifié — fenêtres, Aide, À propos (branche `interface/fenetres-aide`, demandes de l'auteur du 2 déc. 2026)
 - **Bulles au premier plan** (`src/js/superposition.js`) : une fenêtre modale passe au-dessus de tout z-index ; une bulle
   (infobulle, clavier à l'écran, liste des mentions) liée à une fenêtre ouverte se place donc dans cette fenêtre, et

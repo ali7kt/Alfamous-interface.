@@ -242,8 +242,10 @@ service cloud.firestore {
       allow read: if true;
       allow create: if niveau() >= 1
         && monNom().size() > 0
+        // nature (syllabe, mot ou terme) : facultative, pour que les versions déjà ouvertes de l'application marchent encore.
         && request.resource.data.keys().hasOnly(
-             ['langue', 'n', 'son', 'syllabe', 'mot', 'fichier', 'type', 'duree', 'auteurUid', 'auteurNom', 'creeLe'])
+             ['langue', 'n', 'son', 'syllabe', 'mot', 'fichier', 'type', 'duree', 'auteurUid', 'auteurNom', 'creeLe', 'nature'])
+        && (!('nature' in request.resource.data) || request.resource.data.nature in ['syllabe', 'mot', 'terme'])
         && request.resource.data.keys().hasAll(
              ['langue', 'n', 'son', 'syllabe', 'mot', 'fichier', 'type', 'duree', 'auteurUid', 'auteurNom', 'creeLe'])
         && langueAudio(request.resource.data.langue)
@@ -253,7 +255,7 @@ service cloud.firestore {
         && (request.resource.data.son == null || request.resource.data.son in ['ʾ', 'b', 't', 'ṯ', 'ǧ', 'ḥ', 'ḫ', 'd', 'ḏ',
               'r', 'z', 's', 'š', 'ṣ', 'ḍ', 'ṭ', 'ẓ', 'ʿ', 'ġ', 'f', 'q', 'k', 'l', 'm', 'n', 'h', 'w', 'y', 'p', 'v', 'g',
               'ž', 'č', 'ñ', 'ŋ'])
-        && request.resource.data.syllabe is string && request.resource.data.syllabe.size() >= 1 && request.resource.data.syllabe.size() <= 20
+        && request.resource.data.syllabe is string && request.resource.data.syllabe.size() >= 1 && request.resource.data.syllabe.size() <= 40
         && request.resource.data.mot is string && request.resource.data.mot.size() <= 60
         && request.resource.data.type in ['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg', 'audio/wav']
         && request.resource.data.fichier == id + '.'

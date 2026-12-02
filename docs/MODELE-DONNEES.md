@@ -50,9 +50,10 @@ Lecture publique. Affichage : les plus récents en premier (`where type/cle`, `o
 | --- | --- | --- |
 | `langue` | texte | Code de la langue (`LANGUES_AUDIO` de `src/js/sons-donnees.js` : ar, fr, en, kab…) |
 | `n` | nombre | Numéro dans la langue (l'identifiant est `{langue}_{n}`) |
-| `son` | texte \| null | Son de la fiche où l'enregistrement a été fait (`ḥ`, `b`…) |
-| `syllabe` | texte | Syllabe ou lettre prononcée (≤ 20 caractères : `بَ`, `ba`) |
-| `mot` | texte | Mot-exemple, facultatif (≤ 60 caractères : « clavier ») |
+| `son` | texte \| null | Son de la syllabe enregistrée (`ḥ`, `b`…) ; null pour un mot ou un terme |
+| `syllabe` | texte | Terme enregistré (≤ 40 caractères) : syllabe ou lettre (`بَ`, `ba`, sous sa forme de base), mot (`بِسْمِ`) ou expression |
+| `nature` | texte (facultatif) | `syllabe`, `mot` ou `terme` (absent des enregistrements antérieurs au 2 déc. 2026) |
+| `mot` | texte | Champ facultatif (≤ 60 caractères) : pour une syllabe, le mot où on l'entend (« clavier ») ; pour un mot arabe, ses syllabes (`بِ سْ مِ`) |
 | `fichier` | texte | Nom du fichier Storage `sons/…` : `{langue}_{n}.webm` (ou `.m4a`, `.ogg`, `.mp3`, `.wav`) |
 | `type` | texte | `audio/webm`, `audio/mp4`, `audio/ogg`, `audio/mpeg` ou `audio/wav` (morceaux de l'enregistrement en série) |
 | `duree` | nombre | Secondes (≤ 15) |

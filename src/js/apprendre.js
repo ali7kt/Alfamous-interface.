@@ -12,6 +12,8 @@ import { dire } from './clavier-parlant.js';
 import { voixParSyllabe, jouer, arreterVoix, cleVoix } from './banque-voix.js';
 import { urlAudio } from './lecteur-outils.js';
 import { lireMot } from './sons-outils.js';
+import { session } from './compte.js';
+import { fenetreSerie } from './serie-voix.js';
 import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot } from './apprendre-outils.js';
 
 const pref = {
@@ -191,7 +193,8 @@ async function vueVerset(contenu, ref) {
     <div class="bloc app-verset" dir="rtl">${liste.map(motHtml).join('')}</div>
     <div class="app-barre"><button type="button" class="btn principal" data-app="lire">▶ Syllabe par syllabe</button>
       <button type="button" class="btn" data-app="reciter">🎧 Récitateur</button>
-      <a class="btn" href="#/q/${s}:${v}">Ouvrir le verset</a></div>
+      <a class="btn" href="#/q/${s}:${v}">Ouvrir le verset</a>
+      ${session.utilisateur && session.niveau >= 1 ? `<button type="button" class="btn" data-app-serie="${s}:${v}">🎙 Enregistrer les mots de ce verset</button>` : ''}</div>
     ${basEtape(4)}`;
   const verset = contenu.querySelector('.app-verset');
   contenu.querySelector('[data-app-aller]').addEventListener('submit', (e) => {
@@ -214,6 +217,7 @@ async function vueVerset(contenu, ref) {
     }
     if (lecture === l) toutArreter();
   });
+  contenu.querySelector('[data-app-serie]')?.addEventListener('click', (e) => fenetreSerie({ mode: 'mots', verset: e.currentTarget.dataset.appSerie }));
   contenu.querySelector('[data-app="reciter"]').addEventListener('click', (e) => {
     if (recitation) { toutArreter(); return; }
     toutArreter();

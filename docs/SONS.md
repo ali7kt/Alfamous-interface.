@@ -94,6 +94,12 @@ règles fines de tajwīd (durées du madd, qalqala…) ne sont pas codées ; que
   et chaque mot partent comme des enregistrements à part, en **WAV** 16 kHz mono (`ar_N.wav`). Si le découpage ne
   donne pas le bon nombre de morceaux : message, et la prise entière peut partir comme syllabe. Après l'envoi, la
   fenêtre passe à la syllabe suivante ; « sauter celles déjà faites » (les siennes).
+- **Un seul enregistreur** (chantier B, 2 déc. 2026) : un seul champ « ce que je lis » ; la langue (écriture arabe → ar,
+  tifinagh → kab, latin → langue choisie), la **nature** (syllabe, mot ou terme) et le champ facultatif se déduisent
+  (`analyserTerme`) : pour une syllabe, le mot où on l'entend ; pour un mot arabe, ses syllabes, remplies seules. Une
+  syllabe est enregistrée sous sa forme de base (أَ → ءَ). **N'importe quel terme** : le sélectionner dans la page, puis la
+  pastille « 🎙 Enregistrer ». Série : mode **Mots du Coran** (verset après verset ; prise = le mot seul, ses syllabes en
+  champ facultatif ; bouton « 🎙 Enregistrer les mots de ce verset » dans Apprendre › Lire un verset).
 - Langues des enregistrements : arabe, français, anglais, kabyle, allemand, espagnol, italien, grec, maltais,
   islandais, hébreu (le tifinagh est une écriture : un enregistrement tifinagh est en kabyle).
 

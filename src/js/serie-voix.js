@@ -4,11 +4,14 @@
 // traite « syllabe … mot … mot » avec un court silence entre chaque élément ; la prise est découpée sur les silences
 // (serie-voix-outils.js), chaque morceau s'écoute, puis la syllabe et chaque mot partent comme des enregistrements à
 // part (WAV, nommés ar_N). Après l'envoi, la fenêtre passe à la syllabe suivante (en sautant celles déjà faites).
+// Mode « Mots du Coran » (chantier B, 2 déc. 2026) : ◀ ▶ parcourent les mots, verset après verset ; la prise est le
+// mot seul (blancs du début et de la fin retirés), ses syllabes vont dans le champ facultatif ; nature « mot ».
 import * as D from './donnees.js';
 import { session, ouvrirFenetre } from './compte.js';
 import { echapper, messageErreur } from './commentaires-format.js';
 import { chargerVoix, publierVoix } from './banque-voix.js';
-import { verifierEnregistrement, formatEnregistrement } from './banque-voix-outils.js';
+import { verifierEnregistrement, formatEnregistrement, analyserTerme } from './banque-voix-outils.js';
+import { lireMot } from './sons-outils.js';
 import { SERIE, rangVoisin, motsDuChamp, decouper, ajusterMorceaux, reechantillonner, encoderWav } from './serie-voix-outils.js';
 
 const FREQUENCE = 16000;
@@ -40,7 +43,7 @@ async function decouperPrise(blob, attendu) {
   } finally { ctx.close?.(); }
 }
 
-export async function fenetreSerie({ depart = null, apres = null } = {}) {
+export async function fenetreSerie({ depart = null, apres = null, mode = 'syllabes', verset = null } = {}) {
   if (!session.utilisateur || session.niveau < 1) return;
   const pris = typeof MediaRecorder !== 'undefined' && navigator.mediaDevices?.getUserMedia && (window.AudioContext || window.webkitAudioContext);
   const format = pris ? formatEnregistrement((m) => MediaRecorder.isTypeSupported(m)) : null;
@@ -52,19 +55,47 @@ export async function fenetreSerie({ depart = null, apres = null } = {}) {
   let i = depart != null ? Math.max(0, SERIE.findIndex((x) => x.cle === depart)) : Math.max(0, SERIE.findIndex((x) => !faites.has(x.cle)));
   let prise = null; // résultat de decouperPrise
   let lecteur = null;
+  let modeSerie = mode;
+  // Mots du Coran : position (sourate, verset, rang du mot) et mots du verset en cours.
+  let pos = { s: 1, v: 1, k: 0 };
+  if (verset && /^\d{1,3}:\d{1,3}$/.test(verset)) { const [s, v] = verset.split(':').map(Number); pos = { s, v, k: 0 }; }
+  let motsVerset = [];
+  const nbVersets = [0, ...(await D.sourates()).map((x) => x.versets)];
+  async function chargerVerset() { motsVerset = (await D.mots(pos.s)).versets[String(pos.v)]?.map((m) => m[2].normalize('NFC')) ?? []; }
+  // Mot voisin (sens = 1 ou -1), d'un verset et d'une sourate à l'autre, en sautant au besoin les mots déjà faits.
+  async function motVoisin(sens, sauter) {
+    const avant = { ...pos };
+    for (let garde = 0; garde < 5000; garde++) {
+      pos.k += sens;
+      if (pos.k < 0 || pos.k >= motsVerset.length) {
+        let { s, v } = pos;
+        v += sens;
+        if (v < 1) { s -= 1; v = nbVersets[s]; }
+        else if (v > nbVersets[s]) { s += 1; v = 1; }
+        if (s < 1 || s > 114) { pos = avant; await chargerVerset(); return; }
+        pos = { s, v, k: 0 };
+        await chargerVerset();
+        if (sens < 0) pos.k = motsVerset.length - 1;
+      }
+      if (!sauter || !faites.has(motsVerset[pos.k])) return;
+    }
+  }
+  if (modeSerie === 'mots') await chargerVerset();
 
   ouvrirFenetre(`<h2>Enregistrer en série</h2>
     <form data-serie class="form-voix form-serie">
+      <div class="filtres serie-modes" role="group" aria-label="Que lire"><button type="button" data-serie-mode="syllabes">Syllabes</button><button type="button" data-serie-mode="mots">Mots du Coran</button></div>
+      <div class="serie-verset" hidden><label>Verset <input name="verset" inputmode="numeric" data-sans-clavier></label><button type="button" class="btn" data-serie-act="aller">Aller</button></div>
       <div class="serie-tete">
-        <button type="button" class="btn" data-serie-nav="-1" aria-label="Syllabe précédente">◀</button>
+        <button type="button" class="btn" data-serie-nav="-1" aria-label="Précédent">◀</button>
         <span class="serie-syl ar" lang="ar"></span>
         <span class="serie-rang"></span>
-        <button type="button" class="btn" data-serie-nav="1" aria-label="Syllabe suivante">▶</button>
+        <button type="button" class="btn" data-serie-nav="1" aria-label="Suivant">▶</button>
       </div>
-      <label class="serie-sauter"><input type="checkbox" name="sauter" checked> Sauter celles que j'ai déjà enregistrées</label>
+      <label class="serie-sauter"><input type="checkbox" name="sauter" checked> Sauter ce que j'ai déjà enregistré</label>
       <div class="voix-champs">
-        <label>Syllabe <input name="syllabe" required maxlength="20" dir="auto" data-aide="serie"></label>
-        <label>Dans les mots <input name="mots" maxlength="60" dir="auto" data-aide="serie"></label>
+        <label><span class="serie-l1">Syllabe</span> <input name="syllabe" required maxlength="40" dir="auto" data-aide="serie"></label>
+        <label><span class="serie-l2">Dans les mots</span> <input name="mots" maxlength="60" dir="auto" data-aide="serie"></label>
       </div>
       <div class="voix-enreg">
         ${format ? `<button type="button" class="btn principal" data-serie-act="enregistrer">● Enregistrer</button><span class="voix-temps" aria-live="polite"></span>`
@@ -85,14 +116,28 @@ export async function fenetreSerie({ depart = null, apres = null } = {}) {
   const liste = form.querySelector('.serie-morceaux');
   f.addEventListener('close', () => { couper(); lecteur?.pause(); apres?.(); }, { once: true });
 
-  const etiquettes = () => [form.syllabe.value.trim(), ...motsDuChamp(form.mots.value)];
+  // Ce que la prise doit contenir : la syllabe puis ses mots, ou le mot seul.
+  const etiquettes = () => (modeSerie === 'mots' ? [form.syllabe.value.trim()] : [form.syllabe.value.trim(), ...motsDuChamp(form.mots.value)]);
   function afficher() {
-    const x = SERIE[i];
-    const e = index.cles[x.cle];
-    form.querySelector('.serie-syl').textContent = x.cle;
-    form.querySelector('.serie-rang').innerHTML = `${echapper(x.lecture)} · ${i + 1} / ${SERIE.length}${faites.has(x.cle) ? ' · <b>✓ faite</b>' : ''}<br><small class="discret">${faites.size} faite${faites.size > 1 ? 's' : ''}</small>`;
-    form.syllabe.value = x.cle;
-    form.mots.value = (e?.mots ?? []).map((m) => m.ar).join(' ');
+    form.querySelectorAll('[data-serie-mode]').forEach((b) => b.classList.toggle('actif', b.dataset.serieMode === modeSerie));
+    form.querySelector('.serie-verset').hidden = modeSerie !== 'mots';
+    form.querySelector('.serie-l1').textContent = modeSerie === 'mots' ? 'Mot' : 'Syllabe';
+    form.querySelector('.serie-l2').textContent = modeSerie === 'mots' ? 'Ses syllabes' : 'Dans les mots';
+    if (modeSerie === 'mots') {
+      const mot = motsVerset[pos.k] ?? '';
+      form.querySelector('.serie-syl').textContent = mot;
+      form.querySelector('.serie-rang').innerHTML = `${pos.s}:${pos.v} · mot ${pos.k + 1} / ${motsVerset.length}${faites.has(mot) ? ' · <b>✓ fait</b>' : ''}<br><small class="discret">${echapper(lireMot(mot))}</small>`;
+      form.syllabe.value = mot;
+      form.mots.value = analyserTerme(mot).facultatif;
+      form.verset.value = `${pos.s}:${pos.v}`;
+    } else {
+      const x = SERIE[i];
+      const e = index.cles[x.cle];
+      form.querySelector('.serie-syl').textContent = x.cle;
+      form.querySelector('.serie-rang').innerHTML = `${echapper(x.lecture)} · ${i + 1} / ${SERIE.length}${faites.has(x.cle) ? ' · <b>✓ faite</b>' : ''}<br><small class="discret">${faites.size} faite${faites.size > 1 ? 's' : ''}</small>`;
+      form.syllabe.value = x.cle;
+      form.mots.value = (e?.mots ?? []).map((m) => m.ar).join(' ');
+    }
     prise = null; liste.innerHTML = ''; msg.textContent = ''; envoyer.disabled = true;
     if (bouton) bouton.textContent = '● Enregistrer';
     if (temps) temps.textContent = '';
@@ -104,14 +149,27 @@ export async function fenetreSerie({ depart = null, apres = null } = {}) {
     const ok = n === noms.length;
     liste.innerHTML = (ok ? prise.morceaux : [prise.entiere]).map((m, k) => `<li><button type="button" class="voix-jouer" data-serie-jouer="${k}" aria-label="Écouter">▶</button>
       <b dir="auto">${echapper(ok ? noms[k] : 'Prise entière')}</b> <span class="discret">${String(m.duree).replace('.', ',')} s</span></li>`).join('');
-    msg.textContent = ok ? '' : `${n} morceau${n > 1 ? 'x' : ''} trouvé${n > 1 ? 's' : ''} au lieu de ${noms.length} : recommencez en marquant une pause d'une demi-seconde entre chaque élément, ou envoyez la prise entière comme syllabe.`;
-    envoyer.textContent = ok ? `Envoyer (${n})` : 'Envoyer la prise comme syllabe';
+    msg.textContent = ok ? '' : modeSerie === 'mots' ? 'Aucune voix détectée : recommencez plus près du micro, ou envoyez la prise entière.'
+      : `${n} morceau${n > 1 ? 'x' : ''} trouvé${n > 1 ? 's' : ''} au lieu de ${noms.length} : recommencez en marquant une pause d'une demi-seconde entre chaque élément, ou envoyez la prise entière comme syllabe.`;
+    envoyer.textContent = ok ? (modeSerie === 'mots' ? 'Envoyer' : `Envoyer (${n})`) : modeSerie === 'mots' ? 'Envoyer la prise entière' : 'Envoyer la prise comme syllabe';
     envoyer.disabled = false;
   }
 
   form.addEventListener('click', async (e) => {
+    const md = e.target.closest('[data-serie-mode]');
+    if (md && !micro) { modeSerie = md.dataset.serieMode; if (modeSerie === 'mots' && !motsVerset.length) await chargerVerset(); afficher(); return; }
+    if (e.target.closest('[data-serie-act="aller"]') && !micro) {
+      const r = form.verset.value.trim().replace('.', ':');
+      const [s, v] = r.split(':').map(Number);
+      if (!(s >= 1 && s <= 114 && v >= 1 && v <= nbVersets[s])) { msg.textContent = `Verset introuvable : ${r}.`; return; }
+      pos = { s, v, k: 0 }; await chargerVerset(); afficher(); return;
+    }
     const nav = e.target.closest('[data-serie-nav]');
-    if (nav && !micro) { i = rangVoisin(i, Number(nav.dataset.serieNav), faites, form.sauter.checked); afficher(); return; }
+    if (nav && !micro) {
+      if (modeSerie === 'mots') await motVoisin(Number(nav.dataset.serieNav), form.sauter.checked);
+      else i = rangVoisin(i, Number(nav.dataset.serieNav), faites, form.sauter.checked);
+      afficher(); return;
+    }
     const j = e.target.closest('[data-serie-jouer]');
     if (j && prise) {
       lecteur?.pause();
@@ -156,10 +214,13 @@ export async function fenetreSerie({ depart = null, apres = null } = {}) {
     const noms = etiquettes();
     const ok = prise.morceaux.length === noms.length;
     const x = SERIE[i];
-    // La syllabe (avec les mots en contexte), puis chaque mot comme son propre enregistrement.
-    const envois = ok
-      ? noms.map((nom, k) => ({ syllabe: nom, mot: k === 0 ? noms.slice(1).join(' ') : '', ...prise.morceaux[k] }))
-      : [{ syllabe: noms[0], mot: noms.slice(1).join(' '), ...prise.entiere }];
+    // Syllabes : la syllabe (avec les mots en contexte), puis chaque mot comme son propre enregistrement.
+    // Mots du Coran : le mot seul, ses syllabes dans le champ facultatif.
+    const envois = modeSerie === 'mots'
+      ? [{ syllabe: noms[0], mot: form.mots.value.trim().normalize('NFC'), nature: 'mot', son: null, ...(ok ? prise.morceaux[0] : prise.entiere) }]
+      : ok
+        ? noms.map((nom, k) => ({ syllabe: nom, mot: k === 0 ? noms.slice(1).join(' ') : '', nature: k === 0 ? 'syllabe' : 'mot', son: k === 0 ? x.son : null, ...prise.morceaux[k] }))
+        : [{ syllabe: noms[0], mot: noms.slice(1).join(' '), nature: 'syllabe', son: x.son, ...prise.entiere }];
     for (const v of envois) {
       const erreur = verifierEnregistrement({ langue: 'ar', syllabe: v.syllabe, mot: v.mot, duree: v.duree, type: 'audio/wav', taille: v.blob.size });
       if (erreur) { msg.textContent = `« ${v.syllabe} » : ${erreur}`; return; }
@@ -168,7 +229,7 @@ export async function fenetreSerie({ depart = null, apres = null } = {}) {
     const ids = [];
     try {
       for (const v of envois) {
-        ids.push(await publierVoix({ langue: 'ar', syllabe: v.syllabe, mot: v.mot, duree: Math.max(0.1, v.duree), type: 'audio/wav', son: x.son }, v.blob));
+        ids.push(await publierVoix({ langue: 'ar', syllabe: v.syllabe, mot: v.mot, nature: v.nature, duree: Math.max(0.1, v.duree), type: 'audio/wav', son: v.son }, v.blob));
       }
     } catch (err) {
       msg.textContent = `${ids.length ? `Envoyé : ${ids.join(', ')}. ` : ''}Erreur : ${messageErreur(err)}`;
@@ -176,9 +237,9 @@ export async function fenetreSerie({ depart = null, apres = null } = {}) {
       return;
     }
     faites.add(noms[0].normalize('NFC'));
-    const suivant = rangVoisin(i, 1, faites, form.sauter.checked);
-    const fini = suivant === i;
-    i = suivant;
+    let fini = false;
+    if (modeSerie === 'mots') await motVoisin(1, form.sauter.checked);
+    else { const suivant = rangVoisin(i, 1, faites, form.sauter.checked); fini = suivant === i; i = suivant; }
     afficher();
     msg.textContent = `Envoyé : ${ids.join(', ')}.${fini ? ' C\'était la dernière syllabe.' : ''}`;
   });

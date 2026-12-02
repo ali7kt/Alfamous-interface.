@@ -8,7 +8,7 @@ import { echapper, messageErreur } from './commentaires-format.js';
 import { ajouterLimite } from './limite.js';
 import {
   DUREE_MAX, EXTENSIONS, formatEnregistrement, typeDeBase, identifiant, nomFichier, langueProposee, languesAudio,
-  verifierEnregistrement, indexerVoix, cleVoix, SYLLABE_MAX, MOT_MAX,
+  verifierEnregistrement, indexerVoix, cleVoix, SYLLABE_MAX, MOT_MAX, analyserTerme,
 } from './banque-voix-outils.js';
 
 // ---------- Lecture des voix ----------
@@ -63,7 +63,10 @@ function couperMicro() {
   micro = null;
 }
 
-// Fenêtre d'enregistrement. { son, syllabe, langue, apres } : syllabe et langue proposées ; apres() à la fin.
+// Formulaire unique (chantier B, 2 déc. 2026) : un seul champ « ce que je lis » ; la langue, la nature (syllabe, mot,
+// terme) et le champ facultatif se déduisent de ce qu'on tape (analyserTerme). Pour un mot arabe, ses syllabes vont
+// dans le champ facultatif ; pour une syllabe, le mot où on l'entend. { son, syllabe (le terme proposé), langue, apres }.
+const NATURES = { syllabe: ['Syllabe ou lettre', 'Dans le mot (facultatif)'], mot: ['Mot', 'Ses syllabes'], terme: ['Terme ou expression', 'Note (facultatif)'] };
 export function fenetreEnregistrer({ son = null, syllabe = '', langue = null, apres = null } = {}) {
   if (!session.utilisateur || session.niveau < 1) return;
   const lg = langue || langueProposee(syllabe);
@@ -72,9 +75,10 @@ export function fenetreEnregistrer({ son = null, syllabe = '', langue = null, ap
   ouvrirFenetre(`<h2>Enregistrer ma voix</h2>
     <form data-voix-form class="form-voix">
       <div class="voix-champs">
+        <label class="voix-terme">Ce que je lis <input name="syllabe" required maxlength="${SYLLABE_MAX}" dir="auto" value="${echapper(syllabe)}" placeholder="بَ, بِسْمِ, ba, clavier…" data-aide="voix"></label>
+        <p class="voix-nature discret" aria-live="polite"></p>
         <label>Langue <select name="langue">${languesAudio().map((l) => `<option value="${l.code}"${l.code === lg ? ' selected' : ''}>${echapper(l.nom)} (${l.code})</option>`).join('')}</select></label>
-        <label>Syllabe ou lettre <input name="syllabe" required maxlength="${SYLLABE_MAX}" dir="auto" value="${echapper(syllabe)}" data-aide="voix"></label>
-        <label class="voix-mot">Dans le mot (facultatif) <input name="mot" maxlength="${MOT_MAX}" dir="auto" placeholder="clavier, بَاب…" data-aide="voix"></label>
+        <label class="voix-mot"><span class="voix-mot-titre">Dans le mot (facultatif)</span> <input name="mot" maxlength="${MOT_MAX}" dir="auto" placeholder="clavier, بَاب…" data-aide="voix"></label>
       </div>
       <div class="voix-enreg">
         ${format ? `<button type="button" class="btn principal" data-voix="enregistrer">● Enregistrer</button>
@@ -93,7 +97,26 @@ export function fenetreEnregistrer({ son = null, syllabe = '', langue = null, ap
   const bouton = form.querySelector('[data-voix="enregistrer"]');
   const envoyer = form.querySelector('[data-voix="envoyer"]');
   let prise = null; // { blob, duree, type }
+  let analyse = null;
   f.addEventListener('close', couperMicro, { once: true });
+  // Détection à chaque frappe : langue (écriture arabe ou tifinagh), nature, champ facultatif (tant qu'il n'a pas été
+  // modifié à la main).
+  const detecter = () => {
+    // \u00C9criture arabe \u2192 arabe ; tifinagh \u2192 kabyle ; latin \u2192 la langue choisie (le fran\u00E7ais si le menu \u00E9tait sur l'arabe).
+    const latine = form.langue.value === 'ar' ? 'fr' : form.langue.value;
+    analyse = analyserTerme(form.syllabe.value, latine);
+    if (analyse.langue) form.langue.value = analyse.langue;
+    const [titre, facultatif] = NATURES[analyse.nature] ?? NATURES.syllabe;
+    form.querySelector('.voix-nature').innerHTML = analyse.nature
+      ? `<b>${titre}</b>${analyse.nature === 'syllabe' && analyse.terme !== form.syllabe.value.trim().normalize('NFC') ? ` · enregistrée comme <span lang="ar">${echapper(analyse.terme)}</span>` : ''}`
+      : '';
+    form.querySelector('.voix-mot-titre').textContent = facultatif;
+    if (form.mot.dataset.main !== '1') form.mot.value = analyse.facultatif;
+  };
+  form.syllabe.addEventListener('input', detecter);
+  form.langue.addEventListener('change', detecter);
+  form.mot.addEventListener('input', () => { form.mot.dataset.main = '1'; });
+  detecter();
 
   const arreter = () => { if (micro?.enregistreur?.state === 'recording') micro.enregistreur.stop(); };
   bouton?.addEventListener('click', async () => {
@@ -132,15 +155,18 @@ export function fenetreEnregistrer({ son = null, syllabe = '', langue = null, ap
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!prise) return;
+    // Analyse à jour sans toucher aux champs (le champ facultatif garde ce qui y est écrit, même sans frappe).
+    analyse = analyserTerme(form.syllabe.value, form.langue.value === 'ar' ? 'fr' : form.langue.value);
     const donnees = {
-      langue: form.langue.value, syllabe: form.syllabe.value.trim().normalize('NFC'), mot: form.mot.value.trim().normalize('NFC'),
+      langue: form.langue.value, syllabe: analyse.terme, mot: form.mot.value.trim().normalize('NFC'), nature: analyse.nature,
       duree: prise.duree, type: prise.type, taille: prise.blob.size,
     };
     const erreur = verifierEnregistrement(donnees);
     if (erreur) { msg.textContent = erreur; return; }
     envoyer.disabled = true; envoyer.textContent = 'Envoi…'; msg.textContent = '';
     try {
-      const id = await publierVoix({ ...donnees, son }, prise.blob);
+      // Le son : celui de la syllabe détectée, sinon celui de la fiche d'où l'on vient (pour une syllabe seulement).
+      const id = await publierVoix({ ...donnees, son: analyse.son ?? (analyse.nature === 'syllabe' ? son : null) }, prise.blob);
       fermerFenetre();
       apres?.(id);
     } catch (err) {
@@ -151,7 +177,7 @@ export function fenetreEnregistrer({ son = null, syllabe = '', langue = null, ap
 }
 
 // Fiche (avec son numéro) puis fichier. Renvoie l'identifiant (fr_12).
-export async function publierVoix({ langue, syllabe, mot, duree, type, son }, blob) {
+export async function publierVoix({ langue, syllabe, mot, duree, type, son, nature = null }, blob) {
   const { db, F } = await firebase();
   const base = typeDeBase(type);
   const compteur = F.doc(db, `compteursAudio/${langue}`);
@@ -160,7 +186,7 @@ export async function publierVoix({ langue, syllabe, mot, duree, type, son }, bl
     const n = (c.exists() ? c.data().n : 0) + 1;
     tx.set(compteur, { n });
     tx.set(F.doc(db, `audios/${identifiant(langue, n)}`), {
-      langue, n, son: son ?? null, syllabe, mot, fichier: nomFichier(langue, n, base), type: base,
+      langue, n, son: son ?? null, syllabe, mot, ...(nature ? { nature } : {}), fichier: nomFichier(langue, n, base), type: base,
       duree: Math.min(duree, 15), auteurUid: session.utilisateur.uid, auteurNom: session.nom, creeLe: F.serverTimestamp(),
     });
     await ajouterLimite(tx, db, F, session);
