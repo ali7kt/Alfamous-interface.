@@ -122,7 +122,7 @@ async function chargerJusqua(cle, etat, k) {
 
 async function afficherMot(ligne, k, index) {
   const cle = ligne.dataset.cle;
-  const total = index.cles[cle]?.nm ?? 0;
+  const total = index.cles[cle]?.nm ?? index.cles[cle]?.n ?? 0; // n : index d'avant nm (cache)
   const nav = ligne.querySelector('.son-mots');
   if (!nav || !total) return;
   nav.classList.add('charge');
@@ -150,7 +150,7 @@ function blocSyllabes(son, index, voyelle) {
   return `<section class="bloc"><h2>Syllabes dans le Coran <small>${nombre(total)} au total</small></h2>
     <div class="son-syllabes">${lignes.map((l) => {
       const actif = voyelle && l.v === voyelle && !l.long;
-      const nm = index.cles[l.cle]?.nm ?? 0;
+      const nm = index.cles[l.cle]?.nm ?? l.n;
       return `<div class="son-syllabe${actif ? ' actif' : ''}" data-cle="${echapper(l.cle)}" data-n="${l.n}" id="syl-${l.v}${l.long ? 'l' : ''}">
         <div class="son-syl-tete"><span class="ar" lang="ar">${echapper(l.cle)}</span>
           <span><b>${echapper(l.din)}</b>${l.fr !== l.din ? ` · ${echapper(l.fr)}` : ''}${l.tfng ? ` · <span class="tf">${echapper(l.tfng)}</span>` : ''}</span>

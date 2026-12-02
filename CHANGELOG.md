@@ -13,6 +13,8 @@
 - **Fiche d'un son** : sous chaque syllabe, **un seul mot du Coran à la fois** (au lieu d'une liste), ◀ ▶ pour avancer
   ou reculer dans tous les mots qui la contiennent (« 6 / 3 270 », chargés sourate par sourate), 🔊 et 🎙 sur le mot ;
   le toucher cherche ce mot et ouvre la liste sur son verset. Index des syllabes : nombre de mots par syllabe (`nm`).
+- L'index des syllabes est demandé en `syllabes.json?v=2` : les fichiers de `donnees/` sont gardés 24 h par le
+  navigateur, l'ancien index (sans `nm`) masquait le navigateur de mots (essai de l'auteur) ; repli sur `n` s'il revient.
 - Tests : 3 de plus (commandes du menu) ; essai dans Chrome (20 vérifications). Aucune migration, règles inchangées.
 ### Ajouté — un seul enregistreur (branche `sons/enregistreur-unique`, chantier B)
 - **Une seule fenêtre « Enregistrer ma voix »** (essai de l'auteur : depuis une syllabe, les mots n'étaient pas proposés,
