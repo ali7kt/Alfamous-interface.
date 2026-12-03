@@ -2,7 +2,7 @@
 const BASE = './donnees';
 // Version des données, ajoutée à chaque adresse : les fichiers de donnees/ sont gardés 24 h par le navigateur ; la changer
 // à chaque modification des données (correction de racines, nouvel index…) pour que tous les lecteurs les relisent.
-const VERSION = '2026-12-03b';
+const VERSION = '2026-12-03c';
 const cache = new Map();
 const num = (s) => String(s).padStart(3, '0');
 

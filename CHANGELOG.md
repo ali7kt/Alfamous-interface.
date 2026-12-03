@@ -15,7 +15,8 @@
   94 occurrences corrigées : كنن → كون (تَكُن), ألل → أول (ءَال), عدد → عدو / عود / وعد, شقق → شقو, تبب → توب,
   ردد → ردي / ريد, ذرر → ذرو, أمم → أمن, خفف → خوف, سرر → سري, مسس → مسك, كفف → كفي / كفأ, تمم → ولي,
   لدد → لدي, ضلل → فضل, ربب → ربو, عضض → عضو, سنن → سنه (سَنَة) / وسن (سِنَة), قرر → وقر (وَقَرْنَ).
-  Restent, justes ou à trancher : أيي (آية), حيي, ظلل, عيي. Tests : 3 de plus.
+- **أراد / يُرِيدُ sous ريد** (le classeur les rangeait tantôt sous رود) : 28 formes, 57 occurrences ; يُرَدُّ → ردد ;
+  رود garde رَاوَدَ et رُوَيْدًا. آية reste sous أيي (décision de l'auteur). Restent justes : حيي, ظلل, عيي. Tests : 3 de plus.
 ### Ajouté — menu des termes, navigateur de mots (branche `sons/termes`, chantier C, demandes de l'auteur du 2 déc. 2026)
 - **Menu des termes** (`selection-voix.js`, `termes-outils.js`) : un double-clic sur un mot (ou toute sélection) ouvre un
   menu dont les commandes dépendent du terme : 🔊 Écouter, 🔍 Rechercher, 📄 Fiche du mot et 🌱 Racine (mot d'un verset),
