@@ -845,8 +845,12 @@ async function router() {
 }
 
 // Fait défiler les résultats jusqu'au verset cible (en chargeant les versets suivants s'il le faut) et l'encadre.
+// Charge les lots de versets jusqu'au verset cible : chaque clic sur « Afficher plus » attend que son lot soit affiché
+// (le bouton est alors remplacé), sans quoi un même lot partirait deux fois. S'arrête si le lecteur change de page.
 async function allerAuVerset(ref) {
-  for (let garde = 0; garde < 200; garde++) {
+  const adresse = location.hash;
+  const fin = Date.now() + 120000;
+  while (Date.now() < fin && location.hash === adresse) {
     const carte = contenu.querySelector(`.verset[data-cle="${ref}"]`);
     if (carte) {
       carte.classList.add('cible');
@@ -857,7 +861,7 @@ async function allerAuVerset(ref) {
     const plus = contenu.querySelector('.plus');
     if (!plus) return;
     plus.click();
-    await new Promise((r) => setTimeout(r, 120));
+    while (plus.isConnected && Date.now() < fin) await new Promise((r) => setTimeout(r, 40));
   }
 }
 function erreur(e) { console.error(e); message(`<span class="erreur">Erreur : ${echapper(e.message)}</span>`); }

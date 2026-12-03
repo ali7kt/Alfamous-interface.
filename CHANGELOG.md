@@ -1,6 +1,22 @@
 # Journal des changements
 
 ## [Non publié]
+### Corrigé — racine de qul (branche `donnees/racine-qwl`, signalé sur le forum, 3 déc. 2026)
+- **قُلْ, قُل, قُلِ, أَقُل, أَقُلْ, وَأَقُل, قَٰلَ** (303 occurrences) étaient rattachés à **قلل** (peu) au lieu de **قول**
+  (dire) : 112:1 « qul » en tête. قول passe de 1 419 à 1 722 occurrences, قلل de 379 à 76 (qalīl, aqalla…).
+- **Table de corrections** `donnees/corrections-racines.json` (racine fausse, racine juste, formes exactes du mot),
+  appliquée par `convertir-classeur.mjs` à chaque conversion du classeur et par `npm run racines:corriger` sur les
+  données en place (`texte/`, `mots/`, `racines.json` reconstruit). Le tatweel est ignoré (قَـٰلَ = قَٰلَ).
+- **Version des données** (`donnees.js`) ajoutée à chaque adresse : les fichiers de `donnees/` sont gardés 24 h par le
+  navigateur ; la changer à chaque modification des données.
+- **Liste ouverte sur un verset** (`?v=`) : chaque lot de versets est attendu avant le suivant (un même lot pouvait
+  partir deux fois) et la recherche n'abandonne plus avant le verset (r:قول → 112:1, 1 383 versets).
+- **Audit des racines** (racine à lettre doublée pour un mot qui ne l'a pas) : 22 autres règles validées par l'auteur,
+  94 occurrences corrigées : كنن → كون (تَكُن), ألل → أول (ءَال), عدد → عدو / عود / وعد, شقق → شقو, تبب → توب,
+  ردد → ردي / ريد, ذرر → ذرو, أمم → أمن, خفف → خوف, سرر → سري, مسس → مسك, كفف → كفي / كفأ, تمم → ولي,
+  لدد → لدي, ضلل → فضل, ربب → ربو, عضض → عضو, سنن → سنه (سَنَة) / وسن (سِنَة), قرر → وقر (وَقَرْنَ).
+- **أراد / يُرِيدُ sous ريد** (le classeur les rangeait tantôt sous رود) : 28 formes, 57 occurrences ; يُرَدُّ → ردد ;
+  رود garde رَاوَدَ et رُوَيْدًا. آية reste sous أيي (décision de l'auteur). Restent justes : حيي, ظلل, عيي. Tests : 3 de plus.
 ### Ajouté — menu des termes, navigateur de mots (branche `sons/termes`, chantier C, demandes de l'auteur du 2 déc. 2026)
 - **Menu des termes** (`selection-voix.js`, `termes-outils.js`) : un double-clic sur un mot (ou toute sélection) ouvre un
   menu dont les commandes dépendent du terme : 🔊 Écouter, 🔍 Rechercher, 📄 Fiche du mot et 🌱 Racine (mot d'un verset),

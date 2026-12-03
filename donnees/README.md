@@ -2,6 +2,9 @@
 
 Produites par `node scripts/convertir-classeur.mjs <dossier des CSV>` à partir du classeur Lexique-Coran.
 Ne pas modifier à la main : corriger le classeur, exporter, relancer le script.
+Exception : `corrections-racines.json`, racines corrigées après coup (règle : racine fausse, racine juste, formes exactes
+du mot), appliquées par le script de conversion et par `npm run racines:corriger -- --ecrire` ; à reporter aussi dans
+le classeur. Après toute modification des données, changer `VERSION` dans `src/js/donnees.js` (cache de 24 h).
 
 | Fichier | Contenu |
 | --- | --- |
