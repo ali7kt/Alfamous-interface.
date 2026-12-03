@@ -63,6 +63,43 @@ export function menuNotes() {
     <a href="#/contact" class="${actif(/^#\/contact(\/|$)/).trim()}"${nbContact ? ` title="${nbContact} message${nbContact > 1 ? 's' : ''} non lu${nbContact > 1 ? 's' : ''}"` : ''}>Contact${nbContact ? `<span class="onglet-nb">${nbContact}</span>` : ''}</a>
     <a href="#/aide" class="${actif(/^#\/aide$/).trim()}">Aide</a>
     <a href="#/apropos" class="${actif(/^#\/apropos$/).trim()}">À propos</a>`;
+  majDefilementMenu(true);
+}
+
+// Menu plus large que l'écran : flèches ‹ › et fondu là où des onglets sont cachés ; l'onglet ouvert est ramené en vue ;
+// la molette fait défiler de côté (ordinateur).
+let menuPret = false;
+function majDefilementMenu(ramener = false) {
+  const menu = document.querySelector('#menu');
+  const cadre = menu?.closest('.menu-cadre');
+  if (!cadre) return;
+  if (!menuPret) {
+    menuPret = true;
+    menu.addEventListener('scroll', () => majDefilementMenu(), { passive: true });
+    window.addEventListener('resize', () => majDefilementMenu(true));
+    menu.addEventListener('wheel', (e) => {
+      if (menu.scrollWidth <= menu.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      menu.scrollLeft += e.deltaY;
+    }, { passive: false });
+    cadre.querySelectorAll('[data-menu-defiler]').forEach((b) => b.addEventListener('click', () => {
+      menu.scrollLeft += Number(b.dataset.menuDefiler) * menu.clientWidth * 0.7;
+    }));
+  }
+  if (ramener) {
+    const a = menu.querySelector('a.actif');
+    if (a) {
+      const g = a.offsetLeft - menu.offsetLeft;
+      if (g < menu.scrollLeft + 30) menu.scrollLeft = Math.max(0, g - 30);
+      else if (g + a.offsetWidth > menu.scrollLeft + menu.clientWidth - 30) menu.scrollLeft = g + a.offsetWidth - menu.clientWidth + 30;
+    }
+  }
+  const gauche = menu.scrollLeft > 2;
+  const droite = menu.scrollLeft + menu.clientWidth < menu.scrollWidth - 2;
+  cadre.classList.toggle('suite-gauche', gauche);
+  cadre.classList.toggle('suite-droite', droite);
+  cadre.querySelector('.gauche').hidden = !gauche;
+  cadre.querySelector('.droite').hidden = !droite;
 }
 
 // ---------- Routage ----------

@@ -3,6 +3,9 @@
 ## [Non publié]
 ### Modifié — onglet À propos, sources et remerciements (branche `interface/apropos`, demande de l'auteur du 3 déc. 2026)
 - **Onglet « À propos »** dans le menu (en dernier, après Aide), qui ouvre la page À propos actuelle (`#/apropos`).
+- **Menu plus large que l'écran** (12 onglets) : flèches ‹ › et fondu sur le bord où des onglets sont cachés, molette
+  qui fait défiler de côté sur ordinateur, et l'onglet ouvert est toujours ramené en vue (avant, « À propos » était
+  coupé et rien n'indiquait qu'on pouvait faire défiler).
 - **Pied de page** : la mention « commentaires traditionnels (comparaison) : tanzil.net » est retirée de toutes les pages.
 - **À propos › Sources et remerciements** : texte du Coran (projet Tanzil, CC BY 3.0, sans modification), commentaires
   traditionnels (tanzil.net/trans, usage non commercial), récitation (Muhammad Ayyoub, Complexe du roi Fahd, diffusée par
