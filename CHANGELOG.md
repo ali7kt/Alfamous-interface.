@@ -2,13 +2,18 @@
 
 ## [Non publié]
 ### Ajouté — lecture mot à mot (branche `apprendre/mot-a-mot`, chantier D, demande de l'auteur du 2 déc. 2026)
-- **Apprendre › Lire un verset : « ▶ Mot à mot »** : chaque mot est dit (voix d'un membre s'il y en a une, sinon celle de
-  l'appareil) et encadré, avec sa lecture et son sens dessous. Options gardées dans le navigateur : **laisser le temps de
-  répéter** (pause selon le nombre de syllabes, 1,2 à 4 s) et **continuer au verset suivant** (la lecture reprend seule).
+- **Apprendre › Lire un verset : « ▶ Lire »**, chaque mot encadré au fil de la lecture, avec sa lecture et son sens dessous,
+  de deux façons (essai de l'auteur : la lecture mot par mot était trop hachée) :
+  **Normale** (par défaut) : le verset dit d'un trait par la voix de l'appareil, le mot suivi grâce aux événements de la voix
+  (« boundary »), ou, sans eux, selon un calendrier estimé d'après la longueur des mots (sans voix arabe : encadré sans être dit) ;
+  **Mot à mot** : chaque mot dit (voix d'un membre s'il y en a une), puis une **pause réglable de 0 à 1,5 s**, ou le temps de
+  le **répéter** (1,2 à 4 s selon ses syllabes). **Continuer au verset suivant** (la lecture reprend seule). Réglages gardés
+  dans le navigateur.
   Toucher la lecture d'un mot le fait entendre en entier. « Syllabe par syllabe » et le récitateur restent.
 - **Depuis la lecture** : bouton 🎒 dans chaque verset, et « 🎒 Lire ce verset mot à mot » dans la fiche d'un mot : ouvrent
   l'étape sur ce verset et lancent la lecture (`#/apprendre/4?v=s:v&lire=mots`).
-- Tests : 2 de plus (`versetVoisin`, `dureeRepeter`) ; essai dans Chrome (9 vérifications).
+- Tests : 3 de plus (`versetVoisin`, `dureeRepeter`, `positionsMots` / `motAuCaractere` / `calendrierMots`) ; essai dans
+  Chrome (14 vérifications).
 ### Modifié — Apprendre devient un onglet (branche `apprendre/onglet`, chantier E, demande de l'auteur du 3 déc. 2026)
 - **Onglet « 🎒 Apprendre »** juste après la loupe (`#/apprendre`, `#/apprendre/<n>`), pour un large public, enfants compris ;
   il n'est plus un bouton de la page Sons. Les anciennes adresses `#/sons/apprendre…` y mènent (verset compris).

@@ -135,3 +135,25 @@ export function versetVoisin(s, v, sourates, sens = 1) {
 
 // Lecture mot à mot : temps laissé pour répéter un mot après l'avoir entendu (ms), selon son nombre de syllabes.
 export const dureeRepeter = (syllabes) => Math.max(1200, Math.min(4000, 800 + 450 * Math.max(1, syllabes)));
+
+// Lecture normale (le verset dit d'un trait) : texte dit et position de départ de chaque mot dans ce texte.
+export function positionsMots(mots) {
+  const debuts = [];
+  let i = 0;
+  for (const m of mots) { debuts.push(i); i += m.length + 1; }
+  return { texte: mots.join(' '), debuts };
+}
+// Mot prononcé au caractère i (événement « boundary » de la synthèse vocale).
+export function motAuCaractere(debuts, i) {
+  let k = 0;
+  while (k + 1 < debuts.length && debuts[k + 1] <= i) k++;
+  return k;
+}
+// Sans « boundary » : départ estimé de chaque mot (ms), au prorata de ses lettres (voyelles brèves non comptées).
+export function calendrierMots(mots, msParLettre = 85) {
+  const lettres = (m) => [...m.normalize('NFC').replace(/[ً-ٰٟۖ-ۭـ]/g, '')].length;
+  const departs = [];
+  let t = 0;
+  for (const m of mots) { departs.push(Math.round(t)); t += (lettres(m) + 1) * msParLettre; }
+  return { departs, total: Math.round(t) };
+}

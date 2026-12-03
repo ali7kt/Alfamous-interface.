@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot, etoiles, MAX_ETOILES, versetVoisin, dureeRepeter } from '../src/js/apprendre-outils.js';
+import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot, etoiles, MAX_ETOILES, versetVoisin, dureeRepeter, positionsMots, motAuCaractere, calendrierMots } from '../src/js/apprendre-outils.js';
 
 const index = JSON.parse(readFileSync(new URL('../donnees/syllabes.json', import.meta.url), 'utf8'));
 const graine = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -88,4 +88,18 @@ test('mot à mot : temps pour répéter, entre 1,2 et 4 secondes', () => {
   assert.equal(dureeRepeter(0), 1250);
   assert.equal(dureeRepeter(3), 2150);
   assert.equal(dureeRepeter(20), 4000);
+});
+
+test('lecture normale : positions des mots, mot au caractère, calendrier estimé', () => {
+  const mots = ['بِسْمِ', 'ٱللَّهِ', 'ٱلرَّحْمَٰنِ'];
+  const { texte, debuts } = positionsMots(mots);
+  assert.equal(texte, mots.join(' '));
+  assert.deepEqual(debuts, [0, mots[0].length + 1, mots[0].length + mots[1].length + 2]);
+  assert.equal(motAuCaractere(debuts, 0), 0);
+  assert.equal(motAuCaractere(debuts, debuts[1]), 1);
+  assert.equal(motAuCaractere(debuts, debuts[1] - 1), 0, 'l\'espace appartient au mot d\'avant');
+  assert.equal(motAuCaractere(debuts, 999), 2);
+  const c = calendrierMots(['بِسْمِ', 'ٱللَّهِ'], 100);
+  assert.deepEqual(c.departs, [0, 400], 'بسم : 3 lettres + 1');
+  assert.equal(c.total, 900, 'الله : 4 lettres + 1');
 });

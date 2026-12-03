@@ -43,7 +43,8 @@ function voixDe(langue) {
 }
 
 // Dit un texte ; la promesse se résout à la fin (ou après un délai, si la voix ne prévient pas).
-export function dire(texte, langue) {
+// suivi (facultatif) : { surDebut(), surMot(charIndex) } — la lecture mot à mot d'Apprendre suit ainsi la voix.
+export function dire(texte, langue, suivi = {}) {
   const p = parole();
   const vitesse = pref.lire('sonsVitesse', 1);
   const delai = Math.round((900 + [...texte].length * 260) / vitesse);
@@ -58,6 +59,8 @@ export function dire(texte, langue) {
     u.rate = vitesse;
     u.onend = terminer;
     u.onerror = terminer;
+    if (suivi.surDebut) u.onstart = () => suivi.surDebut();
+    if (suivi.surMot) u.onboundary = (e) => { if (e.name === 'word') suivi.surMot(e.charIndex); };
     p.speak(u);
   });
 }
