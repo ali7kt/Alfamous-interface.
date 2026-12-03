@@ -12,7 +12,7 @@ import { initNotes, routeNotes, menuNotes } from './notes.js';
 import { initCommentaires, boutonCommentaires, definirTraditionnel, textesCommentairesVersets } from './commentaires.js';
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
 import { routeSons, initSons } from './sons.js';
-import { initApprendre } from './apprendre.js';
+import { initApprendre, routeApprendre } from './apprendre.js';
 import { initSelectionVoix } from './selection-voix.js';
 import { initHistorique, noterRecherche } from './historique.js';
 import { initSelection, caseChoisir } from './selection.js';
@@ -513,6 +513,17 @@ function rubriquesAide() {
           du site (visiteurs et auteurs compris) ; chaque modification enregistrée compte en plus. Le nombre exact s'affiche au survol.</li>
       </ul>`],
     ] },
+    { id: 'apprendre', icone: '🎒', titre: 'Apprendre', sous: [
+      ['Le parcours', `<ul>
+        <li>L'onglet <a href="#/apprendre">Apprendre</a> s'adresse à tous, enfants compris : quatre étapes pour lire l'arabe du Coran,
+          dans l'ordre ou non. <b>1. L'alphabet</b> (chaque lettre, son nom dit à voix haute, ses formes dans le mot) ;
+          <b>2. Les voyelles</b> (longues, shadda et tanwin compris) ; <b>3. Écouter et choisir</b> (reconnaître une syllabe entendue
+          parmi quatre) ; <b>4. Lire un verset</b> syllabe par syllabe, avec la lecture et le sens sous chaque mot, puis le récitateur.</li>
+        <li><b>Étoiles</b> : une par étape ouverte, jusqu'à trois pour « Écouter et choisir » selon le meilleur score (7 sur 10 : deux,
+          10 sur 10 : trois). L'avancement est gardé dans le navigateur, sans compte.</li>
+        <li>Pour aller plus loin : les fiches de l'onglet <a href="#/sons">🎵 Sons</a> et le clavier parlant.</li>
+      </ul>`],
+    ] },
     { id: 'lexique', icone: '📚', titre: 'Lexique', sous: [
       ['Les entrées', `<ul>
         <li>L'onglet <a href="#/lexique">Lexique</a> réunit les <b>interprétations</b> des membres pour un mot, une racine ou une expression.
@@ -554,11 +565,6 @@ function rubriquesAide() {
           « Toutes les fiches » insère tout un alphabet.</li>
         <li><b>▶ Lire</b> part du curseur et surligne chaque syllabe dite (chaque mot pour le latin). La voix est celle de l'appareil
           (réglable dans « Voix et vitesse »), ou celle des membres quand il y en a ; le texte reste dans votre navigateur.</li>
-      </ul>`],
-      ['Apprendre', `<ul>
-        <li>Quatre étapes pour lire l'arabe du Coran : l'alphabet et les formes des lettres, les voyelles (shadda et tanwin compris),
-          « Écouter et choisir » (reconnaître une syllabe entendue), puis « Lire un verset » syllabe par syllabe, avec la lecture et
-          le sens sous chaque mot et le récitateur.</li>
       </ul>`],
       ['Voix des membres', `<ul>
         <li>Sur la fiche d'un son, 🔊 fait entendre une syllabe (la voix d'un membre s'il y en a une, sinon celle de l'appareil).
@@ -808,6 +814,12 @@ async function router() {
   if (estRouteProfil(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
     try { await routeProfil(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    return;
+  }
+  // Apprendre (#/apprendre, #/apprendre/<n>) : onglet pour un large public, enfants compris
+  if (/^#\/apprendre(\/|$|\?)/.test(location.hash)) {
+    $('#requete').value = ''; $('#effacer').hidden = true;
+    try { await routeApprendre(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
   // Sons (#/sons, #/sons/<son>)

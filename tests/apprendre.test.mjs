@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot } from '../src/js/apprendre-outils.js';
+import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot, etoiles, MAX_ETOILES } from '../src/js/apprendre-outils.js';
 
 const index = JSON.parse(readFileSync(new URL('../donnees/syllabes.json', import.meta.url), 'utf8'));
 const graine = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -61,4 +61,15 @@ test('morceauxMot : unités cliquables, le mot se recompose', () => {
     assert.ok(m.some((x) => x.unite), mot);
   }
   assert.deepEqual(morceauxMot('بِسْمِ').map((x) => [x.texte, x.unite?.dire]), [['بِسْ', 'بِسْ'], ['مِ', 'مِ']]);
+});
+
+test('étoiles : une par étape ouverte, jusqu\'à trois pour le jeu selon le meilleur score', () => {
+  assert.equal(etoiles(1, {}), 0);
+  assert.equal(etoiles(1, { vues: [1] }), 1);
+  assert.equal(etoiles(3, { vues: [3] }), 1, 'jeu ouvert sans score');
+  assert.equal(etoiles(3, { vues: [3], score: 0 }), 1);
+  assert.equal(etoiles(3, { score: 4 }), 1);
+  assert.equal(etoiles(3, { score: 7 }), 2);
+  assert.equal(etoiles(3, { score: 10 }), 3);
+  assert.equal(ETAPES.reduce((t, e) => t + etoiles(e.n, { vues: [1, 2, 3, 4], score: 10 }), 0), MAX_ETOILES);
 });
