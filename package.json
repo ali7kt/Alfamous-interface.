@@ -21,7 +21,8 @@
     "migrer:noms": "node scripts/migrer-noms.mjs",
     "importer": "node scripts/importer.mjs",
     "importer:articles": "node scripts/importer-articles.mjs",
-    "importer:temoignages": "node scripts/importer-temoignages.mjs"
+    "importer:temoignages": "node scripts/importer-temoignages.mjs",
+    "racines:corriger": "node scripts/corriger-racines.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

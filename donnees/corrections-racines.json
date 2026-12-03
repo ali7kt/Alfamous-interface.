@@ -1,0 +1,11 @@
+{
+  "note": "Corrections de racines appliquées après la conversion du classeur Lexique-Coran (scripts/lib/corrections-racines.mjs, npm run racines:corriger). Une règle : racine fausse (de), racine juste (vers), formes exactes du mot (texte vocalisé). À reporter aussi dans le classeur.",
+  "regles": [
+    {
+      "de": "قلل",
+      "vers": "قول",
+      "mots": ["قُلْ", "قُل", "قُلِ", "أَقُل", "أَقُلْ", "وَأَقُل", "قَٰلَ"],
+      "source": "Forum, signalé par un lecteur ; validé par l'auteur le 3 déc. 2026 (qul, aqul, qāla : verbe قال)"
+    }
+  ]
+}

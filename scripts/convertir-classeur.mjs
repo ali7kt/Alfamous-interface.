@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { lireCsv } from './lib/csv.mjs';
 import { decouperCommentaires } from './lib/commentaires.mjs';
 import { translittererVerset, translittererMot } from './lib/translitteration.mjs';
+import { indexCorrections, corrigerTexte, corrigerMots } from './lib/corrections-racines.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const source = process.argv[2];
@@ -40,6 +41,8 @@ const ecrire = (chemin, donnees, compact = true) => {
 };
 const num = (n) => String(n).padStart(3, '0');
 const rapport = [];
+// Racines corrigées après coup (donnees/corrections-racines.json), tant que le classeur ne l'est pas.
+const corrections = indexCorrections(JSON.parse(readFileSync(join(RACINE, 'donnees/corrections-racines.json'), 'utf8')));
 
 // Signatures harmonisées à la demande de l'auteur : « Amha » = « Amha Nathali » ; sans signature = « Anonyme ».
 const ALIAS_AUTEURS = { 'amha': 'Amha Nathali', 'anonyme': 'Anonyme' };
@@ -96,6 +99,8 @@ const sourates = [];
 for (const [s, liste] of [...parSourate].sort((a, b) => a[0] - b[0])) {
   liste.sort((a, b) => a.v - b.v);
   liste.forEach((x, i) => { if (x.v !== i + 1) rapport.push(`Sourate ${s} : verset ${x.v} à la position ${i + 1}`); });
+  const nc = corrigerTexte(corrections, { versets: liste });
+  if (nc) rapport.push(`Sourate ${s} : ${nc} racine(s) corrigée(s) (corrections-racines.json)`);
   ecrire(`donnees/texte/${num(s)}.json`, { sourate: s, basmala: avecBasmala.has(s), versets: liste });
   const pages = liste.map((x) => x.page).filter(Boolean);
   sourates.push({ n: s, versets: liste.length, basmala: avecBasmala.has(s), pageDebut: Math.min(...pages), pageFin: Math.max(...pages) });
@@ -132,6 +137,7 @@ for (const r of mots) {
   const parVerset = motsParSourate.get(s);
   (parVerset[v] ||= [])[n - 1] = [tr, racine, ar, sens.join(' | ')];
 }
+for (const [s, parVerset] of motsParSourate) corrigerMots(corrections, { versets: parVerset });
 for (const [s, parVerset] of motsParSourate) ecrire(`donnees/mots/${num(s)}.json`, { sourate: s, versets: parVerset });
 ecrire('donnees/racines.json', Object.fromEntries([...racines].sort((a, b) => a[0].localeCompare(b[0], 'ar'))));
 

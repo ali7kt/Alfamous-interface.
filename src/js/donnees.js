@@ -1,11 +1,14 @@
 // Chargement des données (fichiers JSON servis par Firebase Hosting), avec mémoire en session.
 const BASE = './donnees';
+// Version des données, ajoutée à chaque adresse : les fichiers de donnees/ sont gardés 24 h par le navigateur ; la changer
+// à chaque modification des données (correction de racines, nouvel index…) pour que tous les lecteurs les relisent.
+const VERSION = '2026-12-03';
 const cache = new Map();
 const num = (s) => String(s).padStart(3, '0');
 
 function charger(chemin, type = 'json') {
   if (!cache.has(chemin)) {
-    cache.set(chemin, fetch(`${BASE}/${chemin}`).then((r) => {
+    cache.set(chemin, fetch(`${BASE}/${chemin}${chemin.includes('?') ? '&' : '?'}d=${VERSION}`).then((r) => {
       if (!r.ok) throw new Error(`${chemin} : ${r.status}`);
       return type === 'json' ? r.json() : r.text();
     }).catch((e) => { cache.delete(chemin); throw e; }));
