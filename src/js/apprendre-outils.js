@@ -114,3 +114,14 @@ export function morceauxMot(mot) {
   if (p < mot.length) res.push({ texte: mot.slice(p), unite: null });
   return res;
 }
+
+// Étoiles d'une étape (0 à 3), pour encourager (accueil d'Apprendre) : une étape ouverte vaut une étoile ; « Écouter et
+// choisir » en donne selon le meilleur score sur 10 (1 à 6 : une, 7 à 9 : deux, 10 : trois).
+export function etoiles(n, avancement = {}) {
+  const vue = (avancement.vues ?? []).includes(n);
+  if (n !== 3) return vue ? 1 : 0;
+  const s = avancement.score;
+  if (s == null || s <= 0) return vue ? 1 : 0;
+  return s >= 10 ? 3 : s >= 7 ? 2 : 1;
+}
+export const MAX_ETOILES = 6; // 1 + 1 + 3 + 1

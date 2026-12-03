@@ -16,7 +16,6 @@ import { vueClavierParlant, ICONE_PARLANT, dire } from './clavier-parlant.js';
 import { session } from './compte.js';
 import { chargerVoix, jouer, arreterVoix, fenetreEnregistrer, supprimerVoix, ligneVoix, cleVoix } from './banque-voix.js';
 import { indexerVoix } from './banque-voix-outils.js';
-import { vueApprendre } from './apprendre.js';
 import { normaliserArabe } from './arabe.js';
 import { fenetreSerie } from './serie-voix.js';
 
@@ -41,7 +40,7 @@ async function vueListe(contenu) {
     <div class="barre-outils">
       <input id="filtre-sons" class="filtre-lexique" type="search" dir="auto" autocomplete="off" spellcheck="false" data-aide="filtre-sons"
         placeholder="ح, ḥ, ħ, ⵃ, kh, ba, bou, clavier…" value="${echapper(saisie)}" aria-label="Chercher un son">
-      <a class="btn bouton-parlant" href="#/sons/apprendre"><span aria-hidden="true">📖</span><span>Apprendre</span></a>
+      <a class="btn bouton-parlant" href="#/apprendre"><span aria-hidden="true">🎒</span><span>Apprendre à lire</span></a>
       <a class="btn bouton-parlant" href="#/sons/clavier">${ICONE_PARLANT}<span>Clavier parlant</span></a>
       ${membre() ? '<button type="button" class="btn bouton-parlant" data-sons="serie" title="Les 196 syllabes, les mots du Coran, ou ce que vous voulez">🎙 Enregistrer ma voix</button>' : ''}
     </div>
@@ -306,7 +305,8 @@ export async function routeSons(contenu) {
   if (!m) return false;
   try {
     if (m[1] === 'clavier') await vueClavierParlant(contenu);
-    else if (m[1] === 'apprendre' || m[1]?.startsWith('apprendre/')) await vueApprendre(contenu, m[1], new URLSearchParams(qs || ''));
+    // Anciennes adresses : Apprendre est un onglet (#/apprendre) depuis le 3 déc. 2026.
+    else if (m[1] === 'apprendre' || m[1]?.startsWith('apprendre/')) location.replace(location.hash.replace('#/sons/apprendre', '#/apprendre'));
     else if (m[1]) await vueFiche(contenu, decodeURIComponent(m[1]), new URLSearchParams(qs || '').get('v'));
     else { document.title = 'Sons — Alfamous'; await vueListe(contenu); }
   } catch (e) {

@@ -1,4 +1,5 @@
-// Apprendre (chantier 5, docs/SONS.md) : #/sons/apprendre (les étapes) et #/sons/apprendre/<n> (une étape).
+// Apprendre (chantier 5, docs/SONS.md ; onglet à part depuis le chantier E, 3 déc. 2026, pour un large public, enfants
+// compris) : #/apprendre (les étapes) et #/apprendre/<n> (une étape). Les anciennes adresses #/sons/apprendre… y mènent.
 //  1. L'alphabet : chaque lettre, son nom dit à voix haute, ses formes (seule, début, milieu, fin), lien vers sa fiche.
 //  2. Les voyelles : une lettre au choix avec fatha, kasra, damma, soukoun, voyelles longues, shadda, tanwin.
 //  3. Écouter et choisir : 10 syllabes dites, à reconnaître parmi quatre (même lettre, même voyelle, ou au hasard).
@@ -14,14 +15,14 @@ import { urlAudio } from './lecteur-outils.js';
 import { lireMot } from './sons-outils.js';
 import { session } from './compte.js';
 import { fenetreSerie } from './serie-voix.js';
-import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot } from './apprendre-outils.js';
+import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot, etoiles, MAX_ETOILES } from './apprendre-outils.js';
 
 const pref = {
   lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v == null ? defaut : JSON.parse(v); } catch { return defaut; } },
   ecrire(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch { /* navigation privée */ } },
 };
 const ar = (t) => `<span class="ar" lang="ar">${echapper(t)}</span>`;
-const lienEtape = (n) => `#/sons/apprendre/${n}`;
+const lienEtape = (n) => `#/apprendre/${n}`;
 
 // ---------- Voix ----------
 let voix = null; // Map clé → enregistrements (option « voix des membres »)
@@ -58,20 +59,33 @@ function marquerVue(n) {
   if (!a.vues.includes(n)) { a.vues.push(n); pref.ecrire('sonsApprendre', a); }
 }
 
-const navEtapes = (n) => `<nav class="app-etapes" aria-label="Étapes">${ETAPES.map((e) => `<a href="${lienEtape(e.n)}" class="${e.n === n ? 'actif' : ''}"${e.n === n ? ' aria-current="step"' : ''}>${e.n}. ${echapper(e.titre)}</a>`).join('')}</nav>`;
+const navEtapes = (n) => `<a class="retour" href="#/apprendre" data-retour>← Apprendre</a><nav class="app-etapes" aria-label="Étapes">${ETAPES.map((e) => `<a href="${lienEtape(e.n)}" class="${e.n === n ? 'actif' : ''}"${e.n === n ? ' aria-current="step"' : ''}>${e.n}. ${echapper(e.titre)}</a>`).join('')}</nav>`;
 const basEtape = (n) => `<div class="app-bas">${n > 1 ? `<a class="btn" href="${lienEtape(n - 1)}">← ${echapper(ETAPES[n - 2].titre)}</a>` : '<span></span>'}
   ${n < ETAPES.length ? `<a class="btn principal" href="${lienEtape(n + 1)}">${echapper(ETAPES[n].titre)} →</a>` : '<a class="btn" href="#/sons/clavier">Continuer avec le clavier parlant →</a>'}</div>`;
 
 // ---------- Accueil ----------
+// Illustration de chaque étape (grandes lettres, pour tous les âges).
+const IMAGES = { 1: 'ا ب ت', 2: 'بَ بِ بُ', 3: '👂', 4: '﴿ ﴾' };
+const rangEtoiles = (k, max) => `<span class="app-etoiles" aria-label="${k} étoile${k > 1 ? 's' : ''} sur ${max}">${'★'.repeat(k)}<span class="app-etoile-vide">${'☆'.repeat(max - k)}</span></span>`;
+
 function vueAccueil(contenu) {
   const a = avancement();
-  contenu.innerHTML = `<a class="retour" href="#/sons" data-retour>← Tous les sons</a>
-    <div class="titre"><h1>Apprendre</h1><span class="resume">lire l'arabe du Coran, de la lettre au verset</span></div>
-    <p class="sons-intro">Quatre étapes, dans l'ordre ou non. Touchez une lettre, une syllabe ou un mot pour l'entendre.
-      Les voix des membres remplacent la voix de l'appareil quand l'option est choisie dans le clavier parlant (« Voix et vitesse »).</p>
-    <div class="app-cartes">${ETAPES.map((e) => `<a class="app-carte" href="${lienEtape(e.n)}">
-      <span class="app-num">${e.n}</span><span><b>${echapper(e.titre)}</b>${a.vues.includes(e.n) ? ' <span class="etiquette">vue</span>' : ''}<br>
-      <span class="discret">${echapper(e.resume)}</span>${e.n === 3 && a.score != null ? `<br><span class="discret">Meilleur score : ${a.score} / 10</span>` : ''}</span></a>`).join('')}</div>`;
+  const total = ETAPES.reduce((t, e) => t + etoiles(e.n, a), 0);
+  contenu.innerHTML = `<div class="app-accueil">
+    <div class="titre"><h1>🎒 Apprendre</h1><span class="resume">lire l'arabe du Coran, de la lettre au verset</span></div>
+    <p class="app-bienvenue">Quatre étapes, à faire dans l'ordre ou non. Touchez une lettre ou une syllabe : elle est dite à voix haute.</p>
+    <p class="app-total">${rangEtoiles(total, MAX_ETOILES)} <span class="discret">${total ? `${total} étoile${total > 1 ? 's' : ''} gagnée${total > 1 ? 's' : ''}` : 'Ouvrez une étape pour gagner une étoile.'}</span></p>
+    <div class="app-cartes">${ETAPES.map((e) => {
+      const max = e.n === 3 ? 3 : 1;
+      return `<a class="app-carte" href="${lienEtape(e.n)}">
+        <span class="app-image${e.n === 3 ? '' : ' ar'}"${e.n === 3 ? ' aria-hidden="true"' : ' lang="ar" aria-hidden="true"'}>${IMAGES[e.n]}</span>
+        <span class="app-carte-texte"><b><span class="app-num">${e.n}</span> ${echapper(e.titre)}</b>
+          <span class="discret">${echapper(e.resume)}</span>
+          ${rangEtoiles(etoiles(e.n, a), max)}${e.n === 3 && a.score != null ? ` <span class="discret">meilleur score : ${a.score} / 10</span>` : ''}</span></a>`;
+    }).join('')}</div>
+    <p class="legende">Les voix des membres remplacent la voix de l'appareil quand l'option est choisie dans le
+      <a href="#/sons/clavier">clavier parlant</a> (« Voix et vitesse »). Pour aller plus loin : <a href="#/sons">🎵 les fiches des sons</a>.
+      L'avancement est gardé dans ce navigateur.</p></div>`;
 }
 
 // ---------- 1. Alphabet ----------
@@ -125,7 +139,10 @@ function vueQuiz(contenu) {
     if (jeu.i >= QUESTIONS) {
       const a = avancement();
       if (a.score == null || jeu.bons > a.score) { a.score = jeu.bons; pref.ecrire('sonsApprendre', a); }
-      zone.innerHTML = `<p class="app-score"><b>${jeu.bons} / ${QUESTIONS}</b> ${jeu.bons === QUESTIONS ? '— parfait !' : jeu.bons >= 7 ? '— très bien.' : '— on recommence ?'}</p>
+      const k = etoiles(3, { score: jeu.bons });
+      zone.innerHTML = `<p class="app-bravo">${jeu.bons === QUESTIONS ? 'Bravo, parfait !' : jeu.bons >= 7 ? 'Bravo !' : jeu.bons >= 4 ? 'Bien joué !' : jeu.bons ? 'C’est un début, on recommence ?' : 'On recommence ?'}</p>
+        ${k && jeu.bons ? `<p class="app-etoiles-gagnees">${rangEtoiles(k, 3)}</p>` : ''}
+        <p class="app-score"><b>${jeu.bons} / ${QUESTIONS}</b></p>
         <p class="discret">Meilleur score : ${avancement().score} / ${QUESTIONS}</p>
         <button type="button" class="btn principal" data-app="rejouer">Recommencer</button>`;
       return;
@@ -230,11 +247,20 @@ async function vueVerset(contenu, ref) {
   });
 }
 
-// ---------- Routage (appelé par sons.js) ----------
+// ---------- Routage ----------
+// #/apprendre, #/apprendre/<n>[?v=s:v] (app.js).
+export async function routeApprendre(contenu) {
+  const [chemin, qs] = location.hash.split('?');
+  const m = chemin.match(/^#\/apprendre(?:\/(\d))?$/);
+  if (!m) return false;
+  await vueApprendre(contenu, m[1] ? `apprendre/${m[1]}` : 'apprendre', new URLSearchParams(qs || ''));
+  return true;
+}
+
 export async function vueApprendre(contenu, chemin, params) {
   toutArreter();
   const n = Number(chemin.split('/')[1]) || 0;
-  document.title = `${n ? `${ETAPES[n - 1]?.titre ?? ''} — ` : ''}Apprendre — Sons — Alfamous`;
+  document.title = `${n ? `${ETAPES[n - 1]?.titre ?? ''} — ` : ''}Apprendre — Alfamous`;
   await chargerVoixMembres();
   if (n) marquerVue(n);
   if (n === 1) vueAlphabet(contenu);

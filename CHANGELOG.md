@@ -1,6 +1,14 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — Apprendre devient un onglet (branche `apprendre/onglet`, chantier E, demande de l'auteur du 3 déc. 2026)
+- **Onglet « 🎒 Apprendre »** juste après la loupe (`#/apprendre`, `#/apprendre/<n>`), pour un large public, enfants compris ;
+  il n'est plus un bouton de la page Sons. Les anciennes adresses `#/sons/apprendre…` y mènent (verset compris).
+- **Accueil** : quatre grandes cartes illustrées (ا ب ت, بَ بِ بُ, 👂, ﴿ ﴾), **étoiles** d'avancement (une par étape ouverte,
+  jusqu'à trois pour « Écouter et choisir » selon le meilleur score ; 6 en tout), peu de texte, grandes zones à toucher.
+- **Fin de partie** : « Bravo ! », étoiles gagnées, score ; « ← Apprendre » sur chaque étape.
+- Sons : bouton « 🎒 Apprendre à lire ». Aide : rubrique Apprendre à part.
+- Tests : 1 de plus (`etoiles`) ; essai dans Chrome (11 vérifications). Avancement toujours gardé dans le navigateur.
 ### Corrigé — racine de qul (branche `donnees/racine-qwl`, signalé sur le forum, 3 déc. 2026)
 - **قُلْ, قُل, قُلِ, أَقُل, أَقُلْ, وَأَقُل, قَٰلَ** (303 occurrences) étaient rattachés à **قلل** (peu) au lieu de **قول**
   (dire) : 112:1 « qul » en tête. قول passe de 1 419 à 1 722 occurrences, قلل de 379 à 76 (qalīl, aqalla…).

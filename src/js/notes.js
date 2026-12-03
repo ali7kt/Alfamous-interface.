@@ -50,7 +50,8 @@ export function menuNotes() {
   const h = location.hash;
   const actif = (re) => (re.test(h) ? ' actif' : '');
   // Lecture : une loupe au lieu du mot (le champ de recherche n'apparaît que dans cet onglet).
-  zone.innerHTML = `<a href="#/" class="onglet-icone${/^#\/(notes|note|forum|fil|lexique|sons|membres|articles?\/?|biblio|temoignages?|contact|aide|apropos)/.test(h) ? '' : ' actif'}" title="Lecture et recherche" aria-label="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
+  zone.innerHTML = `<a href="#/" class="onglet-icone${/^#\/(notes|note|forum|fil|lexique|sons|apprendre|membres|articles?\/?|biblio|temoignages?|contact|aide|apropos)/.test(h) ? '' : ' actif'}" title="Lecture et recherche" aria-label="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
+    <a href="#/apprendre" class="${actif(/^#\/apprendre(\/|$|\?)/).trim()}" title="Apprendre à lire l'arabe du Coran, de la lettre au verset"><span aria-hidden="true">🎒</span> Apprendre</a>
     <a href="#/lexique" class="${actif(/^#\/lexique/).trim()}">Lexique</a>
     <a href="#/sons" class="${actif(/^#\/sons(\/|$)/).trim()}" title="Les sons du Coran et des autres langues"><span aria-hidden="true">🎵</span> Sons</a>
     <a href="#/articles" class="${actif(/^#\/articles?(\/|$|\?)/).trim()}">Articles</a>
