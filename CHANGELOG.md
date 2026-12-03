@@ -7,8 +7,8 @@
   **Normale** (par défaut) : le verset dit d'un trait par la voix de l'appareil, le mot suivi grâce aux événements de la voix
   (« boundary »), ou, sans eux, selon un calendrier estimé d'après la longueur des mots (sans voix arabe : encadré sans être dit) ;
   **Mot à mot** : chaque mot dit (voix d'un membre s'il y en a une), puis une **pause réglable de 0 à 1,5 s**, ou le temps de
-  le **répéter** (1,2 à 4 s selon ses syllabes). **Continuer au verset suivant** (la lecture reprend seule). Réglages gardés
-  dans le navigateur.
+  le **répéter** (1,2 à 4 s selon ses syllabes). **Continuer au verset suivant** vaut pour les trois lectures (▶ Lire,
+  syllabe par syllabe et **récitateur**, qui s'arrêtait au bout du verset : essai de l'auteur). Réglages gardés dans le navigateur.
   Toucher la lecture d'un mot le fait entendre en entier. « Syllabe par syllabe » et le récitateur restent.
 - **Depuis la lecture** : bouton 🎒 dans chaque verset, et « 🎒 Lire ce verset mot à mot » dans la fiche d'un mot : ouvrent
   l'étape sur ce verset et lancent la lecture (`#/apprendre/4?v=s:v&lire=mots`).

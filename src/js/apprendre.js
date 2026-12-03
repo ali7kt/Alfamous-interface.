@@ -245,7 +245,7 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
       u.classList.add('dite');
       await parler(u.dataset.dire, u.dataset.langue);
     }
-    if (lecture === l) toutArreter();
+    if (lecture === l) { toutArreter(); continuer('syllabes'); }
   });
   // ▶ Lire. Normale : le verset dit d'un trait par la voix de l'appareil ; le mot dit est encadré au fil de la voix
   // (événements « boundary »), ou, si la voix ne les donne pas, selon un calendrier estimé d'après la longueur des mots.
@@ -315,13 +315,8 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
     if (opt.mode === 'mots') await lireMotAMot(l); else await lireNormale(l);
     if (lecture !== l) return;
     toutArreter();
-    if (opt.suite && suivant) location.hash = `${lienEtape(4)}?v=${suivant}&lire=mots`;
+    continuer('mots');
   });
-  if (params.get('lire') === 'mots') {
-    // Lancée depuis un verset (🎒) ou par la suite automatique ; l'adresse perd « lire » (pas de relance au retour).
-    history.replaceState(null, '', `${lienEtape(4)}?v=${s}:${v}`);
-    setTimeout(() => boutonMots.click(), 0);
-  }
   contenu.querySelector('[data-app-serie]')?.addEventListener('click', (e) => fenetreSerie({ mode: 'mots', verset: e.currentTarget.dataset.appSerie }));
   contenu.querySelector('[data-app="reciter"]').addEventListener('click', (e) => {
     if (recitation) { toutArreter(); return; }
@@ -329,10 +324,21 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
     recitation = new Audio(urlAudio(s, v));
     verset.classList.add('recite');
     e.target.textContent = '■ Arrêter';
-    recitation.onended = toutArreter;
+    recitation.onended = () => { toutArreter(); continuer('reciter'); };
     recitation.onerror = () => { toutArreter(); e.target.textContent = 'Récitation injoignable'; };
     recitation.play().catch(() => toutArreter());
   });
+  // « Continuer au verset suivant » vaut pour les trois lectures (▶ Lire, syllabe par syllabe, récitateur) : la page du
+  // verset suivant relance la même lecture (?lire=mots|syllabes|reciter). Le 🎒 d'un verset lance ?lire=mots.
+  function continuer(type) {
+    if (opt.suite && suivant) location.hash = `${lienEtape(4)}?v=${suivant}&lire=${type}`;
+  }
+  const relance = { mots: '[data-app="mots"]', syllabes: '[data-app="lire"]', reciter: '[data-app="reciter"]' }[params.get('lire')];
+  if (relance) {
+    // L'adresse perd « lire » (pas de relance au retour arrière).
+    history.replaceState(null, '', `${lienEtape(4)}?v=${s}:${v}`);
+    setTimeout(() => contenu.querySelector(relance)?.click(), 0);
+  }
 }
 
 // ---------- Routage ----------
