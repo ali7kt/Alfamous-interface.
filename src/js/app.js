@@ -520,7 +520,8 @@ function rubriquesAide() {
           dans l'ordre ou non. <b>1. L'alphabet</b> (chaque lettre, son nom dit à voix haute, ses formes dans le mot) ;
           <b>2. Les voyelles</b> (longues, shadda et tanwin compris) ; <b>3. Écouter et choisir</b> (reconnaître une syllabe entendue
           parmi quatre) ; <b>4. Lire un verset</b> : <b>▶ Lire</b> encadre chaque mot au fil de la voix, d'un trait (<b>Normale</b>) ou <b>Mot à mot</b>
-          (pause réglable de 0 à 1,5 s, ou le temps de répéter ; suite au verset suivant au choix) ou syllabe par syllabe, avec la lecture et le sens sous chaque mot, puis le récitateur.</li>
+          (pause réglable de 0 à 1,5 s, ou le temps de répéter ; suite au verset suivant au choix) ; ⏸ met en pause, ▶ Reprendre
+          repart du même mot ; toucher un mot fait partir (ou repartir) la lecture de ce mot ou syllabe par syllabe, avec la lecture et le sens sous chaque mot, puis le récitateur.</li>
         <li>Le bouton <b>🎒</b> de chaque verset (et « Lire ce verset mot à mot » dans la fiche d'un mot) ouvre cette étape sur le
           verset et lance la lecture mot à mot.</li>
         <li><b>Étoiles</b> : une par étape ouverte, jusqu'à trois pour « Écouter et choisir » selon le meilleur score (7 sur 10 : deux,

@@ -565,6 +565,7 @@ a.btn { text-decoration: none; display: inline-block; }
 /* Lecture mot à mot (chantier D) : le mot dit est encadré, sa lecture se touche. */
 .app-mot { border-radius: 12px; padding: 2px 6px; transition: background .15s; }
 .app-mot.dit { background: var(--accent-doux); box-shadow: 0 0 0 2px var(--accent); }
+.app-mot.depart { outline: 2px dashed var(--accent); outline-offset: 2px; } /* point de départ de ▶ Lire / Reprendre */
 .app-lecture { cursor: pointer; border-radius: 4px; }
 .app-lecture:hover, .app-lecture:focus-visible { text-decoration: underline; outline: none; }
 .app-option { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; }

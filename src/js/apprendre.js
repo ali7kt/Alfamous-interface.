@@ -207,7 +207,8 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
   };
   contenu.innerHTML = `${navEtapes(4)}<div class="titre"><h1>4. Lire un verset</h1><span class="resume">${s}:${v}${s === 1 ? ' · Al-Fatiha' : ''}</span></div>
     <p class="sons-intro"><b>▶ Lire</b> dit le verset et encadre chaque mot, avec son sens : d'un trait (<b>normale</b>) ou
-      <b>mot à mot</b>, avec la pause de votre choix. Touchez une syllabe, ou la lecture d'un mot, pour l'entendre.
+      <b>mot à mot</b>, avec la pause de votre choix ; <b>⏸</b> la met en pause, <b>▶ Reprendre</b> repart du même mot.
+      Touchez un mot pour l'entendre : la lecture partira de lui (pendant une lecture, elle y saute).
       <b>Syllabe par syllabe</b> surligne chaque syllabe ; <b>Récitateur</b> fait entendre la récitation.</p>
     <div class="app-barre">
       ${precedent ? `<a class="btn" href="${lienEtape(4)}?v=${precedent}" aria-label="Verset précédent">← ${precedent}</a>` : ''}
@@ -216,6 +217,7 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
     </div>
     <div class="bloc app-verset" dir="rtl">${liste.map(motHtml).join('')}</div>
     <div class="app-barre"><button type="button" class="btn principal" data-app="mots">▶ Lire</button>
+      <button type="button" class="btn" data-app="debut" hidden title="Reprendre au premier mot">⏮ Du début</button>
       <div class="filtres" role="group" aria-label="Façon de lire">${[['normale', 'Normale'], ['mots', 'Mot à mot']].map(([k, l]) => `<button type="button" data-app-lecture="${k}" class="${opt.mode === k ? 'actif' : ''}" aria-pressed="${opt.mode === k}">${l}</button>`).join('')}</div></div>
     <div class="app-barre app-reglages-mots"${opt.mode === 'mots' ? '' : ' hidden'}>
       <label class="app-option">Pause entre deux mots <input type="range" min="0" max="1500" step="100" value="${opt.pause}" data-app-opt="pause" aria-label="Pause entre deux mots"> <output data-app-pause>${(opt.pause / 1000).toLocaleString('fr', { minimumFractionDigits: 1 })} s</output></label>
@@ -231,21 +233,6 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
     e.preventDefault();
     const r = e.target.ref.value.trim().replace('.', ':');
     if (/^\d{1,3}:\d{1,3}$/.test(r)) location.hash = `${lienEtape(4)}?v=${r}`;
-  });
-  contenu.querySelector('[data-app="lire"]').addEventListener('click', async (e) => {
-    if (lecture) { toutArreter(); return; }
-    toutArreter();
-    const l = { arret: false };
-    lecture = l;
-    e.target.textContent = '■ Arrêter';
-    await chargerVoixMembres();
-    for (const u of verset.querySelectorAll('.app-unite')) {
-      if (l.arret) return;
-      verset.querySelectorAll('.app-unite.dite').forEach((x) => x.classList.remove('dite'));
-      u.classList.add('dite');
-      await parler(u.dataset.dire, u.dataset.langue);
-    }
-    if (lecture === l) { toutArreter(); continuer('syllabes'); }
   });
   // ▶ Lire. Normale : le verset dit d'un trait par la voix de l'appareil ; le mot dit est encadré au fil de la voix
   // (événements « boundary »), ou, si la voix ne les donne pas, selon un calendrier estimé d'après la longueur des mots.
@@ -264,68 +251,124 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
     enregistrer();
     contenu.querySelectorAll('[data-app-lecture]').forEach((x) => { x.classList.toggle('actif', x === b); x.setAttribute('aria-pressed', String(x === b)); });
     contenu.querySelector('.app-reglages-mots').hidden = opt.mode !== 'mots';
-    if (lecture) toutArreter();
+    if (lecture && type === 'mots') suspendre();
   }));
+  // Pause et reprise (demande de l'auteur) : « depart » = mot où la prochaine lecture commence (mot touché à l'arrêt, ou
+  // mot en cours au moment de la pause) ; toucher un mot pendant une lecture la fait repartir de ce mot.
   const motsDuVerset = [...verset.querySelectorAll('.app-mot')];
+  let depart = 0;
+  let courant = 0;
+  let type = null; // 'mots' (▶ Lire) ou 'syllabes' pendant une lecture
+  const boutonMots = contenu.querySelector('[data-app="mots"]');
+  const boutonSyl = contenu.querySelector('[data-app="lire"]');
+  const boutonDebut = contenu.querySelector('[data-app="debut"]');
+  function majBoutons() {
+    const lit = lecture ? type : null;
+    boutonMots.textContent = lit === 'mots' ? '⏸ Pause' : depart ? '▶ Reprendre' : '▶ Lire';
+    boutonSyl.textContent = lit === 'syllabes' ? '⏸ Pause' : 'Syllabe par syllabe';
+    boutonDebut.hidden = !depart;
+    motsDuVerset.forEach((m, k) => m.classList.toggle('depart', !lit && depart > 0 && k === depart));
+  }
+  function suspendre() { depart = courant; toutArreter(); type = null; majBoutons(); }
   const encadrer = (k) => {
+    courant = k;
     const m = motsDuVerset[k];
     if (!m || m.classList.contains('dit')) return;
     verset.querySelectorAll('.app-mot.dit').forEach((x) => x.classList.remove('dit'));
     m.classList.add('dit');
     m.scrollIntoView({ block: 'nearest' });
   };
-  async function lireNormale(l) {
-    const { texte, debuts } = positionsMots(motsDuVerset.map((m) => m.dataset.mot));
-    const { departs, total } = calendrierMots(motsDuVerset.map((m) => m.dataset.mot), 85 / pref.lire('sonsVitesse', 1));
+  async function lireSyllabes(l, k0) {
+    for (const [j, m] of motsDuVerset.slice(k0).entries()) {
+      courant = k0 + j;
+      for (const u of m.querySelectorAll('.app-unite')) {
+        if (l.arret) return;
+        verset.querySelectorAll('.app-unite.dite').forEach((x) => x.classList.remove('dite'));
+        u.classList.add('dite');
+        await parler(u.dataset.dire, u.dataset.langue);
+      }
+    }
+  }
+  async function lireNormale(l, k0) {
+    const tranche = motsDuVerset.slice(k0).map((m) => m.dataset.mot);
+    const { texte, debuts } = positionsMots(tranche);
+    const { departs, total } = calendrierMots(tranche, 85 / pref.lire('sonsVitesse', 1));
     let minuteries = [];
     let suivie = false; // la voix donne les mots : plus de calendrier
     let partie = false; // la voix a démarré (sinon : pas de voix arabe, les mots sont encadrés sans être dits)
     const debut = Date.now();
     const planifier = () => {
       minuteries.forEach(clearTimeout);
-      minuteries = suivie ? [] : departs.map((t, k) => setTimeout(() => { if (!l.arret && !suivie) encadrer(k); }, t));
+      minuteries = suivie ? [] : departs.map((t, k) => setTimeout(() => { if (!l.arret && !suivie) encadrer(k0 + k); }, t));
     };
-    encadrer(0);
+    encadrer(k0);
     planifier();
     await dire(texte, 'ar', {
       surDebut: () => { partie = true; planifier(); }, // le calendrier part quand la voix part vraiment
-      surMot: (i) => { if (!suivie) { suivie = true; minuteries.forEach(clearTimeout); } if (!l.arret) encadrer(motAuCaractere(debuts, i)); },
+      surMot: (i) => { if (!suivie) { suivie = true; minuteries.forEach(clearTimeout); } if (!l.arret) encadrer(k0 + motAuCaractere(debuts, i)); },
     });
     if (!partie && !l.arret) await pause(Math.max(0, total - (Date.now() - debut)));
     minuteries.forEach(clearTimeout);
   }
-  async function lireMotAMot(l) {
-    for (const [k, m] of motsDuVerset.entries()) {
+  async function lireMotAMot(l, k0) {
+    for (const [j, m] of motsDuVerset.slice(k0).entries()) {
       if (l.arret) return;
-      encadrer(k);
+      encadrer(k0 + j);
       await parler(m.dataset.mot, 'ar');
       if (l.arret) return;
       const attente = opt.repeter ? dureeRepeter(Number(m.dataset.syllabes)) : opt.pause;
       if (attente) await pause(attente);
     }
   }
-  const boutonMots = contenu.querySelector('[data-app="mots"]');
-  boutonMots.addEventListener('click', async () => {
-    if (lecture) { toutArreter(); return; }
+  async function lancer(t, k0 = depart) {
     toutArreter();
     const l = { arret: false };
     lecture = l;
-    boutonMots.textContent = '■ Arrêter';
+    type = t;
+    depart = k0;
+    courant = k0;
+    majBoutons();
     await chargerVoixMembres();
-    if (opt.mode === 'mots') await lireMotAMot(l); else await lireNormale(l);
+    if (t === 'syllabes') await lireSyllabes(l, k0);
+    else if (opt.mode === 'mots') await lireMotAMot(l, k0);
+    else await lireNormale(l, k0);
     if (lecture !== l) return;
     toutArreter();
-    continuer('mots');
+    type = null;
+    depart = 0;
+    majBoutons();
+    continuer(t);
+  }
+  boutonMots.addEventListener('click', () => { if (lecture && type === 'mots') suspendre(); else lancer('mots'); });
+  boutonSyl.addEventListener('click', () => { if (lecture && type === 'syllabes') suspendre(); else lancer('syllabes'); });
+  boutonDebut.addEventListener('click', () => { depart = 0; if (lecture && type) lancer(type, 0); else majBoutons(); });
+  // Toucher un mot : pendant une lecture, elle repart de ce mot (sans dire la syllabe touchée) ; à l'arrêt, il est dit
+  // (initApprendre) et devient le point de départ de ▶ Lire.
+  verset.addEventListener('click', (e) => {
+    const m = e.target.closest('.app-mot');
+    if (!m) return;
+    const k = motsDuVerset.indexOf(m);
+    if (lecture && type) { e.stopPropagation(); lancer(type, k); return; }
+    depart = k;
+    majBoutons();
   });
   contenu.querySelector('[data-app-serie]')?.addEventListener('click', (e) => fenetreSerie({ mode: 'mots', verset: e.currentTarget.dataset.appSerie }));
-  contenu.querySelector('[data-app="reciter"]').addEventListener('click', (e) => {
-    if (recitation) { toutArreter(); return; }
+  // Récitateur : ⏸ Pause / ▶ Reprendre (l'enregistrement reprend où il s'est arrêté).
+  const boutonRec = contenu.querySelector('[data-app="reciter"]');
+  boutonRec.addEventListener('click', () => {
+    if (recitation) {
+      if (recitation.paused) { recitation.play().catch(() => {}); boutonRec.textContent = '⏸ Pause'; }
+      else { recitation.pause(); boutonRec.textContent = '▶ Reprendre la récitation'; }
+      return;
+    }
     toutArreter();
+    type = null;
+    majBoutons();
     recitation = new Audio(urlAudio(s, v));
     verset.classList.add('recite');
-    e.target.textContent = '■ Arrêter';
+    boutonRec.textContent = '⏸ Pause';
     recitation.onended = () => { toutArreter(); continuer('reciter'); };
-    recitation.onerror = () => { toutArreter(); e.target.textContent = 'Récitation injoignable'; };
+    recitation.onerror = () => { toutArreter(); boutonRec.textContent = 'Récitation injoignable'; };
     recitation.play().catch(() => toutArreter());
   });
   // « Continuer au verset suivant » vaut pour les trois lectures (▶ Lire, syllabe par syllabe, récitateur) : la page du

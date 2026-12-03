@@ -9,6 +9,9 @@
   **Mot à mot** : chaque mot dit (voix d'un membre s'il y en a une), puis une **pause réglable de 0 à 1,5 s**, ou le temps de
   le **répéter** (1,2 à 4 s selon ses syllabes). **Continuer au verset suivant** vaut pour les trois lectures (▶ Lire,
   syllabe par syllabe et **récitateur**, qui s'arrêtait au bout du verset : essai de l'auteur). Réglages gardés dans le navigateur.
+- **Pause et reprise** (demande de l'auteur) : ⏸ Pause / ▶ Reprendre (au mot en cours) pour ▶ Lire et syllabe par syllabe,
+  et pour le récitateur (l'enregistrement reprend où il s'est arrêté). **Toucher un mot** : pendant une lecture, elle repart de
+  ce mot ; à l'arrêt, il est dit et devient le point de départ (encadré en pointillé) ; « ⏮ Du début » revient au premier mot.
   Toucher la lecture d'un mot le fait entendre en entier. « Syllabe par syllabe » et le récitateur restent.
 - **Depuis la lecture** : bouton 🎒 dans chaque verset, et « 🎒 Lire ce verset mot à mot » dans la fiche d'un mot : ouvrent
   l'étape sur ce verset et lancent la lecture (`#/apprendre/4?v=s:v&lire=mots`).
