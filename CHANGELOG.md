@@ -1,6 +1,22 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — lecture mot à mot (branche `apprendre/mot-a-mot`, chantier D, demande de l'auteur du 2 déc. 2026)
+- **Apprendre › Lire un verset : « ▶ Lire »**, chaque mot encadré au fil de la lecture, avec sa lecture et son sens dessous,
+  de deux façons (essai de l'auteur : la lecture mot par mot était trop hachée) :
+  **Normale** (par défaut) : le verset dit d'un trait par la voix de l'appareil, le mot suivi grâce aux événements de la voix
+  (« boundary »), ou, sans eux, selon un calendrier estimé d'après la longueur des mots (sans voix arabe : encadré sans être dit) ;
+  **Mot à mot** : chaque mot dit (voix d'un membre s'il y en a une), puis une **pause réglable de 0 à 1,5 s**, ou le temps de
+  le **répéter** (1,2 à 4 s selon ses syllabes). **Continuer au verset suivant** vaut pour les trois lectures (▶ Lire,
+  syllabe par syllabe et **récitateur**, qui s'arrêtait au bout du verset : essai de l'auteur). Réglages gardés dans le navigateur.
+- **Pause et reprise** (demande de l'auteur) : ⏸ Pause / ▶ Reprendre (au mot en cours) pour ▶ Lire et syllabe par syllabe,
+  et pour le récitateur (l'enregistrement reprend où il s'est arrêté). **Toucher un mot** : pendant une lecture, elle repart de
+  ce mot ; à l'arrêt, il est dit et devient le point de départ (encadré en pointillé) ; « ⏮ Du début » revient au premier mot.
+  Toucher la lecture d'un mot le fait entendre en entier. « Syllabe par syllabe » et le récitateur restent.
+- **Depuis la lecture** : bouton 🎒 dans chaque verset, et « 🎒 Lire ce verset mot à mot » dans la fiche d'un mot : ouvrent
+  l'étape sur ce verset et lancent la lecture (`#/apprendre/4?v=s:v&lire=mots`).
+- Tests : 3 de plus (`versetVoisin`, `dureeRepeter`, `positionsMots` / `motAuCaractere` / `calendrierMots`) ; essai dans
+  Chrome (14 vérifications).
 ### Modifié — Apprendre devient un onglet (branche `apprendre/onglet`, chantier E, demande de l'auteur du 3 déc. 2026)
 - **Onglet « 🎒 Apprendre »** juste après la loupe (`#/apprendre`, `#/apprendre/<n>`), pour un large public, enfants compris ;
   il n'est plus un bouton de la page Sons. Les anciennes adresses `#/sons/apprendre…` y mènent (verset compris).

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot, etoiles, MAX_ETOILES } from '../src/js/apprendre-outils.js';
+import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot, etoiles, MAX_ETOILES, versetVoisin, dureeRepeter, positionsMots, motAuCaractere, calendrierMots } from '../src/js/apprendre-outils.js';
 
 const index = JSON.parse(readFileSync(new URL('../donnees/syllabes.json', import.meta.url), 'utf8'));
 const graine = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -72,4 +72,34 @@ test('étoiles : une par étape ouverte, jusqu\'à trois pour le jeu selon le me
   assert.equal(etoiles(3, { score: 7 }), 2);
   assert.equal(etoiles(3, { score: 10 }), 3);
   assert.equal(ETAPES.reduce((t, e) => t + etoiles(e.n, { vues: [1, 2, 3, 4], score: 10 }), 0), MAX_ETOILES);
+});
+
+test('verset voisin : dans la sourate, d\'une sourate à l\'autre, aux bouts du Coran', () => {
+  const sourates = JSON.parse(readFileSync(new URL('../donnees/sourates.json', import.meta.url), 'utf8'));
+  assert.equal(versetVoisin(1, 1, sourates), '1:2');
+  assert.equal(versetVoisin(1, 7, sourates), '2:1');
+  assert.equal(versetVoisin(2, 1, sourates, -1), '1:7');
+  assert.equal(versetVoisin(1, 1, sourates, -1), null);
+  assert.equal(versetVoisin(114, 6, sourates), null);
+});
+
+test('mot à mot : temps pour répéter, entre 1,2 et 4 secondes', () => {
+  assert.equal(dureeRepeter(1), 1250);
+  assert.equal(dureeRepeter(0), 1250);
+  assert.equal(dureeRepeter(3), 2150);
+  assert.equal(dureeRepeter(20), 4000);
+});
+
+test('lecture normale : positions des mots, mot au caractère, calendrier estimé', () => {
+  const mots = ['بِسْمِ', 'ٱللَّهِ', 'ٱلرَّحْمَٰنِ'];
+  const { texte, debuts } = positionsMots(mots);
+  assert.equal(texte, mots.join(' '));
+  assert.deepEqual(debuts, [0, mots[0].length + 1, mots[0].length + mots[1].length + 2]);
+  assert.equal(motAuCaractere(debuts, 0), 0);
+  assert.equal(motAuCaractere(debuts, debuts[1]), 1);
+  assert.equal(motAuCaractere(debuts, debuts[1] - 1), 0, 'l\'espace appartient au mot d\'avant');
+  assert.equal(motAuCaractere(debuts, 999), 2);
+  const c = calendrierMots(['بِسْمِ', 'ٱللَّهِ'], 100);
+  assert.deepEqual(c.departs, [0, 400], 'بسم : 3 lettres + 1');
+  assert.equal(c.total, 900, 'الله : 4 lettres + 1');
 });

@@ -562,6 +562,15 @@ a.btn { text-decoration: none; display: inline-block; }
 .app-mot > .ar { font-size: 34px; line-height: 1.8; }
 .app-mot small { direction: ltr; font-size: 12px; line-height: 1.3; }
 .app-lecture { color: var(--accent); }
+/* Lecture mot à mot (chantier D) : le mot dit est encadré, sa lecture se touche. */
+.app-mot { border-radius: 12px; padding: 2px 6px; transition: background .15s; }
+.app-mot.dit { background: var(--accent-doux); box-shadow: 0 0 0 2px var(--accent); }
+.app-mot.depart { outline: 2px dashed var(--accent); outline-offset: 2px; } /* point de départ de ▶ Lire / Reprendre */
+.app-lecture { cursor: pointer; border-radius: 4px; }
+.app-lecture:hover, .app-lecture:focus-visible { text-decoration: underline; outline: none; }
+.app-option { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; }
+.app-option input { width: 20px; height: 20px; }
+.bouton-mam { text-decoration: none; font-size: 15px; line-height: 1; }
 .app-unite { cursor: pointer; border-radius: 4px; }
 .app-unite:hover, .app-unite:focus-visible { color: var(--accent); outline: none; }
 .app-unite.dite { color: var(--accent); text-decoration: underline 2px; text-underline-offset: 6px; } /* pas de fond : il se dessine décalé dans l'arabe lié */

@@ -3,8 +3,9 @@
 //  1. L'alphabet : chaque lettre, son nom dit à voix haute, ses formes (seule, début, milieu, fin), lien vers sa fiche.
 //  2. Les voyelles : une lettre au choix avec fatha, kasra, damma, soukoun, voyelles longues, shadda, tanwin.
 //  3. Écouter et choisir : 10 syllabes dites, à reconnaître parmi quatre (même lettre, même voyelle, ou au hasard).
-//  4. Lire un verset : mot à mot (sens et lecture sous chaque mot), syllabe par syllabe avec surlignage, puis le
-//     récitateur du lecteur audio ; Al-Fatiha par défaut, tout verset au choix (?v=2:255).
+//  4. Lire un verset : sens et lecture sous chaque mot ; lecture mot à mot (chantier D : chaque mot dit et surligné,
+//     pause pour répéter, suite au verset suivant ; ?lire=mots la lance, depuis le 🎒 d'un verset), syllabe par syllabe,
+//     puis le récitateur ; Al-Fatiha par défaut, tout verset au choix (?v=2:255).
 // Voix : la voix des membres quand il y en a et que l'option est choisie (comme dans le clavier parlant), sinon la
 // voix de l'appareil. L'avancement (étapes ouvertes, meilleur score) est gardé dans le navigateur.
 import * as D from './donnees.js';
@@ -15,7 +16,7 @@ import { urlAudio } from './lecteur-outils.js';
 import { lireMot } from './sons-outils.js';
 import { session } from './compte.js';
 import { fenetreSerie } from './serie-voix.js';
-import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot, etoiles, MAX_ETOILES } from './apprendre-outils.js';
+import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot, etoiles, MAX_ETOILES, versetVoisin, dureeRepeter, positionsMots, motAuCaractere, calendrierMots } from './apprendre-outils.js';
 
 const pref = {
   lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v == null ? defaut : JSON.parse(v); } catch { return defaut; } },
@@ -47,8 +48,9 @@ function toutArreter() {
   arreterVoix();
   recitation?.pause();
   recitation = null;
-  document.querySelectorAll('.app-unite.dite, .app-verset.recite').forEach((el) => el.classList.remove('dite', 'recite'));
-  document.querySelectorAll('[data-app="lire"]').forEach((b) => { b.textContent = '▶ Syllabe par syllabe'; });
+  document.querySelectorAll('.app-unite.dite, .app-verset.recite, .app-mot.dit').forEach((el) => el.classList.remove('dite', 'recite', 'dit'));
+  document.querySelectorAll('[data-app="lire"]').forEach((b) => { b.textContent = 'Syllabe par syllabe'; });
+  document.querySelectorAll('[data-app="mots"]').forEach((b) => { b.textContent = '▶ Lire'; });
   document.querySelectorAll('[data-app="reciter"]').forEach((b) => { b.textContent = '🎧 Récitateur'; });
 }
 
@@ -184,31 +186,44 @@ function vueQuiz(contenu) {
 }
 
 // ---------- 4. Lire un verset ----------
-async function vueVerset(contenu, ref) {
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function vueVerset(contenu, ref, params = new URLSearchParams()) {
   const [s, v] = (ref && /^\d{1,3}:\d{1,3}$/.test(ref) ? ref : '1:1').split(':').map(Number);
   const [mots, sourates] = await Promise.all([D.mots(s), D.sourates()]);
   const nb = sourates[s - 1]?.versets ?? 0;
   const liste = mots.versets[String(v)];
   if (!liste) { contenu.innerHTML = `${navEtapes(4)}<p class="message">Verset introuvable : ${s}:${v}. <a href="${lienEtape(4)}">Revenir à 1:1</a></p>`; return; }
-  const precedent = v > 1 ? `${s}:${v - 1}` : s > 1 ? `${s - 1}:${sourates[s - 2].versets}` : null;
-  const suivant = v < nb ? `${s}:${v + 1}` : s < 114 ? `${s + 1}:1` : null;
+  const precedent = versetVoisin(s, v, sourates, -1);
+  const suivant = versetVoisin(s, v, sourates, 1);
+  // mode : « normale » (le verset d'un trait, le mot dit encadré au fil de la voix) ou « mots » (un mot, une pause, le suivant).
+  const opt = { mode: 'normale', pause: 300, repeter: false, suite: false, ...pref.lire('apprendreMots', {}) };
   const motHtml = (m) => {
     const [, , arabe, sens] = m;
-    return `<span class="app-mot"><span class="ar" lang="ar">${morceauxMot(arabe).map((x) => (x.unite
+    return `<span class="app-mot" data-mot="${echapper(arabe)}" data-syllabes="${morceauxMot(arabe).filter((x) => x.unite).length}"><span class="ar" lang="ar">${morceauxMot(arabe).map((x) => (x.unite
       ? `<span class="app-unite" data-app="dire" data-dire="${echapper(x.unite.dire)}" data-langue="${x.unite.langue}" role="button" tabindex="0">${echapper(x.texte)}</span>`
       : echapper(x.texte))).join('')}</span>
-      <small class="app-lecture">${echapper(lireMot(arabe))}</small><small class="discret">${echapper(sens || '')}</small></span>`;
+      <small class="app-lecture" data-app="dire" data-dire="${echapper(arabe)}" data-langue="ar" role="button" tabindex="0" title="Entendre le mot">${echapper(lireMot(arabe))}</small><small class="discret">${echapper(sens || '')}</small></span>`;
   };
   contenu.innerHTML = `${navEtapes(4)}<div class="titre"><h1>4. Lire un verset</h1><span class="resume">${s}:${v}${s === 1 ? ' · Al-Fatiha' : ''}</span></div>
-    <p class="sons-intro">Touchez une syllabe pour l'entendre. <b>Syllabe par syllabe</b> lit tout le verset en surlignant chaque syllabe ;
-      <b>Récitateur</b> fait entendre la récitation du verset. Sous chaque mot : sa lecture et son sens.</p>
+    <p class="sons-intro"><b>▶ Lire</b> dit le verset et encadre chaque mot, avec son sens : d'un trait (<b>normale</b>) ou
+      <b>mot à mot</b>, avec la pause de votre choix ; <b>⏸</b> la met en pause, <b>▶ Reprendre</b> repart du même mot.
+      Touchez un mot pour l'entendre : la lecture partira de lui (pendant une lecture, elle y saute).
+      <b>Syllabe par syllabe</b> surligne chaque syllabe ; <b>Récitateur</b> fait entendre la récitation.</p>
     <div class="app-barre">
       ${precedent ? `<a class="btn" href="${lienEtape(4)}?v=${precedent}" aria-label="Verset précédent">← ${precedent}</a>` : ''}
       <form class="app-aller" data-app-aller><input name="ref" value="${s}:${v}" inputmode="numeric" aria-label="Verset (sourate:verset)" data-sans-clavier><button class="btn">Aller</button></form>
       ${suivant ? `<a class="btn" href="${lienEtape(4)}?v=${suivant}" aria-label="Verset suivant">${suivant} →</a>` : ''}
     </div>
     <div class="bloc app-verset" dir="rtl">${liste.map(motHtml).join('')}</div>
-    <div class="app-barre"><button type="button" class="btn principal" data-app="lire">▶ Syllabe par syllabe</button>
+    <div class="app-barre"><button type="button" class="btn principal" data-app="mots">▶ Lire</button>
+      <button type="button" class="btn" data-app="debut" hidden title="Reprendre au premier mot">⏮ Du début</button>
+      <div class="filtres" role="group" aria-label="Façon de lire">${[['normale', 'Normale'], ['mots', 'Mot à mot']].map(([k, l]) => `<button type="button" data-app-lecture="${k}" class="${opt.mode === k ? 'actif' : ''}" aria-pressed="${opt.mode === k}">${l}</button>`).join('')}</div></div>
+    <div class="app-barre app-reglages-mots"${opt.mode === 'mots' ? '' : ' hidden'}>
+      <label class="app-option">Pause entre deux mots <input type="range" min="0" max="1500" step="100" value="${opt.pause}" data-app-opt="pause" aria-label="Pause entre deux mots"> <output data-app-pause>${(opt.pause / 1000).toLocaleString('fr', { minimumFractionDigits: 1 })} s</output></label>
+      <label class="app-option"><input type="checkbox" data-app-opt="repeter"${opt.repeter ? ' checked' : ''}> Laisser le temps de répéter</label></div>
+    <div class="app-barre"><label class="app-option"><input type="checkbox" data-app-opt="suite"${opt.suite ? ' checked' : ''}> Continuer au verset suivant</label></div>
+    <div class="app-barre"><button type="button" class="btn" data-app="lire">Syllabe par syllabe</button>
       <button type="button" class="btn" data-app="reciter">🎧 Récitateur</button>
       <a class="btn" href="#/q/${s}:${v}">Ouvrir le verset</a>
       ${session.utilisateur && session.niveau >= 1 ? `<button type="button" class="btn" data-app-serie="${s}:${v}">🎙 Enregistrer les mots de ce verset</button>` : ''}</div>
@@ -219,32 +234,154 @@ async function vueVerset(contenu, ref) {
     const r = e.target.ref.value.trim().replace('.', ':');
     if (/^\d{1,3}:\d{1,3}$/.test(r)) location.hash = `${lienEtape(4)}?v=${r}`;
   });
-  contenu.querySelector('[data-app="lire"]').addEventListener('click', async (e) => {
-    if (lecture) { toutArreter(); return; }
+  // ▶ Lire. Normale : le verset dit d'un trait par la voix de l'appareil ; le mot dit est encadré au fil de la voix
+  // (événements « boundary »), ou, si la voix ne les donne pas, selon un calendrier estimé d'après la longueur des mots.
+  // Mot à mot : chaque mot dit (voix d'un membre s'il y en a une, sinon l'appareil), puis la pause choisie (ou le temps
+  // de le répéter). À la fin, verset suivant si l'option est choisie (la lecture reprend seule : ?lire=mots).
+  const enregistrer = () => pref.ecrire('apprendreMots', opt);
+  contenu.querySelectorAll('[data-app-opt]').forEach((c) => c.addEventListener(c.type === 'range' ? 'input' : 'change', () => {
+    if (c.type === 'range') {
+      opt.pause = Number(c.value);
+      contenu.querySelector('[data-app-pause]').textContent = `${(opt.pause / 1000).toLocaleString('fr', { minimumFractionDigits: 1 })} s`;
+    } else opt[c.dataset.appOpt] = c.checked;
+    enregistrer();
+  }));
+  contenu.querySelectorAll('[data-app-lecture]').forEach((b) => b.addEventListener('click', () => {
+    opt.mode = b.dataset.appLecture;
+    enregistrer();
+    contenu.querySelectorAll('[data-app-lecture]').forEach((x) => { x.classList.toggle('actif', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    contenu.querySelector('.app-reglages-mots').hidden = opt.mode !== 'mots';
+    if (lecture && type === 'mots') suspendre();
+  }));
+  // Pause et reprise (demande de l'auteur) : « depart » = mot où la prochaine lecture commence (mot touché à l'arrêt, ou
+  // mot en cours au moment de la pause) ; toucher un mot pendant une lecture la fait repartir de ce mot.
+  const motsDuVerset = [...verset.querySelectorAll('.app-mot')];
+  let depart = 0;
+  let courant = 0;
+  let type = null; // 'mots' (▶ Lire) ou 'syllabes' pendant une lecture
+  const boutonMots = contenu.querySelector('[data-app="mots"]');
+  const boutonSyl = contenu.querySelector('[data-app="lire"]');
+  const boutonDebut = contenu.querySelector('[data-app="debut"]');
+  function majBoutons() {
+    const lit = lecture ? type : null;
+    boutonMots.textContent = lit === 'mots' ? '⏸ Pause' : depart ? '▶ Reprendre' : '▶ Lire';
+    boutonSyl.textContent = lit === 'syllabes' ? '⏸ Pause' : 'Syllabe par syllabe';
+    boutonDebut.hidden = !depart;
+    motsDuVerset.forEach((m, k) => m.classList.toggle('depart', !lit && depart > 0 && k === depart));
+  }
+  function suspendre() { depart = courant; toutArreter(); type = null; majBoutons(); }
+  const encadrer = (k) => {
+    courant = k;
+    const m = motsDuVerset[k];
+    if (!m || m.classList.contains('dit')) return;
+    verset.querySelectorAll('.app-mot.dit').forEach((x) => x.classList.remove('dit'));
+    m.classList.add('dit');
+    m.scrollIntoView({ block: 'nearest' });
+  };
+  async function lireSyllabes(l, k0) {
+    for (const [j, m] of motsDuVerset.slice(k0).entries()) {
+      courant = k0 + j;
+      for (const u of m.querySelectorAll('.app-unite')) {
+        if (l.arret) return;
+        verset.querySelectorAll('.app-unite.dite').forEach((x) => x.classList.remove('dite'));
+        u.classList.add('dite');
+        await parler(u.dataset.dire, u.dataset.langue);
+      }
+    }
+  }
+  async function lireNormale(l, k0) {
+    const tranche = motsDuVerset.slice(k0).map((m) => m.dataset.mot);
+    const { texte, debuts } = positionsMots(tranche);
+    const { departs, total } = calendrierMots(tranche, 85 / pref.lire('sonsVitesse', 1));
+    let minuteries = [];
+    let suivie = false; // la voix donne les mots : plus de calendrier
+    let partie = false; // la voix a démarré (sinon : pas de voix arabe, les mots sont encadrés sans être dits)
+    const debut = Date.now();
+    const planifier = () => {
+      minuteries.forEach(clearTimeout);
+      minuteries = suivie ? [] : departs.map((t, k) => setTimeout(() => { if (!l.arret && !suivie) encadrer(k0 + k); }, t));
+    };
+    encadrer(k0);
+    planifier();
+    await dire(texte, 'ar', {
+      surDebut: () => { partie = true; planifier(); }, // le calendrier part quand la voix part vraiment
+      surMot: (i) => { if (!suivie) { suivie = true; minuteries.forEach(clearTimeout); } if (!l.arret) encadrer(k0 + motAuCaractere(debuts, i)); },
+    });
+    if (!partie && !l.arret) await pause(Math.max(0, total - (Date.now() - debut)));
+    minuteries.forEach(clearTimeout);
+  }
+  async function lireMotAMot(l, k0) {
+    for (const [j, m] of motsDuVerset.slice(k0).entries()) {
+      if (l.arret) return;
+      encadrer(k0 + j);
+      await parler(m.dataset.mot, 'ar');
+      if (l.arret) return;
+      const attente = opt.repeter ? dureeRepeter(Number(m.dataset.syllabes)) : opt.pause;
+      if (attente) await pause(attente);
+    }
+  }
+  async function lancer(t, k0 = depart) {
     toutArreter();
     const l = { arret: false };
     lecture = l;
-    e.target.textContent = '■ Arrêter';
+    type = t;
+    depart = k0;
+    courant = k0;
+    majBoutons();
     await chargerVoixMembres();
-    for (const u of verset.querySelectorAll('.app-unite')) {
-      if (l.arret) return;
-      verset.querySelectorAll('.app-unite.dite').forEach((x) => x.classList.remove('dite'));
-      u.classList.add('dite');
-      await parler(u.dataset.dire, u.dataset.langue);
-    }
-    if (lecture === l) toutArreter();
+    if (t === 'syllabes') await lireSyllabes(l, k0);
+    else if (opt.mode === 'mots') await lireMotAMot(l, k0);
+    else await lireNormale(l, k0);
+    if (lecture !== l) return;
+    toutArreter();
+    type = null;
+    depart = 0;
+    majBoutons();
+    continuer(t);
+  }
+  boutonMots.addEventListener('click', () => { if (lecture && type === 'mots') suspendre(); else lancer('mots'); });
+  boutonSyl.addEventListener('click', () => { if (lecture && type === 'syllabes') suspendre(); else lancer('syllabes'); });
+  boutonDebut.addEventListener('click', () => { depart = 0; if (lecture && type) lancer(type, 0); else majBoutons(); });
+  // Toucher un mot : pendant une lecture, elle repart de ce mot (sans dire la syllabe touchée) ; à l'arrêt, il est dit
+  // (initApprendre) et devient le point de départ de ▶ Lire.
+  verset.addEventListener('click', (e) => {
+    const m = e.target.closest('.app-mot');
+    if (!m) return;
+    const k = motsDuVerset.indexOf(m);
+    if (lecture && type) { e.stopPropagation(); lancer(type, k); return; }
+    depart = k;
+    majBoutons();
   });
   contenu.querySelector('[data-app-serie]')?.addEventListener('click', (e) => fenetreSerie({ mode: 'mots', verset: e.currentTarget.dataset.appSerie }));
-  contenu.querySelector('[data-app="reciter"]').addEventListener('click', (e) => {
-    if (recitation) { toutArreter(); return; }
+  // Récitateur : ⏸ Pause / ▶ Reprendre (l'enregistrement reprend où il s'est arrêté).
+  const boutonRec = contenu.querySelector('[data-app="reciter"]');
+  boutonRec.addEventListener('click', () => {
+    if (recitation) {
+      if (recitation.paused) { recitation.play().catch(() => {}); boutonRec.textContent = '⏸ Pause'; }
+      else { recitation.pause(); boutonRec.textContent = '▶ Reprendre la récitation'; }
+      return;
+    }
     toutArreter();
+    type = null;
+    majBoutons();
     recitation = new Audio(urlAudio(s, v));
     verset.classList.add('recite');
-    e.target.textContent = '■ Arrêter';
-    recitation.onended = toutArreter;
-    recitation.onerror = () => { toutArreter(); e.target.textContent = 'Récitation injoignable'; };
+    boutonRec.textContent = '⏸ Pause';
+    recitation.onended = () => { toutArreter(); continuer('reciter'); };
+    recitation.onerror = () => { toutArreter(); boutonRec.textContent = 'Récitation injoignable'; };
     recitation.play().catch(() => toutArreter());
   });
+  // « Continuer au verset suivant » vaut pour les trois lectures (▶ Lire, syllabe par syllabe, récitateur) : la page du
+  // verset suivant relance la même lecture (?lire=mots|syllabes|reciter). Le 🎒 d'un verset lance ?lire=mots.
+  function continuer(type) {
+    if (opt.suite && suivant) location.hash = `${lienEtape(4)}?v=${suivant}&lire=${type}`;
+  }
+  const relance = { mots: '[data-app="mots"]', syllabes: '[data-app="lire"]', reciter: '[data-app="reciter"]' }[params.get('lire')];
+  if (relance) {
+    // L'adresse perd « lire » (pas de relance au retour arrière).
+    history.replaceState(null, '', `${lienEtape(4)}?v=${s}:${v}`);
+    setTimeout(() => contenu.querySelector(relance)?.click(), 0);
+  }
 }
 
 // ---------- Routage ----------
@@ -266,7 +403,7 @@ export async function vueApprendre(contenu, chemin, params) {
   if (n === 1) vueAlphabet(contenu);
   else if (n === 2) vueVoyelles(contenu);
   else if (n === 3) vueQuiz(contenu);
-  else if (n === 4) await vueVerset(contenu, params.get('v'));
+  else if (n === 4) await vueVerset(contenu, params.get('v'), params);
   else vueAccueil(contenu);
 }
 
@@ -278,7 +415,7 @@ export function initApprendre() {
     if (el && el.closest('#contenu')) entendre(el);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.matches?.('.app-unite')) entendre(e.target);
+    if (e.key === 'Enter' && e.target.matches?.('.app-unite, .app-lecture')) entendre(e.target);
   });
   window.addEventListener('hashchange', toutArreter);
 }
