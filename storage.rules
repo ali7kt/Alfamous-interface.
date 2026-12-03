@@ -10,11 +10,15 @@ service firebase.storage {
         ? 0
         : request.auth.token.get('niveau', 1);
     }
-    // Rédacteur de l'article (niveau ≥ 2) ou admin : lu dans Firestore.
+    // Rédacteur de l'article (niveau ≥ 2) ou admin : lu dans Firestore. Article absent : get() rend null, d'où le test
+    // (sans lui, refus quand même, mais avec un avertissement « Null value error » ; pas d'exists() : les règles Storage
+    // n'ont droit qu'à 2 lectures Firestore par évaluation).
+    function auteurArticle(id) {
+      let fiche = firestore.get(/databases/(default)/documents/articles/$(id));
+      return fiche == null ? null : fiche.data.auteurUid;
+    }
     function proprioArticle(id) {
-      return niveau() >= 2
-        && (niveau() >= 3
-            || firestore.get(/databases/(default)/documents/articles/$(id)).data.auteurUid == request.auth.uid);
+      return niveau() >= 2 && (niveau() >= 3 || auteurArticle(id) == request.auth.uid);
     }
 
     match /{allPaths=**} {
@@ -34,8 +38,10 @@ service firebase.storage {
     // par l'auteur de la fiche Firestore audios/{langue}_{n} (créée juste avant), au nom et au type de la fiche,
     // 1 Mo au plus ; suppression par l'auteur ou un modérateur (avant la fiche, qui sert à vérifier l'auteur).
     match /sons/{fichier} {
+      // Fiche absente (envoi sans fiche, ou fiche déjà supprimée) : champs vides, donc refus sans « Null value error ».
       function ficheAudio() {
-        return firestore.get(/databases/(default)/documents/audios/$(fichier.split('[.]')[0])).data;
+        let fiche = firestore.get(/databases/(default)/documents/audios/$(fichier.split('[.]')[0]));
+        return fiche == null ? { 'fichier': '', 'auteurUid': '', 'type': '' } : fiche.data;
       }
       allow read: if true;
       allow create: if niveau() >= 1
