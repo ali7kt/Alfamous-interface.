@@ -82,3 +82,10 @@ test('analyserTerme : langue, nature, son et syllabes déduits du seul champ', a
   assert.deepEqual(a('ⵃⴰ').slice(0, 2), ['kab', 'syllabe']);
   assert.deepEqual(a('  ').slice(0, 2), [null, null]);
 });
+
+test('contributeurs de la banque de voix : par nombre d\'enregistrements, puis par nom', async () => {
+  const { contributeursVoix } = await import('../src/js/banque-voix-outils.js');
+  assert.deepEqual(contributeursVoix([{ auteurNom: 'Lina' }, { auteurNom: 'Amar' }, { auteurNom: 'Lina' }, {}, { auteurNom: ' ' }]),
+    [{ nom: 'Lina', n: 2 }, { nom: 'membre', n: 2 }, { nom: 'Amar', n: 1 }]);
+  assert.deepEqual(contributeursVoix([]), []);
+});

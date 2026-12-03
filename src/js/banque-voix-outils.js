@@ -99,3 +99,13 @@ export function analyserTerme(texte, langueLatine = 'fr') {
   }
   return { ...vide, langue: langueLatine, nature: 'mot' };
 }
+
+// Contributeurs de la banque de voix (page À propos) : nom affiché et nombre d'enregistrements, du plus grand au plus petit.
+export function contributeursVoix(fiches) {
+  const parNom = new Map();
+  for (const f of fiches ?? []) {
+    const nom = String(f.auteurNom ?? '').trim() || 'membre';
+    parNom.set(nom, (parNom.get(nom) ?? 0) + 1);
+  }
+  return [...parNom].map(([nom, n]) => ({ nom, n })).sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom, 'fr'));
+}

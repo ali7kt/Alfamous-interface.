@@ -32,7 +32,11 @@
         <button id="theme" class="bouton-icone" type="button" title="Thème clair ou sombre" aria-label="Changer de thème">◐</button>
       </div>
     </div>
-    <nav class="menu" id="menu" aria-label="Sections"></nav>
+    <div class="menu-cadre">
+      <button type="button" class="menu-fleche gauche" data-menu-defiler="-1" aria-label="Onglets précédents" hidden>‹</button>
+      <nav class="menu" id="menu" aria-label="Sections"></nav>
+      <button type="button" class="menu-fleche droite" data-menu-defiler="1" aria-label="Onglets suivants" hidden>›</button>
+    </div>
     <!-- Champ principal et réglages : affichés seulement dans Lecture (accueil, recherches, statistiques) ;
          les autres onglets ont leur propre filtre (html[data-vue], posé dans le <head> puis par le routeur). -->
     <form id="formulaire" class="recherche" role="search">
@@ -67,7 +71,6 @@
   <footer class="pied">
     Alfamous1 — code sous licence GPL v3 ·
     <a href="https://github.com/amhanathali/alfamous1">source</a> ·
-    commentaires traditionnels (comparaison) : <a href="https://tanzil.net/trans/">tanzil.net</a> ·
     <a href="#/apropos">À propos</a>
   </footer>
 

@@ -753,9 +753,82 @@ function vueAPropos() {
         <li>enregistrer votre voix dans la banque des <a href="#/sons">sons</a> ;</li>
         <li>témoigner de ce que cette lecture a changé pour vous (<a href="#/temoignages">Témoignages</a>).</li></ul>
       <p><b>Chaque recherche partagée est un acte de chokr : la vérité reçue, rendue visible.</b></p>
+      <h2>Sources et remerciements</h2>
+      <p>Alfamous rend visible le travail d'autres que lui : le voici, avec gratitude.</p>
+      <ul class="apropos-sources">
+        <li><b>Texte du Coran</b> : graphie uthmanie du <a href="https://tanzil.net/">projet Tanzil</a> (Tanzil Quran Text, licence
+          Creative Commons Attribution 3.0), reproduite sans modification.</li>
+        <li><b>Commentaires traditionnels</b>, cités pour la comparaison : traductions publiées par
+          <a href="https://tanzil.net/trans/">tanzil.net</a>, chacune sous les conditions de son auteur (usage non commercial).</li>
+        <li><b>Récitation</b> : <b>Muhammad Ayyoub</b>, récitation enregistrée pour le Complexe du roi Fahd (Médine), verset par
+          verset, diffusée par <a href="https://everyayah.com/">EveryAyah</a>.</li>
+        <li><b>Mot à mot et racines</b> : classeur Lexique-Coran de l'auteur d'Alfamous ; translittération calculée par Alfamous.</li>
+        <li><b>Polices</b> : Amiri (Khaled Hosny), Noto Sans Tifinagh (Google) et Source Sans 3 (Adobe), sous licence SIL Open Font
+          License, servies par Google Fonts.</li>
+        <li><b>Voix des membres</b> (banque de voix des <a href="#/sons">sons</a>) : <span id="apropos-voix" class="discret">…</span></li>
+        <li><b>Les membres</b> : interprétations du <a href="#/lexique">lexique</a>, commentaires, <a href="#/articles">articles</a>,
+          <a href="#/forum">forum</a> et <a href="#/temoignages">témoignages</a>, chacun signé de son auteur.</li>
+      </ul>
       <p class="discret">Code ouvert (licence GPL v3) : <a href="https://github.com/amhanathali/alfamous1">source</a> ·
         <a href="#/aide">Aide</a> · <a href="#/contact">Contact</a></p>
     </div>`;
+  sommaireAPropos();
+  remercierVoix();
+}
+
+// Sommaire en tête de l'À propos, comme pour l'Aide (demande de l'auteur, 3 déc. 2026). Il est tiré de la page : chaque
+// <h2> ouvre une rubrique (section numérotée) ; ses <h3> et, pour les sources, le nom en gras de chaque ligne
+// deviennent les sous-rubriques. Les liens font défiler la page sans changer d'adresse (#/apropos reste l'adresse).
+const ICONES_APROPOS = { 'Le mot maître : chokr et kofr': '🔑', "La mission d'Alfamous": '🎯', 'Comment y prendre part': '🤝', 'Sources et remerciements': '🙏' };
+function sommaireAPropos() {
+  const page = contenu.querySelector('.apropos');
+  if (!page) return;
+  const rubriques = [];
+  let section = null;
+  for (const el of [...page.children]) {
+    if (el.tagName === 'H2') {
+      const titre = el.textContent.trim();
+      section = document.createElement('section');
+      section.className = 'aide-rubrique';
+      section.id = `apropos-${rubriques.length}`;
+      el.before(section);
+      const icone = ICONES_APROPOS[titre] || '•';
+      el.insertAdjacentHTML('afterbegin', `<span aria-hidden="true">${icone}</span> `);
+      rubriques.push({ id: section.id, titre, icone, sous: [] });
+    }
+    if (!section || el.classList.contains('discret')) continue; // la ligne « Code ouvert » reste en pied de page
+    section.append(el);
+    const r = rubriques[rubriques.length - 1];
+    const cibles = el.tagName === 'H3' ? [[el, el.textContent]] : el.matches('.apropos-sources') ? [...el.children].map((li) => [li, li.querySelector('b')?.textContent]) : [];
+    for (const [c, t] of cibles) if (t) { c.id = `${r.id}-${r.sous.length}`; r.sous.push([c.id, t.trim()]); }
+  }
+  page.querySelectorAll('.aide-rubrique').forEach((s) => s.insertAdjacentHTML('beforeend', '<p class="aide-haut"><a href="#/apropos" data-apropos-vers="haut">↑ Sommaire</a></p>'));
+  page.insertAdjacentHTML('beforebegin', `<nav class="aide-sommaire" aria-label="Sommaire de la page À propos">${rubriques.map((r) => `<div>
+    <a href="#/apropos" data-apropos-vers="${r.id}"><span aria-hidden="true">${r.icone}</span> ${echapper(r.titre)}</a>
+    <span class="aide-sous">${r.sous.map(([id, t]) => `<a href="#/apropos" data-apropos-vers="${id}">${echapper(t)}</a>`).join(' · ')}</span></div>`).join('')}</nav>`);
+  // Le mot maître (chokr ≠ kofr) reste en tête, au-dessus du sommaire
+  const mot = page.querySelector('.apropos-mot');
+  if (mot) contenu.querySelector('.aide-sommaire').before(mot);
+  contenu.querySelectorAll('[data-apropos-vers]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const v = a.dataset.aproposVers;
+    contenu.querySelector(v === 'haut' ? '.aide-sommaire' : `#${v}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }));
+}
+
+// Remerciements nominatifs : les membres qui ont prêté leur voix, avec leur nombre d'enregistrements.
+async function remercierVoix() {
+  const zone = contenu.querySelector('#apropos-voix');
+  if (!zone) return;
+  try {
+    const { toutesLesVoix } = await import('./banque-voix.js');
+    const { contributeursVoix } = await import('./banque-voix-outils.js');
+    const liste = contributeursVoix(await toutesLesVoix());
+    zone.innerHTML = liste.length
+      ? `merci à ${liste.map((c) => `${echapper(c.nom)} <span class="discret">(${c.n})</span>`).join(', ')}.`
+      : 'aucune voix encore : la vôtre peut être la première.';
+    zone.classList.remove('discret');
+  } catch { zone.textContent = 'liste indisponible pour le moment.'; }
 }
 
 function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }

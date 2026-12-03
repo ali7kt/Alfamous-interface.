@@ -320,7 +320,16 @@ a.lien-profil:hover, a.lien-profil:focus-visible { color: var(--accent); text-de
 /* ---------- Menu Lecture / Mes Notes / Forum (phase 2) ---------- */
 /* Sept onglets : sur téléphone, le menu défile horizontalement ; le trait du bas est une ombre intérieure
    (une bordure avec marge négative serait rognée par le défilement). */
-.menu { display: flex; gap: 4px; max-width: 920px; margin: 8px auto 0; box-shadow: inset 0 -1px var(--bordure); overflow-x: auto; scrollbar-width: none; }
+/* Menu : trop d'onglets pour la largeur → il défile de côté ; flèches ‹ › et fondu là où des onglets sont cachés. */
+.menu-cadre { position: relative; max-width: 920px; margin: 8px auto 0; }
+.menu { display: flex; gap: 4px; box-shadow: inset 0 -1px var(--bordure); overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+.menu-cadre.suite-gauche .menu { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px); mask-image: linear-gradient(to right, transparent 0, #000 44px); }
+.menu-cadre.suite-droite .menu { -webkit-mask-image: linear-gradient(to left, transparent 0, #000 44px); mask-image: linear-gradient(to left, transparent 0, #000 44px); }
+.menu-cadre.suite-gauche.suite-droite .menu { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%); }
+.menu-fleche { position: absolute; top: 0; bottom: 2px; z-index: 1; width: 30px; border: 0; padding: 0; background: none; color: var(--accent); font-size: 26px; line-height: 1; cursor: pointer; }
+.menu-fleche.gauche { left: -6px; }
+.menu-fleche.droite { right: -6px; }
+.menu-fleche:hover, .menu-fleche:focus-visible { color: var(--texte); }
 .menu::-webkit-scrollbar { display: none; }
 .menu a { flex: none; padding: 6px 12px; text-decoration: none; color: var(--discret); border-bottom: 2px solid transparent; font-size: 15px; white-space: nowrap; }
 .menu a.actif { color: var(--texte); border-bottom-color: var(--accent); font-weight: 600; }
@@ -599,6 +608,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .aide-rubrique { scroll-margin-top: 120px; border-top: 1px solid var(--bordure); padding-top: 6px; }
 .aide-rubrique h3 { font-size: 16px; margin: 14px 0 4px; scroll-margin-top: 120px; }
 .aide-haut { font-size: 13px; text-align: end; margin: 6px 0 0; }
+.apropos-sources > li, .aide-sommaire { scroll-margin-top: 120px; }
 .apropos-mot { font-size: 22px; text-align: center; margin: 6px 0 14px; }
 .apropos-mot [lang="ar"] { font-family: var(--arabe); font-size: 40px; }
 .apropos-verset { margin: 12px 0; padding: 8px 14px; border-inline-start: 3px solid var(--accent); background: var(--surface); border-radius: 8px; }
