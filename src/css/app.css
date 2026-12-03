@@ -608,6 +608,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .aide-rubrique { scroll-margin-top: 120px; border-top: 1px solid var(--bordure); padding-top: 6px; }
 .aide-rubrique h3 { font-size: 16px; margin: 14px 0 4px; scroll-margin-top: 120px; }
 .aide-haut { font-size: 13px; text-align: end; margin: 6px 0 0; }
+.apropos-sources > li, .aide-sommaire { scroll-margin-top: 120px; }
 .apropos-mot { font-size: 22px; text-align: center; margin: 6px 0 14px; }
 .apropos-mot [lang="ar"] { font-family: var(--arabe); font-size: 40px; }
 .apropos-verset { margin: 12px 0; padding: 8px 14px; border-inline-start: 3px solid var(--accent); background: var(--surface); border-radius: 8px; }

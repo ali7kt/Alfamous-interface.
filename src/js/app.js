@@ -772,7 +772,48 @@ function vueAPropos() {
       <p class="discret">Code ouvert (licence GPL v3) : <a href="https://github.com/amhanathali/alfamous1">source</a> ·
         <a href="#/aide">Aide</a> · <a href="#/contact">Contact</a></p>
     </div>`;
+  sommaireAPropos();
   remercierVoix();
+}
+
+// Sommaire en tête de l'À propos, comme pour l'Aide (demande de l'auteur, 3 déc. 2026). Il est tiré de la page : chaque
+// <h2> ouvre une rubrique (section numérotée) ; ses <h3> et, pour les sources, le nom en gras de chaque ligne
+// deviennent les sous-rubriques. Les liens font défiler la page sans changer d'adresse (#/apropos reste l'adresse).
+const ICONES_APROPOS = { 'Le mot maître : chokr et kofr': '🔑', "La mission d'Alfamous": '🎯', 'Comment y prendre part': '🤝', 'Sources et remerciements': '🙏' };
+function sommaireAPropos() {
+  const page = contenu.querySelector('.apropos');
+  if (!page) return;
+  const rubriques = [];
+  let section = null;
+  for (const el of [...page.children]) {
+    if (el.tagName === 'H2') {
+      const titre = el.textContent.trim();
+      section = document.createElement('section');
+      section.className = 'aide-rubrique';
+      section.id = `apropos-${rubriques.length}`;
+      el.before(section);
+      const icone = ICONES_APROPOS[titre] || '•';
+      el.insertAdjacentHTML('afterbegin', `<span aria-hidden="true">${icone}</span> `);
+      rubriques.push({ id: section.id, titre, icone, sous: [] });
+    }
+    if (!section || el.classList.contains('discret')) continue; // la ligne « Code ouvert » reste en pied de page
+    section.append(el);
+    const r = rubriques[rubriques.length - 1];
+    const cibles = el.tagName === 'H3' ? [[el, el.textContent]] : el.matches('.apropos-sources') ? [...el.children].map((li) => [li, li.querySelector('b')?.textContent]) : [];
+    for (const [c, t] of cibles) if (t) { c.id = `${r.id}-${r.sous.length}`; r.sous.push([c.id, t.trim()]); }
+  }
+  page.querySelectorAll('.aide-rubrique').forEach((s) => s.insertAdjacentHTML('beforeend', '<p class="aide-haut"><a href="#/apropos" data-apropos-vers="haut">↑ Sommaire</a></p>'));
+  page.insertAdjacentHTML('beforebegin', `<nav class="aide-sommaire" aria-label="Sommaire de la page À propos">${rubriques.map((r) => `<div>
+    <a href="#/apropos" data-apropos-vers="${r.id}"><span aria-hidden="true">${r.icone}</span> ${echapper(r.titre)}</a>
+    <span class="aide-sous">${r.sous.map(([id, t]) => `<a href="#/apropos" data-apropos-vers="${id}">${echapper(t)}</a>`).join(' · ')}</span></div>`).join('')}</nav>`);
+  // Le mot maître (chokr ≠ kofr) reste en tête, au-dessus du sommaire
+  const mot = page.querySelector('.apropos-mot');
+  if (mot) contenu.querySelector('.aide-sommaire').before(mot);
+  contenu.querySelectorAll('[data-apropos-vers]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const v = a.dataset.aproposVers;
+    contenu.querySelector(v === 'haut' ? '.aide-sommaire' : `#${v}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }));
 }
 
 // Remerciements nominatifs : les membres qui ont prêté leur voix, avec leur nombre d'enregistrements.
