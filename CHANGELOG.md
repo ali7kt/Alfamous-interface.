@@ -11,8 +11,11 @@
   navigateur ; la changer à chaque modification des données.
 - **Liste ouverte sur un verset** (`?v=`) : chaque lot de versets est attendu avant le suivant (un même lot pouvait
   partir deux fois) et la recherche n'abandonne plus avant le verset (r:قول → 112:1, 1 383 versets).
-- Audit des autres confusions (racine doublée pour un verbe creux, etc.) : 930 occurrences suspectes sur 24 racines,
-  à valider par l'auteur (hub Notion). Tests : 3 de plus.
+- **Audit des racines** (racine à lettre doublée pour un mot qui ne l'a pas) : 22 autres règles validées par l'auteur,
+  94 occurrences corrigées : كنن → كون (تَكُن), ألل → أول (ءَال), عدد → عدو / عود / وعد, شقق → شقو, تبب → توب,
+  ردد → ردي / ريد, ذرر → ذرو, أمم → أمن, خفف → خوف, سرر → سري, مسس → مسك, كفف → كفي / كفأ, تمم → ولي,
+  لدد → لدي, ضلل → فضل, ربب → ربو, عضض → عضو, سنن → سنه (سَنَة) / وسن (سِنَة), قرر → وقر (وَقَرْنَ).
+  Restent, justes ou à trancher : أيي (آية), حيي, ظلل, عيي. Tests : 3 de plus.
 ### Ajouté — menu des termes, navigateur de mots (branche `sons/termes`, chantier C, demandes de l'auteur du 2 déc. 2026)
 - **Menu des termes** (`selection-voix.js`, `termes-outils.js`) : un double-clic sur un mot (ou toute sélection) ouvre un
   menu dont les commandes dépendent du terme : 🔊 Écouter, 🔍 Rechercher, 📄 Fiche du mot et 🌱 Racine (mot d'un verset),

@@ -4,8 +4,227 @@
     {
       "de": "قلل",
       "vers": "قول",
-      "mots": ["قُلْ", "قُل", "قُلِ", "أَقُل", "أَقُلْ", "وَأَقُل", "قَٰلَ"],
+      "mots": [
+        "قُلْ",
+        "قُل",
+        "قُلِ",
+        "أَقُل",
+        "أَقُلْ",
+        "وَأَقُل",
+        "قَٰلَ"
+      ],
       "source": "Forum, signalé par un lecteur ; validé par l'auteur le 3 déc. 2026 (qul, aqul, qāla : verbe قال)"
+    },
+    {
+      "de": "ألل",
+      "vers": "أول",
+      "mots": [
+        "ءَالِ",
+        "ءَالَ",
+        "ءَالُ",
+        "وَءَالُ",
+        "وَءَالَ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "سنن",
+      "vers": "سنه",
+      "mots": [
+        "سَنَةٍ",
+        "سَنَةً"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "سنن",
+      "vers": "وسن",
+      "mots": [
+        "سِنَةٌ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "كنن",
+      "vers": "كون",
+      "mots": [
+        "تَكُن",
+        "تَكُنۢ",
+        "تَكُنْ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "تبب",
+      "vers": "توب",
+      "mots": [
+        "تُبْتُ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "عدد",
+      "vers": "عدو",
+      "mots": [
+        "تَعْدُوا۟"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "ردد",
+      "vers": "ردي",
+      "mots": [
+        "لِيُرْدُوهُمْ",
+        "لَتُرْدِينِ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "عدد",
+      "vers": "عود",
+      "mots": [
+        "نَعُدْ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "تمم",
+      "vers": "ولي",
+      "mots": [
+        "وَلَّيْتُم"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "عدد",
+      "vers": "وعد",
+      "mots": [
+        "نَعِدُهُمْ",
+        "وَعِدْهُمْ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "ردد",
+      "vers": "ريد",
+      "mots": [
+        "يُرِدْكَ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "شقق",
+      "vers": "شقو",
+      "mots": [
+        "شَقِىٌّ",
+        "شَقُوا۟",
+        "شَقِيًّا",
+        "يَشْقَىٰ",
+        "شِقْوَتُنَا",
+        "ٱلْأَشْقَى"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "لدد",
+      "vers": "لدي",
+      "mots": [
+        "لَدَا"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "عضض",
+      "vers": "عضو",
+      "mots": [
+        "عِضِينَ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "ضلل",
+      "vers": "فضل",
+      "mots": [
+        "فُضِّلُوا۟"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "ربب",
+      "vers": "ربو",
+      "mots": [
+        "أَرْبَىٰ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "ذرر",
+      "vers": "ذرو",
+      "mots": [
+        "تَذْرُوهُ",
+        "وَٱلذَّٰرِيَٰتِ",
+        "ذَرْوًا"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "خفف",
+      "vers": "خوف",
+      "mots": [
+        "خِفْتُ",
+        "خِفْتِ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "سرر",
+      "vers": "سري",
+      "mots": [
+        "أَسْرِ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "أمم",
+      "vers": "أمن",
+      "mots": [
+        "ٱلْأَمِينُ",
+        "ٱلْأَمِينِ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "قرر",
+      "vers": "وقر",
+      "mots": [
+        "وَقَرْنَ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "مسس",
+      "vers": "مسك",
+      "mots": [
+        "يُمْسِكْ",
+        "يُمْسِكُ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "كفف",
+      "vers": "كفي",
+      "mots": [
+        "يَكْفِ"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
+    },
+    {
+      "de": "كفف",
+      "vers": "كفأ",
+      "mots": [
+        "كُفُوًا"
+      ],
+      "source": "Audit des racines (racine doublée pour un mot qui n'a pas la lettre doublée) ; validé par l'auteur le 3 déc. 2026"
     }
   ]
 }
