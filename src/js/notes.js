@@ -61,7 +61,8 @@ export function menuNotes() {
     ${session.niveau >= 3 ? `<a href="#/membres" class="onglet-icone${actif(/^#\/membres/)}" title="Membres" aria-label="Membres"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.4c2.1.7 3.5 2.6 3.5 5.6"/></svg></a>` : ''}
     <a href="#/temoignages" class="${actif(/^#\/temoignages?(\/|$)/).trim()}">Témoignages</a>
     <a href="#/contact" class="${actif(/^#\/contact(\/|$)/).trim()}"${nbContact ? ` title="${nbContact} message${nbContact > 1 ? 's' : ''} non lu${nbContact > 1 ? 's' : ''}"` : ''}>Contact${nbContact ? `<span class="onglet-nb">${nbContact}</span>` : ''}</a>
-    <a href="#/aide" class="${actif(/^#\/aide$/).trim()}">Aide</a>`;
+    <a href="#/aide" class="${actif(/^#\/aide$/).trim()}">Aide</a>
+    <a href="#/apropos" class="${actif(/^#\/apropos$/).trim()}">À propos</a>`;
 }
 
 // ---------- Routage ----------

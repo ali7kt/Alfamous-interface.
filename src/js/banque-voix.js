@@ -25,6 +25,17 @@ export function chargerVoix(filtre) {
 }
 const oublier = () => caches.clear();
 
+// Toutes les voix (page À propos : remerciements), une lecture par visite.
+let toutes = null;
+export function toutesLesVoix() {
+  toutes ??= (async () => {
+    const { db, F } = await firebase();
+    const snap = await avecDelai(F.getDocs(F.query(F.collection(db, 'audios'), F.limit(5000))));
+    return snap.docs.map((d) => d.data());
+  })().catch((e) => { toutes = null; throw e; });
+  return toutes;
+}
+
 // Voix des membres d'une langue, rangées par syllabe (clavier parlant).
 export async function voixParSyllabe(langue) {
   return indexerVoix(await chargerVoix({ langue }));

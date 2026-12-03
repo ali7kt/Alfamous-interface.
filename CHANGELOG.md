@@ -1,6 +1,14 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — onglet À propos, sources et remerciements (branche `interface/apropos`, demande de l'auteur du 3 déc. 2026)
+- **Onglet « À propos »** dans le menu (en dernier, après Aide), qui ouvre la page À propos actuelle (`#/apropos`).
+- **Pied de page** : la mention « commentaires traditionnels (comparaison) : tanzil.net » est retirée de toutes les pages.
+- **À propos › Sources et remerciements** : texte du Coran (projet Tanzil, CC BY 3.0, sans modification), commentaires
+  traditionnels (tanzil.net/trans, usage non commercial), récitation (Muhammad Ayyoub, Complexe du roi Fahd, diffusée par
+  EveryAyah), mot à mot et racines (classeur de l'auteur), polices (Amiri, Noto Sans Tifinagh, Source Sans 3 ; SIL OFL),
+  **voix des membres** (liste nominative tirée de la banque de voix, avec le nombre d'enregistrements) et contributions des membres.
+- Tests : 1 de plus (`contributeursVoix`) ; essai dans Chrome (7 vérifications).
 ### Ajouté — lecture mot à mot (branche `apprendre/mot-a-mot`, chantier D, demande de l'auteur du 2 déc. 2026)
 - **Apprendre › Lire un verset : « ▶ Lire »**, chaque mot encadré au fil de la lecture, avec sa lecture et son sens dessous,
   de deux façons (essai de l'auteur : la lecture mot par mot était trop hachée) :
