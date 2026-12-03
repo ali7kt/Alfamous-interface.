@@ -1,8 +1,9 @@
 // Chargement des données (fichiers JSON servis par Firebase Hosting), avec mémoire en session.
 const BASE = './donnees';
-// Version des données, ajoutée à chaque adresse : les fichiers de donnees/ sont gardés 24 h par le navigateur ; la changer
-// à chaque modification des données (correction de racines, nouvel index…) pour que tous les lecteurs les relisent.
-const VERSION = '2026-12-03c';
+// Version des données, ajoutée à chaque adresse (les fichiers de donnees/ sont gardés 24 h par le navigateur) : calculée
+// par « npm run construire » (empreinte de dist/donnees, scripts/lib/version-donnees.mjs), qui remplace « dev » ci-dessous.
+// Ne plus la changer à la main. « dev » : serveur local (npm run servir), qui ne garde rien en cache.
+const VERSION = 'dev';
 const cache = new Map();
 const num = (s) => String(s).padStart(3, '0');
 
@@ -20,8 +21,7 @@ export const sourates = () => charger('sourates.json');
 export const texte = (s) => charger(`texte/${num(s)}.json`);
 export const mots = (s) => charger(`mots/${num(s)}.json`);
 export const racines = () => charger('racines.json');
-// « ?v= » : à changer quand l'index change de forme (les fichiers de donnees/ sont gardés 24 h par le navigateur).
-export const syllabes = () => charger('syllabes.json?v=2'); // index des syllabes du Coran (onglet Sons), v2 : nm
+export const syllabes = () => charger('syllabes.json'); // index des syllabes du Coran (onglet Sons)
 export const langues = () => charger('traductions/langues.json');
 export const traductionsDisponibles = () => charger('traductions/disponibles.json').catch(() => []);
 
