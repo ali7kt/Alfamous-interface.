@@ -128,7 +128,7 @@ function carteVerset(s, x, motsVerset, resultat, contexte = false) {
     resultat.nbCommentaires ? pluriel(resultat.nbCommentaires, 'commentaire') + ' Alfamous' : null,
   ].filter(Boolean) : [];
   return `<article class="verset${contexte ? ' contexte' : ''}${trVisible ? ' tr-visible' : ''}" data-cle="${s}:${x.v}">
-    <div class="verset-entete"><span class="ref-groupe"><a class="ref" href="${lienRequete(`${s}:${x.v}`)}">${s}:${x.v}</a>${boutonEcouter(s, x.v)}<button type="button" class="bouton-tr" data-tr aria-pressed="${trVisible}" aria-label="${trVisible ? 'Masquer' : 'Afficher'} la translittération du verset ${s}:${x.v}" title="Translittération">${ICONE_TR}</button></span><span class="verset-infos">${compteurHtml(`verset:${s}:${x.v}`)}<span>${echapper(nomSourate(s)[1])} · page ${x.page ?? '?'}</span>${caseChoisir(`${s}:${x.v}`)}</span></div>
+    <div class="verset-entete"><span class="ref-groupe"><a class="ref" href="${lienRequete(`${s}:${x.v}`)}">${s}:${x.v}</a>${boutonEcouter(s, x.v)}<button type="button" class="bouton-tr" data-tr aria-pressed="${trVisible}" aria-label="${trVisible ? 'Masquer' : 'Afficher'} la translittération du verset ${s}:${x.v}" title="Translittération">${ICONE_TR}</button><a class="bouton-tr bouton-mam" href="#/apprendre/4?v=${s}:${x.v}&lire=mots" title="Lire mot à mot (Apprendre)" aria-label="Lire le verset ${s}:${x.v} mot à mot"><span aria-hidden="true">🎒</span></a></span><span class="verset-infos">${compteurHtml(`verset:${s}:${x.v}`)}<span>${echapper(nomSourate(s)[1])} · page ${x.page ?? '?'}</span>${caseChoisir(`${s}:${x.v}`)}</span></div>
     <p class="ar" lang="ar">${ar}</p>
     <p class="tr">${resultat?.latin && pos ? surlignerMots(x.tr, pos) : echapper(x.tr)}</p>
     ${tradTrouvee ? `<p class="trad"><span class="trad-source" title="Commentaire traditionnel, cité pour la comparaison">${echapper(traductionActive.nom)} (tradition)</span> ${surlignerMots(trad, resultat.positionsTrad)}</p>` : ''}
@@ -192,7 +192,8 @@ async function ouvrirFiche(ref) {
       <dt>Position</dt><dd>${s}:${v}, mot ${i + 1}</dd>
     </dl>
     <p class="lex-fiche" hidden></p>
-    <p class="fiche-actions"><a href="${lienRequete(`m:${ar}`)}?v=${s}:${v}">Chercher ce mot</a> <span class="discret">(la liste s'ouvre sur ce verset)</span></p>`;
+    <p class="fiche-actions"><a href="${lienRequete(`m:${ar}`)}?v=${s}:${v}">Chercher ce mot</a> <span class="discret">(la liste s'ouvre sur ce verset)</span>
+      · <a href="#/apprendre/4?v=${s}:${v}&lire=mots">🎒 Lire ce verset mot à mot</a></p>`;
   fiche.hidden = false;
   compter(`verset:${s}:${v}`); // journal des clics : cliquer un mot du verset, c'est consulter le verset
   encadreLexique($('.lex-fiche', fiche), racine, { court: true });
@@ -518,7 +519,10 @@ function rubriquesAide() {
         <li>L'onglet <a href="#/apprendre">Apprendre</a> s'adresse à tous, enfants compris : quatre étapes pour lire l'arabe du Coran,
           dans l'ordre ou non. <b>1. L'alphabet</b> (chaque lettre, son nom dit à voix haute, ses formes dans le mot) ;
           <b>2. Les voyelles</b> (longues, shadda et tanwin compris) ; <b>3. Écouter et choisir</b> (reconnaître une syllabe entendue
-          parmi quatre) ; <b>4. Lire un verset</b> syllabe par syllabe, avec la lecture et le sens sous chaque mot, puis le récitateur.</li>
+          parmi quatre) ; <b>4. Lire un verset</b> <b>mot à mot</b> (chaque mot dit et encadré, pause pour le répéter, suite au verset
+          suivant au choix) ou syllabe par syllabe, avec la lecture et le sens sous chaque mot, puis le récitateur.</li>
+        <li>Le bouton <b>🎒</b> de chaque verset (et « Lire ce verset mot à mot » dans la fiche d'un mot) ouvre cette étape sur le
+          verset et lance la lecture mot à mot.</li>
         <li><b>Étoiles</b> : une par étape ouverte, jusqu'à trois pour « Écouter et choisir » selon le meilleur score (7 sur 10 : deux,
           10 sur 10 : trois). L'avancement est gardé dans le navigateur, sans compte.</li>
         <li>Pour aller plus loin : les fiches de l'onglet <a href="#/sons">🎵 Sons</a> et le clavier parlant.</li>

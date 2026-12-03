@@ -125,3 +125,13 @@ export function etoiles(n, avancement = {}) {
   return s >= 10 ? 3 : s >= 7 ? 2 : 1;
 }
 export const MAX_ETOILES = 6; // 1 + 1 + 3 + 1
+
+// Verset voisin (« s:v ») d'un verset, dans le Coran entier ; null au bout. sourates : donnees/sourates.json.
+export function versetVoisin(s, v, sourates, sens = 1) {
+  const nb = (n) => sourates[n - 1]?.versets ?? 0;
+  if (sens > 0) return v < nb(s) ? `${s}:${v + 1}` : s < 114 ? `${s + 1}:1` : null;
+  return v > 1 ? `${s}:${v - 1}` : s > 1 ? `${s - 1}:${nb(s - 1)}` : null;
+}
+
+// Lecture mot à mot : temps laissé pour répéter un mot après l'avoir entendu (ms), selon son nombre de syllabes.
+export const dureeRepeter = (syllabes) => Math.max(1200, Math.min(4000, 800 + 450 * Math.max(1, syllabes)));
