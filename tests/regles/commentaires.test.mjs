@@ -83,6 +83,20 @@ test('niveau 1 écrit un commentaire valide (verset et lexique)', async () => {
   await assertSucceeds(creer('membre', 'commentaires/n2', nouveau({ type: 'lexique', cle: 'صمد' })));
 });
 
+test('interprétation du lexique vide (racine « à étudier ») : permise ; commentaire de verset vide : refusé', async () => {
+  await assertSucceeds(creer('membre', 'commentaires/v1', nouveau({ type: 'lexique', cle: 'صبر', texte: '' })));
+  await assertFails(creer('membre', 'commentaires/v2', nouveau({ texte: '' })));
+  await assertFails(creer('membre', 'commentaires/v3', nouveau({ type: 'son', cle: 'b', texte: '' })));
+  // Modifier : la remplir, puis en vider une autre (lexique) ; vider un commentaire de verset : refusé.
+  const lex = existant({ type: 'lexique', cle: 'صبر', texte: '' });
+  await semer('commentaires/v4', lex);
+  await assertSucceeds(lotModifier(db('membre'), 'v4', lex, 'Endurer'));
+  await semer('commentaires/v5', existant({ type: 'lexique', cle: 'صبر' }));
+  await assertSucceeds(lotModifier(db('membre'), 'v5', existant({ type: 'lexique', cle: 'صبر' }), ''));
+  await semer('commentaires/v6', existant());
+  await assertFails(lotModifier(db('membre'), 'v6', existant(), ''));
+});
+
 test('commentaire d\'un son : seulement les sons des fiches', async () => {
   await assertSucceeds(creer('membre', 'commentaires/s1', nouveau({ type: 'son', cle: 'ḥ' })));
   await assertSucceeds(creer('membre', 'commentaires/s2', nouveau({ type: 'son', cle: 'ʿ' })));

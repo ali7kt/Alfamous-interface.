@@ -83,7 +83,7 @@ async function vueListe(contenu) {
         : session.utilisateur ? '' : '<button type="button" class="lien-bouton" data-compte="connexion">Se connecter pour ajouter une entrée</button>'}
     </div>
     <div class="barre-outils">
-      <div class="filtres">${[['toutes', 'Toutes'], ['racines', 'Racines du Coran'], ['autres', 'Expressions et autres']]
+      <div class="filtres">${[['toutes', 'Toutes'], ['racines', 'Racines du Coran'], ['autres', 'Expressions et autres'], ['etudier', 'À étudier']]
         .map(([k, l]) => `<button type="button" data-filtre-lex="${k}" class="${filtre === k ? 'actif' : ''}">${l}</button>`).join('')}</div>
     </div>
     <div class="liste-lex" id="liste-lex"></div>`;
@@ -92,12 +92,13 @@ async function vueListe(contenu) {
     let liste = filtrerEntrees(entrees, defs, saisie);
     if (filtre === 'racines') liste = liste.filter((e) => estRacine(e.cle, racines));
     else if (filtre === 'autres') liste = liste.filter((e) => !estRacine(e.cle, racines));
+    else if (filtre === 'etudier') liste = liste.filter((e) => e.aEtudier);
     compteFiltre(contenu.querySelector('#filtre-lexique'), liste.length, entrees.length);
     contenu.querySelector('#liste-lex').innerHTML = liste.map((e) => {
       const racine = estRacine(e.cle, racines);
-      const extrait = e.derniere ? extraitAutour(e.derniere.texte, 160, saisie) : 'Interprétation masquée par un modérateur.';
+      const extrait = e.aEtudier ? '' : e.derniere ? extraitAutour(e.derniere.texte, 160, saisie) : 'Interprétation masquée par un modérateur.';
       return `<a class="lex-ligne" href="${avecTerme(lienEntree(e.cle), saisie)}">
-        <span class="lex-cle"><span class="${estArabe(e.cle) ? 'ar' : ''}" lang="${estArabe(e.cle) ? 'ar' : 'fr'}">${echapper(e.cle)}</span>${racine ? '' : '<span class="etiquette">expression</span>'}</span>
+        <span class="lex-cle"><span class="${estArabe(e.cle) ? 'ar' : ''}" lang="${estArabe(e.cle) ? 'ar' : 'fr'}">${echapper(e.cle)}</span>${racine ? '' : '<span class="etiquette">expression</span>'}${e.aEtudier ? '<span class="etiquette a-etudier">à étudier</span>' : ''}</span>
         <span class="lex-droite"><b>${e.definitions}</b> interprétation${e.definitions > 1 ? 's' : ''}${racine ? `<br>${pluriel(racines[e.cle].length, 'occurrence')}` : ''} ${compteurHtml(`lexique:${e.cle}`)}</span>
         <span class="lex-extrait" dir="auto">${echapper(extrait)}</span></a>`;
     }).join('') || `<p class="vide">${entrees.length ? 'Aucune entrée ne correspond.' : 'Le lexique est vide pour l\'instant.'}</p>`;

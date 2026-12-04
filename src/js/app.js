@@ -14,7 +14,7 @@ import { initInterpretations, boutonInterpretations, definirSourcesInterpretatio
 import { optionsMenu, sourceDe, carteInterpretations, CATEGORIES } from './interpretations-outils.js';
 import { firebase, avecDelai } from './firebase.js';
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
-import { routeTafsir } from './tafsir.js';
+import { routeTafsir, definirRenduVerset } from './tafsir.js';
 import { routeSons, initSons } from './sons.js';
 import { vueClavierParlant } from './clavier-parlant.js';
 import { fenetreSerie } from './serie-voix.js';
@@ -519,6 +519,13 @@ function rubriquesAide() {
           un commentaire peut ne porter que sur une partie du verset, et on peut en écrire plusieurs.</li>
         <li>Connecté avec un courriel vérifié : écrivez la vôtre, puis modifiez-la quand vous voulez (les versions précédentes restent
           dans l'historique). Dès votre première interprétation, votre nom s'ajoute au menu de l'en-tête (groupe Alfamous).</li>
+        <li>Page <a href="#/tafsir">Tafsir</a> (onglet Lexique) : la liste des versets interprétés, <b>vos versets</b> d'abord
+          (menu <b>Auteur</b> pour voir ceux d'un autre membre ou de tous), à filtrer par sourate (<code>2</code>), verset
+          (<code>2:255</code>), nom ou mot. Un clic ouvre la <b>fiche du verset</b> (aussi par le lien « Fiche du verset » sous
+          chaque verset) : ses interprétations (celles des membres dépliées, celles de Tanzil d'un clic), ses commentaires et
+          les <b>racines du verset</b> avec leurs interprétations du lexique ; ajoutez la vôtre pour une racine, ou modifiez-la.
+          Laissée vide, elle marque la racine <b>À étudier</b> (filtre « À étudier » du Lexique). On y exporte et importe aussi des
+          interprétations au format tanzil.</li>
       </ul>`],
       ['Écouter le Coran', `<ul>
         <li>Le bouton rond <b>écouter</b>, à droite de la référence de chaque verset, lance la récitation à partir de ce verset ;
@@ -1000,7 +1007,7 @@ async function router() {
     try { await routeLexique(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
-  // Tafsir (#/tafsir) : import et export au format tanzil (chantier 3) ; liste et fiche du verset au chantier 4.
+  // Tafsir (#/tafsir) : liste des versets interprétés, import et export au format tanzil ; fiche du verset (#/tafsir/2:255).
   if (/^#\/tafsir(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
     try { await routeTafsir(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
@@ -1145,6 +1152,12 @@ document.addEventListener('interpretation-publiee', async (e) => {
 window.addEventListener('hashchange', router);
 // Interprétations : textes Tanzil (catégorie Tanzil) et interprétation choisie dans l'en-tête.
 definirSourcesInterpretations({ tanzil: () => tanzilDispo, texteTanzil: (id) => D.traduction(id), active: () => traductionActive });
+// Fiche du verset (page Tafsir) : la même carte que dans Lecture.
+definirRenduVerset(async (s, v) => {
+  const [t, m] = await Promise.all([D.texte(s), D.mots(s).catch(() => null)]);
+  const x = t.versets.find((y) => y.v === v);
+  return x ? carteVerset(s, x, m?.versets[v], null) : '';
+});
 initHorsLigne();
 initCommentaires(contenu);
 initInterpretations(contenu);

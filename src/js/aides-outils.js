@@ -57,6 +57,8 @@ export const AIDES = {
   },
   'filtre-lexique': filtre('Filtrer le lexique', 'les clés et le texte des interprétations',
     { plus: '<li>Se combine avec les boutons Racines du Coran et Expressions.</li>' }),
+  'filtre-tafsir': filtre('Filtrer les versets interprétés', 'le nom de la sourate, les noms des auteurs et le texte des interprétations',
+    { plus: '<li>Un nombre seul (<code>2</code>) garde une sourate ; <code>2:255</code> ou <code>2.255</code>, un verset.</li><li>Se combine avec le menu Auteur.</li>' }),
   serie: {
     titre: 'Enregistrer en série',
     html: `<ul><li><b>Syllabes</b> : ◀ ▶ parcourent les 196 syllabes : chaque lettre avec fatha, fatha longue, kasra, kasra longue, damma, damma longue, soukoun.</li>
