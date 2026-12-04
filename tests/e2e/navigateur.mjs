@@ -10,6 +10,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const BASE = `http://localhost:${process.env.PORT || 5050}/`;
+// Serveur local en mode dist/ (ce qui sera déployé, service worker compris) : scénarios avec « options = { dist: true } ».
+export const BASE_DIST = `http://localhost:${process.env.PORT_DIST || 5070}/`;
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 export const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -29,8 +31,10 @@ async function fauxMicro(dossier) {
 let portSuivant = 9400;
 
 // Ouvre un Chrome et renvoie les outils du scénario.
-// options : { largeur = 420, hauteur = 900, micro = false (true : faux micro WAV), sortie : dossier des captures }.
-export async function ouvrirNavigateur({ largeur = 420, hauteur = 900, micro = false, sortie }) {
+// options : { largeur = 420, hauteur = 900, micro = false (true : faux micro WAV), dist = false (true : serveur dist/),
+// sortie : dossier des captures }.
+export async function ouvrirNavigateur({ largeur = 420, hauteur = 900, micro = false, dist = false, sortie }) {
+  const base = dist ? BASE_DIST : BASE;
   const temp = mkdtempSync(join(tmpdir(), 'alfamous1-e2e-'));
   mkdirSync(sortie, { recursive: true });
   const port = portSuivant++;
@@ -80,7 +84,7 @@ export async function ouvrirNavigateur({ largeur = 420, hauteur = 900, micro = f
   const n = {
     cmd, evaluer, attendre, capture, pause, erreurs, res, BASE, RACINE, SORTIE: sortie,
     verifier: (nom, ok, detail = '') => { res.push({ nom, ok: !!ok, detail: String(detail ?? '') }); },
-    aller: async (url) => { await cmd('Page.navigate', { url: `${BASE}${url}` }); await pause(900); },
+    aller: async (url) => { await cmd('Page.navigate', { url: `${base}${url}` }); await pause(900); },
     clic: (sel) => evaluer(`document.querySelector(${JSON.stringify(sel)}).click(); return 1;`),
     val: (sel) => evaluer(`return document.querySelector(${JSON.stringify(sel)}).value;`),
     texte: (sel) => evaluer(`return document.querySelector(${JSON.stringify(sel)})?.textContent ?? '';`),

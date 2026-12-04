@@ -61,7 +61,7 @@ function marquerVue(n) {
   if (!a.vues.includes(n)) { a.vues.push(n); pref.ecrire('sonsApprendre', a); }
 }
 
-const navEtapes = (n) => `<a class="retour" href="#/apprendre" data-retour>← Apprendre</a><nav class="app-etapes" aria-label="Étapes">${ETAPES.map((e) => `<a href="${lienEtape(e.n)}" class="${e.n === n ? 'actif' : ''}"${e.n === n ? ' aria-current="step"' : ''}>${e.n}. ${echapper(e.titre)}</a>`).join('')}</nav>`;
+const navEtapes = (n) => `<a class="retour" href="#/apprendre" data-retour>← Iqraʾ</a><nav class="app-etapes" aria-label="Étapes">${ETAPES.map((e) => `<a href="${lienEtape(e.n)}" class="${e.n === n ? 'actif' : ''}"${e.n === n ? ' aria-current="step"' : ''}>${e.n}. ${echapper(e.titre)}</a>`).join('')}</nav>`;
 const basEtape = (n) => `<div class="app-bas">${n > 1 ? `<a class="btn" href="${lienEtape(n - 1)}">← ${echapper(ETAPES[n - 2].titre)}</a>` : '<span></span>'}
   ${n < ETAPES.length ? `<a class="btn principal" href="${lienEtape(n + 1)}">${echapper(ETAPES[n].titre)} →</a>` : '<a class="btn" href="#/sons/clavier">Continuer avec le clavier parlant →</a>'}</div>`;
 

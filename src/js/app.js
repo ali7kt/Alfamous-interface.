@@ -30,6 +30,7 @@ import { initArticlesLiens } from './articles-liens.js';
 import { initLecteur, boutonEcouter } from './lecteur.js';
 import { versetVoisin } from './lecteur-outils.js';
 import { initChamps } from './champs.js';
+import { initHorsLigne, estInstallee, peutInstaller, installer, coranGarde, garderLeCoran, surChangementHorsLigne } from './hors-ligne.js';
 import { compteFiltre } from './aides.js';
 import { initClics, compter, compteurHtml, chargerPalmares } from './clics.js';
 import { cleRecherche, versetsComptes, requeteDeCle, abreger, libelleCompteur } from './clics-outils.js';
@@ -755,6 +756,15 @@ function vueAPropos() {
         <li>enregistrer votre voix dans la banque des <a href="#/sons">sons</a> ;</li>
         <li>témoigner de ce que cette lecture a changé pour vous (<a href="#/temoignages">Témoignages</a>).</li></ul>
       <p><b>Chaque recherche partagée est un acte de chokr : la vérité reçue, rendue visible.</b></p>
+      <h2>Installer et lire sans réseau</h2>
+      <p>Alfamous s'installe comme une application, avec son icône sur l'écran d'accueil d'un téléphone, d'une tablette ou
+        d'un ordinateur. Le <b>Coran</b> (texte, mot à mot, racines, recherche) et <b>iqraʾ</b> marchent alors <b>sans connexion</b> :
+        pratique pour les enfants, en voyage ou là où le réseau manque.</p>
+      <div id="hors-ligne" class="hors-ligne-zone"></div>
+      <ul><li><b>iPhone, iPad</b> (Safari) : bouton Partager, puis « Sur l'écran d'accueil ».</li>
+        <li><b>Android, ordinateur</b> (Chrome, Edge) : bouton « Installer » ci-dessus, ou menu du navigateur, « Installer l'application ».</li>
+        <li>Sans réseau, les voix des membres, la récitation, le forum, les notes et les commentaires ne sont pas disponibles ; la voix
+          de synthèse dépend de l'appareil.</li></ul>
       <h2>Sources et remerciements</h2>
       <p>Alfamous rend visible le travail d'autres que lui : le voici, avec gratitude.</p>
       <ul class="apropos-sources">
@@ -776,12 +786,13 @@ function vueAPropos() {
     </div>`;
   sommaireAPropos();
   remercierVoix();
+  zoneHorsLigne();
 }
 
 // Sommaire en tête de l'À propos, comme pour l'Aide (demande de l'auteur, 3 déc. 2026). Il est tiré de la page : chaque
 // <h2> ouvre une rubrique (section numérotée) ; ses <h3> et, pour les sources, le nom en gras de chaque ligne
 // deviennent les sous-rubriques. Les liens font défiler la page sans changer d'adresse (#/apropos reste l'adresse).
-const ICONES_APROPOS = { 'Le mot maître : chokr et kofr': '🔑', "La mission d'Alfamous": '🎯', 'Comment y prendre part': '🤝', 'Sources et remerciements': '🙏' };
+const ICONES_APROPOS = { 'Le mot maître : chokr et kofr': '🔑', "La mission d'Alfamous": '🎯', 'Comment y prendre part': '🤝', 'Installer et lire sans réseau': '📲', 'Sources et remerciements': '🙏' };
 function sommaireAPropos() {
   const page = contenu.querySelector('.apropos');
   if (!page) return;
@@ -816,6 +827,37 @@ function sommaireAPropos() {
     const v = a.dataset.aproposVers;
     contenu.querySelector(v === 'haut' ? '.aide-sommaire' : `#${v}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }));
+}
+
+// À propos › Installer et lire sans réseau : bouton « Installer » (si le navigateur le propose) et « Garder le Coran ».
+let desabonnerHorsLigne = null;
+async function zoneHorsLigne() {
+  const zone = contenu.querySelector('#hors-ligne');
+  if (!zone) return;
+  desabonnerHorsLigne?.();
+  let progres = '';
+  const dessiner = async () => {
+    if (!zone.isConnected) { desabonnerHorsLigne?.(); return; }
+    const garde = await coranGarde();
+    const installee = estInstallee();
+    zone.innerHTML = `<p>${installee ? '<span aria-hidden="true">✅</span> Application installée.' : peutInstaller() ? '<button type="button" class="btn" data-installer><span aria-hidden="true">📲</span> Installer Alfamous</button>' : ''}</p>
+      <p>${garde ? '<span aria-hidden="true">✅</span> Le Coran est gardé sur cet appareil : il se lit sans réseau.'
+        : progres ? `<span aria-hidden="true">⏳</span> Téléchargement du Coran : ${progres}`
+          : `<button type="button" class="btn" data-garder><span aria-hidden="true">📥</span> Garder le Coran sur cet appareil</button>
+             <span class="discret">environ 9 Mo${installee ? ', fait d’office dans l’application installée' : ''}</span>`}</p>`;
+    zone.querySelector('[data-installer]')?.addEventListener('click', () => installer());
+    zone.querySelector('[data-garder]')?.addEventListener('click', async () => {
+      progres = '0 %';
+      dessiner();
+      try {
+        await garderLeCoran((f, t) => { progres = `${Math.round((f / t) * 100)} %`; const p = zone.querySelector('p:last-child'); if (p && !p.querySelector('button')) p.innerHTML = `<span aria-hidden="true">⏳</span> Téléchargement du Coran : ${progres}`; });
+      } catch (e) { progres = ''; zone.insertAdjacentHTML('beforeend', `<p class="message erreur">${echapper(e.message)}</p>`); return; }
+      progres = '';
+      dessiner();
+    });
+  };
+  desabonnerHorsLigne = surChangementHorsLigne(dessiner);
+  await dessiner();
 }
 
 // Remerciements nominatifs : les membres qui ont prêté leur voix, avec leur nombre d'enregistrements.
@@ -1010,6 +1052,7 @@ definirTraditionnel((cle) => {
   const texte = traductionActive?.carte.get(cle);
   return texte ? { nom: traductionActive.nom, texte } : null;
 });
+initHorsLigne();
 initCommentaires(contenu);
 initChamps();
 initClics(contenu);

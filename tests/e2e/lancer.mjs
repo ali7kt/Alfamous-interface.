@@ -8,7 +8,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { readdirSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ouvrirNavigateur, RACINE, BASE, pause } from './navigateur.mjs';
+import { ouvrirNavigateur, RACINE, BASE, BASE_DIST, pause } from './navigateur.mjs';
 
 const DOSSIER = join(RACINE, 'tests', 'e2e');
 const CAPTURES = join(RACINE, '.e2e-captures');
@@ -23,9 +23,14 @@ console.log('Données d\'essai dans les émulateurs…');
 execFileSync(process.execPath, [join(RACINE, 'scripts', 'peupler-emulateurs.mjs')], { stdio: ['ignore', 'ignore', 'inherit'], env: process.env });
 
 const serveur = spawn(process.execPath, [join(RACINE, 'scripts', 'servir.mjs')], { stdio: 'ignore', env: process.env });
-let pret = false;
-for (let i = 0; i < 100 && !pret; i++) { try { pret = (await fetch(BASE)).ok; } catch { await pause(200); } }
-if (!pret) { serveur.kill(); console.error(`Le serveur local ne répond pas (${BASE}).`); process.exit(1); }
+// Second serveur, sur dist/ (construit par scripts/essais-e2e.mjs) : scénarios « options = { dist: true } » (service worker).
+const serveurDist = spawn(process.execPath, [join(RACINE, 'scripts', 'servir.mjs'), '--dist'], { stdio: 'ignore', env: { ...process.env, PORT: new URL(BASE_DIST).port } });
+for (const adresse of [BASE, BASE_DIST]) {
+  let pret = false;
+  let derniere = '';
+  for (let i = 0; i < 100 && !pret; i++) { try { const r = await fetch(adresse); pret = r.ok; derniere = r.status; } catch (e) { derniere = e.cause?.message ?? e.message; await pause(200); } }
+  if (!pret) { serveur.kill(); serveurDist.kill(); console.error(`Le serveur local ne répond pas (${adresse} : ${derniere}).`); process.exit(1); }
+}
 
 rmSync(CAPTURES, { recursive: true, force: true });
 mkdirSync(CAPTURES, { recursive: true });
@@ -75,6 +80,7 @@ for (const nom of scenarios) {
   }
 }
 serveur.kill();
+serveurDist.kill();
 dire(`\n${scenarios.length} scénario(s), ${total} vérifications, ${echecs.length} échec(s)${instables.length ? `, instable(s) : ${instables.join(', ')}` : ''}. Captures : .e2e-captures/`);
 writeFileSync(join(CAPTURES, 'rapport.txt'), rapport.join('\n') + '\n');
 process.exit(echecs.length ? 1 : 0);

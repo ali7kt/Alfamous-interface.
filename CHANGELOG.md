@@ -1,6 +1,21 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — application installable et lisible sans réseau (branche `interface/hors-ligne`, point 3.2, 4 déc. 2026)
+- **Installable** (`manifest.webmanifest`, icônes 192 et 512 px, dont une « maskable ») : icône sur l'écran d'accueil d'un
+  téléphone, d'une tablette ou d'un ordinateur ; s'ouvre comme une application. Icônes agrandies depuis le logo de 96 px
+  (`src/img/icone-*.png`) : à remplacer par une version haute définition du logo.
+- **Service worker** (`src/sw.js`, préparé par `npm run construire` : `scripts/lib/hors-ligne.mjs`) : l'application
+  (page, styles, modules, SDK Firebase, icônes) et les petites données sont gardées dès la première visite ; le texte
+  du Coran est gardé à la lecture. Polices Google gardées. Firebase, récitation et voix des membres : réseau seul.
+  Nouvelle version mise en ligne → bandeau « Nouvelle version d'Alfamous · Recharger ».
+- **À propos › Installer et lire sans réseau** : bouton « Installer Alfamous » (Chrome, Edge, Android ; consignes pour
+  iPhone) et « Garder le Coran sur cet appareil » (texte, mot à mot et racines des 114 sourates, environ 9 Mo), fait
+  d'office dans l'application installée. Sans réseau : bandeau « Hors ligne » ; Coran, recherche et iqraʾ restent lisibles.
+- **Essais** : `tests/hors-ligne.test.mjs` (liste gardée, versions, manifeste) ; scénario `hors-ligne` (Coran gardé,
+  réseau coupé : sourate, recherche par racine, iqraʾ). Les essais de bout en bout construisent `dist/` et le servent
+  sur le port 5070 (`options = { dist: true }`) ; `npm run fermer:emulateurs` ferme aussi ce port.
+
 ### Modifié — racine de إله, titre Iqraʾ (branche `donnees/racine-ilah`, décisions de l'auteur du 4 déc. 2026)
 - **إِلَٰهَ en 9:129 revient sous أله**, comme les 151 autres إله et ءَالِهَة du Coran (152 occurrences sous أله).
   Remplace la décision du 3 déc. (الله).
