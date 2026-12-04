@@ -7,8 +7,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "convertir": "node scripts/convertir-classeur.mjs",
     "traductions": "node scripts/telecharger-traductions.mjs",
+    "tanzil": "node scripts/tanzil.mjs",
     "syllabes": "node scripts/construire-syllabes.mjs",
     "construire": "node scripts/construire.mjs",
     "servir": "node scripts/servir.mjs",

@@ -1,6 +1,26 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — Tanzil devient la référence du texte arabe ; mot à mot de 9:128 et 9:129 (branche `donnees/mot-a-mot-9-128`, demandes de l'auteur du 3 déc. 2026)
+- **Le classeur Lexique-Coran n'est plus la référence** : les fichiers `donnees/` le sont, et leur texte arabe est celui de
+  la dernière version de Tanzil (Uthmani 1.1). Retirés : `scripts/convertir-classeur.mjs`, le complément
+  `donnees/complements-mots.json` et son script (`npm run convertir`, `npm run mots:completer`).
+- **`npm run tanzil`** (nouveau, `scripts/tanzil.mjs`) : télécharge Tanzil et aligne `texte/` et `mots/` (à blanc par défaut,
+  `--ecrire` pour appliquer) ; racines et sens ne bougent pas ; un verset dont le nombre de mots diffère est refusé.
+  `donnees/TANZIL.md` garde la version et l'avis de droits de Tanzil (CC BY 3.0).
+- **Alignement fait** : 3 423 versets de `texte/` (trait d'allongement d'une copie plus ancienne) et 890 mots de `mots/`
+  (surtout l'écriture de la hamza : ٱلْـَٔاخِرَةِ). De vraies fautes du mot à mot disparaissent : لِلَّهِ en 23:87 et 23:89
+  (sens « à Dieu »), يَبْصُۜطُ (2:245), بَصْۜطَةً (7:69), يَٰصَٰحِبَىِ (12:39, 12:41), نٓ (68:1). Cinq mots fusionnés sont
+  séparés comme chez Tanzil : بَعْدَ / مَا (2:181, 8:6, 13:37), إِلْ / يَاسِينَ (37:130), مَا / لَمْ (96:5).
+- **9:128 et 9:129** manquaient au mot à mot (« Verset introuvable » dans Apprendre) : arabe de Tanzil, racines et sens
+  de l'auteur. Décisions du 3 déc. : إِلَـٰهَ (9:129) sous la racine **الله** (pas لهو) ; عَزِيزٌ « puissant » (à étudier) ;
+  حَرِيصٌ « alerte (très vigilant) » (à confirmer après étude).
+- **Découpage en syllabes** : la hamza posée sur un trait d'allongement (ـَٔ) et le petit yā ـۧ de Tanzil sont lus
+  comme ء et ۦ ; le mot écrit est gardé tel quel (surlignage juste dans le clavier parlant). Index : 77 433 mots,
+  290 769 syllabes (inchangé).
+- **Tests** : `tests/tanzil.test.mjs` (lecture de Tanzil, basmala, `texte/` = `mots/` sur les 6 236 versets, une racine
+  par mot, décisions de 9:128-129, syllabes) ; essai de bout en bout `mot-a-mot-9-128`.
+
 ### Modifié — solidité (branche `solidite`, 3 déc. 2026) — invisible pour les visiteurs
 - **Essais de bout en bout dans le dépôt** (`tests/e2e/`, `npm run test:e2e`) : les scripts qui pilotent Chrome à chaque
   chantier vivaient dans un dossier temporaire de Claude. Ils sont regroupés autour d'un harnais commun (Chrome sans

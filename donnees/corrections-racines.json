@@ -1,5 +1,5 @@
 {
-  "note": "Corrections de racines appliquées après la conversion du classeur Lexique-Coran (scripts/lib/corrections-racines.mjs, npm run racines:corriger). Une règle : racine fausse (de), racine juste (vers), formes exactes du mot (texte vocalisé). À reporter aussi dans le classeur.",
+  "note": "Corrections de racines appliquées aux données (scripts/lib/corrections-racines.mjs, npm run racines:corriger -- --ecrire). Une règle : racine fausse (de), racine juste (vers), formes exactes du mot (texte vocalisé).",
   "regles": [
     {
       "de": "قلل",

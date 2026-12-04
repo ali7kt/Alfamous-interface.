@@ -115,7 +115,7 @@ test('donnees/syllabes.json est à jour : 196 syllabes (28 sons × 7 formes), to
   const fichier = JSON.parse(readFileSync(new URL('../donnees/syllabes.json', import.meta.url), 'utf8'));
   assert.deepEqual(fichier, index, 'relancer npm run syllabes');
   assert.equal(Object.keys(index.cles).length, 196);
-  assert.equal(index.mots, 77399);
+  assert.equal(index.mots, 77433); // 77 399 + 9:128-129 (29 mots) + 5 mots que Tanzil sépare (بَعْدَ مَا…)
 });
 
 test('règles Firestore : les commentaires de type « son » acceptent exactement les identifiants des fiches', () => {

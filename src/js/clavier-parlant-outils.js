@@ -59,18 +59,22 @@ export function texteAInserer(valeur, pos, texte) {
 // On avance lettre par lettre, chaque lettre avec tous ses signes, quel que soit leur ordre : le texte du Coran écrit
 // la shadda avant la voyelle (لّ َ), le découpage travaille sur la forme normalisée (لَّ).
 const SIGNE_OU_TATWIL = /[ـً-ٰٟۖ-ۭ]/;
+// Tatwīl qui porte une hamza (Tanzil : ـَٔ, ـِٔ, ـًٔ) : c'est la lettre ء (sons-outils.js), pas un simple trait.
+const HAMZA_SUR_TATWIL = /^ـ[ً-ْٰ]*ٔ/;
+const hamzaSurTatwil = (t, i) => t[i] === 'ـ' && HAMZA_SUR_TATWIL.test(t.slice(i, i + 5));
+const estLettre = (t, i) => (ARABE.test(t[i]) && (t[i] !== 'ـ' || hamzaSurTatwil(t, i))) || t[i] === 'آ';
 function syllabesPlacees(mot, origine) {
   const res = [];
   let p = 0;
   for (const syl of syllabes(mot)) {
-    const ecrit = syl.geminee || (syl.tanwin && syl.v === '0') ? '' : syl.ar;
-    let lettres = [...ecrit.replace(/آ/g, 'ا')].filter((c) => ARABE.test(c)).length;
-    while (mot[p] === 'ـ') p++;
+    const ecrit = (syl.geminee || (syl.tanwin && syl.v === '0') ? '' : syl.ar).replace(/آ/g, 'ا');
+    let lettres = [...ecrit].filter((c, i) => estLettre(ecrit, i)).length;
+    while (mot[p] === 'ـ' && !hamzaSurTatwil(mot, p)) p++;
     const debut = p;
     while (lettres > 0 && p < mot.length) {
-      if (ARABE.test(mot[p]) || mot[p] === 'آ') lettres--;
+      if (estLettre(mot, p)) lettres--;
       p++;
-      while (p < mot.length && SIGNE_OU_TATWIL.test(mot[p])) p++;
+      while (p < mot.length && SIGNE_OU_TATWIL.test(mot[p]) && !hamzaSurTatwil(mot, p)) p++;
     }
     res.push({ debut: origine + debut, fin: origine + p, syl });
   }
