@@ -1,6 +1,19 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — mot à mot de 9:128 et 9:129 (branche `donnees/mot-a-mot-9-128`, demande de l'auteur du 3 déc. 2026)
+- **9:128 et 9:129** manquaient dans la feuille 22 (mot à mot) du classeur : Apprendre affichait « Verset introuvable »,
+  et ces 29 mots manquaient à l'index des syllabes. Ils sont ajoutés depuis `donnees/complements-mots.json` : arabe
+  copié du texte **uthmani de Tanzil** (téléchargé de tanzil.net, Tanzil 1.1, sans modification), racine et sens repris
+  du mot à mot de l'auteur pour les mêmes mots, de préférence dans les mêmes enchaînements (لَآ إِلَٰهَ إِلَّا هُوَ,
+  رَبُّ ٱلْعَرْشِ ٱلْعَظِيمِ…). Deux mots n'ont de sens nulle part (عَزِيزٌ ici « pénible pour lui », حَرِيصٌ) :
+  « (traduc. non dispo.) » en attendant le choix de l'auteur. Aucun autre verset du Coran n'est sans mot à mot.
+- Le complément est appliqué par `convertir-classeur.mjs` (jamais à la place d'un verset que la feuille 22 contient,
+  et refusé s'il ne correspond pas au texte du verset) et par `npm run mots:completer -- --ecrire`. 4 tests ; essai
+  dans Chrome (`tests/e2e/mot-a-mot-9-128.e2e.mjs`). Index des syllabes reconstruit (77 428 mots) ; chiffres de
+  `docs/SONS.md` remis à jour (ils dataient d'avant plusieurs corrections).
+- **Texte arabe vérifié contre Tanzil** (`donnees/README.md`) : les 6 236 versets sont ceux de Tanzil ; seule différence,
+  le trait d'allongement (ـ) que notre copie, plus ancienne, met devant le petit alif dans 3 422 versets. Rien changé.
 ### Modifié — solidité (branche `solidite`, 3 déc. 2026) — invisible pour les visiteurs
 - **Essais de bout en bout dans le dépôt** (`tests/e2e/`, `npm run test:e2e`) : les scripts qui pilotent Chrome à chaque
   chantier vivaient dans un dossier temporaire de Claude. Ils sont regroupés autour d'un harnais commun (Chrome sans

@@ -1,0 +1,154 @@
+{
+  "note": "Versets absents de la feuille 22 (mot à mot) du classeur Lexique-Coran, ajoutés par scripts/convertir-classeur.mjs et npm run mots:completer. Arabe : texte uthmani de Tanzil (tanzil.net, Tanzil Quran Text 1.1, CC BY 3.0), copié sans modification, un mot par entrée. Racines : celles du mot à mot pour les mêmes formes. Sens : ceux de l'auteur pour les mêmes mots, de préférence dans les mêmes enchaînements ; « (traduc. non dispo.) » en attendant son choix. À reporter dans le classeur ; ignoré pour un verset que la feuille 22 contient.",
+  "versets": {
+    "9:128": [
+      [
+        "قد",
+        "لَقَدْ",
+        "En effet"
+      ],
+      [
+        "جيأ",
+        "جَآءَكُمْ",
+        "vous est venu"
+      ],
+      [
+        "رسل",
+        "رَسُولٌ",
+        "un messager"
+      ],
+      [
+        "أم",
+        "مِّنْ",
+        "provenant de / qui / contre / parmi"
+      ],
+      [
+        "نفس",
+        "أَنفُسِكُمْ",
+        "votre (propre) personne/ego"
+      ],
+      [
+        "عزز",
+        "عَزِيزٌ",
+        "(traduc. non dispo.)"
+      ],
+      [
+        "على",
+        "عَلَيْهِ",
+        "sur lui"
+      ],
+      [
+        "ما",
+        "مَا",
+        "ne (pas) / ce qui"
+      ],
+      [
+        "عنت",
+        "عَنِتُّمْ",
+        "vous afflige."
+      ],
+      [
+        "حرص",
+        "حَرِيصٌ",
+        "(traduc. non dispo.)"
+      ],
+      [
+        "على",
+        "عَلَيْكُم",
+        "sur vous"
+      ],
+      [
+        "أمن",
+        "بِٱلْمُؤْمِنِينَ",
+        "aux croyants"
+      ],
+      [
+        "رأف",
+        "رَءُوفٌ",
+        "compatissant"
+      ],
+      [
+        "رحم",
+        "رَّحِيمٌ",
+        "le Plus Miséricordieux"
+      ]
+    ],
+    "9:129": [
+      [
+        "إن",
+        "فَإِن",
+        "alors si"
+      ],
+      [
+        "ولي",
+        "تَوَلَّوْا۟",
+        "ils se détournent"
+      ],
+      [
+        "قول",
+        "فَقُلْ",
+        "Alors dis :"
+      ],
+      [
+        "حسب",
+        "حَسْبِىَ",
+        "Je compte sur"
+      ],
+      [
+        "الله",
+        "ٱللَّهُ",
+        "Dieu"
+      ],
+      [
+        "لا",
+        "لَآ",
+        "pas"
+      ],
+      [
+        "أله",
+        "إِلَٰهَ",
+        "dieu / divinité"
+      ],
+      [
+        "إلا",
+        "إِلَّا",
+        "seulement / sauf"
+      ],
+      [
+        "هو",
+        "هُوَ",
+        "lui / il"
+      ],
+      [
+        "على",
+        "عَلَيْهِ",
+        "sur lui"
+      ],
+      [
+        "وكل",
+        "تَوَكَّلْتُ",
+        "Je ai placé ma confiance"
+      ],
+      [
+        "هو",
+        "وَهُوَ",
+        "et il est"
+      ],
+      [
+        "ربب",
+        "رَبُّ",
+        "Seigneur"
+      ],
+      [
+        "عرش",
+        "ٱلْعَرْشِ",
+        "Le Trône"
+      ],
+      [
+        "عظم",
+        "ٱلْعَظِيمِ",
+        "incommensurable."
+      ]
+    ]
+  }
+}

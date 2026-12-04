@@ -28,6 +28,7 @@ import { lireCsv } from './lib/csv.mjs';
 import { decouperCommentaires } from './lib/commentaires.mjs';
 import { translittererVerset, translittererMot } from './lib/translitteration.mjs';
 import { indexCorrections, corrigerTexte, corrigerMots } from './lib/corrections-racines.mjs';
+import { completerMots } from './lib/complements-mots.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const source = process.argv[2];
@@ -136,6 +137,13 @@ for (const r of mots) {
   if (!motsParSourate.has(s)) motsParSourate.set(s, {});
   const parVerset = motsParSourate.get(s);
   (parVerset[v] ||= [])[n - 1] = [tr, racine, ar, sens.join(' | ')];
+}
+// Versets absents de la feuille 22 (9:128-129…) : donnees/complements-mots.json (arabe de Tanzil, racine, sens).
+{
+  const textes = new Map([...parSourate].map(([s, liste]) => [s, { versets: liste }]));
+  const { ajoutes, ignores } = completerMots(JSON.parse(readFileSync(join(RACINE, 'donnees/complements-mots.json'), 'utf8')), motsParSourate, textes);
+  if (ajoutes.length) rapport.push(`Mot à mot complété (complements-mots.json) : ${ajoutes.join(', ')}`);
+  if (ignores.length) rapport.push(`complements-mots.json : déjà dans la feuille 22, à retirer du fichier : ${ignores.join(', ')}`);
 }
 for (const [s, parVerset] of motsParSourate) corrigerMots(corrections, { versets: parVerset });
 for (const [s, parVerset] of motsParSourate) ecrire(`donnees/mots/${num(s)}.json`, { sourate: s, versets: parVerset });

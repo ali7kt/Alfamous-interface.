@@ -4,7 +4,9 @@ Produites par `node scripts/convertir-classeur.mjs <dossier des CSV>` à partir 
 Ne pas modifier à la main : corriger le classeur, exporter, relancer le script.
 Exception : `corrections-racines.json`, racines corrigées après coup (règle : racine fausse, racine juste, formes exactes
 du mot), appliquées par le script de conversion et par `npm run racines:corriger -- --ecrire` ; à reporter aussi dans
-le classeur. Après toute modification des données, changer `VERSION` dans `src/js/donnees.js` (cache de 24 h).
+le classeur. Autre exception : `complements-mots.json`, mot à mot des versets absents de la feuille 22 (9:128-129),
+appliqué par le script de conversion et par `npm run mots:completer -- --ecrire` ; à reporter aussi dans le classeur.
+La version des données (cache de 24 h) est calculée par `npm run construire` : rien à changer à la main.
 
 | Fichier | Contenu |
 | --- | --- |
@@ -15,7 +17,10 @@ le classeur. Après toute modification des données, changer `VERSION` dans `src
 | `sourates.json` | `[{ n, versets, pageDebut, pageFin }]` |
 | `traductions/` | Traductions tanzil.net (fichiers non versionnés) |
 
-Provenance du texte arabe (graphie uthmanie) : à documenter (probablement tanzil.net, CC BY 3.0, copie verbatim).
+Provenance du texte arabe (graphie uthmanie) : Tanzil (tanzil.net, CC BY 3.0, copie verbatim). Vérifié le 3 déc. 2026
+contre « Uthmani » de Tanzil 1.1 : les 6 236 versets sont identiques, à une différence d'écriture près dans 3 422
+versets, le trait d'allongement (ـ) que notre copie, plus ancienne, met devant le petit alif (إِلَـٰهَ, Tanzil : إِلَٰهَ).
+Le mot à mot (`mots/`) suit déjà l'écriture actuelle de Tanzil, sans ce trait.
 
 ## Translittération
 Calculée par Alfamous1 (`scripts/lib/translitteration.mjs`) à partir du texte arabe vocalisé,
