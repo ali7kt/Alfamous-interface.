@@ -55,14 +55,14 @@ const baseLien = () => `${location.origin}${location.pathname}`;
 async function apercu() {
   const liste = await versets();
   const trad = traductionActive();
-  const { texte } = composerCopie(liste, { ...options, nomTrad: trad?.nom, base: baseLien() });
+  const { texte } = composerCopie(liste, { ...options, nomTrad: trad ? `${trad.nom}, ${trad.categorie === 'alfamous' ? 'Alfamous' : 'Tanzil'}` : '', base: baseLien() });
   ouvrirFenetre(`<h2>Copier ${liste.length} verset${liste.length > 1 ? 's' : ''}</h2>
     <div class="options-copie">
       <label><input type="checkbox" checked disabled> Référence</label>
       <label><input type="checkbox" checked disabled> Texte arabe</label>
       <label><input type="checkbox" data-option="tr"${options.tr ? ' checked' : ''}> Translittération</label>
-      <label title="${trad ? '' : 'Choisissez d\'abord un commentaire dans « Comparer avec »'}"><input type="checkbox" data-option="trad"${options.trad ? ' checked' : ''}${trad ? '' : ' disabled'}>
-        Commentaire traditionnel${trad ? ` (${echapper(trad.nom)})` : ' (aucun choisi)'}</label>
+      <label title="${trad ? '' : 'Choisissez d\'abord une interprétation dans le menu de l\'en-tête'}"><input type="checkbox" data-option="trad"${options.trad ? ' checked' : ''}${trad ? '' : ' disabled'}>
+        Interprétation${trad ? ` (${echapper(trad.nom)})` : ' (aucune choisie)'}</label>
       <label><input type="checkbox" data-option="lien"${options.lien ? ' checked' : ''}> Lien vers le verset</label>
     </div>
     <pre class="apercu-copie" dir="auto">${echapper(texte)}</pre>
@@ -74,7 +74,7 @@ async function apercu() {
 async function copier(bouton) {
   const liste = await versets();
   const trad = traductionActive();
-  const { texte, html } = composerCopie(liste, { ...options, nomTrad: trad?.nom, base: baseLien() });
+  const { texte, html } = composerCopie(liste, { ...options, nomTrad: trad ? `${trad.nom}, ${trad.categorie === 'alfamous' ? 'Alfamous' : 'Tanzil'}` : '', base: baseLien() });
   let ok = false;
   try {
     if (window.ClipboardItem && navigator.clipboard?.write) {

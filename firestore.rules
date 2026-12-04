@@ -232,6 +232,123 @@ service cloud.firestore {
       }
     }
 
+    // ---------- Interprétations de versets (tafsīr, chantier Tafsir 2, 4 déc. 2026) ----------
+    // interpretations/{s-v}_{uid} : UNE par membre et par verset, elle couvre tout le verset (un commentaire peut n'en
+    // couvrir qu'une partie). Identifiant imposé : un deuxième texte du même membre sur le même verset est refusé,
+    // il modifie le premier (historique). Même modèle que les commentaires : versions, masquage, signalements ;
+    // suppression par l'admin seulement (décision de l'auteur, 4 déc. 2026).
+    match /interpretations/{id} {
+      allow read: if true;
+
+      allow create: if niveau() >= 1
+        && monNom().size() > 0
+        && request.resource.data.keys().hasOnly(
+             ['cle', 'auteurUid', 'auteurNom', 'texte', 'creeLe', 'modifieLe', 'nbVersions', 'masque'])
+        && request.resource.data.keys().hasAll(
+             ['cle', 'auteurUid', 'auteurNom', 'texte', 'creeLe', 'modifieLe', 'nbVersions', 'masque'])
+        && request.resource.data.cle is string
+        && request.resource.data.cle.matches('^[1-9][0-9]{0,2}:[1-9][0-9]{0,2}$')
+        && id == request.resource.data.cle.replace(':', '-') + '_' + moi()
+        && request.resource.data.auteurUid == moi()
+        && request.resource.data.auteurNom == monNom()
+        && texteValide(request.resource.data.texte)
+        && request.resource.data.creeLe == request.time
+        && request.resource.data.modifieLe == null
+        && request.resource.data.nbVersions == 1
+        && request.resource.data.masque == null
+        && limiteOk();
+
+      function modificationInterpretation() {
+        return niveau() >= 1
+          && resource.data.auteurUid == moi()
+          && resource.data.masque == null
+          && changes(['texte', 'modifieLe', 'nbVersions'])
+          && texteValide(request.resource.data.texte)
+          && request.resource.data.modifieLe == request.time
+          && request.resource.data.nbVersions == resource.data.nbVersions + 1
+          && existsAfter(/databases/$(database)/documents/interpretations/$(id)/versions/$(string(resource.data.nbVersions)));
+      }
+      function masquageInterpretation() {
+        return niveau() >= 2
+          && resource.data.masque == null
+          && changes(['masque', 'texte'])
+          && request.resource.data.texte == ''
+          && request.resource.data.masque.keys().hasOnly(['par', 'parNom', 'le'])
+          && request.resource.data.masque.par == moi()
+          && request.resource.data.masque.parNom == monNom()
+          && request.resource.data.masque.le == request.time
+          && getAfter(/databases/$(database)/documents/interpretations/$(id)/prive/texte).data.texte == resource.data.texte;
+      }
+      function demasquageInterpretation() {
+        return niveau() >= 2
+          && resource.data.masque != null
+          && changes(['masque', 'texte'])
+          && request.resource.data.masque == null
+          && request.resource.data.texte == get(/databases/$(database)/documents/interpretations/$(id)/prive/texte).data.texte
+          && !existsAfter(/databases/$(database)/documents/interpretations/$(id)/prive/texte);
+      }
+      allow update: if modificationInterpretation() || masquageInterpretation() || demasquageInterpretation();
+
+      // Supprimer définitivement : admin seulement (l'auteur ne supprime pas son contenu publié).
+      allow delete: if niveau() >= 3;
+
+      function interp() { return get(/databases/$(database)/documents/interpretations/$(id)).data; }
+      function interpApres() { return getAfter(/databases/$(database)/documents/interpretations/$(id)).data; }
+
+      match /versions/{n} {
+        allow read: if interp().masque == null || niveau() >= 2;
+        allow create: if niveau() >= 1
+          && interp().auteurUid == moi()
+          && interp().masque == null
+          && n == string(interp().nbVersions)
+          && interpApres().nbVersions == interp().nbVersions + 1
+          && request.resource.data.keys().hasOnly(['texte', 'le'])
+          && request.resource.data.texte == interp().texte
+          && request.resource.data.le == (interp().modifieLe != null ? interp().modifieLe : interp().creeLe);
+        allow delete: if niveau() >= 3;
+      }
+      match /prive/{doc} {
+        allow read: if niveau() >= 2;
+        allow create: if niveau() >= 2
+          && doc == 'texte'
+          && interp().masque == null
+          && interpApres().masque != null
+          && request.resource.data.keys().hasOnly(['texte'])
+          && request.resource.data.texte == interp().texte;
+        allow delete: if (niveau() >= 2 && doc == 'texte' && interpApres().masque == null)
+          || niveau() >= 3;
+      }
+      match /signalements/{uid} {
+        allow read: if niveau() >= 2;
+        allow create: if niveau() >= 1
+          && uid == moi()
+          && interp().auteurUid != moi()
+          && request.resource.data.keys().hasOnly(['motif', 'le'])
+          && request.resource.data.motif is string
+          && request.resource.data.motif.size() <= 500
+          && request.resource.data.le == request.time
+          && limiteOk();
+        allow delete: if niveau() >= 2;
+      }
+    }
+
+    // interpretes/{uid} { nom, dernier, majLe } : membres qui ont interprété au moins un verset (catégorie « Alfamous »
+    // du menu de l'en-tête). Lisible par tous ; écrit par le membre dans le lot où il publie une interprétation
+    // (« dernier » = cette interprétation, qui doit exister après le lot et être la sienne) ; effacé par l'admin.
+    match /interpretes/{uid} {
+      allow read: if true;
+      allow create, update: if niveau() >= 1
+        && uid == moi()
+        && request.resource.data.keys().hasOnly(['nom', 'dernier', 'majLe'])
+        && request.resource.data.nom == monNom()
+        && monNom().size() > 0
+        && request.resource.data.majLe == request.time
+        && request.resource.data.dernier is string
+        && request.resource.data.dernier.matches('^[0-9]{1,3}-[0-9]{1,3}_.+$')
+        && getAfter(/databases/$(database)/documents/interpretations/$(request.resource.data.dernier)).data.auteurUid == moi();
+      allow delete: if niveau() >= 3;
+    }
+
     // ---------- Banque de voix (onglet Sons, chantier 4, docs/SONS.md) ----------
     // audios/{langue}_{n} : un enregistrement d'un membre ; le fichier est dans Storage, sons/{langue}_{n}.{ext}.
     // Le numéro vient de compteursAudio/{langue} { n }, augmenté dans la même transaction : jamais deux fois le même

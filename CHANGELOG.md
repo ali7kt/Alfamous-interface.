@@ -1,6 +1,21 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — interprétations de versets, tafsīr (branche `tafsir/interpretations`, chantier Tafsir 2, 4 déc. 2026)
+- **Bouton « Interprétations »** sous chaque verset, à gauche de « Commentaires » (sur téléphone : crayon et nombre).
+  Une interprétation **par membre et par verset**, qui couvre tout le verset ; publiée tout de suite (niveau 1), modifiable
+  (historique des versions), signalable, masquable par un modérateur ; supprimée par l'admin seulement (règle inchangée).
+- La section montre **deux catégories** : **Tanzil** (textes de tanzil.net, niveau 1, non vérifiés) et **Alfamous**
+  (membres). La vôtre et celle choisie dans l'en-tête sont ouvertes ; les autres sont listées par nom et s'ouvrent d'un clic.
+- **Menu de l'en-tête** (« No Comment » par défaut) : groupes **Tanzil** et **Alfamous** ; un membre y apparaît dès sa
+  première interprétation (annuaire `interpretes`). L'interprétation choisie est montrée sous chaque verset et cherchée
+  avec le latin (« Trouvé dans : interprétation Alfamous (…) »). Le mot « traduction » et « commentaire traditionnel »
+  ne sont plus affichés ; le texte Tanzil n'est plus compté parmi les commentaires.
+- Données et règles : collections `interpretations/{s-v}_{uid}` (identifiant imposé) et `interpretes/{uid}`, fermées par
+  défaut, 11 tests de règles ; tests unitaires `interpretations.test.mjs` ; essai de bout en bout `interpretations` ;
+  interprétations d'essai dans les émulateurs. Copie de versets : « Interprétation (nom, Tanzil|Alfamous) ».
+- Page Tafsir : annonce ce qui est déjà possible et la suite (liste, fiche du verset, import et export tanzil).
+
 ### Modifié — menu à 6 onglets (branche `interface/menu-six-onglets`, demande de l'auteur du 4 déc. 2026)
 - **9 onglets → 6** : Lecture · **🎒 iqraʾ** (iqraʾ, Sons) · **Lexique** (Lexique, Tafsir) · Notes · **Communauté**
   (Articles, Biblio, Forum, Témoignages, Contact, et Membres pour l'admin) · **?** (Aide, À propos). Chaque groupe montre

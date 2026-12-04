@@ -17,11 +17,8 @@ const ICONE_BULLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h1
 const nombres = new Map(); // « type|cle » → nombre de commentaires
 const listes = new Map(); // « type|cle » → commentaires chargés (pour les actions)
 const brouillons = new Map();
-// Commentaire traditionnel du verset (traduction choisie dans l'en-tête), fourni par app.js :
-// cle « s:v » → { nom, texte } ou null. Il est affiché avec les commentaires Alfamous et compté avec eux.
-let traditionnel = () => null;
-export function definirTraditionnel(fn) { traditionnel = fn; }
-const tradDe = (type, cle) => (type === 'verset' ? traditionnel(cle) : null);
+// Le texte de tanzil.net choisi dans l'en-tête n'est plus montré ici : c'est une interprétation (catégorie Tanzil),
+// affichée avec celles des membres sous le bouton « Interprétations » (interpretations.js, 4 déc. 2026).
 
 // ---------- Bouton sous le verset ----------
 export function boutonCommentaires(cle, type = 'verset') {
@@ -30,8 +27,7 @@ export function boutonCommentaires(cle, type = 'verset') {
 
 function libelleBouton(b) {
   const k = `${b.dataset.comType}|${b.dataset.comCle}`;
-  const plus = tradDe(b.dataset.comType, b.dataset.comCle) ? 1 : 0;
-  const n = nombres.has(k) ? nombres.get(k) + plus : plus || undefined;
+  const n = nombres.get(k);
   const ouvert = b.getAttribute('aria-expanded') === 'true';
   b.classList.toggle('a-des', n > 0);
   b.querySelector('span').textContent = ouvert ? 'Fermer'
@@ -110,17 +106,9 @@ async function charger(zone) {
     nombres.set(k, liste.length);
     dessiner(zone, liste);
   } catch (e) {
-    zone.innerHTML = `${blocTraditionnel(type, cle)}<p class="aide erreur">Commentaires Alfamous indisponibles : ${echapper(messageErreur(e))}</p>`;
+    zone.innerHTML = `<p class="aide erreur">Commentaires Alfamous indisponibles : ${echapper(messageErreur(e))}</p>`;
   }
   document.querySelectorAll(`.bouton-com[data-com-type="${type}"][data-com-cle="${CSS.escape(cle)}"]`).forEach(libelleBouton);
-}
-
-// Commentaire traditionnel du verset, en tête des commentaires Alfamous (cité seulement pour la comparaison).
-function blocTraditionnel(type, cle) {
-  const trad = tradDe(type, cle);
-  return trad ? `<div class="com-trad"><div class="com-meta"><span class="trad-source">${echapper(trad.nom)}</span>
-      <span title="Commentaire traditionnel, cité seulement pour la comparaison">commentaire traditionnel</span></div>
-      <p class="com-texte">${echapper(trad.texte)}</p></div>` : '';
 }
 
 function dessiner(zone, liste) {
@@ -173,7 +161,7 @@ function dessiner(zone, liste) {
         </form>`;
 
   const fem = lexique ? 'e' : '';
-  zone.innerHTML = `${blocTraditionnel(type, cle)}<div class="com-entete"><h3>${lexique ? 'Interprétations' : 'Commentaires Alfamous'} · ${liste.length}</h3>
+  zone.innerHTML = `<div class="com-entete"><h3>${lexique ? 'Interprétations' : 'Commentaires Alfamous'} · ${liste.length}</h3>
       <span class="discret">${liste.length > 1 ? `les plus récent${fem}s en premier` : ''}${nbMasques ? ` · dont ${nbMasques} masqué${fem}${nbMasques > 1 ? 's' : ''}` : ''}</span></div>
     ${liste.length ? `<div class="com-liste">${items}</div>` : `<p class="aide">${lexique ? 'Aucune interprétation pour l\'instant.' : 'Aucun commentaire pour l\'instant.'}</p>`}
     ${ecrire}
