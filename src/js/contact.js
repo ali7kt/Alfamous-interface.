@@ -107,7 +107,7 @@ function bienvenue() {
       courriel habituel. On y écrit, on y répond, et les réponses vous attendent ici à votre prochaine visite.</p>
     <ul>
       <li><b>Aucun courriel, jamais.</b> Alfamous n'envoie rien dans votre boîte personnelle : ni notification, ni
-        infolettre, ni publicité. Les nouveautés s'affichent dans l'onglet <b>Non lus</b> et sur l'onglet Communauté du menu.</li>
+        infolettre, ni publicité. Les nouveautés s'affichent dans l'onglet <b>Non lus</b> et sur l'onglet Communauté du menu (les deux bulles).</li>
       <li><b>Vous choisissez qui vous lit</b> (« À ») : tous les visiteurs, les membres connectés, les modérateurs ou les
         administrateurs. Les réponses ont le même public que le message.</li>
       <li><b>Signé ou anonyme.</b> Un message anonyme s'adresse à tous les visiteurs ; votre nom n'apparaît pas (seul

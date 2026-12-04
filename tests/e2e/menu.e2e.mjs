@@ -14,7 +14,8 @@ export default async function (n) {
   await attendre("document.querySelector('#menu a[data-groupe=\"aide\"]')", 15000);
   await pause(300);
   const onglets = await evaluer("return [...document.querySelectorAll('#menu a')].map((a) => a.textContent.trim() || a.getAttribute('aria-label')).join(' | ');");
-  verifier('menu : 9 onglets, Communauté puis « ? » en dernier', /Biblio \| Communauté \| \?$/.test(onglets) && onglets.split(' | ').length === 9, onglets);
+  verifier('menu : 9 onglets, 🎒 iqraʾ, Communauté (icône) puis « ? » en dernier', /^Lecture et recherche \| 🎒 iqraʾ \| .*Biblio \| Communauté : forum, témoignages et messages \| \?$/.test(onglets) && onglets.split(' | ').length === 9
+    && await evaluer("return !!document.querySelector('#menu a[data-groupe=\"communaute\"] svg');"), onglets);
   verifier('menu : plus de Forum, Témoignages, Contact, Aide, À propos à part', !(await evaluer("return ['#/temoignages', '#/contact', '#/apropos'].some((h) => document.querySelector(`#menu a[href=\"${h}\"]`));")));
   verifier('accueil : pas de second bandeau', (await sous()) === '');
   let e = JSON.parse(await etat());

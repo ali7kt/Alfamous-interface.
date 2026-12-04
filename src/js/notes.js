@@ -45,11 +45,12 @@ export function pastilleContact(n) {
 }
 
 // Onglets regroupés (3 déc. 2026, demande de l'auteur : 12 onglets, c'était trop sur un téléphone) :
-// « Communauté » (Forum, Témoignages, Contact) et « ? » (Aide, À propos). L'onglet du groupe mène à la dernière page
+// « Communauté » (Forum, Témoignages, Contact ; deux bulles de dialogue dans le menu) et « ? » (Aide, À propos). L'onglet du groupe mène à la dernière page
 // ouverte du groupe (Forum, Aide au départ) ; dans le groupe, un second bandeau (#sous-menu) en montre les pages.
 const GROUPES = {
   communaute: {
-    titre: 'Communauté', aide: 'Forum, témoignages et messages',
+    titre: 'Communauté', aide: 'Communauté : forum, témoignages et messages',
+    icone: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8A2.5 2.5 0 0 1 16 5.5v5a2.5 2.5 0 0 1-2.5 2.5H8l-3.5 3v-3.2A2.5 2.5 0 0 1 3 10.5z"/><path d="M19 8.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2v2.8L16 17.3h-4.5a2 2 0 0 1-2-1.8"/></svg>',
     pages: [
       { href: '#/forum', nom: 'Forum', re: /^#\/(forum|fil)(\/|$|\?)/ },
       { href: '#/temoignages', nom: 'Témoignages', re: /^#\/temoignages?(\/|$|\?)/ },
@@ -83,11 +84,11 @@ export function menuNotes() {
     const g = GROUPES[cle];
     const nb = cle === 'communaute' ? nbHtml() : '';
     const titre = cle === 'communaute' && nbContact ? `${g.aide} — ${nbContact} message${nbContact > 1 ? 's' : ''} non lu${nbContact > 1 ? 's' : ''}` : g.aide;
-    return `<a href="${derniere[cle]}" data-groupe="${cle}" class="${groupeOuvert === cle ? 'actif' : ''}${cle === 'aide' ? ' onglet-aide' : ''}" title="${titre}" aria-label="${g.aide}">${echapper(g.titre)}${nb}</a>`;
+    return `<a href="${derniere[cle]}" data-groupe="${cle}" class="${groupeOuvert === cle ? 'actif' : ''}${cle === 'aide' ? ' onglet-aide' : ''}${g.icone ? ' onglet-icone' : ''}" title="${titre}" aria-label="${g.aide}">${g.icone ?? echapper(g.titre)}${nb}</a>`;
   };
   // Lecture : une loupe au lieu du mot (le champ de recherche n'apparaît que dans cet onglet).
   zone.innerHTML = `<a href="#/" class="onglet-icone${/^#\/(notes|note|forum|fil|lexique|sons|apprendre|membres|articles?\/?|biblio|temoignages?|contact|aide|apropos)/.test(h) ? '' : ' actif'}" title="Lecture et recherche" aria-label="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
-    <a href="#/apprendre" class="${actif(/^#\/apprendre(\/|$|\?)/).trim()}" title="Apprendre à lire l'arabe du Coran, de la lettre au verset"><span aria-hidden="true">🎒</span> Apprendre</a>
+    <a href="#/apprendre" class="${actif(/^#\/apprendre(\/|$|\?)/).trim()}" title="iqraʾ (« lis ») : apprendre à lire l'arabe du Coran, de la lettre au verset"><span aria-hidden="true">🎒</span> iqraʾ</a>
     <a href="#/lexique" class="${actif(/^#\/lexique/).trim()}">Lexique</a>
     <a href="#/sons" class="${actif(/^#\/sons(\/|$)/).trim()}" title="Les sons du Coran et des autres langues"><span aria-hidden="true">🎵</span> Sons</a>
     <a href="#/articles" class="${actif(/^#\/articles?(\/|$|\?)/).trim()}">Articles</a>

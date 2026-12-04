@@ -7,6 +7,8 @@
   pastilles montre les pages du groupe ouvert. Le nombre de messages non lus s'affiche sur Communauté et sur Contact.
 - **Téléphone** : même à 9, les onglets ne tenaient pas sur une ligne (620 px pour 390) ; sous 520 px de large, ils passent
   sur deux lignes : rien de caché, plus de flèches ‹ ›. Sur ordinateur, tout tient sur une ligne.
+- **Libellés** (demande de l'auteur du 3 déc.) : l'onglet Apprendre devient **🎒 iqraʾ** (« lis ») ; Communauté est une icône
+  (deux bulles de dialogue), son nom reste dans l'infobulle et pour les lecteurs d'écran.
 - Aide : les groupes du menu sont expliqués (Lecture et recherche, Témoignages, Contact).
 - Essais de bout en bout `menu` (regroupement, second bandeau, dernière page retenue, deux lignes à 420 px, une ligne à
   1000 px) et `apropos` adaptés.
