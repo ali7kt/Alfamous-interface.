@@ -11,7 +11,7 @@ import { session, surChangement, ouvrirFenetre, fermerFenetre } from './compte.j
 import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } from './commentaires-format.js';
 import { ajouterLimite } from './limite.js';
 import { signatureHtml } from './profil-outils.js';
-import { idInterpretation, trierInterpretations, libelleBouton, MENTION_TANZIL } from './interpretations-outils.js';
+import { idInterpretation, trierInterpretations, libelleBouton, lienFiche, MENTION_TANZIL } from './interpretations-outils.js';
 
 const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
 const ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
@@ -110,28 +110,31 @@ async function charger(zone) {
   majBoutons(cle);
 }
 
+// Fiche du verset (page Tafsir, #/tafsir/2:255) : toutes les interprétations sont dépliées.
+const dansFiche = (zone) => !!zone.closest('.fiche-tafsir');
+
 // Catégorie Tanzil : chaque texte de tanzil.net, ouvert s'il est choisi dans l'en-tête ou déplié par un clic.
-async function blocTanzil(cle) {
+async function blocTanzil(cle, tout = false) {
   const active = sources.active();
   const liste = sources.tanzil();
   if (!liste.length) return '';
   const items = await Promise.all(liste.map(async (t) => {
-    const ouvert = (active?.categorie === 'tanzil' && active.id === t.id) || ouvertes.has(`${cle}|${t.id}`);
+    const ouvert = tout || (active?.categorie === 'tanzil' && active.id === t.id) || ouvertes.has(`${cle}|${t.id}`);
     let texte = '';
     if (ouvert) { try { texte = (await sources.texteTanzil(t.id)).get(cle) || ''; } catch { texte = ''; } }
     return `<div class="interp-item tanzil${ouvert ? ' ouvert' : ''}">
-      <button type="button" class="interp-nom" data-int-ouvrir="${echapper(t.id)}" aria-expanded="${ouvert}">${echapper(t.nom)} <span class="discret">(${echapper(t.langue)})</span></button>
+      ${tout ? `<p class="interp-nom">${echapper(t.nom)} <span class="discret">(${echapper(t.langue)})</span></p>` : `<button type="button" class="interp-nom" data-int-ouvrir="${echapper(t.id)}" aria-expanded="${ouvert}">${echapper(t.nom)} <span class="discret">(${echapper(t.langue)})</span></button>`}
       ${ouvert ? `<p class="com-texte">${texte ? echapper(texte) : '<span class="placeholder">Texte indisponible.</span>'}</p>` : ''}</div>`;
   }));
   return `<div class="interp-cat"><h4>Tanzil <span class="discret" title="Textes de tanzil.net, cités comme des interprétations de membres non vérifiés">· ${MENTION_TANZIL}</span></h4>${items.join('')}</div>`;
 }
 
-function itemAlfamous(c, cle) {
+function itemAlfamous(c, cle, tout = false) {
   const n = session.niveau;
   const uid = session.utilisateur?.uid;
   const moi = uid && c.auteurUid === uid;
   const active = sources.active();
-  const ouvert = moi || (active?.categorie === 'alfamous' && active.uid === c.auteurUid) || ouvertes.has(`${cle}|${c.auteurUid}`);
+  const ouvert = tout || moi || (active?.categorie === 'alfamous' && active.uid === c.auteurUid) || ouvertes.has(`${cle}|${c.auteurUid}`);
   const acts = [];
   if (c.nbVersions > 1 && (!c.masque || n >= 2)) acts.push(`<button data-int-act="historique" data-id="${c.id}">Historique (${c.nbVersions} versions)</button>`);
   if (moi && !c.masque && n >= 1) acts.push(`<button data-int-act="modifier" data-id="${c.id}">Modifier</button>`);
@@ -154,7 +157,7 @@ function itemAlfamous(c, cle) {
     <div class="com-corps">
       <div class="com-meta">${signatureHtml(c.auteurNom, c.auteurUid, 'auteur')}${moi ? '<span class="toi">vous</span>' : ''}
         <span>${dateCourte(c.creeLe)}</span>${c.nbVersions > 1 ? `<span title="Modifiée le ${dateCourte(c.modifieLe)}">· modifiée</span>` : ''}
-        ${moi ? '' : `<button type="button" class="lien-bouton interp-replier" data-int-replier="${echapper(c.auteurUid)}">replier</button>`}</div>
+        ${moi || tout ? '' : `<button type="button" class="lien-bouton interp-replier" data-int-replier="${echapper(c.auteurUid)}">replier</button>`}</div>
       ${corps}
       ${acts.length ? `<div class="com-actions">${acts.join('')}</div>` : ''}
     </div></div>`;
@@ -165,7 +168,8 @@ async function dessiner(zone, liste, erreur = null) {
   const n = session.niveau;
   const uid = session.utilisateur?.uid;
   const active = sources.active();
-  const tanzil = await blocTanzil(cle);
+  const tout = dansFiche(zone);
+  const tanzil = await blocTanzil(cle, tout);
   const triee = liste ? trierInterpretations(liste, uid, active?.categorie === 'alfamous' ? active.uid : null) : [];
   const aLaSienne = !!(uid && triee.some((c) => c.auteurUid === uid));
 
@@ -186,10 +190,10 @@ async function dessiner(zone, liste, erreur = null) {
 
   const alfamous = erreur
     ? `<p class="aide erreur">Interprétations Alfamous indisponibles : ${echapper(erreur)}</p>`
-    : triee.length ? triee.map((c) => itemAlfamous(c, cle)).join('') : '<p class="aide">Aucune interprétation de membre pour l\'instant.</p>';
+    : triee.length ? triee.map((c) => itemAlfamous(c, cle, tout)).join('') : '<p class="aide">Aucune interprétation de membre pour l\'instant.</p>';
 
   zone.innerHTML = `<div class="com-entete"><h3>Interprétations</h3>
-      <span class="discret">chacune couvre tout le verset · cliquez sur un nom pour la lire</span></div>
+      <span class="discret">chacune couvre tout le verset${tout ? '' : ` · cliquez sur un nom pour la lire · <a href="${lienFiche(cle)}" class="interp-fiche" title="Page Tafsir : toutes les interprétations et les commentaires du verset">Fiche du verset</a>`}</span></div>
     ${tanzil}
     <div class="interp-cat"><h4>Alfamous <span class="discret">· membres${liste ? ` · ${liste.length}` : ''}</span></h4>${alfamous}${ecrire}</div>`;
 }

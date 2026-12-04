@@ -1179,3 +1179,15 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .tafsir-avant { color: var(--discret); text-decoration: line-through; text-decoration-color: rgba(127,127,127,.5); }
 .chiffres .erreur b { color: inherit; }
 .com-source { font-size: 13px; color: var(--discret); margin: 4px 0 0; }
+
+/* Tafsir : liste des versets interprétés et fiche du verset (chantier Tafsir 4) */
+.tafsir-liste-bloc .filtre-lexique { width: 100%; max-width: 520px; }
+.tafsir-liste { margin-top: 8px; }
+.tafsir-liste .lex-cle { font-variant-numeric: tabular-nums; }
+.tafsir-sourate { font-weight: 400; font-size: 14px; margin-left: 6px; }
+.tafsir-ordre { display: inline-flex; }
+.tafsir-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin: 10px 0; }
+.fiche-tafsir .voisins { visibility: hidden; } /* la fiche a sa propre navigation (verset précédent et suivant) */
+p.interp-nom { margin: 0; cursor: default; }
+p.interp-nom::before { content: none; }
+.interp-fiche { white-space: nowrap; }

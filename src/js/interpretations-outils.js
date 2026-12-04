@@ -127,3 +127,46 @@ export function nomFichierTanzil(nom) {
 
 // Découpe en lots (écritures groupées : les règles limitent les lectures de documents par requête).
 export const enLots = (liste, n) => Array.from({ length: Math.ceil(liste.length / n) }, (_, i) => liste.slice(i * n, i * n + n));
+
+// ---------- Liste Tafsir et fiche du verset (chantier Tafsir 4, 4 déc. 2026) ----------
+// Décision de l'auteur : la liste montre « mes versets » par défaut (membre connecté), avec un filtre par auteur.
+
+// Adresse de la fiche d'un verset : « #/tafsir/2:255 » (aussi « 2.255 ») → « 2:255 » ; null sinon.
+export function cleFiche(hash) {
+  const m = String(hash ?? '').match(/^#\/tafsir\/(\d{1,3})[:.](\d{1,3})\/?$/);
+  return m ? `${Number(m[1])}:${Number(m[2])}` : null;
+}
+export const lienFiche = (cle) => `#/tafsir/${cle}`;
+
+const ms = (d) => (d?.toMillis ? d.toMillis() : d instanceof Date ? d.getTime() : typeof d === 'number' ? d : 0);
+
+// Interprétations → une ligne par verset : { cle, s, v, auteurs: [{ uid, nom, texte, masque, le }], le }, triées dans
+// l'ordre du Coran (ordre « recent » : la plus récente d'abord). Une interprétation masquée n'apparaît que pour un
+// modérateur (voirMasquees) ; le = date de la dernière publication ou modification du verset.
+export function versetsInterpretes(docs, { voirMasquees = false, ordre = 'coran' } = {}) {
+  const parCle = new Map();
+  for (const d of docs) {
+    if (!d?.cle || (d.masque && !voirMasquees) || (!d.masque && !d.texte)) continue;
+    const le = Math.max(ms(d.modifieLe), ms(d.creeLe));
+    let l = parCle.get(d.cle);
+    if (!l) { const [s, v] = d.cle.split(':').map(Number); l = { cle: d.cle, s, v, auteurs: [], le: 0 }; parCle.set(d.cle, l); }
+    l.auteurs.push({ uid: d.auteurUid, nom: d.auteurNom || '', texte: d.texte || '', masque: !!d.masque, le });
+    l.le = Math.max(l.le, le);
+  }
+  const lignes = [...parCle.values()];
+  for (const l of lignes) l.auteurs.sort((a, b) => b.le - a.le || a.nom.localeCompare(b.nom, 'fr'));
+  return lignes.sort(ordre === 'recent' ? (a, b) => b.le - a.le || comparerCles(a.cle, b.cle) : (a, b) => comparerCles(a.cle, b.cle));
+}
+
+// Filtre de la liste : « 2 » (sourate), « 2:255 » ou « 2.255 » (verset), sinon le terme est cherché dans le nom de la
+// sourate, les noms des auteurs et le texte des interprétations (plier : comparaison sans accents ni majuscules).
+export function filtrerVersetsTafsir(lignes, saisie, { nomSourate = () => '', plier = (c) => c.toLowerCase() } = {}) {
+  const q = String(saisie ?? '').trim();
+  if (!q) return lignes;
+  const ref = q.match(/^(\d{1,3})(?:\s*[:.]\s*(\d{1,3}))?$/);
+  if (ref) return lignes.filter((l) => l.s === Number(ref[1]) && (!ref[2] || l.v === Number(ref[2])));
+  const p = (t) => [...String(t ?? '')].map(plier).join('');
+  const terme = p(q);
+  return lignes.filter((l) => p(nomSourate(l.s)).includes(terme)
+    || l.auteurs.some((a) => p(a.nom).includes(terme) || (!a.masque && p(a.texte).includes(terme))));
+}
