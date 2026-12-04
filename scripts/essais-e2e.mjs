@@ -15,6 +15,9 @@ if (filtres.some((f) => !/^[\w-]+$/.test(f))) { console.error('Noms de scénario
 // Cloud Functions (onglet Membres, noms) : dépendances installées à part, comme npm run emulateurs.
 if (!existsSync(join(RACINE, 'functions', 'node_modules'))) execSync('npm ci --prefix functions --no-audit --no-fund', { cwd: RACINE, stdio: 'inherit' });
 
+// dist/ à jour pour les scénarios qui le demandent (service worker, application hors ligne).
+execSync('node scripts/construire.mjs', { cwd: RACINE, stdio: 'inherit' });
+
 const commande = `npx firebase emulators:exec --project demo-alfamous1 --only auth,firestore,storage,functions "node tests/e2e/lancer.mjs ${filtres.join(' ')}"`;
 const proc = spawn(commande, { cwd: RACINE, stdio: 'inherit', shell: true });
 proc.on('exit', (code) => process.exit(code ?? 1));

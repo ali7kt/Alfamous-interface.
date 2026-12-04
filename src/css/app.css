@@ -265,6 +265,12 @@ a.lien-profil:hover, a.lien-profil:focus-visible { color: var(--accent); text-de
 }
 .fenetre-bas { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 14px; }
 .form-msg { color: #b42318; font-size: 14px; margin: 6px 0 0; min-height: 1em; }
+/* Bandeaux de l'application (hors-ligne.js) : hors ligne, nouvelle version. */
+.bandeau-app { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 50; width: max-content; max-width: calc(100% - 20px); background: var(--texte); color: var(--fond); border-radius: 999px; padding: 4px 8px 4px 14px; font-size: 13px; box-shadow: 0 2px 10px rgba(0,0,0,.25); display: flex; gap: 8px; align-items: center; }
+.bandeau-app.mise-a-jour { bottom: 52px; }
+.bandeau-app .btn { padding: 2px 12px; }
+.bandeau-app .fermer { background: none; border: 0; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.hors-ligne-zone p { margin: 6px 0; }
 .btn { border: 1px solid var(--bordure); background: var(--surface); color: var(--texte); border-radius: 8px; padding: 5px 14px; cursor: pointer; font-size: 14px; }
 .btn.principal { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 :root[data-theme='sombre'] .btn.principal { color: #1d2024; }

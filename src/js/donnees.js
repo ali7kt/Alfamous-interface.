@@ -4,12 +4,15 @@ const BASE = './donnees';
 // par « npm run construire » (empreinte de dist/donnees, scripts/lib/version-donnees.mjs), qui remplace « dev » ci-dessous.
 // Ne plus la changer à la main. « dev » : serveur local (npm run servir), qui ne garde rien en cache.
 const VERSION = 'dev';
+export const VERSION_DONNEES = VERSION;
 const cache = new Map();
+// Adresse d'un fichier de données, version comprise (le service worker garde les réponses à cette adresse exacte).
+export const adresseDonnees = (chemin) => `${BASE}/${chemin}${chemin.includes('?') ? '&' : '?'}d=${VERSION}`;
 const num = (s) => String(s).padStart(3, '0');
 
 function charger(chemin, type = 'json') {
   if (!cache.has(chemin)) {
-    cache.set(chemin, fetch(`${BASE}/${chemin}${chemin.includes('?') ? '&' : '?'}d=${VERSION}`).then((r) => {
+    cache.set(chemin, fetch(adresseDonnees(chemin)).then((r) => {
       if (!r.ok) throw new Error(`${chemin} : ${r.status}`);
       return type === 'json' ? r.json() : r.text();
     }).catch((e) => { cache.delete(chemin); throw e; }));

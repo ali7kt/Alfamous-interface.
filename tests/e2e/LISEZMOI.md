@@ -10,7 +10,9 @@ npm run test:e2e -- menu      les scénarios dont le nom contient « menu »
 ```
 
 - Émulateurs neufs à chaque lancement (projet `demo-alfamous1` : rien ne part vers l'essai ni la production), peuplés
-  par `npm run emulateurs:peupler`, puis serveur local `npm run servir` (http://localhost:5050).
+  par `npm run emulateurs:peupler`, puis serveur local `npm run servir` (http://localhost:5050, `src/`).
+- `dist/` est construit avant chaque lancement et servi aussi (http://localhost:5070) : les scénarios avec
+  `options = { dist: true }` y tournent, service worker compris (`hors-ligne`). Pas 5060 : port refusé par Chrome.
 - Rapport et captures d'écran : `.e2e-captures/` (non versionné) ; `rapport.txt` résume les vérifications en échec.
 - Ports occupés par un essai précédent : `npm run fermer:emulateurs`.
 - Chrome ailleurs que dans `C:/Program Files/Google/Chrome/Application/` : variable `CHROME`.
@@ -21,7 +23,7 @@ Un fichier `nom.e2e.mjs` par parcours :
 
 ```js
 export const titre = 'Ce que le scénario essaie';
-export const options = { micro: true };   // facultatif : largeur, hauteur, micro
+export const options = { micro: true };   // facultatif : largeur, hauteur, micro, dist
 
 export default async function (n) {
   const { aller, attendre, clic, evaluer, verifier } = n;

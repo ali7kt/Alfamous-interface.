@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { MODULES_SDK, lireModuleSdk } from './lib/sdk-firebase.mjs';
 import { VENDOR, cheminVendor } from './lib/vendor.mjs';
 import { versionDonnees, estampiller } from './lib/version-donnees.mjs';
+import { preparerServiceWorker } from './lib/hors-ligne.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(RACINE, 'dist');
@@ -48,6 +49,9 @@ for (const nom of Object.keys(VENDOR)) {
   cpSync(cheminVendor(RACINE, nom), join(DIST, 'vendor', nom));
 }
 
+// Application installable et lisible sans réseau : versions et liste des fichiers gardés dans dist/sw.js.
+const VERSION_APP = preparerServiceWorker(DIST, VERSION_DONNEES);
+
 // ---------- Pages publiques des articles ----------
 const args = process.argv.slice(2);
 let pagesArticles = '';
@@ -61,4 +65,4 @@ if (args.includes('--articles')) {
 
 writeFileSync(join(DIST, 'version.json'), JSON.stringify({ construit: new Date().toISOString() }) + '\n');
 if (existsSync(join(DIST, 'import'))) throw new Error('import/ ne doit pas être publié');
-console.log(`dist/ prêt : application, données (version ${VERSION_DONNEES}), ${traductions.length} traduction(s) tanzil (${traductions.join(', ') || 'aucune'}).${pagesArticles}`);
+console.log(`dist/ prêt : application, données (version ${VERSION_DONNEES}), application ${VERSION_APP}, ${traductions.length} traduction(s) tanzil (${traductions.join(', ') || 'aucune'}).${pagesArticles}`);
