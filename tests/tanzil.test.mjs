@@ -45,14 +45,16 @@ test('texte/ et mots/ : mêmes mots partout, une racine par mot', () => {
   assert.equal(versets, 6236);
 });
 
-test('9:128-129 : décisions de l\'auteur du 3 déc. 2026', () => {
+test('9:128-129 : décisions de l\'auteur (3 et 4 déc. 2026)', () => {
   const m = lire('donnees/mots/009.json').versets;
   const t = lire('donnees/texte/009.json').versets.find((x) => x.v === 129);
   assert.deepEqual([m[128][5][2], m[128][5][3]], ['عَزِيزٌ', 'puissant']); // à étudier
   assert.deepEqual([m[128][9][2], m[128][9][3]], ['حَرِيصٌ', 'alerte (très vigilant)']); // à confirmer après étude
-  assert.equal(m[129][6][1], 'الله');
-  assert.equal(t.racines[6], 'الله');
-  assert.ok(lire('donnees/racines.json')['الله'].includes('9:129:7'));
+  // إِلَٰهَ sous أله, comme les 151 autres إله / ءَالِهَة du Coran (décision du 4 déc., qui remplace الله du 3 déc.).
+  assert.equal(m[129][6][1], 'أله');
+  assert.equal(t.racines[6], 'أله');
+  const r = lire('donnees/racines.json');
+  assert.ok(r['أله'].includes('9:129:7') && !r['الله'].includes('9:129:7'));
 });
 
 test('syllabes : hamza posée sur un tatwīl (écriture de Tanzil) = même découpage que ء', () => {

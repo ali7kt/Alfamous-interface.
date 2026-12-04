@@ -1,6 +1,12 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — racine de إله, titre Iqraʾ (branche `donnees/racine-ilah`, décisions de l'auteur du 4 déc. 2026)
+- **إِلَٰهَ en 9:129 revient sous أله**, comme les 151 autres إله et ءَالِهَة du Coran (152 occurrences sous أله).
+  Remplace la décision du 3 déc. (الله).
+- **Page Apprendre** : titre « 🎒 Iqraʾ » (et « Iqraʾ — Alfamous » dans l'onglet du navigateur), comme l'onglet du menu.
+- Sens validés par l'auteur, sans changement : « à Dieu » en 23:87 et 23:89, mots séparés de 2:181, 8:6, 13:37, 37:130, 96:5.
+
 ### Modifié — menu regroupé (branche `interface/menu-regroupe`, demande de l'auteur du 3 déc. 2026)
 - **12 onglets → 9** : Forum, Témoignages et Contact sont réunis sous **Communauté** ; Aide et À propos sous **?**.
   L'onglet du groupe ouvre la dernière page visitée du groupe (Forum, Aide au départ) ; un **second bandeau** en
