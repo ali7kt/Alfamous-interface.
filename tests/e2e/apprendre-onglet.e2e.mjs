@@ -1,0 +1,52 @@
+// Essai de bout en bout : Onglet Apprendre (🎒).
+// Repris des essais des chantiers (dossier temporaire de Claude) ; lancé par npm run test:e2e.
+export const titre = "Onglet Apprendre (🎒)";
+
+export default async function (n) {
+  const { evaluer, attendre, capture, verifier, aller, clic, texte } = n;
+
+  await aller('#/');
+  await attendre("document.querySelector('#menu a[href=\"#/apprendre\"]')", 15000);
+  verifier('menu : onglet 🎒 Apprendre après la loupe', await evaluer("const a = [...document.querySelectorAll('#menu a')]; return a[1]?.getAttribute('href') === '#/apprendre' && a[1].textContent.includes('🎒');"));
+  await clic('#menu a[href="#/apprendre"]');
+  await attendre("document.querySelectorAll('.app-accueil .app-carte').length === 4", 10000);
+  verifier('onglet actif, loupe inactive', await evaluer("return document.querySelector('#menu a[href=\"#/apprendre\"]').classList.contains('actif') && !document.querySelector('#menu a[href=\"#/\"]').classList.contains('actif');"));
+  verifier('accueil : 4 cartes illustrées, étoiles 0 / 6', await evaluer("return document.querySelectorAll('.app-carte .app-image').length === 4 && document.querySelector('.app-total .app-etoiles').getAttribute('aria-label') === '0 étoile sur 6';"));
+  verifier('titre de page', (await evaluer('return document.title;')) === 'Apprendre — Alfamous', await evaluer('return document.title;'));
+  await capture('a1-accueil');
+  // Étape 1 : lien de retour, adresse
+  await clic('.app-carte[href="#/apprendre/1"]');
+  await attendre("document.querySelector('.app-alphabet')", 10000);
+  verifier('étape 1 : « ← Apprendre » et étapes', await evaluer("return !!document.querySelector('a.retour[href=\"#/apprendre\"]') && document.querySelectorAll('.app-etapes a').length === 4;"));
+  // Étape 3 : une partie complète
+  await aller('#/apprendre/3');
+  await attendre("document.querySelector('[data-app=\"commencer\"]')", 10000);
+  await clic('[data-app="commencer"]');
+  for (let i = 0; i < 10; i++) {
+    await attendre("document.querySelector('[data-app=\"repondre\"]:not(:disabled)')", 8000);
+    await clic('[data-app="repondre"]');
+    await attendre("document.querySelector('[data-app=\"suivante\"]')", 5000);
+    await clic('[data-app="suivante"]');
+  }
+  await attendre("document.querySelector('.app-bravo')", 5000);
+  verifier('fin de partie : message et score', true, (await texte('#app-quiz')).replace(/\s+/g, ' ').trim());
+  await capture('a2-fin-partie');
+  await aller('#/apprendre');
+  await attendre("document.querySelector('.app-total .app-etoiles')", 10000);
+  const lbl = await evaluer("return document.querySelector('.app-total .app-etoiles').getAttribute('aria-label');");
+  verifier('accueil : étoiles gagnées (étapes 1 et 3 ouvertes)', /^[2-4] étoiles sur 6$/.test(lbl), lbl);
+  await capture('a3-accueil-etoiles');
+  // Anciennes adresses
+  await aller('#/sons/apprendre/4?v=1:2');
+  await attendre("location.hash === '#/apprendre/4?v=1:2'", 8000);
+  await attendre("document.querySelector('.app-etapes a.actif[href=\"#/apprendre/4\"]')", 15000);
+  verifier('ancienne adresse #/sons/apprendre/4?v=1:2 → #/apprendre/4?v=1:2', true);
+  // Lien depuis Sons
+  await aller('#/sons');
+  await attendre("document.querySelector('a.bouton-parlant[href=\"#/apprendre\"]')", 15000);
+  verifier('Sons : bouton « 🎒 Apprendre à lire »', (await texte('a.bouton-parlant[href="#/apprendre"]')).includes('Apprendre à lire'));
+  // Aide
+  await aller('#/aide');
+  await attendre("document.querySelector('#contenu h2, #contenu h3')", 10000);
+  verifier('Aide : rubrique 🎒 Apprendre', await evaluer("return document.querySelector('#contenu').innerText.includes('🎒') && document.querySelector('#contenu').innerText.includes('Étoiles');"));
+}

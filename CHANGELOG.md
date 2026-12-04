@@ -1,6 +1,23 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — solidité (branche `solidite`, 3 déc. 2026) — invisible pour les visiteurs
+- **Essais de bout en bout dans le dépôt** (`tests/e2e/`, `npm run test:e2e`) : les scripts qui pilotent Chrome à chaque
+  chantier vivaient dans un dossier temporaire de Claude. Ils sont regroupés autour d'un harnais commun (Chrome sans
+  fenêtre, protocole DevTools, faux micro) et d'un lanceur qui démarre des émulateurs neufs, les peuple, sert
+  l'application et passe chaque scénario dans un Chrome neuf : 14 scénarios, 203 vérifications, environ 2 min 30.
+  Rapport et captures dans `.e2e-captures/` (non versionné). Scénarios caducs retirés (anciennes fenêtres d'enregistrement,
+  ancien parcours `#/sons/apprendre`), les autres actualisés. Mode d'emploi : `tests/e2e/LISEZMOI.md`.
+- **Version des données calculée à la construction** (`scripts/lib/version-donnees.mjs`) : `npm run construire` écrit
+  dans `dist/js/donnees.js` l'empreinte de tous les fichiers de `dist/donnees`. Plus de numéro à changer à la main
+  (l'oubli gardait les anciennes données 24 h dans le navigateur) ; le `?v=2` des syllabes devient inutile. 4 tests.
+- **storage.rules** : la fiche Firestore (article, fiche d'un son) est lue une fois et testée avant usage ; mêmes refus
+  qu'avant, sans les avertissements « Null value error » des tests et des déploiements.
+- **Dépendances** : `npm audit fix` (Functions : 0 faille), firebase-tools 15.38.1, DOMPurify 3.5.1, @grpc/grpc-js forcé
+  en 1.14.7 (`overrides` : Firebase 13.4.0, la dernière, impose encore 1.9). Ce qui part dans le navigateur : 0 faille
+  (`npm audit --omit=dev`) ; le SDK servi ne contenait de toute façon ni gRPC ni websocket-driver (code pour Node).
+  Restent 14 alertes dans l'outillage de firebase-tools (tar, uuid, glob…), sur le PC seulement, à suivre aux prochaines
+  versions de firebase-tools.
 ### Modifié — onglet À propos, sources et remerciements (branche `interface/apropos`, demande de l'auteur du 3 déc. 2026)
 - **Onglet « À propos »** dans le menu (en dernier, après Aide), qui ouvre la page À propos actuelle (`#/apropos`).
 - **Menu plus large que l'écran** (12 onglets) : flèches ‹ › et fondu sur le bord où des onglets sont cachés, molette

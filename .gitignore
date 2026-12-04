@@ -35,3 +35,6 @@ firebase-export-*/
 # Secrets des Cloud Functions dans les émulateurs (config du courriel) : jamais dans Git
 .secret.local
 functions/.secret.local
+
+# Captures des essais de bout en bout (npm run test:e2e)
+.e2e-captures/

@@ -14,6 +14,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODULES_SDK, lireModuleSdk } from './lib/sdk-firebase.mjs';
 import { VENDOR, cheminVendor } from './lib/vendor.mjs';
+import { versionDonnees, estampiller } from './lib/version-donnees.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(RACINE, 'dist');
@@ -32,6 +33,10 @@ const traductions = readdirSync(join(RACINE, 'donnees/traductions')).filter((f) 
 for (const f of traductions) cpSync(join(RACINE, 'donnees/traductions', f), join(D, 'traductions', f));
 // Liste des traductions réellement déployées, lue par l'application.
 writeFileSync(join(D, 'traductions/disponibles.json'), JSON.stringify(traductions.map((f) => f.replace(/\.txt$/, ''))) + '\n');
+
+// Version des données (adresses « ?d=… ») : empreinte de dist/donnees, écrite dans dist/js/donnees.js.
+const VERSION_DONNEES = versionDonnees(D);
+estampiller(join(DIST, 'js', 'donnees.js'), VERSION_DONNEES);
 
 // SDK Firebase (comptes, commentaires) servi par l'application.
 mkdirSync(join(DIST, 'vendor/firebase'), { recursive: true });
@@ -56,4 +61,4 @@ if (args.includes('--articles')) {
 
 writeFileSync(join(DIST, 'version.json'), JSON.stringify({ construit: new Date().toISOString() }) + '\n');
 if (existsSync(join(DIST, 'import'))) throw new Error('import/ ne doit pas être publié');
-console.log(`dist/ prêt : application, données, ${traductions.length} traduction(s) tanzil (${traductions.join(', ') || 'aucune'}).${pagesArticles}`);
+console.log(`dist/ prêt : application, données (version ${VERSION_DONNEES}), ${traductions.length} traduction(s) tanzil (${traductions.join(', ') || 'aucune'}).${pagesArticles}`);
