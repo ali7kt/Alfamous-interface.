@@ -132,6 +132,13 @@ d'autre, modérateurs et admin compris. Le navigateur garde une copie locale ; �
 (après 1,5 s), copie locale et document sont fusionnés dans une transaction (`fusionnerHistoriques`). Les visiteurs ont
 seulement la copie locale. Pas de limite de fréquence (document privé, réécrit sur place).
 
+## `avancements/{uid}` — étoiles d'iqraʾ
+`{ vues: [1…4], score: 0…10 | null, majLe }` : étapes ouvertes et meilleur score d'« Écouter et choisir » (point 3.3,
+4 déc. 2026). Mêmes droits que l'historique : lu, écrit et effacé par son seul titulaire. Le navigateur garde une copie
+par compte (`sonsApprendre:<uid>`) et une pour le visiteur (`sonsApprendre`) ; à la connexion et après chaque étoile
+(1,5 s), copies et document sont fusionnés dans une transaction (`fusionnerAvancements` : étapes réunies, meilleur
+score) ; les étoiles gagnées sans compte sur l'appareil rejoignent le compte.
+
 ## `journalNiveaux/{id}` — changements de niveau
 `{ le, parUid, parNom, cibleUid, cibleNom, cibleCourriel, avant, apres }`, écrit par la Cloud Function
 `changerNiveau` ; lu par la Cloud Function `membres` (50 derniers). Fermé à tous les clients (règles par défaut).

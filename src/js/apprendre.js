@@ -7,16 +7,18 @@
 //     pause pour répéter, suite au verset suivant ; ?lire=mots la lance, depuis le 🎒 d'un verset), syllabe par syllabe,
 //     puis le récitateur ; Al-Fatiha par défaut, tout verset au choix (?v=2:255).
 // Voix : la voix des membres quand il y en a et que l'option est choisie (comme dans le clavier parlant), sinon la
-// voix de l'appareil. L'avancement (étapes ouvertes, meilleur score) est gardé dans le navigateur.
+// voix de l'appareil. L'avancement (étapes ouvertes, meilleur score) est gardé dans le navigateur ; pour un compte
+// connecté, il suit le compte sur tous ses appareils (document privé avancements/{uid}, point 3.3, 4 déc. 2026).
 import * as D from './donnees.js';
 import { echapper } from './commentaires-format.js';
 import { dire } from './clavier-parlant.js';
 import { voixParSyllabe, jouer, arreterVoix, cleVoix } from './banque-voix.js';
 import { urlAudio } from './lecteur-outils.js';
 import { lireMot } from './sons-outils.js';
-import { session } from './compte.js';
+import { session, surChangement } from './compte.js';
+import { firebase, avecDelai } from './firebase.js';
 import { fenetreSerie } from './serie-voix.js';
-import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot, etoiles, MAX_ETOILES, versetVoisin, dureeRepeter, positionsMots, motAuCaractere, calendrierMots } from './apprendre-outils.js';
+import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot, etoiles, MAX_ETOILES, fusionnerAvancements, memeAvancement, versetVoisin, dureeRepeter, positionsMots, motAuCaractere, calendrierMots } from './apprendre-outils.js';
 
 const pref = {
   lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v == null ? defaut : JSON.parse(v); } catch { return defaut; } },
@@ -55,11 +57,42 @@ function toutArreter() {
 }
 
 // ---------- Avancement ----------
-const avancement = () => pref.lire('sonsApprendre', { vues: [], score: null });
+// Copie du navigateur : « sonsApprendre » pour un visiteur, « sonsApprendre:<uid> » pour un compte (deux enfants sur une
+// même tablette gardent chacun leurs étoiles). Compte connecté : fusion avec avancements/{uid} à la connexion et après
+// chaque étoile (1,5 s) ; les étoiles gagnées ici sans compte rejoignent le compte.
+const CLE_VISITEUR = 'sonsApprendre';
+const cleAvancement = () => (session.utilisateur ? `${CLE_VISITEUR}:${session.utilisateur.uid}` : CLE_VISITEUR);
+// Compte : sa copie et celle du visiteur de ce navigateur (qui la rejoindra à la synchronisation).
+const avancement = () => fusionnerAvancements(pref.lire(cleAvancement(), {}), session.utilisateur ? pref.lire(CLE_VISITEUR, {}) : {});
+let attenteAvancement = null;
+function enregistrerAvancement(a) {
+  pref.ecrire(cleAvancement(), a);
+  if (session.utilisateur) { clearTimeout(attenteAvancement); attenteAvancement = setTimeout(synchroniserAvancement, 1500); }
+}
 function marquerVue(n) {
   const a = avancement();
-  if (!a.vues.includes(n)) { a.vues.push(n); pref.ecrire('sonsApprendre', a); }
+  if (!a.vues.includes(n)) { a.vues.push(n); enregistrerAvancement(a); }
 }
+let derniereVue = null; // contenu de l'accueil affiché, redessiné quand les étoiles du compte arrivent
+async function synchroniserAvancement() {
+  const uid = session.utilisateur?.uid;
+  if (!uid) return;
+  try {
+    const { db, F } = await firebase();
+    const ref = F.doc(db, `avancements/${uid}`);
+    let fusion = null;
+    await avecDelai(F.runTransaction(db, async (tr) => {
+      const snap = await tr.get(ref);
+      const distant = snap.exists() ? snap.data() : {};
+      fusion = fusionnerAvancements(pref.lire(`${CLE_VISITEUR}:${uid}`, {}), pref.lire(CLE_VISITEUR, {}), distant);
+      if (!snap.exists() || !memeAvancement(fusion, distant)) tr.set(ref, { ...fusion, majLe: F.serverTimestamp() });
+    }));
+    if (session.utilisateur?.uid !== uid) return;
+    pref.ecrire(`${CLE_VISITEUR}:${uid}`, fusion);
+    if (derniereVue?.isConnected && derniereVue.querySelector('.app-accueil')) vueAccueil(derniereVue);
+  } catch (e) { console.warn('Étoiles non synchronisées :', e?.code || e); }
+}
+
 
 const navEtapes = (n) => `<a class="retour" href="#/apprendre" data-retour>← Iqraʾ</a><nav class="app-etapes" aria-label="Étapes">${ETAPES.map((e) => `<a href="${lienEtape(e.n)}" class="${e.n === n ? 'actif' : ''}"${e.n === n ? ' aria-current="step"' : ''}>${e.n}. ${echapper(e.titre)}</a>`).join('')}</nav>`;
 const basEtape = (n) => `<div class="app-bas">${n > 1 ? `<a class="btn" href="${lienEtape(n - 1)}">← ${echapper(ETAPES[n - 2].titre)}</a>` : '<span></span>'}
@@ -87,7 +120,8 @@ function vueAccueil(contenu) {
     }).join('')}</div>
     <p class="legende">Les voix des membres remplacent la voix de l'appareil quand l'option est choisie dans le
       <a href="#/sons/clavier">clavier parlant</a> (« Voix et vitesse »). Pour aller plus loin : <a href="#/sons">🎵 les fiches des sons</a>.
-      L'avancement est gardé dans ce navigateur.</p></div>`;
+      ${session.utilisateur ? 'Vos étoiles suivent votre compte, sur tous vos appareils.' : 'Les étoiles sont gardées dans ce navigateur ; connectez-vous (en haut à droite) pour les retrouver sur tous vos appareils.'}</p></div>`;
+  derniereVue = contenu;
 }
 
 // ---------- 1. Alphabet ----------
@@ -140,7 +174,7 @@ function vueQuiz(contenu) {
   function question() {
     if (jeu.i >= QUESTIONS) {
       const a = avancement();
-      if (a.score == null || jeu.bons > a.score) { a.score = jeu.bons; pref.ecrire('sonsApprendre', a); }
+      if (a.score == null || jeu.bons > a.score) { a.score = jeu.bons; enregistrerAvancement(a); }
       const k = etoiles(3, { score: jeu.bons });
       zone.innerHTML = `<p class="app-bravo">${jeu.bons === QUESTIONS ? 'Bravo, parfait !' : jeu.bons >= 7 ? 'Bravo !' : jeu.bons >= 4 ? 'Bien joué !' : jeu.bons ? 'C’est un début, on recommence ?' : 'On recommence ?'}</p>
         ${k && jeu.bons ? `<p class="app-etoiles-gagnees">${rangEtoiles(k, 3)}</p>` : ''}
@@ -408,6 +442,15 @@ export async function vueApprendre(contenu, chemin, params) {
 }
 
 export function initApprendre() {
+  // Connexion (ou changement de compte) : les étoiles du compte rejoignent celles du navigateur.
+  let uidVu = null;
+  surChangement(() => {
+    const uid = session.utilisateur?.uid ?? null;
+    if (uid === uidVu) return;
+    uidVu = uid;
+    if (uid) synchroniserAvancement();
+    else if (derniereVue?.isConnected && derniereVue.querySelector('.app-accueil')) vueAccueil(derniereVue);
+  });
   // Une lettre, une syllabe, une unité d'un verset : on l'entend (clic ou Entrée).
   const entendre = (el) => { if (!lecture) parler(el.dataset.dire, el.dataset.langue || 'ar'); };
   document.addEventListener('click', (e) => {

@@ -103,3 +103,19 @@ test('lecture normale : positions des mots, mot au caractère, calendrier estim�
   assert.deepEqual(c.departs, [0, 400], 'بسم : 3 lettres + 1');
   assert.equal(c.total, 900, 'الله : 4 lettres + 1');
 });
+
+// ---------- Étoiles liées au compte (point 3.3, 4 déc. 2026) ----------
+import { fusionnerAvancements as fusionAv, memeAvancement as memeAv } from '../src/js/apprendre-outils.js';
+
+test('fusionnerAvancements : étapes réunies et triées, meilleur score gardé, rien de perdu', () => {
+  assert.deepEqual(fusionAv({ vues: [3, 1], score: 6 }, { vues: [1, 4], score: 9 }), { vues: [1, 3, 4], score: 9 });
+  assert.deepEqual(fusionAv({ vues: [2], score: null }, {}), { vues: [2], score: null });
+  assert.deepEqual(fusionAv(), { vues: [], score: null });
+  assert.deepEqual(fusionAv({ vues: [0, 5, 2.5, '1', 2], score: 11 }, { score: -1 }, null, { vues: 'x', score: '7' }), { vues: [2], score: null });
+  assert.deepEqual(fusionAv({ score: 0 }), { vues: [], score: 0 });
+});
+
+test('memeAvancement : même contenu, quel que soit l\'ordre ; majLe ignoré', () => {
+  assert.ok(memeAv({ vues: [2, 1], score: 3, majLe: 1 }, { vues: [1, 2], score: 3 }));
+  assert.ok(!memeAv({ vues: [1], score: 3 }, { vues: [1], score: 4 }));
+});
