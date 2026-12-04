@@ -13,6 +13,8 @@ export default async function (n) {
   await evaluer("localStorage.removeItem('sonsTableau'); document.querySelector('a.bouton-parlant[href=\"#/sons/clavier\"]').click(); return 1;");
   await attendre("document.querySelector('#tableau') && document.querySelector('.clavier-ar') && !document.querySelector('.clavier-ar').hidden", 10000);
   verifier('bouton « Clavier parlant » → écran, clavier à l\'écran ouvert', true);
+  // Le clavier à l'écran se relie au tableau juste après s'être ouvert : attendre (échec aléatoire sur GitHub, 4 déc. 2026).
+  await attendre("document.querySelector('#tableau').getAttribute('inputmode') === 'none'", 5000).catch(() => {});
   verifier('tableau relié au clavier (clavier du système masqué)', (await evaluer("return document.querySelector('#tableau').getAttribute('inputmode');")) === 'none');
   verifier('clavier ancré en bas sur cet écran', await evaluer("return document.querySelector('.clavier-ar').classList.contains('ancre');"));
   verifier('mode muet par défaut', /Muet/.test(await evaluer("return document.querySelector('[data-cp=\"mode\"]').textContent;")));
