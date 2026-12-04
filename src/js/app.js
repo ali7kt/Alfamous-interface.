@@ -481,8 +481,9 @@ function rubriquesAide() {
   return [
     { id: 'lecture', icone: '🔍', titre: 'Lecture et recherche', sous: [
       ['Rechercher', `<p>Le champ de recherche est dans l'onglet <b>Lecture</b> (la loupe du menu) ; les autres onglets ont leur propre filtre.
-        Le menu regroupe Forum, Témoignages et Contact sous <b>Communauté</b> (l'icône aux deux bulles), l'Aide et À propos sous <b>?</b> : un second
-        bandeau montre alors les pages du groupe.
+        Le menu a six onglets : Lecture, <b>🎒 iqraʾ</b> (iqraʾ et Sons), <b>Lexique</b> (Lexique et Tafsir), Notes,
+        <b>Communauté</b> (l'icône aux deux bulles : Articles, Biblio, Forum, Témoignages et Contact) et <b>?</b> (Aide et À propos) ;
+        dans un groupe, un second bandeau montre ses pages.
         Cherchez un verset (${ex('2:255')}), une sourate (${ex('19')}), une page (${ex('p 50')}),
         un ou plusieurs mots en arabe ou en lettres latines, ou une ou plusieurs racines.</p>
       <ul>
@@ -557,7 +558,7 @@ function rubriquesAide() {
         </ul>
         <p>C'est pour cette raison que le Coran se dit <span lang="ar">عَرَبِيّ</span> (ʿarabī) : une construction logique et sophistiquée.</p>`],
       ['Les fiches des sons', `<ul>
-        <li>L'onglet <a href="#/sons">Sons</a> a une fiche pour chacun des 28 sons de l'arabe et des 7 sons qui n'y
+        <li>La page <a href="#/sons">Sons</a> (dans 🎒 iqraʾ) a une fiche pour chacun des 28 sons de l'arabe et des 7 sons qui n'y
           existent pas (p, v, g, j, tch, gn, ng). Elle donne ses écritures (arabe, translittération, français, anglais, kabyle,
           tifinagh, phonétique), les langues qui ont ce son, des mots-exemples et les sons voisins.</li>
         <li><b>Syllabe</b> = une lettre suivie de fatha (a), kasra (i), damma (ou) ou soukoun. La shadda double la lettre
@@ -598,7 +599,7 @@ function rubriquesAide() {
     ] },
     { id: 'articles', icone: '📰', titre: 'Articles', sous: [
       ['Lire et commenter', `<ul>
-        <li>L'onglet <a href="#/articles">Articles</a> présente les articles publiés : filtre par texte, famille et libellé ;
+        <li>La page <a href="#/articles">Articles</a> (dans <b>Communauté</b>) présente les articles publiés : filtre par texte, famille et libellé ;
           « Articles plus anciens » complète la liste. Les membres connectés commentent un article comme un verset.</li>
         <li>Les rédacteurs (modérateurs) écrivent, publient et retirent leurs articles ; l'administrateur peut tout modifier.</li>
       </ul>`],
@@ -615,7 +616,7 @@ function rubriquesAide() {
     ] },
     { id: 'biblio', icone: '📖', titre: 'Biblio', sous: [
       ['Les ressources', `<ul>
-        <li>L'onglet <a href="#/biblio">Biblio</a> réunit des ressources <b>gratuites et légales</b> utiles à la recherche
+        <li>La page <a href="#/biblio">Biblio</a> (dans <b>Communauté</b>) réunit des ressources <b>gratuites et légales</b> utiles à la recherche
           coranique (articles, livres, audio, vidéos, sites), chacune avec un résumé ; filtre par texte, type et langue.</li>
       </ul>`],
       ['Proposer une ressource', `<ul>
@@ -628,7 +629,7 @@ function rubriquesAide() {
     ] },
     { id: 'temoignages', icone: '💬', titre: 'Témoignages', sous: [
       ['Lire et témoigner', `<ul>
-        <li>L'onglet <a href="#/temoignages">Témoignages</a> (dans <b>Communauté</b>, avec Forum et Contact) réunit des parcours personnels, lisibles par tous, les plus récents d'abord.</li>
+        <li>La page <a href="#/temoignages">Témoignages</a> (dans <b>Communauté</b>) réunit des parcours personnels, lisibles par tous, les plus récents d'abord.</li>
         <li><b>Témoigner</b> : connectez-vous (courriel vérifié), puis « + Témoigner ». Le témoignage est publié tout de suite ;
           une ligne vide sépare les paragraphes.</li>
       </ul>`],
@@ -642,7 +643,7 @@ function rubriquesAide() {
     ] },
     { id: 'contact', icone: '✉️', titre: 'Contact', sous: [
       ['La messagerie d\'Alfamous', `<ul>
-        <li>L'onglet <a href="#/contact">Contact</a> (dans <b>Communauté</b>) est une boîte de messages propre au projet : on y écrit, on y répond, et
+        <li>La page <a href="#/contact">Contact</a> (dans <b>Communauté</b>) est une boîte de messages propre au projet : on y écrit, on y répond, et
           les réponses vous attendent ici. <b>Aucun courriel n'est envoyé</b> (ni notification, ni infolettre).</li>
         <li><b>« + Ajouter un message »</b> (connecté, courriel vérifié) : « De » (votre nom, ou Anonyme), « À » (tous les
           visiteurs, membres connectés, modérateurs, administrateurs), objet et texte ; « Enregistrer le brouillon » ou
@@ -879,7 +880,7 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
-function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|sons(\/|$)|profil\/|aide$|apropos$)/.test(h) ? 'autre' : 'lecture'; }
+function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|tafsir(\/|$)|sons(\/|$)|profil\/|aide$|apropos$)/.test(h) ? 'autre' : 'lecture'; }
 // « ← Retour » (data-retour) : page précédente de l'application s'il y en a une (pile des adresses visitées ;
 // un retour du navigateur la dépile), sinon l'accueil (href). Jamais de sortie de l'application.
 const pileRetour = [];
@@ -954,6 +955,16 @@ async function router() {
   if (/^#\/lexique(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
     try { await routeLexique(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    return;
+  }
+  // Tafsir (#/tafsir) : page d'attente, le temps du chantier des interprétations de versets (menu du 4 déc. 2026).
+  if (/^#\/tafsir(\/|$)/.test(location.hash)) {
+    $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Tafsir — Alfamous';
+    contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Tafsir</h1><span class="resume">en préparation</span></div>
+      <p class="message">Bientôt ici : les versets que vous avez interprétés, et pour chaque verset une fiche complète
+        (interprétations et commentaires de chaque auteur, racines du verset et leurs interprétations au
+        <a href="#/lexique">lexique</a>).</p>`;
+    window.scrollTo(0, 0);
     return;
   }
   if (location.hash === '#/apropos') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'À propos — Alfamous'; vueAPropos(); window.scrollTo(0, 0); return; }

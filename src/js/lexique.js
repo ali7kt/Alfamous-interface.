@@ -71,6 +71,8 @@ let saisie = '';
 async function vueListe(contenu) {
   contenu.innerHTML = '<p class="message">Chargement du lexique…</p>';
   const [defs, racines] = await Promise.all([toutesLesDefinitions(), D.racines()]);
+  // Page quittée pendant le chargement (ex. Tafsir, voisin dans le second bandeau) : ne pas l'écraser.
+  if (!/^#\/lexique(\?|$)/.test(location.hash)) return;
   const entrees = grouperEntrees(defs);
   const nbDefs = defs.filter((d) => !d.masque).length;
   contenu.innerHTML = `<div class="titre"><h1>Lexique</h1><span class="resume">${pluriel(entrees.length, 'entrée')} · ${pluriel(nbDefs, 'interprétation')} · ordre alphabétique arabe</span></div>
