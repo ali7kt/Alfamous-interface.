@@ -1,6 +1,15 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — étoiles d'iqraʾ liées au compte (branche `apprendre/etoiles-compte`, point 3.3, 4 déc. 2026)
+- Connecté, ses étoiles (étapes ouvertes, meilleur score) **suivent le compte sur tous ses appareils** : document privé
+  `avancements/{uid}` (règles : son seul titulaire, forme contrôlée), fusionné avec le navigateur à la connexion et après
+  chaque étoile ; rien ne se perd (étapes réunies, meilleur score gardé). Les étoiles gagnées sans compte sur l'appareil
+  rejoignent le compte ; deux comptes sur une même tablette gardent chacun les leurs.
+- Accueil d'iqraʾ : « Vos étoiles suivent votre compte » ou, pour un visiteur, invitation à se connecter.
+- Essais : `fusionnerAvancements` (`tests/apprendre.test.mjs`), règles (`tests/regles/avancements.test.mjs`), scénario
+  `etoiles-compte` (navigateur vidé, étoiles retrouvées).
+
 ### Ajouté — application installable et lisible sans réseau (branche `interface/hors-ligne`, point 3.2, 4 déc. 2026)
 - **Installable** (`manifest.webmanifest`, icônes 192 et 512 px, dont une « maskable ») : icône sur l'écran d'accueil d'un
   téléphone, d'une tablette ou d'un ordinateur ; s'ouvre comme une application. Icônes agrandies depuis le logo de 96 px

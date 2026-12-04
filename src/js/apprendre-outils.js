@@ -126,6 +126,21 @@ export function etoiles(n, avancement = {}) {
 }
 export const MAX_ETOILES = 6; // 1 + 1 + 3 + 1
 
+// Avancement d'iqraʾ (étoiles liées au compte, point 3.3, 4 déc. 2026) : fusion de plusieurs copies (navigateur,
+// compte) sans rien perdre : étapes ouvertes réunies, meilleur score gardé. Éléments mal formés ignorés.
+export const SCORE_MAX = 10;
+export function fusionnerAvancements(...copies) {
+  const vues = new Set();
+  let score = null;
+  for (const c of copies) {
+    for (const n of Array.isArray(c?.vues) ? c.vues : []) if (Number.isInteger(n) && n >= 1 && n <= ETAPES.length) vues.add(n);
+    const s = c?.score;
+    if (Number.isInteger(s) && s >= 0 && s <= SCORE_MAX && (score == null || s > score)) score = s;
+  }
+  return { vues: [...vues].sort((a, b) => a - b), score };
+}
+export const memeAvancement = (a, b) => JSON.stringify(fusionnerAvancements(a)) === JSON.stringify(fusionnerAvancements(b));
+
 // Verset voisin (« s:v ») d'un verset, dans le Coran entier ; null au bout. sourates : donnees/sourates.json.
 export function versetVoisin(s, v, sourates, sens = 1) {
   const nb = (n) => sourates[n - 1]?.versets ?? 0;
