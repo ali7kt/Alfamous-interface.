@@ -12,7 +12,7 @@ export default async function (n) {
   await attendre("document.querySelectorAll('.app-accueil .app-carte').length === 4", 10000);
   verifier('onglet actif, loupe inactive', await evaluer("return document.querySelector('#menu a[href=\"#/apprendre\"]').classList.contains('actif') && !document.querySelector('#menu a[href=\"#/\"]').classList.contains('actif');"));
   verifier('accueil : 4 cartes illustrées, étoiles 0 / 6', await evaluer("return document.querySelectorAll('.app-carte .app-image').length === 4 && document.querySelector('.app-total .app-etoiles').getAttribute('aria-label') === '0 étoile sur 6';"));
-  verifier('titre de page', (await evaluer('return document.title;')) === 'Apprendre — Alfamous', await evaluer('return document.title;'));
+  verifier('titre de page (Iqraʾ)', (await evaluer('return document.title;')) === 'Iqraʾ — Alfamous', await evaluer('return document.title;'));
   await capture('a1-accueil');
   // Étape 1 : lien de retour, adresse
   await clic('.app-carte[href="#/apprendre/1"]');

@@ -74,7 +74,7 @@ function vueAccueil(contenu) {
   const a = avancement();
   const total = ETAPES.reduce((t, e) => t + etoiles(e.n, a), 0);
   contenu.innerHTML = `<div class="app-accueil">
-    <div class="titre"><h1>🎒 Apprendre</h1><span class="resume">lire l'arabe du Coran, de la lettre au verset</span></div>
+    <div class="titre"><h1>🎒 Iqraʾ</h1><span class="resume">lire l'arabe du Coran, de la lettre au verset</span></div>
     <p class="app-bienvenue">Quatre étapes, à faire dans l'ordre ou non. Touchez une lettre ou une syllabe : elle est dite à voix haute.</p>
     <p class="app-total">${rangEtoiles(total, MAX_ETOILES)} <span class="discret">${total ? `${total} étoile${total > 1 ? 's' : ''} gagnée${total > 1 ? 's' : ''}` : 'Ouvrez une étape pour gagner une étoile.'}</span></p>
     <div class="app-cartes">${ETAPES.map((e) => {
@@ -397,7 +397,7 @@ export async function routeApprendre(contenu) {
 export async function vueApprendre(contenu, chemin, params) {
   toutArreter();
   const n = Number(chemin.split('/')[1]) || 0;
-  document.title = `${n ? `${ETAPES[n - 1]?.titre ?? ''} — ` : ''}Apprendre — Alfamous`;
+  document.title = `${n ? `${ETAPES[n - 1]?.titre ?? ''} — ` : ''}Iqraʾ — Alfamous`;
   await chargerVoixMembres();
   if (n) marquerVue(n);
   if (n === 1) vueAlphabet(contenu);
