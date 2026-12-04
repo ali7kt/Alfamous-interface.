@@ -64,3 +64,14 @@ test('racines du verset : ordre du verset, sans doublon, mots et sens', async ()
   assert.deepEqual(racinesDuVerset(['أحد'], null), [{ racine: 'أحد', mots: [] }]);
   assert.deepEqual(racinesDuVerset(undefined), []);
 });
+
+test('lexique : entrée « à étudier » quand aucune interprétation visible n\'a de texte', async () => {
+  const { grouperEntrees } = await import('../src/js/lexique-outils.js');
+  const d = (cle, texte, j, masque = null) => ({ cle, texte, creeLe: new Date(2026, 0, j), masque });
+  const [a, b, c] = grouperEntrees([
+    d('خوف', '', 1), d('صبر', '', 3), d('صبر', 'Endurer', 2), d('نفس', '', 1, { par: 'm' }),
+  ]).sort((x, y) => x.cle.localeCompare(y.cle, 'ar'));
+  assert.equal(a.cle, 'خوف'); assert.equal(a.aEtudier, true); assert.equal(a.derniere.texte, '');
+  assert.equal(b.cle, 'صبر'); assert.equal(b.aEtudier, false); assert.equal(b.derniere.texte, 'Endurer', 'l\'extrait prend celle qui a un texte');
+  assert.equal(c.cle, 'نفس'); assert.equal(c.aEtudier, false, 'masquée seulement : pas « à étudier »');
+});

@@ -3,6 +3,7 @@
 // de type « lexique », clé = racine). Membre au courriel vérifié : « Ajouter mon interprétation » s'il n'en a pas encore
 // pour cette racine ; sur la sienne : « Modifier » (l'ancienne version reste dans l'historique). « Supprimer » : admin
 // seulement, comme partout (firestore.rules : l'auteur ne supprime pas ce qu'il a publié).
+// Une interprétation peut être vide : la racine est alors marquée « À étudier » (demande de l'auteur, 4 déc. 2026).
 import * as D from './donnees.js';
 import { session, surChangement, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, enrichir, dateCourte, messageErreur, TEXTE_MAX } from './commentaires-format.js';
@@ -40,11 +41,13 @@ function dessiner(zone, racines, defs) {
   }
   parId = new Map((defs || []).map((d) => [d.id, d]));
   let total = 0;
+  let aEtudier = 0; // racines dont aucune interprétation visible n'a de texte
   const lignes = racines.map((r) => {
     const cle = normaliserCle(r.racine);
     const liste = (parCle.get(cle) || []).slice().sort((a, b) => (b.auteurUid === uid) - (a.auteurUid === uid)
       || String(a.auteurNom).localeCompare(String(b.auteurNom), 'fr'));
     total += liste.length;
+    aEtudier += liste.some((d) => !d.masque && d.texte) || !liste.some((d) => !d.masque) ? 0 : 1;
     const aLaSienne = !!(uid && liste.some((d) => d.auteurUid === uid));
     const mots = r.mots.map((w) => `<span class="rv-mot"><span class="ar" lang="ar">${echapper(w.ar)}</span>${w.sens ? ` <span class="discret">${echapper(w.sens)}</span>` : ''}</span>`).join('');
     const items = liste.map((d) => {
@@ -52,7 +55,8 @@ function dessiner(zone, racines, defs) {
       const acts = [];
       if (moi && !d.masque && n >= 1) acts.push(`<button type="button" class="lien-bouton" data-rv-act="modifier" data-id="${d.id}">Modifier</button>`);
       if (n >= 3) acts.push(`<button type="button" class="lien-bouton danger" data-rv-act="supprimer" data-id="${d.id}">Supprimer</button>`);
-      const texte = d.masque ? '<span class="placeholder">Interprétation masquée par un modérateur.</span>' : enrichir(d.texte, lienRequete);
+      const texte = d.masque ? '<span class="placeholder">Interprétation masquée par un modérateur.</span>'
+        : d.texte ? enrichir(d.texte, lienRequete) : '<span class="etiquette a-etudier" title="Interprétation vide : racine à étudier">À étudier</span>';
       return `<li class="rv-interp${moi ? ' a-moi' : ''}"><div class="com-meta">${signatureHtml(d.auteurNom, d.auteurUid, 'auteur')}${moi ? '<span class="toi">vous</span>' : ''}
           <span>${dateCourte(d.modifieLe ?? d.creeLe)}</span>${acts.length ? `<span class="rv-actions">${acts.join(' ')}</span>` : ''}</div>
         <div class="com-texte">${texte}</div></li>`;
@@ -71,7 +75,7 @@ function dessiner(zone, racines, defs) {
     : !session.utilisateur
       ? '<p class="aide">Connectez-vous avec un compte au courriel vérifié pour interpréter une racine. <button type="button" class="lien-bouton" data-compte="connexion">Se connecter</button></p>'
       : n < 1 ? '<p class="aide">Vérifiez votre courriel pour pouvoir interpréter une racine.</p>' : '';
-  zone.innerHTML = `<h2>Racines du verset <small>${racines.length} racine${racines.length > 1 ? 's' : ''}${defs ? ` · ${total} interprétation${total > 1 ? 's' : ''} au lexique` : ''}</small></h2>
+  zone.innerHTML = `<h2>Racines du verset <small>${racines.length} racine${racines.length > 1 ? 's' : ''}${defs ? ` · ${total} interprétation${total > 1 ? 's' : ''} au lexique${aEtudier ? ` · ${aEtudier} à étudier` : ''}` : ''}</small></h2>
     ${entete}${lignes || '<p class="aide">Aucune racine pour ce verset.</p>'}`;
 }
 
@@ -81,7 +85,8 @@ function fenetre({ titre, racine, id = '', texte = '' }) {
   ouvrirFenetre(`<h2>${titre}</h2>
     <p class="aide">Racine <a class="ar" lang="ar" href="${lienEntree(racine)}">${echapper(racine)}</a> · interprétation au lexique, signée « ${echapper(session.nom)} »${id ? ' · l\'ancienne version reste dans l\'historique' : ''}</p>
     <form data-rv-form data-racine="${echapper(racine)}" data-id="${echapper(id)}">
-      <textarea name="texte" required maxlength="${TEXTE_MAX}" rows="6" data-aide="interpretation" placeholder="Votre interprétation de la racine…">${echapper(texte)}</textarea>
+      <textarea name="texte" maxlength="${TEXTE_MAX}" rows="6" data-aide="interpretation" placeholder="Votre interprétation de la racine… (vide = racine à étudier)">${echapper(texte)}</textarea>
+      <p class="aide">Laissée vide, l'interprétation marque la racine « À étudier » ; vous la compléterez plus tard avec « Modifier ».</p>
       <p class="form-msg" role="alert"></p>
       <div class="fenetre-bas"><button type="button" class="btn" data-fermer>Annuler</button><button class="btn principal">${id ? 'Enregistrer' : 'Publier'}</button></div>
     </form>`);
@@ -94,7 +99,6 @@ async function enregistrer(form) {
   const texte = form.texte.value.trim();
   const msg = form.querySelector('.form-msg');
   const racine = form.dataset.racine;
-  if (!texte) return;
   const bouton = form.querySelector('.principal');
   bouton.disabled = true; msg.textContent = '';
   try {

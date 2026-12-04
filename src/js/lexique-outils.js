@@ -37,7 +37,7 @@ export function racinesProches(racine, racines, { inverse = false } = {}) {
     .map((r) => ({ racine: r, n: racines[r].length }));
 }
 
-// Définitions (commentaires de type « lexique ») → entrées [{ cle, definitions, derniere }],
+// Définitions (commentaires de type « lexique ») → entrées [{ cle, definitions, derniere, aEtudier }],
 // dans l'ordre alphabétique arabe. derniere = définition la plus récente (pour l'extrait).
 export function grouperEntrees(definitions) {
   const parCle = new Map();
@@ -48,7 +48,11 @@ export function grouperEntrees(definitions) {
   const temps = (t) => (t?.toMillis ? t.toMillis() : t instanceof Date ? t.getTime() : Number(t) || 0);
   return [...parCle].map(([cle, liste]) => {
     const triees = liste.slice().sort((a, b) => temps(b.creeLe) - temps(a.creeLe));
-    return { cle, definitions: liste.length, derniere: triees.find((d) => !d.masque) || null };
+    // Interprétation vide = « à étudier » (fiche du verset, 4 déc. 2026) : l'extrait prend la plus récente qui a un texte ;
+    // aEtudier = aucune interprétation visible n'a de texte.
+    const visibles = triees.filter((d) => !d.masque);
+    const avecTexte = visibles.find((d) => d.texte);
+    return { cle, definitions: liste.length, derniere: avecTexte || visibles[0] || null, aEtudier: !avecTexte && visibles.length > 0 };
   }).sort((a, b) => a.cle.localeCompare(b.cle, 'ar'));
 }
 

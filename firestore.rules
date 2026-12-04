@@ -20,6 +20,8 @@ service cloud.firestore {
     function monNom() { return request.auth.token.get('nom', ''); }
 
     function texteValide(t) { return t is string && t.size() >= 1 && t.size() <= 4000; }
+    // Interprétation du lexique : vide permis = racine « à étudier » (demande de l'auteur, 4 déc. 2026).
+    function texteCommentaireValide(type, t) { return texteValide(t) || (type == 'lexique' && t == ''); }
     function cibleValide(d) {
       return (d.type == 'verset' && d.cle is string && d.cle.matches('^[0-9]{1,3}:[0-9]{1,3}$'))
         || (d.type == 'lexique' && d.cle is string && d.cle.size() >= 1 && d.cle.size() <= 200)
@@ -141,7 +143,7 @@ service cloud.firestore {
         && cibleValide(request.resource.data)
         && request.resource.data.auteurUid == moi()
         && request.resource.data.auteurNom == monNom()
-        && texteValide(request.resource.data.texte)
+        && texteCommentaireValide(request.resource.data.type, request.resource.data.texte)
         && request.resource.data.creeLe == request.time
         && request.resource.data.modifieLe == null
         && request.resource.data.nbVersions == 1
@@ -155,7 +157,7 @@ service cloud.firestore {
           && resource.data.auteurUid == moi()
           && resource.data.masque == null
           && changes(['texte', 'modifieLe', 'nbVersions'])
-          && texteValide(request.resource.data.texte)
+          && texteCommentaireValide(resource.data.type, request.resource.data.texte)
           && request.resource.data.modifieLe == request.time
           && request.resource.data.nbVersions == resource.data.nbVersions + 1
           && existsAfter(/databases/$(database)/documents/commentaires/$(id)/versions/$(string(resource.data.nbVersions)));

@@ -22,7 +22,7 @@ publication (rien n'est réécrit quand on change de nom).
 | `cle` | texte | Verset `s:v` (ex. `112:1`), expression du lexique (≤ 200 caractères), identifiant de l'article, ou son (`ḥ`, `ʿ`… : un des 35 identifiants de `src/js/sons-donnees.js`) |
 | `auteurUid` | texte \| null | Compte de l'auteur (null pour les commentaires importés de l'ancienne application) |
 | `auteurNom` | texte | Nom affiché (signature) |
-| `texte` | texte | 1 à 4 000 caractères, texte simple ; vide si le commentaire est masqué |
+| `texte` | texte | 1 à 4 000 caractères, texte simple ; vide si le commentaire est masqué ; `lexique` : vide permis (0 à 4 000) = racine « à étudier » (4 déc. 2026) |
 | `creeLe` | horodatage serveur | Publication |
 | `modifieLe` | horodatage serveur \| null | Dernière modification |
 | `nbVersions` | entier | 1 à la création, +1 à chaque modification |

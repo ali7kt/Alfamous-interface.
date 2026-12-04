@@ -71,6 +71,24 @@ export default async function (n) {
   await clic('dialog form[data-rv-form] .principal');
   await attendre(`/sans se plaindre/.test(document.querySelector(${JSON.stringify(`${SABR} .a-moi`)})?.textContent)`, 15000);
   verifier('Modifier : nouveau texte affiché', true);
+
+  // Interprétation vide : la racine خوف est marquée « À étudier », et le Lexique la range dans son filtre « À étudier ».
+  const KHAWF = ligneRacine('خوف');
+  if (!(await evaluer(`return ${existe(`${KHAWF} .a-moi`)} ? 1 : 0;`))) {
+    await clic(`${KHAWF} .rv-ajouter`);
+    await attendre(existe('dialog form[data-rv-form] textarea'), 10000);
+    await clic('dialog form[data-rv-form] .principal');
+  }
+  await attendre(existe(`${KHAWF} .a-moi .a-etudier`), 15000);
+  verifier('interprétation vide : « À étudier » sur la racine', /À étudier/.test(await texteDe(`${KHAWF} .a-moi`)));
+  verifier('en-tête du bloc : nombre de racines à étudier', /à étudier/.test(await texteDe('.racines-verset h2')));
+  await aller('#/lexique');
+  await attendre(existe('[data-filtre-lex="etudier"]'), 15000);
+  await clic('[data-filtre-lex="etudier"]');
+  await attendre("document.querySelector('#liste-lex .lex-ligne')", 15000);
+  const etudier = await evaluer("return [...document.querySelectorAll('#liste-lex .lex-ligne')].map((a) => a.querySelector('.lex-cle').textContent).join(' | ');");
+  verifier('Lexique, filtre « À étudier » : خوف, et pas صبر (interprétée)', /خوف/.test(etudier) && !/صبر/.test(etudier), etudier);
+  await capture('tafsir-liste5-a-etudier');
   await capture('tafsir-liste4-racines-membre');
 
   // Admin Essai : « Mes versets » par défaut.

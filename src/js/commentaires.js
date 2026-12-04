@@ -134,6 +134,7 @@ function dessiner(zone, liste) {
     if (c.masque && n < 2) corps = `<p class="com-texte placeholder">${lexique ? 'Interprétation masquée' : 'Commentaire masqué'} par un modérateur.</p>`;
     else if (c.masque) corps = `<p class="com-texte barre">${enrichir(c.textePrive ?? '', lienRequete)}</p>
         <span class="bandeau-masque">Masqué par ${echapper(c.masque.parNom)} le ${dateCourte(c.masque.le)} — les autres ne voient que la mention « Commentaire masqué »</span>`;
+    else if (lexique && !c.texte) corps = `<p class="com-texte"><span class="etiquette a-etudier" title="Interprétation vide : racine à étudier">À étudier</span></p>`;
     else corps = `<p class="com-texte">${enrichir(c.texte, lienRequete)}</p>${sourceArticleHtml(c.article)}`;
 
     return `<div class="com${c.masque ? ' masque' : ''}" data-id="${c.id}">
@@ -232,8 +233,8 @@ async function publier(form) {
 function formulaireModification(zone, c) {
   const el = zone.querySelector(`.com[data-id="${c.id}"] .com-corps`);
   el.querySelector('.com-texte').outerHTML = `<form class="ecrire" data-com-edition="${c.id}">
-      <textarea name="texte" maxlength="${TEXTE_MAX}" required data-aide="${zone.dataset.comType === 'lexique' ? 'interpretation' : 'commentaire'}">${echapper(c.texte)}</textarea>
-      <div class="ecrire-bas"><span>L'ancienne version reste dans l'historique.</span>
+      <textarea name="texte" maxlength="${TEXTE_MAX}"${zone.dataset.comType === 'lexique' ? '' : ' required'} data-aide="${zone.dataset.comType === 'lexique' ? 'interpretation' : 'commentaire'}">${echapper(c.texte)}</textarea>
+      <div class="ecrire-bas"><span>L'ancienne version reste dans l'historique.${zone.dataset.comType === 'lexique' ? ' Vide = racine « à étudier ».' : ''}</span>
       <span><button type="button" class="btn" data-com-act="annuler">Annuler</button> <button class="btn principal">Enregistrer</button></span></div>
       <p class="form-msg" role="alert"></p></form>`;
   el.querySelector('.com-actions')?.remove();
@@ -245,7 +246,8 @@ async function enregistrer(form) {
   const c = trouver(zone, form.dataset.comEdition);
   const texte = form.texte.value.trim();
   const msg = form.querySelector('.form-msg');
-  if (!texte || texte === c.texte) { await charger(zone); return; }
+  // Lexique : une interprétation vide est permise (racine « à étudier », firestore.rules).
+  if ((!texte && zone.dataset.comType !== 'lexique') || texte === c.texte) { await charger(zone); return; }
   try {
     await modifierCommentaire(c, texte);
     changement(zone);

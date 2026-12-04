@@ -523,7 +523,8 @@ function rubriquesAide() {
           (menu <b>Auteur</b> pour voir ceux d'un autre membre ou de tous), à filtrer par sourate (<code>2</code>), verset
           (<code>2:255</code>), nom ou mot. Un clic ouvre la <b>fiche du verset</b> (aussi par le lien « Fiche du verset » sous
           chaque verset) : ses interprétations (celles des membres dépliées, celles de Tanzil d'un clic), ses commentaires et
-          les <b>racines du verset</b> avec leurs interprétations du lexique ; ajoutez la vôtre pour une racine, ou modifiez-la. On y exporte et importe aussi des
+          les <b>racines du verset</b> avec leurs interprétations du lexique ; ajoutez la vôtre pour une racine, ou modifiez-la.
+          Laissée vide, elle marque la racine <b>À étudier</b> (filtre « À étudier » du Lexique). On y exporte et importe aussi des
           interprétations au format tanzil.</li>
       </ul>`],
       ['Écouter le Coran', `<ul>

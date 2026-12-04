@@ -13,11 +13,15 @@
   **commentaires**, ouverts d'office ; bloc **Racines du verset** : chaque racine (lien vers son entrée du lexique), ses
   mots dans le verset avec leur sens, ses interprétations du lexique ; membre au courriel vérifié : **+ Ajouter mon
   interprétation** s'il n'en a pas pour cette racine, **Modifier** sur la sienne (historique) ; **Supprimer** pour l'admin
-  seulement (règle inchangée) ; navigation verset précédent / suivant, « Liste Tafsir », « Lecture » ; ← Retour ; verset inexistant :
+  seulement (règle inchangée). L'interprétation d'une racine peut être **vide** : la racine est alors marquée
+  **À étudier** (dans la fiche, sur l'entrée du Lexique, et nouveau filtre **À étudier** dans la liste du Lexique) ;
+  « Modifier » la complète ensuite ; navigation verset précédent / suivant, « Liste Tafsir », « Lecture » ; ← Retour ; verset inexistant :
   message et lien vers la liste.
 - Sous chaque verset, la section Interprétations a un lien **Fiche du verset**.
-- Aide (« Interpréter un verset ») complétée. Tests : `tafsir-liste.test.mjs` (6 tests), essai de bout en bout
-  `tafsir-liste`. Aucune donnée ni règle nouvelle, aucune migration.
+- **Règles Firestore** : une interprétation du lexique (commentaire `lexique`) peut être vide, à la création comme à la
+  modification ; un commentaire de verset, d'article ou de son, toujours pas (test de règles ajouté).
+- Aide (« Interpréter un verset ») complétée. Tests : `tafsir-liste.test.mjs` (7 tests), essai de bout en bout
+  `tafsir-liste`. Aucune migration.
 ### Ajouté — import et export des interprétations au format tanzil (branche `tafsir/import-tanzil`, chantier Tafsir 3, 4 déc. 2026)
 - **Page Tafsir** (Lexique › Tafsir) : **Exporter** les interprétations d'un membre (vous par défaut ; ouvert à tous) dans
   un fichier `sourate|verset|texte`, le format de tanzil.net ; **Importer vos interprétations** depuis un tel fichier

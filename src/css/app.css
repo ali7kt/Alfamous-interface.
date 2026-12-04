@@ -1205,3 +1205,5 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .rv-aucune { margin: 4px 0 0; }
 .rv-ajouter { margin-top: 6px; font-size: 13px; padding: 3px 10px; }
 .lien-bouton.danger { color: #b42318; }
+.etiquette.a-etudier { color: var(--accent); border-color: var(--accent); background: var(--accent-doux); margin-inline-start: 0; font-weight: 600; }
+.lex-cle .etiquette.a-etudier { margin-inline-start: 6px; }
