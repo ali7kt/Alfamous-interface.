@@ -1,5 +1,5 @@
-// Corrections de racines (donnees/corrections-racines.json) : appliquées après la conversion du classeur
-// (scripts/convertir-classeur.mjs) et par npm run racines:corriger sur les données déjà produites.
+// Corrections de racines (donnees/corrections-racines.json) : appliquées par
+// npm run racines:corriger sur les données (le classeur Lexique-Coran n'est plus la référence depuis le 3 déc. 2026).
 // Une règle ne change que les mots dont la forme exacte (texte vocalisé, NFC) est listée ET dont la racine est « de ».
 // Le tatweel (ـ) d'allongement est ignoré : قَـٰلَ (texte/) = قَٰلَ (mots/).
 const nfc = (t) => String(t ?? '').normalize('NFC').replace(/ـ/g, '').trim();
@@ -32,7 +32,7 @@ export function corrigerMots(index, mots) {
   return n;
 }
 
-// Index racine → occurrences « s:v:n », reconstruit depuis les fichiers texte (comme convertir-classeur.mjs).
+// Index racine → occurrences « s:v:n », reconstruit depuis les fichiers texte.
 export function indexRacines(textes) {
   const racines = new Map();
   for (const t of [...textes].sort((a, b) => a.sourate - b.sourate)) {

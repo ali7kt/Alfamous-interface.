@@ -18,7 +18,7 @@ import { SONS, VOYELLES_AR, VOYELLES_FR, VOYELLES_KAB, LETTRES_FR } from './sons
 
 const FATHA = 'َ', DAMMA = 'ُ', KASRA = 'ِ', SUKUN = 'ْ', SHADDA = 'ّ';
 const TANWIN = { 'ً': 'a', 'ٌ': 'u', 'ٍ': 'i' };
-const ALIF_SUSCRIT = 'ٰ', MUET = '۟', PETIT_WAW = 'ۥ', PETIT_YA = 'ۦ', PETIT_MIM = /[ۭۢ]/;
+const ALIF_SUSCRIT = 'ٰ', MUET = '۟', PETIT_WAW = 'ۥ', PETIT_YA = /[ۦۧ]/, PETIT_MIM = /[ۭۢ]/;
 const SIGNE = /[ً-ٰٟۖ-ۭ]/;
 const LETTRE = /[ء-يٱ]/;
 
@@ -34,19 +34,22 @@ const NOMS_EPELES = {
   'ع': 'ʿayn', 'ط': 'ṭāʾ', 'س': 'sīn', 'ح': 'ḥāʾ', 'ق': 'qāf', 'ن': 'nūn',
 };
 
-// Un mot → lettres avec leurs signes ; le tatwīl est ignoré, une hamza posée sur un tatwīl devient ء.
+// Un mot → lettres avec leurs signes : { l (lettre), s (signes), e (écrit, si autre que l) }.
+// Tatwīl (ـ) : une hamza posée dessus est la lettre ء, avec les signes écrits entre les deux (Tanzil : ـَٔ, ـِٔ, ـًٔ) ;
+// sinon le tatwīl et ses signes (ـٰ, ـۧ) restent avec la lettre d'avant. L'écrit est gardé tel quel (le mot se recompose).
 function lettres(mot) {
   const res = [];
-  let precedent = '';
+  let tatweel = null; // signes lus depuis un tatwīl, en attendant de savoir s'il porte une hamza
+  const rendre = () => { if (tatweel !== null && res.length) res[res.length - 1].s += `ـ${tatweel}`; tatweel = null; };
   // NFC compose alif + madda en آ : on le redécompose (le texte coranique les écrit séparés).
   for (const c of String(mot || '').normalize('NFC').replace(/آ/g, 'آ')) {
-    const tatweel = precedent === 'ـ';
-    precedent = c;
-    if (c === 'ٔ' && tatweel) { res.push({ l: 'ء', s: '' }); continue; }
-    if (c === 'ـ') continue;
-    if (SIGNE.test(c)) { if (res.length) res[res.length - 1].s += c; continue; }
+    if (c === 'ـ') { rendre(); tatweel = ''; continue; }
+    if (tatweel !== null && c === 'ٔ') { res.push({ l: 'ء', e: 'ـ', s: `${tatweel}ٔ` }); tatweel = null; continue; }
+    if (SIGNE.test(c)) { if (tatweel !== null) tatweel += c; else if (res.length) res[res.length - 1].s += c; continue; }
+    rendre();
     if (LETTRE.test(c)) res.push({ l: c, s: '' });
   }
+  rendre();
   return res;
 }
 
@@ -57,13 +60,13 @@ export function syllabes(mot) {
   if (!L.length) return [];
   // Lettres isolées (الٓمٓ, حمٓ, نٓ) : aucune voyelle brève, aucun soukoun, aucun tanwin.
   if (L.every((x) => NOMS_EPELES[x.l] && !/[ً-ْ]/.test(x.s))) {
-    return L.map((x) => ({ ar: x.l + x.s, type: 'nom', son: SON_DE_LETTRE[x.l]?.id ?? null, din: NOMS_EPELES[x.l] }));
+    return L.map((x) => ({ ar: (x.e ?? x.l) + x.s, type: 'nom', son: SON_DE_LETTRE[x.l]?.id ?? null, din: NOMS_EPELES[x.l] }));
   }
   const out = [];
   const derniere = () => out[out.length - 1];
   for (let i = 0; i < L.length; i++) {
-    const { l, s } = L[i];
-    const ecrit = l + s;
+    const { l, s, e } = L[i];
+    const ecrit = (e ?? l) + s;
     if (s.includes(MUET)) { out.push({ ar: ecrit, type: 'muette' }); continue; }
     if (l === 'ٱ') { out.push({ ar: ecrit, type: 'liaison' }); continue; }
     const tanwin = [...s].map((c) => TANWIN[c]).find(Boolean);
@@ -103,7 +106,7 @@ export function syllabes(mot) {
     const syl = { ar: ecrit, son, v: v ?? '0', long: false, type: 'syllabe' };
     if (v === 'a' && s.includes(ALIF_SUSCRIT)) syl.long = true;
     if (v === 'u' && s.includes(PETIT_WAW)) syl.long = true;
-    if (v === 'i' && s.includes(PETIT_YA)) syl.long = true;
+    if (v === 'i' && PETIT_YA.test(s)) syl.long = true;
     if (s.includes('ٓ') && syl.long) syl.madda = true;
     out.push(syl);
     if (tanwin) {

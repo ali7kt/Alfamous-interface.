@@ -1,6 +1,6 @@
 // Essai de bout en bout : 9:128 et 9:129, absents de la feuille 22 du classeur, ont leur mot à mot
-// (donnees/complements-mots.json, arabe de Tanzil). Avant : « Verset introuvable » dans Apprendre.
-export const titre = 'Mot à mot de 9:128 et 9:129 (complément Tanzil)';
+// (arabe de Tanzil, racines et sens de l'auteur). Avant : « Verset introuvable » dans Apprendre.
+export const titre = 'Mot à mot de 9:128 et 9:129 (Tanzil)';
 
 export default async function (n) {
   const { evaluer, attendre, capture, verifier, aller } = n;

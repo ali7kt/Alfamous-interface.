@@ -44,10 +44,10 @@ Règles d'écriture (texte uthmani de tanzil.net) en plus des décisions ci-dess
 | nom divin | le ā non écrit est rétabli | ٱللَّهِ → l·lā·hi |
 | mot sans voyelle (الٓمٓ) | lettres épelées par leur nom | alif·lām·mīm |
 
-Résultat sur les 77 428 mots (`npm run syllabes` → `donnees/syllabes.json`, 20 ko) : **290 769 syllabes prononcées,
+Résultat sur les 77 433 mots (`npm run syllabes` → `donnees/syllabes.json`, 20 ko) : **290 769 syllabes prononcées,
 196 syllabes distinctes = 28 sons × 7 formes** (a, i, u, soukoun, ā, ī, ū). Toutes existent dans le Coran ; la plus
-fréquente est نْ (19 512), la plus rare ظُو (21). Lettres non prononcées : 13 485 liaisons, 7 148 muettes,
-5 327 assimilées, 77 lettres épelées. On ne stocke pas les syllabes une à une : l'index garde le nombre et les
+fréquente est نْ (19 508), la plus rare ظُو (21). Lettres non prononcées : 13 483 liaisons, 7 147 muettes,
+5 325 assimilées, 78 lettres épelées. On ne stocke pas les syllabes une à une : l'index garde le nombre et les
 5 premiers exemples (`s:v:m`) de chaque syllabe ; la fiche découpe les mots à la volée.
 
 Limites connues : le découpage se fait mot par mot (l'assimilation d'un mot sur le suivant n'est pas vue) ; les

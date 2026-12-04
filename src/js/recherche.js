@@ -3,7 +3,7 @@
 //   - plusieurs termes séparés par un espace ou « + » : versets qui contiennent TOUS les termes ;
 //   - « mots contigus » : les termes se suivent (fenêtre de k mots, ordre libre) ;
 //   - « mot entier » : égalité stricte au lieu de « contient » ;
-//   - racines : égalité stricte, sur la colonne Racines du classeur (alignée mot à mot sur le texte).
+//   - racines : égalité stricte, sur les racines du verset (alignées mot à mot sur le texte).
 import { normaliserArabe, normaliserLatin, estArabe, aDesVoyelles, calculerAwy } from './arabe.js';
 
 // ---------- Analyse de la requête ----------
