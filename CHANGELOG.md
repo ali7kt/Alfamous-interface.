@@ -1,6 +1,16 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — menu regroupé (branche `interface/menu-regroupe`, demande de l'auteur du 3 déc. 2026)
+- **12 onglets → 9** : Forum, Témoignages et Contact sont réunis sous **Communauté** ; Aide et À propos sous **?**.
+  L'onglet du groupe ouvre la dernière page visitée du groupe (Forum, Aide au départ) ; un **second bandeau** en
+  pastilles montre les pages du groupe ouvert. Le nombre de messages non lus s'affiche sur Communauté et sur Contact.
+- **Téléphone** : même à 9, les onglets ne tenaient pas sur une ligne (620 px pour 390) ; sous 520 px de large, ils passent
+  sur deux lignes : rien de caché, plus de flèches ‹ ›. Sur ordinateur, tout tient sur une ligne.
+- Aide : les groupes du menu sont expliqués (Lecture et recherche, Témoignages, Contact).
+- Essais de bout en bout `menu` (regroupement, second bandeau, dernière page retenue, deux lignes à 420 px, une ligne à
+  1000 px) et `apropos` adaptés.
+
 ### Modifié — Tanzil devient la référence du texte arabe ; mot à mot de 9:128 et 9:129 (branche `donnees/mot-a-mot-9-128`, demandes de l'auteur du 3 déc. 2026)
 - **Le classeur Lexique-Coran n'est plus la référence** : les fichiers `donnees/` le sont, et leur texte arabe est celui de
   la dernière version de Tanzil (Uthmani 1.1). Retirés : `scripts/convertir-classeur.mjs`, le complément

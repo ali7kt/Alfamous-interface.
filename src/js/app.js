@@ -480,6 +480,8 @@ function rubriquesAide() {
   return [
     { id: 'lecture', icone: '🔍', titre: 'Lecture et recherche', sous: [
       ['Rechercher', `<p>Le champ de recherche est dans l'onglet <b>Lecture</b> (la loupe du menu) ; les autres onglets ont leur propre filtre.
+        Le menu regroupe Forum, Témoignages et Contact sous <b>Communauté</b>, l'Aide et À propos sous <b>?</b> : un second
+        bandeau montre alors les pages du groupe.
         Cherchez un verset (${ex('2:255')}), une sourate (${ex('19')}), une page (${ex('p 50')}),
         un ou plusieurs mots en arabe ou en lettres latines, ou une ou plusieurs racines.</p>
       <ul>
@@ -625,7 +627,7 @@ function rubriquesAide() {
     ] },
     { id: 'temoignages', icone: '💬', titre: 'Témoignages', sous: [
       ['Lire et témoigner', `<ul>
-        <li>L'onglet <a href="#/temoignages">Témoignages</a> réunit des parcours personnels, lisibles par tous, les plus récents d'abord.</li>
+        <li>L'onglet <a href="#/temoignages">Témoignages</a> (dans <b>Communauté</b>, avec Forum et Contact) réunit des parcours personnels, lisibles par tous, les plus récents d'abord.</li>
         <li><b>Témoigner</b> : connectez-vous (courriel vérifié), puis « + Témoigner ». Le témoignage est publié tout de suite ;
           une ligne vide sépare les paragraphes.</li>
       </ul>`],
@@ -639,7 +641,7 @@ function rubriquesAide() {
     ] },
     { id: 'contact', icone: '✉️', titre: 'Contact', sous: [
       ['La messagerie d\'Alfamous', `<ul>
-        <li>L'onglet <a href="#/contact">Contact</a> est une boîte de messages propre au projet : on y écrit, on y répond, et
+        <li>L'onglet <a href="#/contact">Contact</a> (dans <b>Communauté</b>) est une boîte de messages propre au projet : on y écrit, on y répond, et
           les réponses vous attendent ici. <b>Aucun courriel n'est envoyé</b> (ni notification, ni infolettre).</li>
         <li><b>« + Ajouter un message »</b> (connecté, courriel vérifié) : « De » (votre nom, ou Anonyme), « À » (tous les
           visiteurs, membres connectés, modérateurs, administrateurs), objet et texte ; « Enregistrer le brouillon » ou
@@ -647,7 +649,7 @@ function rubriquesAide() {
       </ul>`],
       ['Lire, répondre, signaler', `<ul>
         <li>Onglets : <b>Non lus</b> (un message redevient non lu à chaque nouvelle réponse, jusqu'à ce que vous l'ouvriez),
-          Réception, Envois (vos messages et brouillons), Répondus, Tous. Le nombre de non lus s'affiche sur l'onglet Contact.</li>
+          Réception, Envois (vos messages et brouillons), Répondus, Tous. Le nombre de non lus s'affiche sur l'onglet Communauté du menu, et sur Contact.</li>
         <li>Modifier ou supprimer son message tant que personne n'a répondu ; sa réponse, tant qu'elle est la dernière du fil.
           « Signaler » prévient les modérateurs (onglet Signalés), qui peuvent masquer ; l'administrateur peut supprimer.</li>
         <li>Pour écrire par courriel, hors de l'application : <a href="mailto:${COURRIEL_CONTACT}">${COURRIEL_CONTACT}</a>.</li>

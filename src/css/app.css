@@ -337,7 +337,20 @@ a.lien-profil:hover, a.lien-profil:focus-visible { color: var(--accent); text-de
 .menu a.onglet-icone { display: inline-flex; align-items: center; }
 .menu a.onglet-icone svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .menu a.onglet-icone.actif svg { stroke-width: 2.6; }
-@media (max-width: 520px) { .menu a { padding: 6px 8px; } }
+/* Onglet « ? » (Aide, À propos), en gras. */
+.menu a.onglet-aide { font-weight: 700; }
+/* Second bandeau : les pages du groupe ouvert (Communauté, ?), en pastilles sous le menu. */
+.sous-menu { display: flex; flex-wrap: wrap; gap: 6px; max-width: 920px; margin: 8px auto 0; padding: 0 2px; }
+.sous-menu[hidden] { display: none; }
+.sous-menu a { padding: 3px 12px; border: 1px solid var(--bordure); border-radius: 999px; text-decoration: none; color: var(--discret); background: var(--surface); font-size: 14px; white-space: nowrap; }
+.sous-menu a:hover { color: var(--texte); border-color: var(--accent); }
+.sous-menu a.actif { color: var(--surface); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.sous-menu a.actif .onglet-nb { background: var(--surface); color: var(--accent); }
+/* Téléphone : les onglets passent sur deux lignes plutôt que de défiler (rien de caché, pas de flèches). */
+@media (max-width: 520px) {
+  .menu { flex-wrap: wrap; overflow-x: visible; gap: 0 2px; }
+  .menu a { padding: 5px 8px; }
+}
 
 /* ---------- Mes Notes et forum ---------- */
 .barre-outils { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -1088,8 +1101,8 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .pour.p0 { border-color: #9fc9a9; color: #1f6b35; }
 .pour.p2, .pour.p3 { border-color: var(--accent); color: var(--accent); }
 :root[data-theme='sombre'] .pour.p0 { border-color: #3d6b4a; color: #9fd9ae; }
-.menu .onglet-nb { background: var(--accent); color: #fff; border-radius: 999px; font-size: 11px; padding: 0 6px; margin-left: 4px; font-weight: 700; vertical-align: 1px; }
-:root[data-theme='sombre'] .menu .onglet-nb { color: #1d2024; }
+.menu .onglet-nb, .sous-menu .onglet-nb { background: var(--accent); color: #fff; border-radius: 999px; font-size: 11px; padding: 0 6px; margin-left: 4px; font-weight: 700; vertical-align: 1px; }
+:root[data-theme='sombre'] .menu .onglet-nb, :root[data-theme='sombre'] .sous-menu a:not(.actif) .onglet-nb { color: #1d2024; }
 .editeur .ligne-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 @media (max-width: 560px) { .editeur .ligne-2 { grid-template-columns: 1fr; } }
 .editeur select:disabled { opacity: .55; }
