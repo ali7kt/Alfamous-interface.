@@ -1,0 +1,62 @@
+# Intégration continue d'Alfamous1 : les tests tournent sur GitHub à chaque pull request et à chaque fusion dans main.
+# Aucun secret : émulateurs Firebase en projet « demo-alfamous1 » (rien ne part vers l'essai ni la production) ;
+# les traductions de tanzil.net (non versionnées) sont absentes, l'application s'en passe.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unitaires:
+    name: Tests unitaires (npm test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+
+  regles:
+    name: Règles Firestore et Storage (émulateurs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:regles
+
+  bout-en-bout:
+    name: Essais de bout en bout (Chrome, émulateurs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:e2e
+        env:
+          CHROME: /usr/bin/google-chrome
+      - name: Captures et rapport
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-e2e
+          path: .e2e-captures/
+          include-hidden-files: true
+          retention-days: 7

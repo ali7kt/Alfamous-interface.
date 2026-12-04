@@ -341,7 +341,10 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
       surDebut: () => { partie = true; planifier(); }, // le calendrier part quand la voix part vraiment
       surMot: (i) => { if (!suivie) { suivie = true; minuteries.forEach(clearTimeout); } if (!l.arret) encadrer(k0 + motAuCaractere(debuts, i)); },
     });
-    if (!partie && !l.arret) await pause(Math.max(0, total - (Date.now() - debut)));
+    // Pas de voix, ou voix « finie » aussitôt sans rien dire (appareil sans voix arabe, Chrome sous Linux) : le
+    // calendrier encadre les mots jusqu'au bout au lieu de s'arrêter sur le premier.
+    const muette = !partie || (!suivie && Date.now() - debut < total * 0.3);
+    if (muette && !l.arret) await pause(Math.max(0, total - (Date.now() - debut)));
     minuteries.forEach(clearTimeout);
   }
   async function lireMotAMot(l, k0) {

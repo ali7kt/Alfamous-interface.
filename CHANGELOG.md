@@ -1,6 +1,11 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — tests sur GitHub à chaque PR (branche `ci/github`, 4 déc. 2026) — invisible pour les visiteurs
+- `.github/workflows/tests.yml` : à chaque pull request et à chaque fusion dans `main`, GitHub lance les tests unitaires,
+  les tests des règles (émulateurs) et les essais de bout en bout (Chrome) ; en cas d'échec, captures et rapport en pièce
+  jointe. Aucun secret : projet d'émulateurs `demo-alfamous1`.
+
 ### Ajouté — étoiles d'iqraʾ liées au compte (branche `apprendre/etoiles-compte`, point 3.3, 4 déc. 2026)
 - Connecté, ses étoiles (étapes ouvertes, meilleur score) **suivent le compte sur tous ses appareils** : document privé
   `avancements/{uid}` (règles : son seul titulaire, forme contrôlée), fusionné avec le navigateur à la connexion et après
