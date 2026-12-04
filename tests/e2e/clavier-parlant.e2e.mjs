@@ -9,10 +9,10 @@ export default async function (n) {
 
   await cmd('Page.navigate', { url: `${BASE}#/sons` });
 
-  await attendre("document.querySelector('a.bouton-parlant[href=\"#/sons/clavier\"]')", 15000);
-  await evaluer("localStorage.removeItem('sonsTableau'); document.querySelector('a.bouton-parlant[href=\"#/sons/clavier\"]').click(); return 1;");
+  await attendre("document.querySelector('#sous-menu a[href=\"#/clavier\"]')", 15000);
+  await evaluer("localStorage.removeItem('sonsTableau'); document.querySelector('#sous-menu a[href=\"#/clavier\"]').click(); return 1;");
   await attendre("document.querySelector('#tableau') && document.querySelector('.clavier-ar') && !document.querySelector('.clavier-ar').hidden", 10000);
-  verifier('bouton « Clavier parlant » → écran, clavier à l\'écran ouvert', true);
+  verifier('bandeau d\'iqraʾ « Clavier parlant » → écran, clavier à l\'écran ouvert', true);
   // Le clavier à l'écran se relie au tableau juste après s'être ouvert : attendre (échec aléatoire sur GitHub, 4 déc. 2026).
   await attendre("document.querySelector('#tableau').getAttribute('inputmode') === 'none'", 5000).catch(() => {});
   verifier('tableau relié au clavier (clavier du système masqué)', (await evaluer("return document.querySelector('#tableau').getAttribute('inputmode');")) === 'none');

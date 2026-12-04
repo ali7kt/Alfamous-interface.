@@ -96,4 +96,15 @@ export default async function (n) {
   await ouverte();
   verifier('Apprendre : mode Mots du Coran sur le verset', (await modeActif()) === 'mots' && /^1:1/.test(await texte('.serie-rang')));
   await fermer();
+
+  // 7. Page « 🎙 Enregistrer ma voix » du bandeau d'iqraʾ (4 déc. 2026) : l'enregistreur s'ouvre de lui-même ; × le ferme,
+  // le bouton de la page le rouvre.
+  await cmd('Page.navigate', { url: 'http://localhost:5050/#/voix' });
+  await ouverte();
+  verifier('page Enregistrer ma voix : enregistreur ouvert d\'office', await evaluer("return document.querySelector('#sous-menu a.actif')?.getAttribute('href') === '#/voix';"));
+  await fermer();
+  await clic('#contenu [data-sons="serie"]');
+  await ouverte();
+  verifier('bouton « Ouvrir l\'enregistreur » de la page', true);
+  await fermer();
 }

@@ -45,7 +45,7 @@ export function pastilleContact(n) {
 }
 
 // Onglets regroupés (3 déc. 2026, puis 4 déc. 2026 : 6 onglets, demande de l'auteur) :
-// Lecture · 🎒 iqraʾ (iqraʾ, Sons) · Lexique (Lexique, Tafsir) · Notes · Communauté (Articles, Biblio, Forum, Témoignages,
+// Lecture · 🎒 iqraʾ (iqraʾ, Sons, Clavier parlant, Enregistrer ma voix — 4 déc. 2026) · Lexique (Lexique, Tafsir) · Notes · Communauté (Articles, Biblio, Forum, Témoignages,
 // Contact, Membres pour l'admin ; deux bulles de dialogue dans le menu) · ? (Aide, À propos). L'onglet d'un groupe mène
 // à la dernière page ouverte du groupe (sa première page au départ) ; dans le groupe, un second bandeau (#sous-menu)
 // en montre les pages.
@@ -56,6 +56,8 @@ const GROUPES = {
     pages: [
       { href: '#/apprendre', nom: '🎒 iqraʾ', re: /^#\/apprendre(\/|$|\?)/ },
       { href: '#/sons', nom: '🎵 Sons', re: /^#\/sons(\/|$)/ },
+      { href: '#/clavier', nom: '⌨️ Clavier parlant', re: /^#\/clavier$/ },
+      { href: '#/voix', nom: '🎙 Enregistrer ma voix', re: /^#\/voix$/ },
     ],
   },
   lexique: {
