@@ -1,6 +1,7 @@
-// Essai de bout en bout : menu regroupé (Communauté : Forum, Témoignages, Contact ; « ? » : Aide, À propos),
-// second bandeau du groupe ouvert ; sur téléphone, onglets sur deux lignes (plus de défilement ni de flèches).
-export const titre = 'Menu regroupé, second bandeau, deux lignes sur téléphone';
+// Essai de bout en bout : menu à 6 onglets (4 déc. 2026) : 🎒 iqraʾ (iqraʾ, Sons), Lexique (Lexique, Tafsir), Communauté
+// (Articles, Biblio, Forum, Témoignages, Contact), « ? » (Aide, À propos) ; second bandeau du groupe ouvert ;
+// sur téléphone, rien de caché, pas de flèches.
+export const titre = 'Menu à 6 onglets, second bandeau, tout visible sur téléphone';
 
 export default async function (n) {
   const { cmd, evaluer, attendre, capture, pause, verifier, aller, clic } = n;
@@ -14,26 +15,47 @@ export default async function (n) {
   await attendre("document.querySelector('#menu a[data-groupe=\"aide\"]')", 15000);
   await pause(300);
   const onglets = await evaluer("return [...document.querySelectorAll('#menu a')].map((a) => a.textContent.trim() || a.getAttribute('aria-label')).join(' | ');");
-  verifier('menu : 9 onglets, 🎒 iqraʾ, Communauté (icône) puis « ? » en dernier', /^Lecture et recherche \| 🎒 iqraʾ \| .*Biblio \| Communauté : forum, témoignages et messages \| \?$/.test(onglets) && onglets.split(' | ').length === 9
+  verifier('menu : 6 onglets, Lecture · 🎒 iqraʾ · Lexique · Notes · Communauté (icône) · ?', onglets === 'Lecture et recherche | 🎒 iqraʾ | Lexique | Notes | Communauté : articles, biblio, forum, témoignages et messages | ?'
     && await evaluer("return !!document.querySelector('#menu a[data-groupe=\"communaute\"] svg');"), onglets);
-  verifier('menu : plus de Forum, Témoignages, Contact, Aide, À propos à part', !(await evaluer("return ['#/temoignages', '#/contact', '#/apropos'].some((h) => document.querySelector(`#menu a[href=\"${h}\"]`));")));
+  verifier('menu : plus de Sons, Articles, Biblio, Forum, Témoignages, Contact, Aide, À propos à part', !(await evaluer("return ['#/sons', '#/articles', '#/biblio', '#/forum', '#/temoignages', '#/contact', '#/apropos'].some((h) => document.querySelector(`#menu a:not([data-groupe])[href=\"${h}\"]`));")));
   verifier('accueil : pas de second bandeau', (await sous()) === '');
   let e = JSON.parse(await etat());
-  verifier('420 px : onglets sur deux lignes, tous visibles, sans flèches', !e.d && !e.g && e.w <= e.cw + 2
+  verifier('420 px : tout le menu visible, sans flèches', !e.d && !e.g && e.w <= e.cw + 2
     && await evaluer("const m = document.querySelector('#menu').getBoundingClientRect(); return [...document.querySelectorAll('#menu a')].every((a) => { const r = a.getBoundingClientRect(); return r.left >= m.left - 1 && r.right <= m.right + 1; });"), JSON.stringify(e));
   await capture('menu1-accueil');
 
+  // 🎒 iqraʾ : iqraʾ et Sons
+  await clic('#menu a[data-groupe="iqra"]');
+  await attendre("location.hash === '#/apprendre' && !document.querySelector('#sous-menu').hidden", 10000);
+  verifier('🎒 iqraʾ → iqraʾ, second bandeau iqraʾ · Sons', (await sous()) === '*🎒 iqraʾ | 🎵 Sons', await sous());
+  await clic('#sous-menu a[href="#/sons"]');
+  await attendre("document.querySelectorAll('.son-carte').length > 0", 15000);
+  verifier('Sons : onglet 🎒 iqraʾ actif, Sons actif dans le bandeau', (await sous()) === '🎒 iqraʾ | *🎵 Sons'
+    && await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'iqra';"), await sous());
+
+  // Lexique : Lexique et Tafsir (page d'attente, avec ← Retour)
+  await clic('#menu a[data-groupe="lexique"]');
+  await attendre("location.hash === '#/lexique' && !document.querySelector('#sous-menu').hidden", 10000);
+  verifier('Lexique → Lexique, second bandeau Lexique · Tafsir', (await sous()) === '*Lexique | Tafsir', await sous());
+  await clic('#sous-menu a[href="#/tafsir"]');
+  await attendre("location.hash === '#/tafsir' && document.querySelector('#contenu h1')?.textContent === 'Tafsir'", 10000);
+  verifier('Tafsir : page d\'attente avec ← Retour, champ de recherche caché', (await sous()) === 'Lexique | *Tafsir'
+    && await evaluer("return !!document.querySelector('#contenu a.retour') && document.documentElement.dataset.vue === 'autre';"), await sous());
+  await capture('menu2-tafsir');
+
+  // Communauté : Articles, Biblio, Forum, Témoignages, Contact (Membres : admin seulement)
   await clic('#menu a[data-groupe="communaute"]');
-  await attendre("location.hash === '#/forum' && !document.querySelector('#sous-menu').hidden", 10000);
-  verifier('Communauté → Forum, second bandeau Forum · Témoignages · Contact', (await sous()) === '*Forum | Témoignages | Contact', await sous());
+  await attendre("location.hash === '#/articles' && !document.querySelector('#sous-menu').hidden", 10000);
+  verifier('Communauté → Articles, second bandeau Articles · Biblio · Forum · Témoignages · Contact', (await sous()) === '*Articles | Biblio | Forum | Témoignages | Contact', await sous());
   verifier('Communauté actif et visible', await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'communaute';") && await actifVisible());
-  await capture('menu2-communaute');
+  await capture('menu3-communaute');
   await clic('#sous-menu a[href="#/contact"]');
   await attendre("location.hash === '#/contact' && document.querySelector('#sous-menu a.actif[href=\"#/contact\"]')", 10000);
-  verifier('Contact : actif dans le second bandeau', (await sous()) === 'Forum | Témoignages | *Contact', await sous());
+  verifier('Contact : actif dans le second bandeau', (await sous()) === 'Articles | Biblio | Forum | Témoignages | *Contact', await sous());
   await aller('#/');
   await attendre("document.querySelector('#sous-menu').hidden", 10000);
-  verifier('retour à l\'accueil : Communauté mène à Contact (dernière page ouverte)', (await hrefGroupe('communaute')) === '#/contact');
+  verifier('retour à l\'accueil : Communauté mène à Contact, 🎒 iqraʾ à Sons, Lexique à Tafsir (dernières pages ouvertes)',
+    (await hrefGroupe('communaute')) === '#/contact' && (await hrefGroupe('iqra')) === '#/sons' && (await hrefGroupe('lexique')) === '#/tafsir');
 
   await aller('#/apropos');
   await attendre("document.querySelector('#menu a.actif[data-groupe=\"aide\"]')", 10000);

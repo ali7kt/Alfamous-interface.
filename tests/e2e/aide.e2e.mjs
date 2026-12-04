@@ -14,7 +14,7 @@ export default async function (n) {
   await cmd('Page.navigate', { url: 'http://localhost:5050/#/sons/b' });
 
   await attendre("document.querySelectorAll('.son-syllabe').length === 7", 15000);
-  verifier('menu : 🎵 Sons', /🎵\s*Sons/.test(await evaluer("return document.querySelector('#menu a[href=\"#/sons\"]').textContent;")));
+  verifier('menu : 🎵 Sons dans le second bandeau de 🎒 iqraʾ', /🎵\s*Sons/.test(await evaluer("return document.querySelector('#sous-menu a.actif[href=\"#/sons\"]')?.textContent || '';")));
   await evaluer("const m = await import('./js/firebase.js'); const { auth, A } = await m.firebase(); await A.signInWithEmailAndPassword(auth, 'membre@essai.local', 'essai123'); return 1;");
   await attendre("document.querySelector('#syl-a [data-sons=\"enregistrer\"]')", 15000);
   await cliquer('#syl-a [data-sons="enregistrer"]');

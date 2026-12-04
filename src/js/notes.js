@@ -44,17 +44,37 @@ export function pastilleContact(n) {
   menuNotes();
 }
 
-// Onglets regroupés (3 déc. 2026, demande de l'auteur : 12 onglets, c'était trop sur un téléphone) :
-// « Communauté » (Forum, Témoignages, Contact ; deux bulles de dialogue dans le menu) et « ? » (Aide, À propos). L'onglet du groupe mène à la dernière page
-// ouverte du groupe (Forum, Aide au départ) ; dans le groupe, un second bandeau (#sous-menu) en montre les pages.
+// Onglets regroupés (3 déc. 2026, puis 4 déc. 2026 : 6 onglets, demande de l'auteur) :
+// Lecture · 🎒 iqraʾ (iqraʾ, Sons) · Lexique (Lexique, Tafsir) · Notes · Communauté (Articles, Biblio, Forum, Témoignages,
+// Contact, Membres pour l'admin ; deux bulles de dialogue dans le menu) · ? (Aide, À propos). L'onglet d'un groupe mène
+// à la dernière page ouverte du groupe (sa première page au départ) ; dans le groupe, un second bandeau (#sous-menu)
+// en montre les pages.
+const ICONE_COMMUNAUTE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8A2.5 2.5 0 0 1 16 5.5v5a2.5 2.5 0 0 1-2.5 2.5H8l-3.5 3v-3.2A2.5 2.5 0 0 1 3 10.5z"/><path d="M19 8.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2v2.8L16 17.3h-4.5a2 2 0 0 1-2-1.8"/></svg>';
 const GROUPES = {
-  communaute: {
-    titre: 'Communauté', aide: 'Communauté : forum, témoignages et messages',
-    icone: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8A2.5 2.5 0 0 1 16 5.5v5a2.5 2.5 0 0 1-2.5 2.5H8l-3.5 3v-3.2A2.5 2.5 0 0 1 3 10.5z"/><path d="M19 8.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2v2.8L16 17.3h-4.5a2 2 0 0 1-2-1.8"/></svg>',
+  iqra: {
+    titre: '<span aria-hidden="true">🎒</span> iqraʾ', aide: "iqraʾ (« lis ») : apprendre à lire l'arabe du Coran, de la lettre au verset ; les sons du Coran et des autres langues",
     pages: [
+      { href: '#/apprendre', nom: '🎒 iqraʾ', re: /^#\/apprendre(\/|$|\?)/ },
+      { href: '#/sons', nom: '🎵 Sons', re: /^#\/sons(\/|$)/ },
+    ],
+  },
+  lexique: {
+    titre: 'Lexique', aide: 'Lexique et Tafsir : interprétations des mots, des racines et des versets',
+    pages: [
+      { href: '#/lexique', nom: 'Lexique', re: /^#\/lexique(\/|$)/ },
+      { href: '#/tafsir', nom: 'Tafsir', re: /^#\/tafsir(\/|$)/ },
+    ],
+  },
+  notes: null, // place de l'onglet Notes (seul) entre Lexique et Communauté
+  communaute: {
+    titre: 'Communauté', aide: 'Communauté : articles, biblio, forum, témoignages et messages', icone: ICONE_COMMUNAUTE,
+    pages: [
+      { href: '#/articles', nom: 'Articles', re: /^#\/articles?(\/|$|\?)/ },
+      { href: '#/biblio', nom: 'Biblio', re: /^#\/biblio(\/|$|\?)/ },
       { href: '#/forum', nom: 'Forum', re: /^#\/(forum|fil)(\/|$|\?)/ },
       { href: '#/temoignages', nom: 'Témoignages', re: /^#\/temoignages?(\/|$|\?)/ },
       { href: '#/contact', nom: 'Contact', re: /^#\/contact(\/|$|\?)/ },
+      { href: '#/membres', nom: 'Membres', re: /^#\/membres/, admin: true },
     ],
   },
   aide: {
@@ -65,44 +85,46 @@ const GROUPES = {
     ],
   },
 };
-const derniere = { communaute: '#/forum', aide: '#/aide' }; // dernière page ouverte de chaque groupe (pendant la visite)
+// Dernière page ouverte de chaque groupe (pendant la visite) ; au départ, la première du groupe.
+const derniere = Object.fromEntries(Object.entries(GROUPES).filter(([, g]) => g).map(([cle, g]) => [cle, g.pages[0].href]));
 const nbHtml = () => (nbContact ? `<span class="onglet-nb">${nbContact}</span>` : '');
 const titreNb = () => (nbContact ? ` title="${nbContact} message${nbContact > 1 ? 's' : ''} non lu${nbContact > 1 ? 's' : ''}"` : '');
+// Pages montrées dans le second bandeau (Membres : admin seulement).
+const pagesVisibles = (g) => g.pages.filter((p) => !p.admin || session.niveau >= 3);
 
 export function menuNotes() {
   const zone = document.querySelector('#menu');
   if (!zone) return;
   const h = location.hash;
-  const actif = (re) => (re.test(h) ? ' actif' : '');
   let groupeOuvert = null;
   let pageOuverte = null;
   for (const [cle, g] of Object.entries(GROUPES)) {
-    const p = g.pages.find((x) => x.re.test(h));
+    const p = g?.pages.find((x) => x.re.test(h));
     if (p) { groupeOuvert = cle; pageOuverte = p; derniere[cle] = p.href; }
   }
   const onglet = (cle) => {
+    if (cle === 'notes') {
+      return `<a href="#/notes" class="${/^#\/notes?(\/|$)/.test(h) ? 'actif' : ''}"${session.utilisateur && session.niveau >= 1 ? '' : ' title="Connectez-vous pour utiliser Notes"'}>Notes</a>`;
+    }
     const g = GROUPES[cle];
     const nb = cle === 'communaute' ? nbHtml() : '';
     const titre = cle === 'communaute' && nbContact ? `${g.aide} — ${nbContact} message${nbContact > 1 ? 's' : ''} non lu${nbContact > 1 ? 's' : ''}` : g.aide;
-    return `<a href="${derniere[cle]}" data-groupe="${cle}" class="${groupeOuvert === cle ? 'actif' : ''}${cle === 'aide' ? ' onglet-aide' : ''}${g.icone ? ' onglet-icone' : ''}" title="${titre}" aria-label="${g.aide}">${g.icone ?? echapper(g.titre)}${nb}</a>`;
+    const classes = [groupeOuvert === cle ? 'actif' : '', cle === 'aide' ? 'onglet-aide' : '', g.icone ? 'onglet-icone' : ''].filter(Boolean).join(' ');
+    // aria-label seulement pour les onglets sans texte (icône) ou trop courts (« ? ») ; sinon le texte visible suffit.
+    const etiquette = g.icone || cle === 'aide' ? ` aria-label="${g.aide}"` : '';
+    return `<a href="${derniere[cle]}" data-groupe="${cle}" class="${classes}" title="${titre}"${etiquette}>${g.icone ?? g.titre}${nb}</a>`;
   };
-  // Lecture : une loupe au lieu du mot (le champ de recherche n'apparaît que dans cet onglet).
-  zone.innerHTML = `<a href="#/" class="onglet-icone${/^#\/(notes|note|forum|fil|lexique|sons|apprendre|membres|articles?\/?|biblio|temoignages?|contact|aide|apropos)/.test(h) ? '' : ' actif'}" title="Lecture et recherche" aria-label="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
-    <a href="#/apprendre" class="${actif(/^#\/apprendre(\/|$|\?)/).trim()}" title="iqraʾ (« lis ») : apprendre à lire l'arabe du Coran, de la lettre au verset"><span aria-hidden="true">🎒</span> iqraʾ</a>
-    <a href="#/lexique" class="${actif(/^#\/lexique/).trim()}">Lexique</a>
-    <a href="#/sons" class="${actif(/^#\/sons(\/|$)/).trim()}" title="Les sons du Coran et des autres langues"><span aria-hidden="true">🎵</span> Sons</a>
-    <a href="#/articles" class="${actif(/^#\/articles?(\/|$|\?)/).trim()}">Articles</a>
-    <a href="#/notes" class="${actif(/^#\/notes?(\/|$)/).trim()}"${session.utilisateur && session.niveau >= 1 ? '' : ' title="Connectez-vous pour utiliser Notes"'}>Notes</a>
-    <a href="#/biblio" class="${actif(/^#\/biblio(\/|$)/).trim()}">Biblio</a>
-    ${session.niveau >= 3 ? `<a href="#/membres" class="onglet-icone${actif(/^#\/membres/)}" title="Membres" aria-label="Membres"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.4c2.1.7 3.5 2.6 3.5 5.6"/></svg></a>` : ''}
-    ${onglet('communaute')}
-    ${onglet('aide')}`;
+  // Lecture : une loupe au lieu du mot (le champ de recherche n'apparaît que dans cet onglet) ; active hors des groupes,
+  // de Notes et du profil.
+  const lecture = !groupeOuvert && !/^#\/(notes?(\/|$)|profil\/)/.test(h);
+  zone.innerHTML = `<a href="#/" class="onglet-icone${lecture ? ' actif' : ''}" title="Lecture et recherche" aria-label="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
+    ${Object.keys(GROUPES).map(onglet).join('')}`;
   // Second bandeau : les pages du groupe ouvert.
   const sous = document.querySelector('#sous-menu');
   if (sous) {
     sous.hidden = !groupeOuvert;
     sous.setAttribute('aria-label', groupeOuvert ? GROUPES[groupeOuvert].aide : '');
-    sous.innerHTML = groupeOuvert ? GROUPES[groupeOuvert].pages.map((p) => `<a href="${p.href}"${p === pageOuverte ? ' class="actif" aria-current="page"' : ''}${p.href === '#/contact' ? titreNb() : ''}>${p.nom}${p.href === '#/contact' ? nbHtml() : ''}</a>`).join('') : '';
+    sous.innerHTML = groupeOuvert ? pagesVisibles(GROUPES[groupeOuvert]).map((p) => `<a href="${p.href}"${p === pageOuverte ? ' class="actif" aria-current="page"' : ''}${p.href === '#/contact' ? titreNb() : ''}>${p.nom}${p.href === '#/contact' ? nbHtml() : ''}</a>`).join('') : '';
   }
   majDefilementMenu(true);
 }

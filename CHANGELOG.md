@@ -1,6 +1,16 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — menu à 6 onglets (branche `interface/menu-six-onglets`, demande de l'auteur du 4 déc. 2026)
+- **9 onglets → 6** : Lecture · **🎒 iqraʾ** (iqraʾ, Sons) · **Lexique** (Lexique, Tafsir) · Notes · **Communauté**
+  (Articles, Biblio, Forum, Témoignages, Contact, et Membres pour l'admin) · **?** (Aide, À propos). Chaque groupe montre
+  ses pages dans le second bandeau ; son onglet mène à la dernière page ouverte du groupe (sa première page au départ :
+  iqraʾ, Lexique, Articles, Aide). Sur téléphone, le menu tient sur une ligne.
+- **Tafsir** (`#/tafsir`) : page d'attente avec ← Retour, en attendant le chantier des interprétations de versets.
+- Lexique : la liste, si on la quitte pendant son chargement, n'écrase plus la page ouverte entre-temps (vu en passant
+  vite de Lexique à Tafsir).
+- Aide : menu et groupes de chaque page décrits à nouveau. Essais de bout en bout `menu`, `sons` et `aide` adaptés.
+
 ### Ajouté — tests sur GitHub à chaque PR (branche `ci/github`, 4 déc. 2026) — invisible pour les visiteurs
 - `.github/workflows/tests.yml` : à chaque pull request et à chaque fusion dans `main`, GitHub lance les tests unitaires,
   les tests des règles (émulateurs) et les essais de bout en bout (Chrome) ; en cas d'échec, captures et rapport en pièce
