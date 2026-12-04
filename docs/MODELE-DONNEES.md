@@ -45,6 +45,33 @@ Lecture publique. Affichage : les plus récents en premier (`where type/cle`, `o
 - **Démasquer** (niveau ≥ 2) : remettre `texte` depuis `prive/texte`, `masque = null`, supprimer `prive/texte`.
 - **Supprimer définitivement** (niveau 3) : supprimer les sous-collections puis le document.
 
+## `interpretations/{s-v}_{uid}` — interprétations de versets (tafsīr, 4 déc. 2026)
+Une interprétation par membre et par verset ; elle couvre **tout** le verset (un commentaire peut n'en couvrir qu'une
+partie). Identifiant imposé par les règles : `{sourate}-{verset}_{uid}` (ex. `2-255_abc`) ; un deuxième texte du même
+membre sur le même verset est une modification (historique), jamais un second document.
+| Champ | Type | Contenu |
+| --- | --- | --- |
+| `cle` | texte | Verset `s:v` (ex. `112:1`) |
+| `auteurUid`, `auteurNom` | texte | Auteur (nom du jeton) |
+| `texte` | texte | 1 à 4 000 caractères ; vide si l'interprétation est masquée |
+| `creeLe`, `modifieLe` | horodatage serveur \| null | Publication, dernière modification |
+| `nbVersions` | entier | 1 à la création, +1 à chaque modification |
+| `masque` | `{ par, parNom, le }` \| null | Masquage par un modérateur |
+
+Lecture publique. Sous-collections et opérations **identiques aux commentaires** : `versions/{n}`, `prive/texte`,
+`signalements/{uid}` ; publier (avec la limite de fréquence), modifier, masquer, démasquer ; suppression définitive par
+l'admin seulement. Requêtes : `where cle ==` (section sous le verset), `where auteurUid ==` (texte d'un membre choisi
+dans l'en-tête) ; index simples, aucun index composé.
+
+### `interpretes/{uid}` — annuaire des interprètes
+`{ nom, dernier, majLe }` : membres qui ont interprété au moins un verset (catégorie **Alfamous** du menu de l'en-tête).
+Lecture publique. Écrit par le membre dans le lot où il publie une interprétation : `dernier` = identifiant de cette
+interprétation, qui doit exister après le lot et être la sienne ; `nom` = nom du jeton. Effacé par l'admin seulement.
+
+### Catégorie Tanzil
+Les textes de tanzil.net (fichiers `donnees/traductions/`, jamais commités) sont présentés comme des interprétations de
+niveau 1, non vérifiées (catégorie **Tanzil**). Ce ne sont pas des documents Firestore.
+
 ## `audios/{langue}_{n}` et `compteursAudio/{langue}` — banque de voix (onglet Sons, docs/SONS.md)
 | Champ | Type | Contenu |
 | --- | --- | --- |

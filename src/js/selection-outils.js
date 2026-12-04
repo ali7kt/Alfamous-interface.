@@ -15,11 +15,11 @@ export function composerCopie(versets, { tr = true, trad = false, lien = false, 
     `[${v.ref}]`,
     v.ar,
     ...(tr && v.tr ? [v.tr] : []),
-    ...(trad && v.trad ? [`${nomTrad ? `${nomTrad} (commentaire traditionnel) : ` : ''}${v.trad}`] : []),
+    ...(trad && v.trad ? [`${nomTrad ? `${nomTrad} (interprétation) : ` : ''}${v.trad}`] : []),
     ...(lien ? [lienDe(v.ref)] : []),
   ].join('\n'));
   const html = versets.map((v) => `<p><b>[${echapper(v.ref)}]</b></p>
 <p dir="rtl" lang="ar" style="font-family:'Amiri','Traditional Arabic',serif;font-size:20pt;text-align:right">${echapper(v.ar)}</p>
-${tr && v.tr ? `<p><i>${echapper(v.tr)}</i></p>\n` : ''}${trad && v.trad ? `<p>${nomTrad ? `<small>${echapper(nomTrad)} (commentaire traditionnel)</small><br>` : ''}${echapper(v.trad)}</p>\n` : ''}${lien ? `<p><a href="${echapper(lienDe(v.ref))}">${echapper(lienDe(v.ref))}</a></p>\n` : ''}`).join('<hr>\n');
+${tr && v.tr ? `<p><i>${echapper(v.tr)}</i></p>\n` : ''}${trad && v.trad ? `<p>${nomTrad ? `<small>${echapper(nomTrad)} (interprétation)</small><br>` : ''}${echapper(v.trad)}</p>\n` : ''}${lien ? `<p><a href="${echapper(lienDe(v.ref))}">${echapper(lienDe(v.ref))}</a></p>\n` : ''}`).join('<hr>\n');
   return { texte: blocs.join('\n\n'), html };
 }

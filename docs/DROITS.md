@@ -18,6 +18,9 @@ Le niveau 1 est déduit du courriel vérifié. Les niveaux 2 et 3 (et 0 pour blo
 | Lire le Coran, les commentaires Alfamous, le lexique, les fils publiés | ✓ | ✓ | ✓ | ✓ |
 | Écrire un commentaire sur un verset, ou une définition du lexique (publié tout de suite, sans validation) ; créer une entrée du lexique (sa première définition) | — | ✓ | ✓ | ✓ |
 | Modifier ses propres commentaires (historique conservé) | — | ✓ | ✓ | ✓ |
+| Interpréter un verset (une interprétation par verset, publiée tout de suite) ; la modifier (historique conservé) ; ne pas la supprimer | — | ✓ | ✓ | ✓ |
+| Signaler une interprétation (une fois, pas la sienne) | — | ✓ | ✓ | ✓ |
+| Masquer une interprétation (réversible) ; supprimer définitivement une interprétation | — | — | masquer | ✓ |
 | Mes Notes : créer, modifier, supprimer ses notes privées | — | ✓ | ✓ | ✓ |
 | Historique de ses recherches synchronisé entre ses machines (privé : personne d'autre ne le lit) | compte connecté | ✓ | ✓ | ✓ |
 | Publier une note dans le forum ; répondre à un fil publié | — | ✓ | ✓ | ✓ |

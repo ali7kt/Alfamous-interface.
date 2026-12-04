@@ -16,9 +16,9 @@ test('copie par défaut : référence, arabe, translittération', () => {
   assert.match(html, /<i>wabušrā<\/i>/);
 });
 
-test('options : sans translittération, avec commentaire traditionnel et lien', () => {
+test('options : sans translittération, avec interprétation et lien', () => {
   const { texte, html } = composerCopie(V, { tr: false, trad: true, lien: true, nomTrad: 'Hamidullah', base: 'https://x/' });
-  assert.equal(texte, '[2:97]\nوَبُشْرَىٰ\nHamidullah (commentaire traditionnel) : bonne nouvelle\nhttps://x/#/q/2%3A97\n\n[3:39]\nيُبَشِّرُكَ\nhttps://x/#/q/3%3A39');
+  assert.equal(texte, '[2:97]\nوَبُشْرَىٰ\nHamidullah (interprétation) : bonne nouvelle\nhttps://x/#/q/2%3A97\n\n[3:39]\nيُبَشِّرُكَ\nhttps://x/#/q/3%3A39');
   assert.doesNotMatch(html, /wabušrā/);
   assert.match(html, /<a href="https:\/\/x\/#\/q\/2%3A97">/);
 });

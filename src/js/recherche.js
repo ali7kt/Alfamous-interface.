@@ -97,7 +97,7 @@ export function chercherMots(texteParSourate, termesBruts, langue, { motEntier =
 }
 
 // ---------- Recherche en lettres latines ----------
-// Le latin est cherché à la fois dans la translittération, dans le commentaire traditionnel choisi
+// Le latin est cherché à la fois dans la translittération, dans l'interprétation choisie dans l'en-tête
 // (traduction : Map « s:v » → texte, ou null) et dans les commentaires Alfamous des versets
 // (commentaires : Map « s:v » → [textes], ou null). Un verset est retenu s'il convient dans l'une des sources.
 // Résultat : [{ s, v, positions (translittération), positionsTrad, nbCommentaires }], dans l'ordre du texte.

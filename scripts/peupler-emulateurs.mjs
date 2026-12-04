@@ -68,6 +68,18 @@ await db.doc('commentaires/essai-3/prive/texte').set({ texte: "[Texte d'essai] C
 await db.doc(`commentaires/essai-4/signalements/${uids[1]}`).set({ motif: 'Essai de signalement', le: jour(23) });
 console.log('Commentaires d\'essai prêts sur 112:1 (ouvrir http://localhost:5050/#/q/112).');
 
+// Interprétations de versets d'essai (tafsīr, textes fictifs) : une par membre et par verset, id « s-v_uid ».
+const interp = (cle, uid, nom, texte, j, extra = {}) => [`${cle.replace(':', '-')}_${uid}`,
+  { cle, auteurUid: uid, auteurNom: nom, texte, creeLe: jour(j), modifieLe: null, nbVersions: 1, masque: null, ...extra }];
+for (const [id, data] of [
+  interp('112:1', uids[3], 'Admin Essai', "[Texte d'essai] Interprétation de l'admin : dis, il est l'unique, sans semblable.", 18,
+    { modifieLe: jour(19), nbVersions: 2 }),
+  interp('112:2', uids[3], 'Admin Essai', "[Texte d'essai] Interprétation de l'admin sur le verset suivant.", 18),
+]) await db.doc(`interpretations/${id}`).set(data);
+await db.doc(`interpretations/112-1_${uids[3]}/versions/1`).set({ texte: "[Texte d'essai] Première version de l'admin.", le: jour(18) });
+await db.doc(`interpretes/${uids[3]}`).set({ nom: 'Admin Essai', dernier: `112-2_${uids[3]}`, majLe: jour(18) });
+console.log('Interprétations d\'essai prêtes : Admin Essai sur 112:1 et 112:2 (bouton Interprétations).');
+
 // Définitions du lexique d'essai (commentaires de type « lexique », textes fictifs).
 const def = (cle, auteurUid, auteurNom, texte, j, extra = {}) => com(cle, auteurUid, auteurNom, texte, j, { type: 'lexique', ...extra });
 const LEXIQUE = {

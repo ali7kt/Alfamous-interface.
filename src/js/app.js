@@ -9,7 +9,10 @@ import { NOMS_SOURATES, filtrerSourates } from './sourates.js';
 import { initCompte, surChangement, session } from './compte.js';
 import { analyserTerme } from './banque-voix-outils.js';
 import { initNotes, routeNotes, menuNotes } from './notes.js';
-import { initCommentaires, boutonCommentaires, definirTraditionnel, textesCommentairesVersets } from './commentaires.js';
+import { initCommentaires, boutonCommentaires, textesCommentairesVersets } from './commentaires.js';
+import { initInterpretations, boutonInterpretations, definirSourcesInterpretations, redessinerInterpretations } from './interpretations.js';
+import { optionsMenu, sourceDe, carteInterpretations, CATEGORIES } from './interpretations-outils.js';
+import { firebase, avecDelai } from './firebase.js';
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
 import { routeSons, initSons } from './sons.js';
 import { initApprendre, routeApprendre } from './apprendre.js';
@@ -50,7 +53,9 @@ const preferences = {
   ecrire(cle, valeur) { try { localStorage.setItem(cle, valeur); } catch { /* navigation privée */ } },
 };
 
-let traductionActive = null; // { id, nom, carte: Map « s:v » → texte }
+// Interprétation choisie dans l'en-tête (catégorie Tanzil ou Alfamous), montrée et cherchée avec le latin :
+// { valeur, categorie: 'tanzil' | 'alfamous', id?, uid?, nom, carte: Map « s:v » → texte }.
+let traductionActive = null;
 let nbVersets = []; // nombre de versets par sourate (index = numéro de sourate)
 
 // Verset voisin (précédent : sens = -1, suivant : sens = 1), en passant d'une sourate à l'autre.
@@ -113,8 +118,8 @@ function boutonsVoisins(s, v) {
 // resultat (recherche) : { positions } en arabe ou en lettres latines (les mots de la translittération sont
 // alignés sur ceux du texte arabe) ; recherche latine : aussi { positionsTrad, nbCommentaires, latin: true }.
 // La translittération est masquée par défaut (bouton « Aa » par verset), sauf quand elle contient le mot cherché.
-// Le commentaire traditionnel choisi est affiché avec les commentaires Alfamous (bouton Commentaires) ;
-// il n'apparaît dans la carte que s'il contient le mot cherché.
+// L'interprétation choisie dans l'en-tête est affichée sous le bouton « Interprétations » ;
+// elle n'apparaît dans la carte que si elle contient le mot cherché.
 function carteVerset(s, x, motsVerset, resultat, contexte = false) {
   const nbMots = x.ar.split(/\s+/).length;
   const cliquable = motsVerset && motsVerset.length === nbMots;
@@ -125,16 +130,16 @@ function carteVerset(s, x, motsVerset, resultat, contexte = false) {
   const tradTrouvee = resultat?.positionsTrad?.length && trad;
   const sources = resultat?.latin ? [
     pos ? 'translittération' : null,
-    tradTrouvee ? `commentaire traditionnel (${echapper(traductionActive.nom)})` : null,
+    tradTrouvee ? `interprétation ${CATEGORIES[traductionActive.categorie]} (${echapper(traductionActive.nom)})` : null,
     resultat.nbCommentaires ? pluriel(resultat.nbCommentaires, 'commentaire') + ' Alfamous' : null,
   ].filter(Boolean) : [];
   return `<article class="verset${contexte ? ' contexte' : ''}${trVisible ? ' tr-visible' : ''}" data-cle="${s}:${x.v}">
     <div class="verset-entete"><span class="ref-groupe"><a class="ref" href="${lienRequete(`${s}:${x.v}`)}">${s}:${x.v}</a>${boutonEcouter(s, x.v)}<button type="button" class="bouton-tr" data-tr aria-pressed="${trVisible}" aria-label="${trVisible ? 'Masquer' : 'Afficher'} la translittération du verset ${s}:${x.v}" title="Translittération">${ICONE_TR}</button><a class="bouton-tr bouton-mam" href="#/apprendre/4?v=${s}:${x.v}&lire=mots" title="Lire mot à mot (Apprendre)" aria-label="Lire le verset ${s}:${x.v} mot à mot"><span aria-hidden="true">🎒</span></a></span><span class="verset-infos">${compteurHtml(`verset:${s}:${x.v}`)}<span>${echapper(nomSourate(s)[1])} · page ${x.page ?? '?'}</span>${caseChoisir(`${s}:${x.v}`)}</span></div>
     <p class="ar" lang="ar">${ar}</p>
     <p class="tr">${resultat?.latin && pos ? surlignerMots(x.tr, pos) : echapper(x.tr)}</p>
-    ${tradTrouvee ? `<p class="trad"><span class="trad-source" title="Commentaire traditionnel, cité pour la comparaison">${echapper(traductionActive.nom)} (tradition)</span> ${surlignerMots(trad, resultat.positionsTrad)}</p>` : ''}
+    ${tradTrouvee ? `<p class="trad"><span class="trad-source" title="Interprétation choisie dans l'en-tête">${echapper(traductionActive.nom)} (${CATEGORIES[traductionActive.categorie]})</span> ${surlignerMots(trad, resultat.positionsTrad)}</p>` : ''}
     ${sources.length ? `<p class="trouve-dans">Trouvé dans : ${sources.join(' · ')}</p>` : ''}
-    <div class="verset-pied">${nbVersets.length ? boutonsVoisins(s, x.v) : '<span></span>'}${boutonCommentaires(`${s}:${x.v}`)}</div>
+    <div class="verset-pied">${nbVersets.length ? boutonsVoisins(s, x.v) : '<span></span>'}<span class="pied-boutons">${boutonInterpretations(`${s}:${x.v}`)}${boutonCommentaires(`${s}:${x.v}`)}</span></div>
   </article>`;
 }
 
@@ -326,13 +331,13 @@ async function vueMots(termes, langue) {
     if (o.contigus && !resultats.length) sans = chercherMots(texte, termes, langue, { motEntier: o.motEntier }).length;
     ou = 'texte arabe';
   } else {
-    // Le latin : translittération, commentaire traditionnel choisi et commentaires Alfamous des versets.
+    // Le latin : translittération, interprétation choisie dans l'en-tête et commentaires Alfamous des versets.
     let commentaires = null;
     try { commentaires = await textesCommentairesVersets(); } catch { /* hors ligne : sans les commentaires */ }
     const sources = { traduction: traductionActive?.carte || null, commentaires };
     resultats = chercherLatin(texte, termes, { motEntier: o.motEntier, contigus: o.contigus, ...sources }).map((r) => ({ ...r, latin: true }));
     if (o.contigus && !resultats.length) sans = chercherLatin(texte, termes, { motEntier: o.motEntier, ...sources }).length;
-    ou = ['translittération', traductionActive ? `commentaire traditionnel ${echapper(traductionActive.nom)}` : null,
+    ou = ['translittération', traductionActive ? `interprétation ${echapper(traductionActive.nom)}` : null,
       commentaires ? 'commentaires Alfamous' : 'commentaires Alfamous indisponibles'].filter(Boolean).join(', ');
   }
   const occ = resultats.reduce((t, r) => t + r.positions.length + (r.positionsTrad?.length || 0), 0);
@@ -491,7 +496,7 @@ function rubriquesAide() {
           Exemples : ${ex('رحم غفر', true)} (deux racines), ${ex('رحمن رحيم', true)} (deux mots).</li>
         <li>Préfixes : <code>r:</code> force la recherche par racine, <code>m:</code> par mot.
           Les lettres ا و ي non tapées sont ignorées, comme dans l'ancienne application (« كتب » trouve ٱلْكِتَـٰبُ).</li>
-        <li><span aria-hidden="true">ℹ️</span> Le latin est cherché dans la translittération, les commentaires Alfamous et le commentaire traditionnel choisi.</li>
+        <li><span aria-hidden="true">ℹ️</span> Le latin est cherché dans la translittération, les commentaires Alfamous et l'interprétation choisie dans l'en-tête.</li>
         <li>Cliquez sur un mot arabe pour voir sa lecture, sa racine et son sens.</li>
         <li><b>Accueil</b> : le champ au-dessus des sourates les filtre par numéro (« 18 »), par nom en lettres
           latines (« kahf », « kawthar » ou « kawtar ») ou en arabe (« الكهف », « كهف ») ; Entrée ouvre la première sourate affichée.</li>
@@ -500,8 +505,17 @@ function rubriquesAide() {
       ['Réglages sous le champ', `<ul>
         <li><b>ME</b> (mot entier) : le mot doit être exactement le terme, et pas seulement le contenir.</li>
         <li><b>MC</b> (mots contigus) : les termes doivent se suivre (dans n'importe quel ordre).</li>
-        <li><b>Commentaire traditionnel</b> (menu déroulant, « No Comment » par défaut) : un commentaire traditionnel,
-          cité seulement pour la comparaison, affiché avec les commentaires de chaque verset.</li>
+        <li><b>Interprétation</b> (menu déroulant, « No Comment » par défaut) : une interprétation à montrer sous chaque
+          verset (bouton <b>Interprétations</b>) et à chercher avec le latin. Deux catégories : <b>Tanzil</b> (textes de
+          tanzil.net, niveau 1, non vérifiés) et <b>Alfamous</b> (les membres qui ont interprété au moins un verset).</li>
+      </ul>`],
+      ['Interpréter un verset', `<ul>
+        <li>Le bouton <b>Interprétations</b> (crayon), à gauche de <b>Commentaires</b> sous chaque verset, ouvre ses interprétations :
+          Tanzil puis Alfamous. La vôtre et celle choisie dans l'en-tête sont ouvertes ; cliquez sur un nom pour lire les autres.</li>
+        <li><b>Interprétation ou commentaire ?</b> L'interprétation couvre <b>tout le verset</b>, une seule par membre et par verset ;
+          un commentaire peut ne porter que sur une partie du verset, et on peut en écrire plusieurs.</li>
+        <li>Connecté avec un courriel vérifié : écrivez la vôtre, puis modifiez-la quand vous voulez (les versions précédentes restent
+          dans l'historique). Dès votre première interprétation, votre nom s'ajoute au menu de l'en-tête (groupe Alfamous).</li>
       </ul>`],
       ['Écouter le Coran', `<ul>
         <li>Le bouton rond <b>écouter</b>, à droite de la référence de chaque verset, lance la récitation à partir de ce verset ;
@@ -771,8 +785,8 @@ function vueAPropos() {
       <ul class="apropos-sources">
         <li><b>Texte du Coran</b> : graphie uthmanie du <a href="https://tanzil.net/">projet Tanzil</a> (Tanzil Quran Text, licence
           Creative Commons Attribution 3.0), reproduite sans modification.</li>
-        <li><b>Commentaires traditionnels</b>, cités pour la comparaison : traductions publiées par
-          <a href="https://tanzil.net/trans/">tanzil.net</a>, chacune sous les conditions de son auteur (usage non commercial).</li>
+        <li><b>Interprétations Tanzil</b> (niveau 1, non vérifiées) : textes publiés par
+          <a href="https://tanzil.net/trans/">tanzil.net</a>, chacun sous les conditions de son auteur (usage non commercial).</li>
         <li><b>Récitation</b> : <b>Muhammad Ayyoub</b>, récitation enregistrée pour le Complexe du roi Fahd (Médine), verset par
           verset, diffusée par <a href="https://everyayah.com/">EveryAyah</a>.</li>
         <li><b>Mot à mot et racines</b> : classeur Lexique-Coran de l'auteur d'Alfamous ; translittération calculée par Alfamous.</li>
@@ -957,13 +971,14 @@ async function router() {
     try { await routeLexique(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
-  // Tafsir (#/tafsir) : page d'attente, le temps du chantier des interprétations de versets (menu du 4 déc. 2026).
+  // Tafsir (#/tafsir) : page d'attente, le temps des chantiers suivants (liste, fiche du verset, import et export).
   if (/^#\/tafsir(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Tafsir — Alfamous';
     contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Tafsir</h1><span class="resume">en préparation</span></div>
-      <p class="message">Bientôt ici : les versets que vous avez interprétés, et pour chaque verset une fiche complète
-        (interprétations et commentaires de chaque auteur, racines du verset et leurs interprétations au
-        <a href="#/lexique">lexique</a>).</p>`;
+      <p class="message">Vous pouvez déjà interpréter un verset : bouton <b>Interprétations</b> sous chaque verset (une
+        interprétation par membre, elle couvre tout le verset). Bientôt ici : les versets que vous avez interprétés, filtrés
+        par auteur, et pour chaque verset une fiche complète (interprétations et commentaires de chaque auteur, racines du
+        verset et leurs interprétations au <a href="#/lexique">lexique</a>) ; puis l'import et l'export au format tanzil.</p>`;
     window.scrollTo(0, 0);
     return;
   }
@@ -1036,35 +1051,79 @@ $('#theme').addEventListener('click', () => {
   preferences.ecrire('theme', nouveau);
 });
 
-// Commentaires traditionnels (traductions tanzil.net), cités seulement pour la comparaison.
-// Seuls ceux dont le fichier a été déployé sont proposés.
+// Menu « Interprétation » de l'en-tête (décisions du 4 déc. 2026) : une seule liste en deux catégories, Tanzil (textes de
+// tanzil.net dont le fichier a été déployé) et Alfamous (membres de l'annuaire « interpretes »). Le choix est montré
+// sous chaque verset (bouton Interprétations) et cherché avec le latin.
+let tanzilDispo = [];
+async function chargerInterpretes() {
+  try {
+    const { db, F } = await firebase();
+    const snap = await avecDelai(F.getDocsFromServer(F.collection(db, 'interpretes')));
+    return snap.docs.map((d) => ({ uid: d.id, nom: d.data().nom })).filter((m) => m.nom);
+  } catch { return []; }
+}
+async function carteMembre(uid) {
+  const { db, F } = await firebase();
+  const snap = await avecDelai(F.getDocsFromServer(F.query(F.collection(db, 'interpretations'), F.where('auteurUid', '==', uid))));
+  return carteInterpretations(snap.docs.map((d) => d.data()));
+}
+let membres = [];
+// Le choix est gardé dans le navigateur ; un membre pas encore chargé (ou disparu de l'annuaire) laisse « No Comment ».
+function remplirMenu() {
+  const select = $('#traduction');
+  const valeur = preferences.lire('traduction', '');
+  select.innerHTML = optionsMenu(tanzilDispo, membres, session.utilisateur?.uid);
+  select.value = valeur;
+  if (select.value !== valeur) select.value = '';
+  select.closest('label').hidden = !tanzilDispo.length && !membres.length;
+}
+async function appliquerSource() {
+  const select = $('#traduction');
+  const src = sourceDe(select.value);
+  if (!src) { traductionActive = null; return; }
+  if (src.categorie === 'tanzil') {
+    const t = tanzilDispo.find((x) => x.id === src.id);
+    traductionActive = t ? { valeur: select.value, categorie: 'tanzil', id: t.id, nom: t.nom, carte: await D.traduction(t.id) } : null;
+  } else {
+    const m = membres.find((x) => x.uid === src.uid);
+    traductionActive = m ? { valeur: select.value, categorie: 'alfamous', uid: m.uid, nom: m.nom, carte: await carteMembre(m.uid).catch(() => new Map()) } : null;
+  }
+}
 async function initTraductions() {
   try {
     const [{ traductions }, deployees] = await Promise.all([D.langues(), D.traductionsDisponibles()]);
-    const dispo = traductions.filter((x) => x.actif && deployees.includes(x.id));
-    if (!dispo.length) return;
-    const select = $('#traduction');
-    select.insertAdjacentHTML('beforeend', dispo.map((t) => `<option value="${t.id}">${echapper(t.nom)} (${t.langue})</option>`).join(''));
-    select.closest('label').hidden = false;
-    select.value = preferences.lire('traduction', '');
-    const appliquer = async () => {
-      const t = dispo.find((x) => x.id === select.value);
-      traductionActive = t ? { id: t.id, nom: t.nom, carte: await D.traduction(t.id) } : null;
-      preferences.ecrire('traduction', select.value);
-    };
-    await appliquer();
-    select.addEventListener('change', async () => { await appliquer(); router(); });
-  } catch { /* pas de traductions déployées */ }
+    tanzilDispo = traductions.filter((x) => x.actif && deployees.includes(x.id));
+  } catch { tanzilDispo = []; }
+  const select = $('#traduction');
+  remplirMenu();
+  await appliquerSource();
+  select.addEventListener('change', async () => {
+    preferences.ecrire('traduction', select.value);
+    await appliquerSource(); redessinerInterpretations(); router();
+  });
+  // Membres interprètes : chargés sans retarder la première page ; un choix « membre » gardé s'applique ensuite.
+  chargerInterpretes().then(async (liste) => {
+    membres = liste;
+    remplirMenu();
+    const pref = preferences.lire('traduction', '');
+    if (sourceDe(pref)?.categorie === 'alfamous' && select.value === pref) { await appliquerSource(); redessinerInterpretations(); router(); }
+  });
 }
+// Une interprétation publiée, modifiée ou masquée : annuaire et texte du membre choisi rechargés.
+document.addEventListener('interpretation-publiee', async (e) => {
+  const nouveauMembre = !membres.some((m) => m.uid === e.detail.uid);
+  if (nouveauMembre) { membres = await chargerInterpretes(); remplirMenu(); }
+  if (traductionActive?.categorie === 'alfamous') {
+    traductionActive.carte = await carteMembre(traductionActive.uid).catch(() => traductionActive.carte);
+  }
+});
 
 window.addEventListener('hashchange', router);
-// Le commentaire traditionnel choisi est montré et compté avec les commentaires Alfamous de chaque verset.
-definirTraditionnel((cle) => {
-  const texte = traductionActive?.carte.get(cle);
-  return texte ? { nom: traductionActive.nom, texte } : null;
-});
+// Interprétations : textes Tanzil (catégorie Tanzil) et interprétation choisie dans l'en-tête.
+definirSourcesInterpretations({ tanzil: () => tanzilDispo, texteTanzil: (id) => D.traduction(id), active: () => traductionActive });
 initHorsLigne();
 initCommentaires(contenu);
+initInterpretations(contenu);
 initChamps();
 initClics(contenu);
 initNotes(contenu);
@@ -1083,6 +1142,7 @@ initLecteur({ contenu, naviguer: (hash) => { if (location.hash === hash) return;
 // Connexion ou déconnexion : menu à jour ; Mes Notes et forum redessinés.
 surChangement(() => {
   menuNotes();
+  remplirMenu(); // « (vous) » à côté de son nom dans la catégorie Alfamous
   if (/^#\/(notes|note\/|forum|fil\/|lexique$|sons\/|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|profil\/)/.test(location.hash)) router();
   // Messages non lus de Contact (pastille de l'onglet) ; la page Contact les compte elle-même.
   if (!/^#\/contact(\/|$)/.test(location.hash)) compterNonLus();
