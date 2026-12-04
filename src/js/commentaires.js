@@ -7,7 +7,7 @@
 import { firebase, avecDelai } from './firebase.js';
 import { compter as compterClic, compteurHtml } from './clics.js';
 import { session, surChangement, demanderConnexion, ouvrirFenetre, fermerFenetre } from './compte.js';
-import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } from './commentaires-format.js';
+import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX, sourceArticleHtml } from './commentaires-format.js';
 import { ligneForum } from './notes.js';
 import { ajouterLimite } from './limite.js';
 import { signatureHtml } from './profil-outils.js';
@@ -134,7 +134,7 @@ function dessiner(zone, liste) {
     if (c.masque && n < 2) corps = `<p class="com-texte placeholder">${lexique ? 'Interprétation masquée' : 'Commentaire masqué'} par un modérateur.</p>`;
     else if (c.masque) corps = `<p class="com-texte barre">${enrichir(c.textePrive ?? '', lienRequete)}</p>
         <span class="bandeau-masque">Masqué par ${echapper(c.masque.parNom)} le ${dateCourte(c.masque.le)} — les autres ne voient que la mention « Commentaire masqué »</span>`;
-    else corps = `<p class="com-texte">${enrichir(c.texte, lienRequete)}</p>`;
+    else corps = `<p class="com-texte">${enrichir(c.texte, lienRequete)}</p>${sourceArticleHtml(c.article)}`;
 
     return `<div class="com${c.masque ? ' masque' : ''}" data-id="${c.id}">
       <div class="avatar" aria-hidden="true">${echapper(initiale(c.auteurNom))}</div>

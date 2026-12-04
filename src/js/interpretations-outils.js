@@ -52,3 +52,78 @@ export function libelleBouton(n, ouvert = false) {
   if (!n) return { long: 'Interpréter', court: '' };
   return { long: `${n} interprétation${n > 1 ? 's' : ''}`, court: String(n) };
 }
+
+// ---------- Import et export au format tanzil (chantier Tafsir 3, 4 déc. 2026) ----------
+// Format des fichiers de tanzil.net : « sourate|verset|texte », une ligne par verset ; lignes vides et lignes
+// commençant par « # » ignorées. Import partiel accepté (décision de l'auteur) : le fichier peut ne couvrir que
+// quelques versets ; une interprétation existante est remplacée par une nouvelle version, après un aperçu.
+export const TEXTE_MAX_INTERPRETATION = 4000;
+export const uneLigne = (t) => String(t ?? '').replace(/\s*[\r\n]+\s*/g, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+const cleTri = (k) => k.split(':').map(Number);
+export const comparerCles = (a, b) => { const [s1, v1] = cleTri(a); const [s2, v2] = cleTri(b); return s1 - s2 || v1 - v2; };
+
+// Texte d'un fichier → { entrees: [{ cle, texte, ligne }] triées, erreurs: [{ ligne, raison, extrait }],
+// doublons: [{ cle, lignes }] } ; nbVersets(s) = nombre de versets de la sourate s (0 si elle n'existe pas).
+// Un verset présent deux fois : la dernière ligne l'emporte (signalé dans l'aperçu).
+export function lireFichierTanzil(texte, nbVersets) {
+  const parCle = new Map();
+  const erreurs = [];
+  const vues = new Map(); // cle → numéros de ligne
+  String(texte ?? '').replace(/^﻿/, '').split(/\r\n|\r|\n/).forEach((brute, i) => {
+    const ligne = i + 1;
+    const l = brute.trim();
+    if (!l || l.startsWith('#')) return;
+    const extrait = l.length > 80 ? `${l.slice(0, 77)}…` : l;
+    const m = l.match(/^(\d{1,3})\s*\|\s*(\d{1,3})\s*\|(.*)$/);
+    if (!m) { erreurs.push({ ligne, raison: 'format attendu : sourate|verset|texte', extrait }); return; }
+    const s = Number(m[1]); const v = Number(m[2]);
+    if (!(s >= 1 && v >= 1 && v <= (nbVersets(s) || 0))) { erreurs.push({ ligne, raison: `verset ${s}:${v} inexistant`, extrait }); return; }
+    const t = uneLigne(m[3]);
+    if (!t) { erreurs.push({ ligne, raison: 'texte vide', extrait }); return; }
+    if (t.length > TEXTE_MAX_INTERPRETATION) { erreurs.push({ ligne, raison: `${t.length} caractères (${TEXTE_MAX_INTERPRETATION} au plus)`, extrait }); return; }
+    const cle = `${s}:${v}`;
+    vues.set(cle, [...(vues.get(cle) || []), ligne]);
+    parCle.set(cle, { cle, texte: t, ligne });
+  });
+  const entrees = [...parCle.values()].sort((a, b) => comparerCles(a.cle, b.cle));
+  const doublons = [...vues].filter(([, l]) => l.length > 1).map(([cle, lignes]) => ({ cle, lignes }));
+  return { entrees, erreurs, doublons };
+}
+
+// Plan d'import : entrées du fichier comparées aux interprétations existantes du membre ([{ id, cle, texte, masque }]).
+// Identique = même texte, aux espaces et retours à la ligne près (l'export met chaque interprétation sur une ligne).
+// Une interprétation masquée par un modérateur n'est pas modifiable par son auteur : ignorée.
+export function planImport(entrees, existantes) {
+  const parCle = new Map(existantes.map((x) => [x.cle, x]));
+  const plan = { nouvelles: [], remplacees: [], identiques: [], masquees: [] };
+  for (const e of entrees) {
+    const avant = parCle.get(e.cle);
+    if (!avant) plan.nouvelles.push(e);
+    else if (avant.masque) plan.masquees.push({ ...e, avant });
+    else if (uneLigne(avant.texte) === e.texte) plan.identiques.push({ ...e, avant });
+    else plan.remplacees.push({ ...e, avant });
+  }
+  return plan;
+}
+
+// Interprétations d'un membre → fichier au format tanzil (masquées et vides exclues), trié par verset.
+export function fichierTanzil(docs, { nom, date }) {
+  const lignes = docs.filter((d) => !d.masque && d.texte)
+    .sort((a, b) => comparerCles(a.cle, b.cle))
+    .map((d) => `${d.cle.replace(':', '|')}|${uneLigne(d.texte)}`);
+  return [
+    `# Interprétations de ${uneLigne(nom)} (Alfamous) — format tanzil : sourate|verset|texte, une ligne par verset.`,
+    `# Exporté le ${date} : ${lignes.length} verset${lignes.length > 1 ? 's' : ''}. Réimportable dans la page Tafsir d'Alfamous.`,
+    ...lignes, '',
+  ].join('\n');
+}
+
+// Nom du fichier exporté : « Interpretations-Amha-Nathali.txt » (sans accents ni caractères interdits).
+export function nomFichierTanzil(nom) {
+  const base = String(nom ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return `Interpretations-${base || 'membre'}.txt`;
+}
+
+// Découpe en lots (écritures groupées : les règles limitent les lectures de documents par requête).
+export const enLots = (liste, n) => Array.from({ length: Math.ceil(liste.length / n) }, (_, i) => liste.slice(i * n, i * n + n));

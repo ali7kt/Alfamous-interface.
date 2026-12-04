@@ -23,6 +23,7 @@
     "importer": "node scripts/importer.mjs",
     "importer:articles": "node scripts/importer-articles.mjs",
     "importer:temoignages": "node scripts/importer-temoignages.mjs",
+    "importer:interpretations": "node scripts/importer-interpretations.mjs",
     "racines:corriger": "node scripts/corriger-racines.mjs"
   },
   "devDependencies": {

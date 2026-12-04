@@ -14,6 +14,7 @@ import { initInterpretations, boutonInterpretations, definirSourcesInterpretatio
 import { optionsMenu, sourceDe, carteInterpretations, CATEGORIES } from './interpretations-outils.js';
 import { firebase, avecDelai } from './firebase.js';
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
+import { routeTafsir } from './tafsir.js';
 import { routeSons, initSons } from './sons.js';
 import { vueClavierParlant } from './clavier-parlant.js';
 import { fenetreSerie } from './serie-voix.js';
@@ -999,15 +1000,10 @@ async function router() {
     try { await routeLexique(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
-  // Tafsir (#/tafsir) : page d'attente, le temps des chantiers suivants (liste, fiche du verset, import et export).
+  // Tafsir (#/tafsir) : import et export au format tanzil (chantier 3) ; liste et fiche du verset au chantier 4.
   if (/^#\/tafsir(\/|$)/.test(location.hash)) {
-    $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Tafsir — Alfamous';
-    contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Tafsir</h1><span class="resume">en préparation</span></div>
-      <p class="message">Vous pouvez déjà interpréter un verset : bouton <b>Interprétations</b> sous chaque verset (une
-        interprétation par membre, elle couvre tout le verset). Bientôt ici : les versets que vous avez interprétés, filtrés
-        par auteur, et pour chaque verset une fiche complète (interprétations et commentaires de chaque auteur, racines du
-        verset et leurs interprétations au <a href="#/lexique">lexique</a>) ; puis l'import et l'export au format tanzil.</p>`;
-    window.scrollTo(0, 0);
+    $('#requete').value = ''; $('#effacer').hidden = true;
+    try { await routeTafsir(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
   if (location.hash === '#/apropos') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'À propos — Alfamous'; vueAPropos(); window.scrollTo(0, 0); return; }

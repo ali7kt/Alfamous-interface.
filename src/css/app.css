@@ -1165,3 +1165,17 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .interp-nom[aria-expanded="true"]::before { content: '▾ '; }
 .interp-nom:hover, .interp-nom:focus-visible { color: var(--accent); outline: none; }
 .interp-replier { font-size: 12px; color: var(--discret); }
+
+/* Page Tafsir : import et export au format tanzil (chantier Tafsir 3) */
+.tafsir-intro { margin: 0 0 12px; }
+.tafsir-bloc { background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.tafsir-bloc p { margin: 6px 0; }
+.tafsir-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; }
+.tafsir-ligne select { max-width: 100%; }
+.tafsir-details { margin: 8px 0; }
+.tafsir-details summary { cursor: pointer; font-weight: 600; }
+.tafsir-details ul { margin: 6px 0; padding-left: 20px; max-height: 360px; overflow: auto; font-size: 14px; }
+.tafsir-details li { margin: 4px 0; }
+.tafsir-avant { color: var(--discret); text-decoration: line-through; text-decoration-color: rgba(127,127,127,.5); }
+.chiffres .erreur b { color: inherit; }
+.com-source { font-size: 13px; color: var(--discret); margin: 4px 0 0; }

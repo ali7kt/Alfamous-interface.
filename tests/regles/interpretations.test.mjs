@@ -194,3 +194,33 @@ test('suppression définitive : admin seulement (l\'auteur ne supprime pas)', as
   await assertSucceeds(deleteDoc(doc(db('admin'), `interpretations/${ID}/versions/1`)));
   await assertSucceeds(deleteDoc(doc(db('admin'), `interpretations/${ID}`)));
 });
+
+// ---------- Import au format tanzil (chantier Tafsir 3) : lots de la page Tafsir ----------
+test('import : 20 créations dans un lot (une publication comptée), avec l\'annuaire', async () => {
+  const d = db('membre');
+  const cles = Array.from({ length: 20 }, (_, i) => `2:${i + 1}`);
+  await assertSucceeds(lotAvecLimite(d, 'membre', (b) => {
+    for (const cle of cles) b.set(doc(d, `interpretations/${cle.replace(':', '-')}_membre`), nouvelle({ cle }));
+    b.set(doc(d, 'interpretes/membre'), { nom: 'Membre Essai', dernier: '2-20_membre', majLe: serverTimestamp() });
+  }));
+  // Une ligne d'un autre membre glissée dans le lot : tout le lot est refusé.
+  await assertFails(lotAvecLimite(d, 'membre', (b) => {
+    b.set(doc(d, 'interpretations/3-1_membre'), nouvelle({ cle: '3:1' }));
+    b.set(doc(d, 'interpretations/3-2_autre'), nouvelle({ cle: '3:2', auteurUid: 'autre', auteurNom: 'Autre Membre' }));
+  }));
+});
+
+test('import : 5 remplacements dans un lot (version précédente + nouveau texte)', async () => {
+  const ids = [1, 2, 3, 4, 5].map((v) => `1-${v}_membre`);
+  for (const [i, id] of ids.entries()) await semer(`interpretations/${id}`, existant({ cle: `1:${i + 1}` }));
+  const d = db('membre');
+  const b = writeBatch(d);
+  for (const id of ids) {
+    b.set(doc(d, `interpretations/${id}/versions/1`), { texte: 'Interprétation d\'essai', le: T0 });
+    b.update(doc(d, `interpretations/${id}`), { texte: 'Texte importé', modifieLe: serverTimestamp(), nbVersions: 2 });
+  }
+  await assertSucceeds(b.commit());
+  // Celle d'un autre membre ne peut pas être remplacée par un import.
+  await semer('interpretations/1-6_autre', existant({ cle: '1:6', auteurUid: 'autre', auteurNom: 'Autre Membre' }));
+  await assertFails(lotModifier(d, '1-6_autre', existant(), 'Texte importé'));
+});

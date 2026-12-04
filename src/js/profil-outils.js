@@ -24,7 +24,8 @@ export function uidDuLien(hash) {
 // (commentaires importés sans compte, anonymes). classe : classe CSS déjà utilisée par l'écran (« auteur »…).
 export function signatureHtml(nom, uid, classe = '') {
   const c = classe ? ` class="${classe}"` : '';
-  if (!uid) return `<span${c}>${echapper(nom)}</span>`;
+  // Auteur sans compte (interprétations importées : identifiant « import-… ») : pas de lien de profil.
+  if (!uid || String(uid).startsWith('import-')) return `<span${c}>${echapper(nom)}</span>`;
   return `<a${c ? ` class="${classe} lien-profil"` : ' class="lien-profil"'} href="${lienProfil(uid)}" title="Profil de ${echapper(nom)}">${echapper(nom)}</a>`;
 }
 
