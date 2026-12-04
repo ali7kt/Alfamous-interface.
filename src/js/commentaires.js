@@ -247,16 +247,22 @@ async function enregistrer(form) {
   const msg = form.querySelector('.form-msg');
   if (!texte || texte === c.texte) { await charger(zone); return; }
   try {
-    const { db, F } = await firebase();
-    const lot = F.writeBatch(db);
-    lot.set(F.doc(db, `commentaires/${c.id}/versions/${c.nbVersions}`), { texte: c.texte, le: c.modifieLe ?? c.creeLe });
-    lot.update(F.doc(db, `commentaires/${c.id}`), { texte, modifieLe: F.serverTimestamp(), nbVersions: c.nbVersions + 1 });
-    await avecDelai(lot.commit());
-    textesVersets = null; // la recherche latine relira les commentaires
-    compterClic(`commentaire:${c.id}`, { force: true }); // modification enregistrée : +1 (décision de l'auteur)
+    await modifierCommentaire(c, texte);
     changement(zone);
     await charger(zone);
   } catch (e) { msg.textContent = messageErreur(e); }
+}
+
+// Modifier son commentaire : l'ancienne version va dans l'historique, dans le même lot (aussi utilisé par la fiche
+// du verset, page Tafsir, pour les interprétations des racines).
+export async function modifierCommentaire(c, texte) {
+  const { db, F } = await firebase();
+  const lot = F.writeBatch(db);
+  lot.set(F.doc(db, `commentaires/${c.id}/versions/${c.nbVersions}`), { texte: c.texte, le: c.modifieLe ?? c.creeLe });
+  lot.update(F.doc(db, `commentaires/${c.id}`), { texte, modifieLe: F.serverTimestamp(), nbVersions: c.nbVersions + 1 });
+  await avecDelai(lot.commit());
+  textesVersets = null; // la recherche latine relira les commentaires
+  compterClic(`commentaire:${c.id}`, { force: true }); // modification enregistrée : +1 (décision de l'auteur)
 }
 
 async function historique(zone, c) {
@@ -297,6 +303,7 @@ function confirmerSuppression(c) {
       <button type="button" class="btn danger-plein" data-com-confirmer="supprimer" data-id="${c.id}">Supprimer</button></div>`);
 }
 
+// Supprimer définitivement (admin seulement, firestore.rules) : historique, signalements et texte privé compris.
 async function supprimer(id) {
   const { db, F } = await firebase();
   const lot = F.writeBatch(db);
@@ -308,6 +315,8 @@ async function supprimer(id) {
   await avecDelai(lot.commit());
   textesVersets = null; // la recherche latine relira les commentaires
 }
+
+export const supprimerCommentaire = (id) => supprimer(id);
 
 function formulaireSignalement(c) {
   ouvrirFenetre(`<h2>Signaler ce commentaire</h2>

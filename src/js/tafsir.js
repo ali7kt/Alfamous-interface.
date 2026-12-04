@@ -2,8 +2,9 @@
 // format tanzil (chantier Tafsir 3, 4 déc. 2026) ; fiche d'un verset (#/tafsir/2:255, chantier Tafsir 4).
 // - Liste : « Mes versets » par défaut pour un membre connecté (décision de l'auteur), sinon tous les auteurs ; filtre
 //   par auteur, filtre texte (sourate, verset, nom, mot), ordre du Coran ou plus récentes. Chaque ligne ouvre la fiche.
-// - Fiche du verset : le verset (même carte que dans Lecture), toutes ses interprétations dépliées (Tanzil et Alfamous)
-//   et ses commentaires ; verset précédent et suivant, retour à la liste, lien vers la lecture de la sourate.
+// - Fiche du verset : le verset (même carte que dans Lecture), ses interprétations (Alfamous dépliées, Tanzil repliées),
+//   ses commentaires et les racines du verset avec leurs interprétations du lexique (racines-verset.js) ; verset
+//   précédent et suivant, retour à la liste, lien vers la lecture de la sourate.
 // - Exporter : les interprétations d'un membre (vous par défaut) dans un fichier « sourate|verset|texte », le format
 //   des fichiers de tanzil.net. Ouvert à tous : les interprétations sont publiques.
 // - Importer (membre au courriel vérifié) : vos interprétations depuis un tel fichier. Import partiel accepté ; un
@@ -17,6 +18,7 @@ import { ajouterLimite } from './limite.js';
 import { LIEN_RETOUR } from './profil-outils.js';
 import { sourates } from './donnees.js';
 import { NOMS_SOURATES } from './sourates.js';
+import { afficherRacinesVerset } from './racines-verset.js';
 import { compteFiltre } from './aides.js';
 import { plier, extrait, surlignerDans } from './surligner.js';
 import {
@@ -109,8 +111,8 @@ async function dessiner(contenu) {
 
   contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Tafsir</h1><span class="resume">interprétations de versets</span></div>
     <p class="aide tafsir-intro">Pour interpréter un verset : bouton <b>Interprétations</b> sous chaque verset (une
-      interprétation par membre, elle couvre tout le verset). Cliquez sur un verset de la liste pour ouvrir sa fiche : toutes
-      ses interprétations et ses commentaires.</p>
+      interprétation par membre, elle couvre tout le verset). Cliquez sur un verset de la liste pour ouvrir sa fiche : ses
+      interprétations, ses commentaires et ses racines avec leurs interprétations du lexique.</p>
     ${blocListe(membres, uid)}
     <div class="bloc tafsir-bloc"><h2>Exporter <small>format tanzil : sourate|verset|texte</small></h2>${exporter}</div>
     <div class="bloc tafsir-bloc"><h2>Importer vos interprétations <small>même format</small></h2>${importer}</div>`;
@@ -221,10 +223,12 @@ async function vueFiche(contenu, cle) {
   const carte = await renduVerset(s, v);
   if (cleFiche(location.hash) !== cle) return; // page quittée pendant le chargement
   contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Tafsir ${cle}</h1><span class="resume">${echapper(nomSourate(s))} · verset ${v} sur ${nb.get(s)}</span></div>
-    ${nav}<div class="fiche-tafsir">${carte}</div>${nav}`;
-  // Fiche complète : interprétations (toutes dépliées) puis commentaires, ouverts d'office.
+    ${nav}<div class="fiche-tafsir">${carte}</div>
+    <section class="bloc racines-verset" data-cle="${cle}"><h2>Racines du verset</h2><p class="aide">Chargement…</p></section>${nav}`;
+  // Fiche complète : interprétations et commentaires ouverts d'office, puis les racines du verset.
   contenu.querySelector('.fiche-tafsir .bouton-int')?.click();
   contenu.querySelector('.fiche-tafsir .bouton-com')?.click();
+  afficherRacinesVerset(contenu.querySelector('.racines-verset'));
 }
 
 // ---------- Exporter ----------

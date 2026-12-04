@@ -8,12 +8,15 @@
   sourate, auteur ou mot ; compteur « affichés / total » et infobulle). Une ligne par verset : référence, sourate,
   auteurs, extrait, nombre d'interprétations, date ; 100 lignes puis « Afficher plus ». Une interprétation masquée n'est
   listée que pour un modérateur.
-- **Fiche du verset** (`#/tafsir/2:255`) : le verset (même carte que dans Lecture), **toutes ses interprétations
-  dépliées** (Tanzil et Alfamous, avec Modifier, Historique, Signaler… comme sous le verset) et ses **commentaires**,
-  ouverts d'office ; navigation verset précédent / suivant, « Liste Tafsir », « Lecture » ; ← Retour ; verset inexistant :
+- **Fiche du verset** (`#/tafsir/2:255`) : le verset (même carte que dans Lecture), ses interprétations (celles des
+  membres **dépliées**, avec Modifier, Historique, Signaler… ; celles de **Tanzil repliées**, ouvertes d'un clic) et ses
+  **commentaires**, ouverts d'office ; bloc **Racines du verset** : chaque racine (lien vers son entrée du lexique), ses
+  mots dans le verset avec leur sens, ses interprétations du lexique ; membre au courriel vérifié : **+ Ajouter mon
+  interprétation** s'il n'en a pas pour cette racine, **Modifier** sur la sienne (historique) ; **Supprimer** pour l'admin
+  seulement (règle inchangée) ; navigation verset précédent / suivant, « Liste Tafsir », « Lecture » ; ← Retour ; verset inexistant :
   message et lien vers la liste.
 - Sous chaque verset, la section Interprétations a un lien **Fiche du verset**.
-- Aide (« Interpréter un verset ») complétée. Tests : `tafsir-liste.test.mjs` (5 tests), essai de bout en bout
+- Aide (« Interpréter un verset ») complétée. Tests : `tafsir-liste.test.mjs` (6 tests), essai de bout en bout
   `tafsir-liste`. Aucune donnée ni règle nouvelle, aucune migration.
 ### Ajouté — import et export des interprétations au format tanzil (branche `tafsir/import-tanzil`, chantier Tafsir 3, 4 déc. 2026)
 - **Page Tafsir** (Lexique › Tafsir) : **Exporter** les interprétations d'un membre (vous par défaut ; ouvert à tous) dans

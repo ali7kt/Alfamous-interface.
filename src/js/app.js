@@ -521,8 +521,9 @@ function rubriquesAide() {
           dans l'historique). Dès votre première interprétation, votre nom s'ajoute au menu de l'en-tête (groupe Alfamous).</li>
         <li>Page <a href="#/tafsir">Tafsir</a> (onglet Lexique) : la liste des versets interprétés, <b>vos versets</b> d'abord
           (menu <b>Auteur</b> pour voir ceux d'un autre membre ou de tous), à filtrer par sourate (<code>2</code>), verset
-          (<code>2:255</code>), nom ou mot. Un clic ouvre la <b>fiche du verset</b> : toutes ses interprétations, dépliées, et
-          ses commentaires (aussi par le lien « Fiche du verset » sous chaque verset). On y exporte et importe aussi des
+          (<code>2:255</code>), nom ou mot. Un clic ouvre la <b>fiche du verset</b> (aussi par le lien « Fiche du verset » sous
+          chaque verset) : ses interprétations (celles des membres dépliées, celles de Tanzil d'un clic), ses commentaires et
+          les <b>racines du verset</b> avec leurs interprétations du lexique ; ajoutez la vôtre pour une racine, ou modifiez-la. On y exporte et importe aussi des
           interprétations au format tanzil.</li>
       </ul>`],
       ['Écouter le Coran', `<ul>

@@ -55,3 +55,12 @@ test('filtre : sourate, verset, nom de sourate, auteur et texte (sans accents)',
   assert.deepEqual(f('afrukh'), ['1:1', '112:1']);
   assert.deepEqual(f('TRONE'), ['2:255']);
 });
+
+test('racines du verset : ordre du verset, sans doublon, mots et sens', async () => {
+  const { racinesDuVerset } = await import('../src/js/lexique-outils.js');
+  const r = racinesDuVerset(['قول', '', 'الله', 'قول'], [['qul', 'قول', 'قُلْ', 'Dis'], ['wa', '', 'وَ', 'et'], ['allāhu', 'الله', 'ٱللَّهُ', 'Dieu'], ['qāla', 'قول', 'قَالَ', 'il dit']]);
+  assert.deepEqual(r.map((x) => x.racine), ['قول', 'الله']);
+  assert.deepEqual(r[0].mots, [{ ar: 'قُلْ', sens: 'Dis' }, { ar: 'قَالَ', sens: 'il dit' }]);
+  assert.deepEqual(racinesDuVerset(['أحد'], null), [{ racine: 'أحد', mots: [] }]);
+  assert.deepEqual(racinesDuVerset(undefined), []);
+});

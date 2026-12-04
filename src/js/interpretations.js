@@ -110,20 +110,21 @@ async function charger(zone) {
   majBoutons(cle);
 }
 
-// Fiche du verset (page Tafsir, #/tafsir/2:255) : toutes les interprétations sont dépliées.
+// Fiche du verset (page Tafsir, #/tafsir/2:255) : toutes les interprétations Alfamous sont dépliées ; celles de
+// Tanzil restent repliées (décision de l'auteur), comme sous le verset.
 const dansFiche = (zone) => !!zone.closest('.fiche-tafsir');
 
 // Catégorie Tanzil : chaque texte de tanzil.net, ouvert s'il est choisi dans l'en-tête ou déplié par un clic.
-async function blocTanzil(cle, tout = false) {
+async function blocTanzil(cle) {
   const active = sources.active();
   const liste = sources.tanzil();
   if (!liste.length) return '';
   const items = await Promise.all(liste.map(async (t) => {
-    const ouvert = tout || (active?.categorie === 'tanzil' && active.id === t.id) || ouvertes.has(`${cle}|${t.id}`);
+    const ouvert = (active?.categorie === 'tanzil' && active.id === t.id) || ouvertes.has(`${cle}|${t.id}`);
     let texte = '';
     if (ouvert) { try { texte = (await sources.texteTanzil(t.id)).get(cle) || ''; } catch { texte = ''; } }
     return `<div class="interp-item tanzil${ouvert ? ' ouvert' : ''}">
-      ${tout ? `<p class="interp-nom">${echapper(t.nom)} <span class="discret">(${echapper(t.langue)})</span></p>` : `<button type="button" class="interp-nom" data-int-ouvrir="${echapper(t.id)}" aria-expanded="${ouvert}">${echapper(t.nom)} <span class="discret">(${echapper(t.langue)})</span></button>`}
+      <button type="button" class="interp-nom" data-int-ouvrir="${echapper(t.id)}" aria-expanded="${ouvert}">${echapper(t.nom)} <span class="discret">(${echapper(t.langue)})</span></button>
       ${ouvert ? `<p class="com-texte">${texte ? echapper(texte) : '<span class="placeholder">Texte indisponible.</span>'}</p>` : ''}</div>`;
   }));
   return `<div class="interp-cat"><h4>Tanzil <span class="discret" title="Textes de tanzil.net, cités comme des interprétations de membres non vérifiés">· ${MENTION_TANZIL}</span></h4>${items.join('')}</div>`;
@@ -169,7 +170,7 @@ async function dessiner(zone, liste, erreur = null) {
   const uid = session.utilisateur?.uid;
   const active = sources.active();
   const tout = dansFiche(zone);
-  const tanzil = await blocTanzil(cle, tout);
+  const tanzil = await blocTanzil(cle);
   const triee = liste ? trierInterpretations(liste, uid, active?.categorie === 'alfamous' ? active.uid : null) : [];
   const aLaSienne = !!(uid && triee.some((c) => c.auteurUid === uid));
 

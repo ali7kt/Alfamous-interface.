@@ -61,3 +61,17 @@ export function filtrerEntrees(entrees, definitions, saisie) {
   const clesTexte = new Set(definitions.filter((d) => !d.masque && plat(d.texte).includes(q)).map((d) => d.cle));
   return entrees.filter((e) => plat(e.cle).includes(q) || clesTexte.has(e.cle));
 }
+
+// Racines d'un verset, dans l'ordre du verset, sans doublon (fiche du verset, page Tafsir, chantier Tafsir 4) :
+// racines = racine de chaque mot ('' si aucune) ; mots = [[translittération, racine, arabe, sens]] (peut manquer).
+// → [{ racine, mots: [{ ar, sens }] }].
+export function racinesDuVerset(racines, mots = null) {
+  const parRacine = new Map();
+  (racines || []).forEach((r, i) => {
+    if (!r) return;
+    if (!parRacine.has(r)) parRacine.set(r, { racine: r, mots: [] });
+    const w = mots?.[i];
+    if (w) parRacine.get(r).mots.push({ ar: w[2] || '', sens: w[3] || '' });
+  });
+  return [...parRacine.values()];
+}
