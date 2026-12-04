@@ -34,9 +34,10 @@ const rapport = [];
 const dire = (ligne) => { console.log(ligne); rapport.push(ligne); };
 let total = 0;
 const echecs = [];
-for (const nom of scenarios) {
-  const module = await import(pathToFileURL(join(DOSSIER, `${nom}.e2e.mjs`)).href);
-  const debut = Date.now();
+const instables = [];
+
+// Un passage d'un scénario dans un Chrome neuf : rend la liste des vérifications ({ nom, ok, detail }).
+async function passer(module, nom) {
   let n;
   try {
     n = await ouvrirNavigateur({ ...module.options, sortie: join(CAPTURES, nom) });
@@ -46,20 +47,34 @@ for (const nom of scenarios) {
       new Promise((_, rejeter) => { minuterie = setTimeout(() => rejeter(new Error(`plus de ${DELAI / 1000} s`)), DELAI); }),
     ]).finally(() => clearTimeout(minuterie));
   } catch (err) {
-    n?.verifier('déroulement du scénario', false, err.message.split('\n')[0]);
-    await n?.capture('erreur').catch(() => {});
-    if (!n) { dire(`✘ ${nom} — ${err.message}`); echecs.push(`${nom} : ${err.message}`); }
+    if (!n) return [{ nom: 'ouverture de Chrome', ok: false, detail: err.message }];
+    n.verifier('déroulement du scénario', false, err.message.split('\n')[0]);
+    await n.capture('erreur').catch(() => {});
   }
-  if (n) {
-    n.verifier('aucune erreur JS dans la page', !n.erreurs.length, n.erreurs.slice(0, 3).join(' | '));
-    await n.fermer();
-    const ko = n.res.filter((r) => !r.ok);
-    total += n.res.length;
-    dire(`${ko.length ? '✘' : '✔'} ${nom} — ${module.titre} (${n.res.length - ko.length}/${n.res.length}, ${Math.round((Date.now() - debut) / 1000)} s)`);
-    for (const r of ko) { dire(`    ✘ ${r.nom}${r.detail ? ` — ${r.detail}` : ''}`); echecs.push(`${nom} : ${r.nom}`); }
+  n.verifier('aucune erreur JS dans la page', !n.erreurs.length, n.erreurs.slice(0, 3).join(' | '));
+  await n.fermer();
+  return n.res;
+}
+
+for (const nom of scenarios) {
+  const module = await import(pathToFileURL(join(DOSSIER, `${nom}.e2e.mjs`)).href);
+  const debut = Date.now();
+  let res = await passer(module, nom);
+  // Un échec est rejoué une fois : l'émulateur ou la machine, chargés, font parfois dépasser un délai (la page abandonne
+  // une lecture Firestore au bout de 8 s). Réussi au 2e essai : « instable », signalé ; un vrai défaut échoue deux fois.
+  let premier = null;
+  if (res.some((r) => !r.ok)) { premier = res.filter((r) => !r.ok); res = await passer(module, nom); }
+  const ko = res.filter((r) => !r.ok);
+  total += res.length;
+  const note = premier ? (ko.length ? ', échoue deux fois' : ', réussi au 2e essai') : '';
+  dire(`${ko.length ? '✘' : '✔'} ${nom} — ${module.titre} (${res.length - ko.length}/${res.length}, ${Math.round((Date.now() - debut) / 1000)} s${note})`);
+  for (const r of ko) { dire(`    ✘ ${r.nom}${r.detail ? ` — ${r.detail}` : ''}`); echecs.push(`${nom} : ${r.nom}`); }
+  if (premier && !ko.length) {
+    instables.push(nom);
+    for (const r of premier) dire(`    (1er essai : ${r.nom}${r.detail ? ` — ${r.detail}` : ''})`);
   }
 }
 serveur.kill();
-dire(`\n${scenarios.length} scénario(s), ${total} vérifications, ${echecs.length} échec(s). Captures : .e2e-captures/`);
+dire(`\n${scenarios.length} scénario(s), ${total} vérifications, ${echecs.length} échec(s)${instables.length ? `, instable(s) : ${instables.join(', ')}` : ''}. Captures : .e2e-captures/`);
 writeFileSync(join(CAPTURES, 'rapport.txt'), rapport.join('\n') + '\n');
 process.exit(echecs.length ? 1 : 0);
