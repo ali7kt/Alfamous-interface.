@@ -68,3 +68,12 @@ export function messageErreur(e) {
   };
   return M[code] || e?.message || 'Erreur inconnue.';
 }
+
+// Commentaire tiré d'un article (rendus de versets trouvés dans les articles, chantier Tafsir 3) :
+// champ article { id, slug, titre, url } écrit par le script d'import → lien vers l'article.
+export function sourceArticleHtml(article) {
+  if (!article?.titre) return '';
+  const href = article.id ? `#/article/${encodeURIComponent(article.slug || article.id)}` : article.url;
+  if (!href || !/^(#\/|https:\/\/)/.test(href)) return '';
+  return `<p class="com-source">Tiré de l'article <a href="${echapper(href)}">${echapper(article.titre)}</a></p>`;
+}

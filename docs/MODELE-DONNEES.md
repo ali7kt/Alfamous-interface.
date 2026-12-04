@@ -68,6 +68,17 @@ dans l'en-tête) ; index simples, aucun index composé.
 Lecture publique. Écrit par le membre dans le lot où il publie une interprétation : `dernier` = identifiant de cette
 interprétation, qui doit exister après le lot et être la sienne ; `nom` = nom du jeton. Effacé par l'admin seulement.
 
+### Import et export au format tanzil (chantier Tafsir 3)
+- **Page Tafsir** : un membre importe ses propres interprétations (`sourate|verset|texte`) avec les mêmes écritures que
+  depuis le verset : création (+ `interpretes/{uid}` + `limites/{uid}`) par lots de 20, remplacement (`versions/{n}` +
+  nouveau texte) par lots de 5 (les règles lisent 3 documents par remplacement ; 20 au plus par requête).
+- **Script** `npm run importer:interpretations` (hors règles) : champ supplémentaire `import` :
+  `{ source: 'Fichier-tanzil', fichier, origine: 'classeur'|'article'|'fichier', le }` ; `creeLe` = date de la source
+  (midi à Montréal). Auteur sans compte : `auteurUid` = `import-<nom>` (ex. `import-afrukh-ifereles`), signature
+  affichée sans lien de profil. Les commentaires tirés des articles sont des `commentaires/imp-r-<s>-<v>-<empreinte>`
+  avec `article: { id, slug, titre, url }` (lien « Tiré de l'article … » ; `id` null si l'article n'est pas dans
+  l'application, lien vers le blog) et `import: { source: 'Blog-rendus', url, le }`.
+
 ### Catégorie Tanzil
 Les textes de tanzil.net (fichiers `donnees/traductions/`, jamais commités) sont présentés comme des interprétations de
 niveau 1, non vérifiées (catégorie **Tanzil**). Ce ne sont pas des documents Firestore.

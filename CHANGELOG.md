@@ -1,6 +1,23 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — import et export des interprétations au format tanzil (branche `tafsir/import-tanzil`, chantier Tafsir 3, 4 déc. 2026)
+- **Page Tafsir** (Lexique › Tafsir) : **Exporter** les interprétations d'un membre (vous par défaut ; ouvert à tous) dans
+  un fichier `sourate|verset|texte`, le format de tanzil.net ; **Importer vos interprétations** depuis un tel fichier
+  (membre au courriel vérifié). Import partiel accepté. **Aperçu** d'abord : nouvelles, remplacées (avant / après),
+  identiques et masquées (ignorées), lignes en erreur avec leur numéro, versets en double (la dernière ligne l'emporte) ;
+  rien n'est publié avant « Importer », « Annuler » ramène à la page. Une interprétation remplacée garde l'ancienne
+  version dans son historique. Écriture par lots (20 créations ou 5 remplacements) ; un lot de créations compte pour une
+  publication dans la limite de fréquence ; un import interrompu se termine en réimportant le même fichier.
+- **Script de migration** `npm run importer:interpretations` (à blanc, `--ecrire`, `--purger` ; `--projet essai|prod`),
+  à partir des fichiers relus dans `import/interpretations/` (hors Git) : interprétations d'**Amha Nathali** (255) et
+  d'**Afrukh Ifereles** (9), datées de leur source ; le commentaire du classeur qui a servi à chaque ligne est
+  **supprimé** (250) ; les **115 rendus de versets trouvés dans les articles** deviennent des commentaires signés de
+  l'auteur, avec la mention « Tiré de l'article … » et son lien. Afrukh Ifereles, sans compte : identifiant
+  `import-afrukh-ifereles`, signature sans lien de profil.
+- Tests : `interpretations-tanzil.test.mjs`, `import-interpretations.test.mjs` (11 tests), 2 tests de règles (lots de
+  l'import), essai de bout en bout `tafsir-import` ; migration essayée dans les émulateurs (écriture, relance sans
+  effet, retrait).
 ### Modifié — bandeau d'iqraʾ (branche `interface/iqra-sous-menu`, demande de l'auteur du 4 déc. 2026)
 - Le second bandeau de **🎒 iqraʾ** devient : iqraʾ · 🎵 Sons · **⌨️ Clavier parlant** · **🎙 Enregistrer ma voix**.
 - **Clavier parlant** : nouvelle adresse `#/clavier` (l'ancienne, `#/sons/clavier`, y renvoie), « ← Retour ».
