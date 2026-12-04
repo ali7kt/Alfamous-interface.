@@ -41,10 +41,10 @@ export default async function (n) {
   await attendre("location.hash === '#/apprendre/4?v=1:2'", 8000);
   await attendre("document.querySelector('.app-etapes a.actif[href=\"#/apprendre/4\"]')", 15000);
   verifier('ancienne adresse #/sons/apprendre/4?v=1:2 → #/apprendre/4?v=1:2', true);
-  // Lien depuis Sons
+  // Sons : plus de bouton « Apprendre à lire » à droite du filtre (iqraʾ est dans le bandeau, 4 déc. 2026)
   await aller('#/sons');
-  await attendre("document.querySelector('a.bouton-parlant[href=\"#/apprendre\"]')", 15000);
-  verifier('Sons : bouton « 🎒 Apprendre à lire »', (await texte('a.bouton-parlant[href="#/apprendre"]')).includes('Apprendre à lire'));
+  await attendre("document.querySelectorAll('.son-carte').length > 0", 15000);
+  verifier('Sons : plus de boutons à droite du filtre', !(await evaluer("return !!document.querySelector('.bouton-parlant');")));
   // Aide
   await aller('#/aide');
   await attendre("document.querySelector('#contenu h2, #contenu h3')", 10000);

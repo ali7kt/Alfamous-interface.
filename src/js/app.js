@@ -15,6 +15,8 @@ import { optionsMenu, sourceDe, carteInterpretations, CATEGORIES } from './inter
 import { firebase, avecDelai } from './firebase.js';
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
 import { routeSons, initSons } from './sons.js';
+import { vueClavierParlant } from './clavier-parlant.js';
+import { fenetreSerie } from './serie-voix.js';
 import { initApprendre, routeApprendre } from './apprendre.js';
 import { initSelectionVoix } from './selection-voix.js';
 import { initHistorique, noterRecherche } from './historique.js';
@@ -544,7 +546,7 @@ function rubriquesAide() {
           verset et lance la lecture mot à mot.</li>
         <li><b>Étoiles</b> : une par étape ouverte, jusqu'à trois pour « Écouter et choisir » selon le meilleur score (7 sur 10 : deux,
           10 sur 10 : trois). L'avancement est gardé dans le navigateur, sans compte.</li>
-        <li>Pour aller plus loin : les fiches de l'onglet <a href="#/sons">🎵 Sons</a> et le clavier parlant.</li>
+        <li>Pour aller plus loin : les fiches des <a href="#/sons">🎵 Sons</a> et le <a href="#/clavier">clavier parlant</a> (bandeau de 🎒 iqraʾ).</li>
       </ul>`],
     ] },
     { id: 'lexique', icone: '📚', titre: 'Lexique', sous: [
@@ -583,7 +585,7 @@ function rubriquesAide() {
           mot-exemple (clavier). Les membres peuvent commenter chaque son.</li>
       </ul>`],
       ['Clavier parlant', `<ul>
-        <li>Un tableau au-dessus du clavier à l'écran. En mode <b>muet</b>, on écrit librement (conversion arabe ⇄ latin comprise).
+        <li>Page <a href="#/clavier">⌨️ Clavier parlant</a> du bandeau de 🎒 iqraʾ : un tableau au-dessus du clavier à l'écran. En mode <b>muet</b>, on écrit librement (conversion arabe ⇄ latin comprise).
           En mode <b>parlant</b>, une lettre arabe, française, kabyle ou tifinagh insère sa fiche sur une nouvelle ligne et dit son nom ;
           « Toutes les fiches » insère tout un alphabet.</li>
         <li><b>▶ Lire</b> part du curseur et surligne chaque syllabe dite (chaque mot pour le latin). La voix est celle de l'appareil
@@ -592,8 +594,9 @@ function rubriquesAide() {
       ['Voix des membres', `<ul>
         <li>Sur la fiche d'un son, 🔊 fait entendre une syllabe (la voix d'un membre s'il y en a une, sinon celle de l'appareil).
           Chaque enregistrement est public, signé, et nommé par sa langue et un numéro (fr_1, ar_12…) ; vous pouvez supprimer les vôtres.</li>
-        <li><b>Une seule fenêtre « Enregistrer ma voix »</b>, préremplie selon l'endroit d'où on l'ouvre (🎙 d'une syllabe, d'une fiche,
-          d'un verset, pastille d'un terme sélectionné). Trois modes :
+        <li><b>Une seule fenêtre « Enregistrer ma voix »</b>, préremplie selon l'endroit d'où on l'ouvre (page
+          <a href="#/voix">🎙 Enregistrer ma voix</a> du bandeau de 🎒 iqraʾ, 🎙 d'une syllabe, d'une fiche, d'un verset, pastille
+          d'un terme sélectionné). Trois modes :
           <b>Syllabes</b> (◀ ▶ parcourent les 196 syllabes, avec deux mots du Coran proposés ; lisez la syllabe puis les mots, avec une
           courte pause entre chacun : la prise est découpée et chaque morceau devient un enregistrement) ;
           <b>Mots du Coran</b> (les mots défilent verset après verset ; la prise est le mot seul et ses syllabes l'accompagnent) ;
@@ -712,6 +715,24 @@ function rubriquesAide() {
       </ul>`],
     ] },
   ];
+}
+
+// « Enregistrer ma voix » (#/voix), page du bandeau d'iqraʾ : la fenêtre d'enregistrement s'ouvre d'elle-même pour un
+// membre (une fois par visite de la page) ; un visiteur est invité à se connecter.
+function vueVoix() {
+  document.title = 'Enregistrer ma voix — iqraʾ — Alfamous';
+  const membre = session.utilisateur && session.niveau >= 1;
+  contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Enregistrer ma voix</h1></div>
+    <p class="sons-intro">Votre voix rejoint la banque des <a href="#/sons">sons</a> : les 196 syllabes, les mots du Coran, ou ce que
+      vous voulez (mode Libre). Chaque enregistrement dure 10 secondes au plus, il est public et signé de votre nom.</p>
+    ${membre
+    ? '<p><button type="button" class="btn principal" data-sons="serie">🎙 Ouvrir l\'enregistreur</button></p>'
+    : session.utilisateur
+      ? '<p class="aide">Vérifiez votre courriel pour enregistrer votre voix. <button type="button" class="lien-bouton" data-compte="verifier">Que faire ?</button></p>'
+      : `<p class="aide">Pour enregistrer votre voix, connectez-vous avec un compte au courriel vérifié.</p>
+        <p><button type="button" class="btn principal" data-compte="connexion">Se connecter</button>
+        <button type="button" class="btn" data-compte="inscription">Créer un compte</button></p>`}`;
+  if (membre) fenetreSerie({ apres: null }).catch((e) => console.error('Enregistreur :', e));
 }
 
 function vueAide() {
@@ -894,7 +915,7 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
-function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|tafsir(\/|$)|sons(\/|$)|profil\/|aide$|apropos$)/.test(h) ? 'autre' : 'lecture'; }
+function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|tafsir(\/|$)|sons(\/|$)|clavier$|voix$|profil\/|aide$|apropos$)/.test(h) ? 'autre' : 'lecture'; }
 // « ← Retour » (data-retour) : page précédente de l'application s'il y en a une (pile des adresses visitées ;
 // un retour du navigateur la dépile), sinon l'accueil (href). Jamais de sortie de l'application.
 const pileRetour = [];
@@ -959,6 +980,13 @@ async function router() {
     try { await routeApprendre(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
+  // Clavier parlant et « Enregistrer ma voix » : pages du bandeau d'iqraʾ (4 déc. 2026).
+  if (location.hash === '#/clavier') {
+    $('#requete').value = ''; $('#effacer').hidden = true;
+    try { await vueClavierParlant(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    return;
+  }
+  if (location.hash === '#/voix') { $('#requete').value = ''; $('#effacer').hidden = true; vueVoix(); window.scrollTo(0, 0); return; }
   // Sons (#/sons, #/sons/<son>)
   if (/^#\/sons(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
@@ -1143,7 +1171,7 @@ initLecteur({ contenu, naviguer: (hash) => { if (location.hash === hash) return;
 surChangement(() => {
   menuNotes();
   remplirMenu(); // « (vous) » à côté de son nom dans la catégorie Alfamous
-  if (/^#\/(notes|note\/|forum|fil\/|lexique$|sons\/|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|profil\/)/.test(location.hash)) router();
+  if (/^#\/(notes|note\/|forum|fil\/|lexique$|sons\/|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|profil\/|voix$)/.test(location.hash)) router();
   // Messages non lus de Contact (pastille de l'onglet) ; la page Contact les compte elle-même.
   if (!/^#\/contact(\/|$)/.test(location.hash)) compterNonLus();
 });

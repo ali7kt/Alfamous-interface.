@@ -1,4 +1,4 @@
-// Clavier parlant (chantier 3, docs/SONS.md) : #/sons/clavier.
+// Clavier parlant (chantier 3, docs/SONS.md) : #/clavier (bandeau d'iqraʾ ; #/sons/clavier y renvoie).
 // Un tableau (zone de texte) au-dessus du clavier à l'écran (clavier.js, ouvert d'office).
 //  - Mode muet (par défaut) : saisie libre, comme partout ailleurs (conversion arabe ⇄ latin comprise).
 //  - Mode parlant : une touche qui a une fiche (lettre arabe, française, kabyle, tifinagh) insère la fiche complète
@@ -207,12 +207,12 @@ function changerMode(oui) {
 
 // ---------- Vue ----------
 export async function vueClavierParlant(contenu) {
-  document.title = 'Clavier parlant — Sons — Alfamous';
+  document.title = 'Clavier parlant — iqraʾ — Alfamous';
   arreter();
   parlant = false;
   contenu.innerHTML = '<p class="message">Chargement…</p>';
   index = await D.syllabes().catch(() => null);
-  contenu.innerHTML = `<a class="retour" href="#/sons" data-retour>← Tous les sons</a>
+  contenu.innerHTML = `<a class="retour" href="#/sons" data-retour>← Retour</a>
     <div class="titre"><h1>Clavier parlant</h1></div>
     <p class="sons-intro"><b>Muet</b> : saisie libre, avec la conversion arabe ⇄ latin. <b>Parlant</b> : une lettre (arabe, française,
       kabyle ou tifinagh) insère sa fiche sur une nouvelle ligne et dit son nom. <b>Lire</b> part du curseur et surligne chaque syllabe dite.</p>

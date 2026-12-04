@@ -27,10 +27,21 @@ export default async function (n) {
   // 🎒 iqraʾ : iqraʾ et Sons
   await clic('#menu a[data-groupe="iqra"]');
   await attendre("location.hash === '#/apprendre' && !document.querySelector('#sous-menu').hidden", 10000);
-  verifier('🎒 iqraʾ → iqraʾ, second bandeau iqraʾ · Sons', (await sous()) === '*🎒 iqraʾ | 🎵 Sons', await sous());
+  verifier('🎒 iqraʾ → iqraʾ, second bandeau iqraʾ · Sons · Clavier parlant · Enregistrer ma voix', (await sous()) === '*🎒 iqraʾ | 🎵 Sons | ⌨️ Clavier parlant | 🎙 Enregistrer ma voix', await sous());
+  await clic('#sous-menu a[href="#/clavier"]');
+  await attendre("document.querySelector('#tableau')", 15000);
+  verifier('Clavier parlant : page du bandeau d\'iqraʾ, avec ← Retour', (await sous()) === '🎒 iqraʾ | 🎵 Sons | *⌨️ Clavier parlant | 🎙 Enregistrer ma voix'
+    && await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'iqra' && !!document.querySelector('#contenu a.retour');"), await sous());
+  await aller('#/sons/clavier');
+  await attendre("location.hash === '#/clavier'", 10000);
+  verifier('ancienne adresse #/sons/clavier → #/clavier', true);
+  await clic('#sous-menu a[href="#/voix"]');
+  await attendre("document.querySelector('#contenu h1')?.textContent === 'Enregistrer ma voix'", 10000);
+  verifier('Enregistrer ma voix (visiteur) : invité à se connecter, ← Retour', (await sous()).includes('*🎙 Enregistrer ma voix')
+    && await evaluer("return !!document.querySelector('#contenu [data-compte=\"connexion\"]') && !!document.querySelector('#contenu a.retour');"), await sous());
   await clic('#sous-menu a[href="#/sons"]');
   await attendre("document.querySelectorAll('.son-carte').length > 0", 15000);
-  verifier('Sons : onglet 🎒 iqraʾ actif, Sons actif dans le bandeau', (await sous()) === '🎒 iqraʾ | *🎵 Sons'
+  verifier('Sons : onglet 🎒 iqraʾ actif, Sons actif dans le bandeau', (await sous()) === '🎒 iqraʾ | *🎵 Sons | ⌨️ Clavier parlant | 🎙 Enregistrer ma voix'
     && await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'iqra';"), await sous());
 
   // Lexique : Lexique et Tafsir (page d'attente, avec ← Retour)

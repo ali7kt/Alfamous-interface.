@@ -12,7 +12,7 @@ import { SONS, LANGUES, VOYELLES_AR } from './sons-donnees.js';
 import {
   SON_PAR_ID, filtrerSons, syllabesDuSon, motDecoupe, occurrencesDansSourate, lettresFrancaisesDuSon, fiche,
 } from './sons-outils.js';
-import { vueClavierParlant, ICONE_PARLANT, dire } from './clavier-parlant.js';
+import { dire } from './clavier-parlant.js';
 import { session } from './compte.js';
 import { chargerVoix, jouer, arreterVoix, fenetreEnregistrer, supprimerVoix, ligneVoix, cleVoix } from './banque-voix.js';
 import { indexerVoix } from './banque-voix-outils.js';
@@ -40,9 +40,6 @@ async function vueListe(contenu) {
     <div class="barre-outils">
       <input id="filtre-sons" class="filtre-lexique" type="search" dir="auto" autocomplete="off" spellcheck="false" data-aide="filtre-sons"
         placeholder="ح, ḥ, ħ, ⵃ, kh, ba, bou, clavier…" value="${echapper(saisie)}" aria-label="Chercher un son">
-      <a class="btn bouton-parlant" href="#/apprendre"><span aria-hidden="true">🎒</span><span>Apprendre à lire</span></a>
-      <a class="btn bouton-parlant" href="#/sons/clavier">${ICONE_PARLANT}<span>Clavier parlant</span></a>
-      ${membre() ? '<button type="button" class="btn bouton-parlant" data-sons="serie" title="Les 196 syllabes, les mots du Coran, ou ce que vous voulez">🎙 Enregistrer ma voix</button>' : ''}
     </div>
     <div class="barre-outils"><div class="filtres">${[['tous', 'Tous'], ['arabe', 'Sons de l\'arabe'], ['autres', 'Absents de l\'arabe']]
       .map(([k, l]) => `<button type="button" data-filtre-sons="${k}" class="${groupe === k ? 'actif' : ''}">${l}</button>`).join('')}</div></div>
@@ -304,7 +301,8 @@ export async function routeSons(contenu) {
   const m = chemin.match(/^#\/sons(?:\/(.+))?$/);
   if (!m) return false;
   try {
-    if (m[1] === 'clavier') await vueClavierParlant(contenu);
+    // Clavier parlant : page du bandeau d'iqraʾ (#/clavier) depuis le 4 déc. 2026.
+    if (m[1] === 'clavier') location.replace('#/clavier');
     // Anciennes adresses : Apprendre est un onglet (#/apprendre) depuis le 3 déc. 2026.
     else if (m[1] === 'apprendre' || m[1]?.startsWith('apprendre/')) location.replace(location.hash.replace('#/sons/apprendre', '#/apprendre'));
     else if (m[1]) await vueFiche(contenu, decodeURIComponent(m[1]), new URLSearchParams(qs || '').get('v'));

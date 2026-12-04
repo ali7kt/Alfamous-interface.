@@ -1,6 +1,14 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — bandeau d'iqraʾ (branche `interface/iqra-sous-menu`, demande de l'auteur du 4 déc. 2026)
+- Le second bandeau de **🎒 iqraʾ** devient : iqraʾ · 🎵 Sons · **⌨️ Clavier parlant** · **🎙 Enregistrer ma voix**.
+- **Clavier parlant** : nouvelle adresse `#/clavier` (l'ancienne, `#/sons/clavier`, y renvoie), « ← Retour ».
+- **Enregistrer ma voix** (`#/voix`) : page qui ouvre d'elle-même l'enregistreur pour un membre (bouton pour le rouvrir) ;
+  un visiteur est invité à se connecter.
+- Page **Sons** : les boutons à droite du filtre (« Apprendre à lire », superflu ; « Clavier parlant » et « Enregistrer ma
+  voix », montés dans le bandeau) sont retirés.
+- Aide et essais de bout en bout `menu`, `clavier-parlant`, `apprendre-onglet`, `enregistreur` adaptés.
 ### Ajouté — interprétations de versets, tafsīr (branche `tafsir/interpretations`, chantier Tafsir 2, 4 déc. 2026)
 - **Bouton « Interprétations »** sous chaque verset, à gauche de « Commentaires » (sur téléphone : crayon et nombre).
   Une interprétation **par membre et par verset**, qui couvre tout le verset ; publiée tout de suite (niveau 1), modifiable

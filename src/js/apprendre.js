@@ -96,7 +96,7 @@ async function synchroniserAvancement() {
 
 const navEtapes = (n) => `<a class="retour" href="#/apprendre" data-retour>← Iqraʾ</a><nav class="app-etapes" aria-label="Étapes">${ETAPES.map((e) => `<a href="${lienEtape(e.n)}" class="${e.n === n ? 'actif' : ''}"${e.n === n ? ' aria-current="step"' : ''}>${e.n}. ${echapper(e.titre)}</a>`).join('')}</nav>`;
 const basEtape = (n) => `<div class="app-bas">${n > 1 ? `<a class="btn" href="${lienEtape(n - 1)}">← ${echapper(ETAPES[n - 2].titre)}</a>` : '<span></span>'}
-  ${n < ETAPES.length ? `<a class="btn principal" href="${lienEtape(n + 1)}">${echapper(ETAPES[n].titre)} →</a>` : '<a class="btn" href="#/sons/clavier">Continuer avec le clavier parlant →</a>'}</div>`;
+  ${n < ETAPES.length ? `<a class="btn principal" href="${lienEtape(n + 1)}">${echapper(ETAPES[n].titre)} →</a>` : '<a class="btn" href="#/clavier">Continuer avec le clavier parlant →</a>'}</div>`;
 
 // ---------- Accueil ----------
 // Illustration de chaque étape (grandes lettres, pour tous les âges).
@@ -119,7 +119,7 @@ function vueAccueil(contenu) {
           ${rangEtoiles(etoiles(e.n, a), max)}${e.n === 3 && a.score != null ? ` <span class="discret">meilleur score : ${a.score} / 10</span>` : ''}</span></a>`;
     }).join('')}</div>
     <p class="legende">Les voix des membres remplacent la voix de l'appareil quand l'option est choisie dans le
-      <a href="#/sons/clavier">clavier parlant</a> (« Voix et vitesse »). Pour aller plus loin : <a href="#/sons">🎵 les fiches des sons</a>.
+      <a href="#/clavier">clavier parlant</a> (« Voix et vitesse »). Pour aller plus loin : <a href="#/sons">🎵 les fiches des sons</a>.
       ${session.utilisateur ? 'Vos étoiles suivent votre compte, sur tous vos appareils.' : 'Les étoiles sont gardées dans ce navigateur ; connectez-vous (en haut à droite) pour les retrouver sur tous vos appareils.'}</p></div>`;
   derniereVue = contenu;
 }
