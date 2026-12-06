@@ -137,7 +137,7 @@ function carteVerset(s, x, motsVerset, resultat, contexte = false) {
     resultat.nbCommentaires ? pluriel(resultat.nbCommentaires, 'commentaire') + ' Alfamous' : null,
   ].filter(Boolean) : [];
   return `<article class="verset${contexte ? ' contexte' : ''}${trVisible ? ' tr-visible' : ''}" data-cle="${s}:${x.v}">
-    <div class="verset-entete"><span class="ref-groupe"><a class="ref" href="${lienRequete(`${s}:${x.v}`)}">${s}:${x.v}</a>${boutonEcouter(s, x.v)}<button type="button" class="bouton-tr" data-tr aria-pressed="${trVisible}" aria-label="${trVisible ? 'Masquer' : 'Afficher'} la translittération du verset ${s}:${x.v}" title="Translittération">${ICONE_TR}</button><a class="bouton-tr bouton-mam" href="#/apprendre/4?v=${s}:${x.v}&lire=mots" title="Lire mot à mot (Apprendre)" aria-label="Lire le verset ${s}:${x.v} mot à mot"><span aria-hidden="true">🎒</span></a></span><span class="verset-infos">${compteurHtml(`verset:${s}:${x.v}`)}<span>${echapper(nomSourate(s)[1])} · page ${x.page ?? '?'}</span>${caseChoisir(`${s}:${x.v}`)}</span></div>
+    <div class="verset-entete"><span class="ref-groupe"><a class="ref" href="${lienRequete(`${s}:${x.v}`)}">${s}:${x.v}</a>${boutonEcouter(s, x.v)}<button type="button" class="bouton-tr" data-tr aria-pressed="${trVisible}" aria-label="${trVisible ? 'Masquer' : 'Afficher'} la translittération du verset ${s}:${x.v}" title="Translittération">${ICONE_TR}</button><a class="bouton-tr bouton-mam" href="#/apprendre/4?v=${s}:${x.v}&lire=mots" title="Lire mot à mot (Apprendre)" aria-label="Lire le verset ${s}:${x.v} mot à mot"><span aria-hidden="true">🎓</span></a></span><span class="verset-infos">${compteurHtml(`verset:${s}:${x.v}`)}<span>${echapper(nomSourate(s)[1])} · page ${x.page ?? '?'}</span>${caseChoisir(`${s}:${x.v}`)}</span></div>
     <p class="ar" lang="ar">${ar}</p>
     <p class="tr">${resultat?.latin && pos ? surlignerMots(x.tr, pos) : echapper(x.tr)}</p>
     ${tradTrouvee ? `<p class="trad"><span class="trad-source" title="Interprétation choisie dans l'en-tête">${echapper(traductionActive.nom)} (${CATEGORIES[traductionActive.categorie]})</span> ${surlignerMots(trad, resultat.positionsTrad)}</p>` : ''}
@@ -202,7 +202,7 @@ async function ouvrirFiche(ref) {
     </dl>
     <p class="lex-fiche" hidden></p>
     <p class="fiche-actions"><a href="${lienRequete(`m:${ar}`)}?v=${s}:${v}">Chercher ce mot</a> <span class="discret">(la liste s'ouvre sur ce verset)</span>
-      · <a href="#/apprendre/4?v=${s}:${v}&lire=mots">🎒 Lire ce verset mot à mot</a></p>`;
+      · <a href="#/apprendre/4?v=${s}:${v}&lire=mots">🎓 Lire ce verset mot à mot</a></p>`;
   fiche.hidden = false;
   compter(`verset:${s}:${v}`); // journal des clics : cliquer un mot du verset, c'est consulter le verset
   encadreLexique($('.lex-fiche', fiche), racine, { court: true });
@@ -489,7 +489,7 @@ function rubriquesAide() {
   return [
     { id: 'lecture', icone: '🔍', titre: 'Lecture et recherche', sous: [
       ['Rechercher', `<p>Le champ de recherche est dans l'onglet <b>Lecture</b> (la loupe du menu) ; les autres onglets ont leur propre filtre.
-        Le menu a six onglets : Lecture, <b>🎒 iqraʾ</b> (iqraʾ et Sons), <b>Lexique</b> (Lexique et Tafsir), Notes,
+        Le menu a six onglets : Lecture, <b>🎓 iqraʾ</b> (iqraʾ et Sons), <b>Lexique</b> (Lexique et Tafsir), Notes,
         <b>Communauté</b> (l'icône aux deux bulles : Articles, Biblio, Forum, Témoignages et Contact) et <b>?</b> (Aide et À propos) ;
         dans un groupe, un second bandeau montre ses pages.
         Cherchez un verset (${ex('2:255')}), une sourate (${ex('19')}), une page (${ex('p 50')}),
@@ -503,6 +503,8 @@ function rubriquesAide() {
         <li>Cliquez sur un mot arabe pour voir sa lecture, sa racine et son sens.</li>
         <li><b>Accueil</b> : le champ au-dessus des sourates les filtre par numéro (« 18 »), par nom en lettres
           latines (« kahf », « kawthar » ou « kawtar ») ou en arabe (« الكهف », « كهف ») ; Entrée ouvre la première sourate affichée.</li>
+        <li><b>Recherches récentes</b> : la liste qui s'ouvre sous le champ (50 au plus ; membre : sur toutes vos machines).
+          <b>×</b> au bout d'une ligne la retire (au clavier : ↓ puis Suppr) ; « Effacer » les retire toutes.</li>
       </ul>
       <p class="exemples-aide">Exemples de saisie : ${ex('2:255')} ${ex('2:255-257')} ${ex('p 50')} ${ex('رحم', true)} ${ex('رحم غفر', true)} ${ex('رحمن رحيم', true)} ${ex('r:كتب')} ${ex('sabr')}</p>`],
       ['Réglages sous le champ', `<ul>
@@ -542,7 +544,7 @@ function rubriquesAide() {
           du site (visiteurs et auteurs compris) ; chaque modification enregistrée compte en plus. Le nombre exact s'affiche au survol.</li>
       </ul>`],
     ] },
-    { id: 'apprendre', icone: '🎒', titre: 'iqraʾ (Apprendre)', sous: [
+    { id: 'apprendre', icone: '🎓', titre: 'iqraʾ (Apprendre)', sous: [
       ['Le parcours', `<ul>
         <li>L'onglet <a href="#/apprendre">iqraʾ</a> (« lis », en arabe) s'adresse à tous, enfants compris : quatre étapes pour lire l'arabe du Coran,
           dans l'ordre ou non. <b>1. L'alphabet</b> (chaque lettre, son nom dit à voix haute, ses formes dans le mot) ;
@@ -550,11 +552,11 @@ function rubriquesAide() {
           parmi quatre) ; <b>4. Lire un verset</b> : <b>▶ Lire</b> encadre chaque mot au fil de la voix, d'un trait (<b>Normale</b>) ou <b>Mot à mot</b>
           (pause réglable de 0 à 1,5 s, ou le temps de répéter ; suite au verset suivant au choix) ; ⏸ met en pause, ▶ Reprendre
           repart du même mot ; toucher un mot fait partir (ou repartir) la lecture de ce mot ou syllabe par syllabe, avec la lecture et le sens sous chaque mot, puis le récitateur.</li>
-        <li>Le bouton <b>🎒</b> de chaque verset (et « Lire ce verset mot à mot » dans la fiche d'un mot) ouvre cette étape sur le
+        <li>Le bouton <b>🎓</b> de chaque verset (et « Lire ce verset mot à mot » dans la fiche d'un mot) ouvre cette étape sur le
           verset et lance la lecture mot à mot.</li>
         <li><b>Étoiles</b> : une par étape ouverte, jusqu'à trois pour « Écouter et choisir » selon le meilleur score (7 sur 10 : deux,
           10 sur 10 : trois). L'avancement est gardé dans le navigateur, sans compte.</li>
-        <li>Pour aller plus loin : les fiches des <a href="#/sons">🎵 Sons</a> et le <a href="#/clavier">clavier parlant</a> (bandeau de 🎒 iqraʾ).</li>
+        <li>Pour aller plus loin : les fiches des <a href="#/sons">🎵 Sons</a> et le <a href="#/clavier">clavier parlant</a> (bandeau de 🎓 iqraʾ).</li>
       </ul>`],
     ] },
     { id: 'lexique', icone: '📚', titre: 'Lexique', sous: [
@@ -582,7 +584,7 @@ function rubriquesAide() {
         </ul>
         <p>C'est pour cette raison que le Coran se dit <span lang="ar">عَرَبِيّ</span> (ʿarabī) : une construction logique et sophistiquée.</p>`],
       ['Les fiches des sons', `<ul>
-        <li>La page <a href="#/sons">Sons</a> (dans 🎒 iqraʾ) a une fiche pour chacun des 28 sons de l'arabe et des 7 sons qui n'y
+        <li>La page <a href="#/sons">Sons</a> (dans 🎓 iqraʾ) a une fiche pour chacun des 28 sons de l'arabe et des 7 sons qui n'y
           existent pas (p, v, g, j, tch, gn, ng). Elle donne ses écritures (arabe, translittération, français, anglais, kabyle,
           tifinagh, phonétique), les langues qui ont ce son, des mots-exemples et les sons voisins.</li>
         <li><b>Syllabe</b> = une lettre suivie de fatha (a), kasra (i), damma (ou) ou soukoun. La shadda double la lettre
@@ -593,7 +595,7 @@ function rubriquesAide() {
           mot-exemple (clavier). Les membres peuvent commenter chaque son.</li>
       </ul>`],
       ['Clavier parlant', `<ul>
-        <li>Page <a href="#/clavier">⌨️ Clavier parlant</a> du bandeau de 🎒 iqraʾ : un tableau au-dessus du clavier à l'écran. En mode <b>muet</b>, on écrit librement (conversion arabe ⇄ latin comprise).
+        <li>Page <a href="#/clavier">⌨️ Clavier parlant</a> du bandeau de 🎓 iqraʾ : un tableau au-dessus du clavier à l'écran. En mode <b>muet</b>, on écrit librement (conversion arabe ⇄ latin comprise).
           En mode <b>parlant</b>, une lettre arabe, française, kabyle ou tifinagh insère sa fiche sur une nouvelle ligne et dit son nom ;
           « Toutes les fiches » insère tout un alphabet.</li>
         <li><b>▶ Lire</b> part du curseur et surligne chaque syllabe dite (chaque mot pour le latin). La voix est celle de l'appareil
@@ -603,7 +605,7 @@ function rubriquesAide() {
         <li>Sur la fiche d'un son, 🔊 fait entendre une syllabe (la voix d'un membre s'il y en a une, sinon celle de l'appareil).
           Chaque enregistrement est public, signé, et nommé par sa langue et un numéro (fr_1, ar_12…) ; vous pouvez supprimer les vôtres.</li>
         <li><b>Une seule fenêtre « Enregistrer ma voix »</b>, préremplie selon l'endroit d'où on l'ouvre (page
-          <a href="#/voix">🎙 Enregistrer ma voix</a> du bandeau de 🎒 iqraʾ, 🎙 d'une syllabe, d'une fiche, d'un verset, pastille
+          <a href="#/voix">🎙 Enregistrer ma voix</a> du bandeau de 🎓 iqraʾ, 🎙 d'une syllabe, d'une fiche, d'un verset, pastille
           d'un terme sélectionné). Trois modes :
           <b>Syllabes</b> (◀ ▶ parcourent les 196 syllabes, avec deux mots du Coran proposés ; lisez la syllabe puis les mots, avec une
           courte pause entre chacun : la prise est découpée et chaque morceau devient un enregistrement) ;
@@ -620,6 +622,8 @@ function rubriquesAide() {
           Une syllabe arabe propose aussi 🎵 Fiche du son ; un mot en lettres latines, 🔍 En arabe (kitab → كتب).</li>
         <li><b>Plusieurs mots</b> sélectionnés : 🔊 Écouter, 🔍 Rechercher ces mots (versets qui les contiennent tous), 🎙 Enregistrer,
           📋 Copier.</li>
+        <li><b>Un long passage</b> (plus de 40 caractères, jusqu'à 500, un verset entier par exemple) : 🔊 Écouter, 🔍 Rechercher ces
+          mots, 📋 Copier (l'enregistrement est limité à 40 caractères). Au-delà de 500 caractères, pas de menu.</li>
       </ul>`],
     ] },
     { id: 'articles', icone: '📰', titre: 'Articles', sous: [

@@ -16,3 +16,11 @@ export function fusionnerHistoriques(...listes) {
   }
   return [...parQ].map(([q, t]) => ({ q, t })).sort((a, b) => b.t - a.t).slice(0, HISTORIQUE_MAX);
 }
+
+// Recherches retirées une à une (× de la liste, 6 déc. 2026) : [{ q, t }], t = moment du retrait. Gardées avec
+// l'historique (local et historiques/{uid}) pour qu'une autre machine ne fasse pas revenir la recherche à la fusion.
+// Une recherche refaite après son retrait (t plus récent) revient normalement.
+export function sansRetirees(liste, retirees) {
+  const quand = new Map(fusionnerHistoriques(retirees).map((x) => [x.q, x.t]));
+  return liste.filter((x) => !(quand.has(x.q) && x.t <= quand.get(x.q)));
+}

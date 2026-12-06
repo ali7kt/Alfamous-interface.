@@ -6,6 +6,7 @@ import { firebase, stockage, avecDelai } from './firebase.js';
 import { session } from './compte.js';
 import { echapper } from './commentaires-format.js';
 import { ajouterLimite } from './limite.js';
+import { signatureHtml } from './profil-outils.js';
 import { EXTENSIONS, typeDeBase, identifiant, nomFichier, indexerVoix, cleVoix } from './banque-voix-outils.js';
 
 // ---------- Lecture des voix ----------
@@ -113,6 +114,6 @@ export function ligneVoix(a) {
   return `<li class="voix-ligne" data-voix-id="${echapper(a.id)}">
     <button type="button" class="voix-jouer" data-voix="jouer" aria-label="Écouter ${echapper(a.id)}">▶</button>
     <span class="voix-quoi"><b dir="auto">${echapper(a.syllabe)}</b>${a.mot ? ` <span class="discret">${a.nature === 'mot' ? 'syllabes :' : a.nature === 'terme' ? 'note :' : 'comme dans'}</span> <span dir="auto">${echapper(a.mot)}</span>` : ''}</span>
-    <span class="voix-qui discret">${echapper(a.auteurNom)} · ${echapper(a.id)}</span>
+    <span class="voix-qui discret">${signatureHtml(a.auteurNom, a.auteurUid)} · ${echapper(a.id)}</span>
     ${peutSupprimer(a) ? '<button type="button" class="lien-bouton danger" data-voix="supprimer">Supprimer</button>' : ''}</li>`;
 }

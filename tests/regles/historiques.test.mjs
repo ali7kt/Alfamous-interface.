@@ -53,3 +53,14 @@ test('forme refusée : plus de 50 recherches, champ inconnu, date du client, pas
   await assertFails(setDoc(doc(d, 'historiques/membre'), histo(2, { majLe: Timestamp.now() })));
   await assertFails(setDoc(doc(d, 'historiques/membre'), { recherches: 'r:بشر', majLe: serverTimestamp() }));
 });
+
+test('recherches retirées (retirees) : liste de 50 au plus acceptée ; plus de 50 ou pas une liste refusé', async () => {
+  const d = db('membre');
+  const ret = (n) => Array.from({ length: n }, (_, i) => ({ q: `x${i}`, t: 2000 + i }));
+  await assertSucceeds(setDoc(doc(d, 'historiques/membre'), histo(2, { retirees: ret(1) })));
+  await assertSucceeds(setDoc(doc(d, 'historiques/membre'), histo(2, { retirees: ret(50) })));
+  await assertFails(setDoc(doc(d, 'historiques/membre'), histo(2, { retirees: ret(51) })));
+  await assertFails(setDoc(doc(d, 'historiques/membre'), histo(2, { retirees: 'x0' })));
+  // Personne d'autre
+  await assertFails(setDoc(doc(db('autre'), 'historiques/membre'), histo(2, { retirees: ret(1) })));
+});

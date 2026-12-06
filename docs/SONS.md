@@ -114,7 +114,7 @@ règles fines de tajwīd (durées du madd, qalqala…) ne sont pas codées ; que
 
 ## 5. Apprendre (chantier 5)
 
-Onglet **🎒 Apprendre** (`#/apprendre`, depuis le chantier E du 3 déc. 2026 ; avant : bouton de Sons, `#/sons/apprendre`, adresses
+Onglet **🎓 Apprendre** (`#/apprendre`, depuis le chantier E du 3 déc. 2026 ; avant : bouton de Sons, `#/sons/apprendre`, adresses
 redirigées) : quatre étapes, dans l'ordre ou non (`#/apprendre/<n>`), étoiles d'avancement (`etoiles`, apprendre-outils.js).
 
 1. **L'alphabet** : alif, les 27 consonnes et la hamza, de droite à gauche ; le nom de chaque lettre dit au toucher ;

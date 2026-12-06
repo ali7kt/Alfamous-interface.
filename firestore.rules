@@ -105,9 +105,12 @@ service cloud.firestore {
     // pour retrouver ses recherches sur toutes ses machines. 50 recherches au plus.
     match /historiques/{uid} {
       function historiqueValide() {
-        return request.resource.data.keys().hasOnly(['recherches', 'majLe'])
+        // retirees : recherches retirées une à une (6 déc. 2026), 50 au plus, pour qu'une autre machine ne les ramène pas.
+        return request.resource.data.keys().hasOnly(['recherches', 'retirees', 'majLe'])
           && request.resource.data.recherches is list
           && request.resource.data.recherches.size() <= 50
+          && (!('retirees' in request.resource.data)
+              || (request.resource.data.retirees is list && request.resource.data.retirees.size() <= 50))
           && request.resource.data.majLe == request.time;
       }
       allow read, delete: if request.auth != null && request.auth.uid == uid;

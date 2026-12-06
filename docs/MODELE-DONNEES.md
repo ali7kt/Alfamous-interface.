@@ -169,6 +169,10 @@ en premier. Lu, écrit et effacé par son seul titulaire (tout compte connecté,
 d'autre, modérateurs et admin compris. Le navigateur garde une copie locale ; à la connexion et à chaque recherche
 (après 1,5 s), copie locale et document sont fusionnés dans une transaction (`fusionnerHistoriques`). Les visiteurs ont
 seulement la copie locale. Pas de limite de fréquence (document privé, réécrit sur place).
+Champ facultatif `retirees: [{ q, t }]` (6 déc. 2026, 50 au plus) : recherches retirées une à une (× de la liste, ou
+« Effacer » pour toutes), `t` = moment du retrait. Fusionné comme `recherches` ; une recherche dont la date est
+antérieure à son retrait est ôtée (`sansRetirees`), pour qu'une autre machine ne la ramène pas ; refaite après, elle
+revient. Copie locale : `historique-retirees:<uid|visiteur>`.
 
 ## `avancements/{uid}` — étoiles d'iqraʾ
 `{ vues: [1…4], score: 0…10 | null, majLe }` : étapes ouvertes et meilleur score d'« Écouter et choisir » (point 3.3,

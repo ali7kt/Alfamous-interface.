@@ -1,4 +1,4 @@
-// Essai de bout en bout : menu à 6 onglets (4 déc. 2026) : 🎒 iqraʾ (iqraʾ, Sons), Lexique (Lexique, Tafsir), Communauté
+// Essai de bout en bout : menu à 6 onglets (4 déc. 2026) : 🎓 iqraʾ (iqraʾ, Sons), Lexique (Lexique, Tafsir), Communauté
 // (Articles, Biblio, Forum, Témoignages, Contact), « ? » (Aide, À propos) ; second bandeau du groupe ouvert ;
 // sur téléphone, rien de caché, pas de flèches.
 export const titre = 'Menu à 6 onglets, second bandeau, tout visible sur téléphone';
@@ -15,7 +15,7 @@ export default async function (n) {
   await attendre("document.querySelector('#menu a[data-groupe=\"aide\"]')", 15000);
   await pause(300);
   const onglets = await evaluer("return [...document.querySelectorAll('#menu a')].map((a) => a.textContent.trim() || a.getAttribute('aria-label')).join(' | ');");
-  verifier('menu : 6 onglets, Lecture · 🎒 iqraʾ · Lexique · Notes · Communauté (icône) · ?', onglets === 'Lecture et recherche | 🎒 iqraʾ | Lexique | Notes | Communauté : articles, biblio, forum, témoignages et messages | ?'
+  verifier('menu : 6 onglets, Lecture · 🎓 iqraʾ · Lexique · Notes · Communauté (icône) · ?', onglets === 'Lecture et recherche | 🎓 iqraʾ | Lexique | Notes | Communauté : articles, biblio, forum, témoignages et messages | ?'
     && await evaluer("return !!document.querySelector('#menu a[data-groupe=\"communaute\"] svg');"), onglets);
   verifier('menu : plus de Sons, Articles, Biblio, Forum, Témoignages, Contact, Aide, À propos à part', !(await evaluer("return ['#/sons', '#/articles', '#/biblio', '#/forum', '#/temoignages', '#/contact', '#/apropos'].some((h) => document.querySelector(`#menu a:not([data-groupe])[href=\"${h}\"]`));")));
   verifier('accueil : pas de second bandeau', (await sous()) === '');
@@ -24,13 +24,13 @@ export default async function (n) {
     && await evaluer("const m = document.querySelector('#menu').getBoundingClientRect(); return [...document.querySelectorAll('#menu a')].every((a) => { const r = a.getBoundingClientRect(); return r.left >= m.left - 1 && r.right <= m.right + 1; });"), JSON.stringify(e));
   await capture('menu1-accueil');
 
-  // 🎒 iqraʾ : iqraʾ et Sons
+  // 🎓 iqraʾ : iqraʾ et Sons
   await clic('#menu a[data-groupe="iqra"]');
   await attendre("location.hash === '#/apprendre' && !document.querySelector('#sous-menu').hidden", 10000);
-  verifier('🎒 iqraʾ → iqraʾ, second bandeau iqraʾ · Sons · Clavier parlant · Enregistrer ma voix', (await sous()) === '*🎒 iqraʾ | 🎵 Sons | ⌨️ Clavier parlant | 🎙 Enregistrer ma voix', await sous());
+  verifier('🎓 iqraʾ → iqraʾ, second bandeau iqraʾ · Sons · Clavier parlant · Enregistrer ma voix', (await sous()) === '*🎓 iqraʾ | 🎵 Sons | ⌨️ Clavier parlant | 🎙 Enregistrer ma voix', await sous());
   await clic('#sous-menu a[href="#/clavier"]');
   await attendre("document.querySelector('#tableau')", 15000);
-  verifier('Clavier parlant : page du bandeau d\'iqraʾ, avec ← Retour', (await sous()) === '🎒 iqraʾ | 🎵 Sons | *⌨️ Clavier parlant | 🎙 Enregistrer ma voix'
+  verifier('Clavier parlant : page du bandeau d\'iqraʾ, avec ← Retour', (await sous()) === '🎓 iqraʾ | 🎵 Sons | *⌨️ Clavier parlant | 🎙 Enregistrer ma voix'
     && await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'iqra' && !!document.querySelector('#contenu a.retour');"), await sous());
   await aller('#/sons/clavier');
   await attendre("location.hash === '#/clavier'", 10000);
@@ -41,7 +41,7 @@ export default async function (n) {
     && await evaluer("return !!document.querySelector('#contenu [data-compte=\"connexion\"]') && !!document.querySelector('#contenu a.retour');"), await sous());
   await clic('#sous-menu a[href="#/sons"]');
   await attendre("document.querySelectorAll('.son-carte').length > 0", 15000);
-  verifier('Sons : onglet 🎒 iqraʾ actif, Sons actif dans le bandeau', (await sous()) === '🎒 iqraʾ | *🎵 Sons | ⌨️ Clavier parlant | 🎙 Enregistrer ma voix'
+  verifier('Sons : onglet 🎓 iqraʾ actif, Sons actif dans le bandeau', (await sous()) === '🎓 iqraʾ | *🎵 Sons | ⌨️ Clavier parlant | 🎙 Enregistrer ma voix'
     && await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'iqra';"), await sous());
 
   // Lexique : Lexique et Tafsir (page d'attente, avec ← Retour)
@@ -65,7 +65,7 @@ export default async function (n) {
   verifier('Contact : actif dans le second bandeau', (await sous()) === 'Articles | Biblio | Forum | Témoignages | *Contact', await sous());
   await aller('#/');
   await attendre("document.querySelector('#sous-menu').hidden", 10000);
-  verifier('retour à l\'accueil : Communauté mène à Contact, 🎒 iqraʾ à Sons, Lexique à Tafsir (dernières pages ouvertes)',
+  verifier('retour à l\'accueil : Communauté mène à Contact, 🎓 iqraʾ à Sons, Lexique à Tafsir (dernières pages ouvertes)',
     (await hrefGroupe('communaute')) === '#/contact' && (await hrefGroupe('iqra')) === '#/sons' && (await hrefGroupe('lexique')) === '#/tafsir');
 
   await aller('#/apropos');

@@ -9,7 +9,7 @@ export default async function (n) {
   const motDit = () => evaluer("return [...document.querySelectorAll('.app-mot')].findIndex((m) => m.classList.contains('dit'));");
   await aller('#/q/1');
   await attendre("document.querySelector('.verset[data-cle=\"1:1\"] .bouton-mam')", 15000);
-  verifier('verset : bouton 🎒 mot à mot', (await evaluer("return document.querySelector('.verset[data-cle=\"1:1\"] .bouton-mam').getAttribute('href');")) === '#/apprendre/4?v=1:1&lire=mots');
+  verifier('verset : bouton 🎓 mot à mot', (await evaluer("return document.querySelector('.verset[data-cle=\"1:1\"] .bouton-mam').getAttribute('href');")) === '#/apprendre/4?v=1:1&lire=mots');
   await capture('m1-carte');
   await clic('.verset[data-cle="1:1"] .bouton-mam');
   await attendre("document.querySelector('.app-mot.dit')", 15000);
@@ -86,5 +86,5 @@ export default async function (n) {
   await attendre("document.querySelector('.verset[data-cle=\"1:2\"] .mot[data-ref]')", 15000);
   await clic('.verset[data-cle="1:2"] .mot[data-ref]');
   await attendre("!document.querySelector('#fiche-mot').hidden", 5000);
-  verifier('fiche du mot : « 🎒 Lire ce verset mot à mot »', (await evaluer("return [...document.querySelectorAll('#fiche-mot a')].some((a) => a.getAttribute('href') === '#/apprendre/4?v=1:2&lire=mots');")));
+  verifier('fiche du mot : « 🎓 Lire ce verset mot à mot »', (await evaluer("return [...document.querySelectorAll('#fiche-mot a')].some((a) => a.getAttribute('href') === '#/apprendre/4?v=1:2&lire=mots');")));
 }

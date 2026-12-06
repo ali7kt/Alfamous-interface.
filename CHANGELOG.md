@@ -1,6 +1,25 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — quatre améliorations d'interface (branche `interface/ameliorations-6dec`, 6 déc. 2026)
+- **iqraʾ** : l'icône 🎒 (cartable) devient 🎓 (mortier des diplômés), partout (menu, bouton de chaque verset, Aide).
+- **iqraʾ › 3. Écouter et choisir** : le verdict « ✓ Juste » s'affiche en **vert** (classe `ok` déjà utilisée par les
+  formulaires, thème sombre automatique compris) ; « ✗ C'était … » reste rouge.
+- **Signatures liées au profil** (`signatureHtml`) là où le nom était en texte simple : bulle d'un message ou d'une
+  réponse de **Contact** (anonyme : sans lien), « Proposée par » d'une ressource **Biblio**, auteur d'une **voix des
+  membres** (fiches des sons). Les lignes de liste restent sans lien (la ligne entière est déjà un lien).
+- **Menu des termes** : il ne disparaît plus au-delà de 40 caractères sélectionnés. De 41 à **500 caractères** (un verset
+  entier, par exemple), il propose **🔊 Écouter**, **🔍 Rechercher ces mots** et **📋 Copier** (l'enregistrement reste
+  limité à 40 caractères ; fiche, racine et son visent un terme court) ; au-delà de 500, pas de menu. Il reste dans
+  l'écran même si la sélection déborde. Aide (« Menu des termes ») complétée.
+- **Recherches récentes** (liste sous le champ Lecture) : chaque recherche se retire seule avec **×** au bout de sa
+  ligne, ou au clavier (↓ puis **Suppr**) ; « Effacer » les retire toutes. Membre connecté : le retrait vaut pour toutes
+  ses machines (nouveau champ `retirees` de `historiques/{uid}`, règle Firestore ouverte à ce champ, 50 au plus) ; une
+  recherche refaite ensuite revient. Aide (« Rechercher ») et `docs/MODELE-DONNEES.md` complétées.
+- Tests : `termes.test.mjs` (long passage, 500 caractères), `historique.test.mjs` (`sansRetirees`), test de règles
+  (`retirees`) ; essais de bout en bout `apprendre-onglet` (couleur du verdict), `termes` (long passage, Rechercher,
+  plus de 500), nouveaux `liens-profil` (message de Contact) et `historique` (×, Suppr, membre, autre machine).
+  Aucune migration (champ facultatif).
 ### Corrigé — page À propos : arabe copié de `donnees/texte/` (branche `app/a-propos`, 6 déc. 2026)
 - Texte de la boîte de dépôt claude.ai ⇄ Claude Code (« Page À propos », rédigé le 2 déc.) : il était déjà en place
   depuis le 2 déc. ; seules les lignes arabes de **14:7** et **76:3** avaient été retapées (chadda et fatha dans l'ordre

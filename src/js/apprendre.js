@@ -4,7 +4,7 @@
 //  2. Les voyelles : une lettre au choix avec fatha, kasra, damma, soukoun, voyelles longues, shadda, tanwin.
 //  3. Écouter et choisir : 10 syllabes dites, à reconnaître parmi quatre (même lettre, même voyelle, ou au hasard).
 //  4. Lire un verset : sens et lecture sous chaque mot ; lecture mot à mot (chantier D : chaque mot dit et surligné,
-//     pause pour répéter, suite au verset suivant ; ?lire=mots la lance, depuis le 🎒 d'un verset), syllabe par syllabe,
+//     pause pour répéter, suite au verset suivant ; ?lire=mots la lance, depuis le 🎓 d'un verset), syllabe par syllabe,
 //     puis le récitateur ; Al-Fatiha par défaut, tout verset au choix (?v=2:255).
 // Voix : la voix des membres quand il y en a et que l'option est choisie (comme dans le clavier parlant), sinon la
 // voix de l'appareil. L'avancement (étapes ouvertes, meilleur score) est gardé dans le navigateur ; pour un compte
@@ -107,7 +107,7 @@ function vueAccueil(contenu) {
   const a = avancement();
   const total = ETAPES.reduce((t, e) => t + etoiles(e.n, a), 0);
   contenu.innerHTML = `<div class="app-accueil">
-    <div class="titre"><h1>🎒 Iqraʾ</h1><span class="resume">lire l'arabe du Coran, de la lettre au verset</span></div>
+    <div class="titre"><h1>🎓 Iqraʾ</h1><span class="resume">lire l'arabe du Coran, de la lettre au verset</span></div>
     <p class="app-bienvenue">Quatre étapes, à faire dans l'ordre ou non. Touchez une lettre ou une syllabe : elle est dite à voix haute.</p>
     <p class="app-total">${rangEtoiles(total, MAX_ETOILES)} <span class="discret">${total ? `${total} étoile${total > 1 ? 's' : ''} gagnée${total > 1 ? 's' : ''}` : 'Ouvrez une étape pour gagner une étoile.'}</span></p>
     <div class="app-cartes">${ETAPES.map((e) => {
@@ -205,7 +205,9 @@ function vueQuiz(contenu) {
         if (x.dataset.cle === jeu.question.bonne) x.classList.add('juste');
         else if (x === b) x.classList.add('faux');
       });
-      zone.querySelector('#app-verdict').innerHTML = `${juste ? '✓ Juste' : `✗ C'était ${ar(jeu.question.bonne)} (${echapper(lectureCle(jeu.question.bonne))})`}
+      const verdict = zone.querySelector('#app-verdict');
+      verdict.classList.toggle('ok', juste); // juste : vert ; faux : rouge (couleur par défaut de .form-msg)
+      verdict.innerHTML = `${juste ? '✓ Juste' : `✗ C'était ${ar(jeu.question.bonne)} (${echapper(lectureCle(jeu.question.bonne))})`}
         <button type="button" class="btn" data-app="suivante">${jeu.i + 1 < QUESTIONS ? 'Suivante →' : 'Voir le score'}</button>`;
     }
     if (b.dataset.app === 'suivante') { jeu.i++; question(); }
@@ -409,7 +411,7 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
     recitation.play().catch(() => toutArreter());
   });
   // « Continuer au verset suivant » vaut pour les trois lectures (▶ Lire, syllabe par syllabe, récitateur) : la page du
-  // verset suivant relance la même lecture (?lire=mots|syllabes|reciter). Le 🎒 d'un verset lance ?lire=mots.
+  // verset suivant relance la même lecture (?lire=mots|syllabes|reciter). Le 🎓 d'un verset lance ?lire=mots.
   function continuer(type) {
     if (opt.suite && suivant) location.hash = `${lienEtape(4)}?v=${suivant}&lire=${type}`;
   }

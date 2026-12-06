@@ -14,6 +14,7 @@ import { plages, surlignerDans, extrait } from './surligner.js';
 import { texteEnParagraphes } from './temoignages-outils.js';
 import { ajouterLimite } from './limite.js';
 import { pastilleContact } from './notes.js';
+import { signatureHtml } from './profil-outils.js';
 import {
   LIMITES_MESSAGE, POUR, AIDE_POUR, AIDE_ANONYME, ONGLETS, ONGLET_SIGNALES, signature, verifierMessage, verifierReponse,
   estNonLu, dansOnglet, messageModifiable, reponseModifiable, parActivite, texteFiltre,
@@ -378,7 +379,7 @@ function bulle(x, m, { tete, mienne }) {
       <span class="bandeau-masque">Masqué par ${echapper(x.masque.parNom)} le ${dateCourte(x.masque.le)}</span>`;
   }
   return `<div class="bulle${tete ? '' : ' reponse'}${x.masque ? ' masque' : ''}" data-bulle="${cible}">
-    <div class="entete-bulle"><b>${echapper(qui)}${moiTexte}</b><span>${dateCourte(x.creeLe)}</span>
+    <div class="entete-bulle"><b>${signatureHtml(qui, x.anonyme ? null : x.auteurUid)}${moiTexte}</b><span>${dateCourte(x.creeLe)}</span>
       ${tete ? etiquettePour(m.a) : ''}${x.modifieLe ? `<span>modifié le ${dateCourte(x.modifieLe)}</span>` : ''}
       ${tete && n >= 3 && m.anonyme && m.auteurReel ? `<span class="aide">admin : auteur réel ${echapper(m.auteurReel.nom)}</span>` : ''}</div>
     <div class="corps-msg" dir="auto">${corps}</div>

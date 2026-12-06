@@ -14,6 +14,7 @@ import { compteFiltre } from './aides.js';
 import { ajouterLimite } from './limite.js';
 import { plages, surlignerDans, allerAuPassage, extrait, avecTerme } from './surligner.js';
 import { texteEnParagraphes } from './temoignages-outils.js';
+import { signatureHtml } from './profil-outils.js';
 import {
   TYPES_BIBLIO, LANGUES_BIBLIO, LIMITES_BIBLIO, STATUTS_BIBLIO,
   analyserLiens, liensEnTexte, cibleLien, verifierRessource, contenuDe, memeContenu, domaine,
@@ -184,7 +185,7 @@ async function vueFiche(contenu, id, q = '') {
       <div class="bloc"><h2>Résumé</h2><div class="corps-art bib-resume" dir="auto">${texteEnParagraphes(r.resume)}</div></div>
       ${r.utilite ? `<div class="bloc"><h2>Utile pour la recherche coranique</h2><div class="corps-art bib-utilite" dir="auto">${texteEnParagraphes(r.utilite)}</div></div>` : ''}
       ${r.liens.length ? `<div class="bloc"><h2>Lié à</h2><p class="art-meta">${puceLiens(r.liens)}</p></div>` : ''}
-      <p class="aide">Proposée par ${echapper(r.proposeParNom)} le ${dateCourte(r.creeLe)}${r.statut === 'publiee' && r.valideParNom ? ` · publiée par ${echapper(r.valideParNom)} le ${dateCourte(r.valideLe)}` : ''}${r.modifieLe ? ` · modifiée le ${dateCourte(r.modifieLe)}` : ''}</p>
+      <p class="aide">Proposée par ${signatureHtml(r.proposeParNom, r.proposeParUid)} le ${dateCourte(r.creeLe)}${r.statut === 'publiee' && r.valideParNom ? ` · publiée par ${echapper(r.valideParNom)} le ${dateCourte(r.valideLe)}` : ''}${r.modifieLe ? ` · modifiée le ${dateCourte(r.modifieLe)}` : ''}</p>
       ${nbSignaux ? `<p class="bib-attente">Modération : ${pluriel(nbSignaux, 'signalement')} de lien mort. <button type="button" class="lien-bouton" data-bib="signaux">Voir et effacer</button></p>` : ''}
       ${actions.length ? `<p class="actions-art">${actions.join(' ')}</p>` : ''}
       <p class="form-msg" role="alert"></p>

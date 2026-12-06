@@ -6,11 +6,12 @@
 //  - Partout dans l'application, un bouton data-terme-act="ecouter" ou "enregistrer" (avec data-terme et, au besoin,
 //    data-langue) fait entendre le terme (voix d'un membre s'il y en a une, sinon voix de l'appareil) ou ouvre
 //    l'enregistreur prérempli.
-// Pas dans les champs de saisie (la sélection y sert à écrire), ni au-delà de 40 caractères.
+// Pas dans les champs de saisie (la sélection y sert à écrire). De 41 à 500 caractères (SELECTION_MAX), le menu
+// propose Écouter, Rechercher ces mots et Copier ; au-delà, pas de menu (termes-outils.js, 6 déc. 2026).
 import * as D from './donnees.js';
 import { session } from './compte.js';
 import { fenetreEnregistrer, voixParSyllabe, jouer, arreterVoix, cleVoix } from './banque-voix.js';
-import { analyserTerme, SYLLABE_MAX } from './banque-voix-outils.js';
+import { analyserTerme } from './banque-voix-outils.js';
 import { dire } from './clavier-parlant.js';
 import { premierPlan } from './superposition.js';
 import { commandesTerme, versArabeRecherche } from './termes-outils.js';
@@ -44,7 +45,7 @@ export function termeSelectionne(sel = window.getSelection?.()) {
   const noeud = sel.anchorNode?.nodeType === 1 ? sel.anchorNode : sel.anchorNode?.parentElement;
   if (!noeud?.closest?.('#contenu') || noeud.closest('input, textarea, [contenteditable="true"], .clavier-ar, dialog')) return '';
   const t = sel.toString().normalize('NFC').trim().replace(/\s+/g, ' ');
-  return t && t.length <= SYLLABE_MAX ? t : '';
+  return t;
 }
 
 // Le mot d'un verset sous la sélection (quand elle couvre exactement ce mot) : « s:v:i ». Le double-clic de Windows
@@ -86,7 +87,8 @@ function montrer() {
   const r = sel.getRangeAt(0).getBoundingClientRect();
   const larg = menu.offsetWidth;
   menu.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - larg / 2, window.innerWidth - larg - 8))}px`;
-  menu.style.top = `${Math.min(r.bottom + 10, window.innerHeight - menu.offsetHeight - 8)}px`;
+  // Long passage qui déborde de l'écran : le menu reste visible (entre 8 px du haut et 8 px du bas).
+  menu.style.top = `${Math.max(8, Math.min(r.bottom + 10, window.innerHeight - menu.offsetHeight - 8))}px`;
 }
 
 async function agir(act) {
