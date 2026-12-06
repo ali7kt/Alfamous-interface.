@@ -778,8 +778,8 @@ function vueAPropos() {
         le chokr n'est pas d'abord un « merci » : c'est <b>rendre visible le bien reçu, répandre la vérité, diffuser la science</b>.
         Le texte pose lui-même l'alternative :</p>
       ${verset('2:152', 'فَٱذْكُرُونِىٓ أَذْكُرْكُمْ وَٱشْكُرُوا۟ لِى وَلَا تَكْفُرُونِ', 'Souvenez-vous de Moi, Je Me souviendrai de vous ; manifestez pour Moi (<i>waškurū lī</i>) et ne voilez pas (<i>walā takfurūni</i>).')}
-      ${verset('14:7', 'وَإِذْ تَأَذَّنَ رَبُّكُمْ لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ وَلَئِن كَفَرْتُمْ إِنَّ عَذَابِى لَشَدِيدٌ', 'Et lorsque votre Seigneur annonça : si vous manifestez (<i>šakartum</i>), Je vous donnerai davantage ; si vous voilez (<i>kafartum</i>), Mon châtiment est rude.')}
-      ${verset('76:3', 'إِنَّا هَدَيْنَـٰهُ ٱلسَّبِيلَ إِمَّا شَاكِرًا وَإِمَّا كَفُورًا', 'Nous lui avons montré le chemin : qu\'il soit manifestant (<i>šākiran</i>) ou voilant (<i>kafūran</i>).')}
+      ${verset('14:7', 'وَإِذْ تَأَذَّنَ رَبُّكُمْ لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ وَلَئِن كَفَرْتُمْ إِنَّ عَذَابِى لَشَدِيدٌ', 'Et lorsque votre Seigneur annonça : si vous manifestez (<i>šakartum</i>), Je vous donnerai davantage ; si vous voilez (<i>kafartum</i>), Mon châtiment est rude.')}
+      ${verset('76:3', 'إِنَّا هَدَيْنَٰهُ ٱلسَّبِيلَ إِمَّا شَاكِرًا وَإِمَّا كَفُورًا', 'Nous lui avons montré le chemin : qu\'il soit manifestant (<i>šākiran</i>) ou voilant (<i>kafūran</i>).')}
       <p>Le choix est donc simple : montrer ce que l'on a reçu, ou le couvrir.</p>
       <h2>La mission d'Alfamous</h2>
       <p>Alfamous est un <b>atelier de chokr</b>. Il met le texte du Coran à la portée de chacun, pour qu'on le lise par lui-même :
