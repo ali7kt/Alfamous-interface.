@@ -9,7 +9,7 @@ import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, enrichir, dateCourte, initiale, messageErreur } from './commentaires-format.js';
 import {
-  PRESENTATION_MAX, LIEN_RETOUR, uidDuLien, cibleCommentaire, extraitCourt, moisAnnee, resumeContributions,
+  PRESENTATION_MAX, uidDuLien, cibleCommentaire, extraitCourt, moisAnnee, resumeContributions,
 } from './profil-outils.js';
 
 const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
@@ -20,7 +20,7 @@ export const estRouteProfil = (hash) => /^#\/profil\//.test(hash);
 
 export async function routeProfil(contenu) {
   const uid = uidDuLien(location.hash);
-  if (!uid) { contenu.innerHTML = `${LIEN_RETOUR}<p class="message">Adresse de profil invalide.</p>`; return; }
+  if (!uid) { contenu.innerHTML = `<p class="message">Adresse de profil invalide.</p>`; return; }
   contenu.innerHTML = '<p class="message">Chargement…</p>';
   let profil;
   try {
@@ -30,7 +30,7 @@ export async function routeProfil(contenu) {
   } catch (e) { contenu.innerHTML = erreurHtml(e); return; }
   if (!profil) {
     document.title = 'Profil introuvable — Alfamous';
-    contenu.innerHTML = `${LIEN_RETOUR}<p class="message">Ce profil n'existe pas (ou plus).</p>`;
+    contenu.innerHTML = `<p class="message">Ce profil n'existe pas (ou plus).</p>`;
     return;
   }
   dessiner(contenu, uid, profil);
@@ -66,7 +66,7 @@ function dessiner(contenu, uid, p, edition = false, msg = '') {
   const efface = p.efface && (moi || n >= 2)
     ? `<p class="aide">Présentation effacée par un modérateur (${echapper(p.efface.parNom || '')}) le ${dateCourte(p.efface.le)}.</p>` : '';
 
-  contenu.innerHTML = `${LIEN_RETOUR}<article class="art-page profil">
+  contenu.innerHTML = `<article class="art-page profil">
       <header class="profil-tete">
         <div class="avatar profil-avatar" aria-hidden="true">${echapper(initiale(p.nom))}</div>
         <div><h1 dir="auto">${echapper(p.nom)}${moi ? ' <span class="toi">vous</span>' : ''}</h1>

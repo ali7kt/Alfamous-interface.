@@ -17,7 +17,7 @@ export default async function (n) {
   // Étape 1 : lien de retour, adresse
   await clic('.app-carte[href="#/apprendre/1"]');
   await attendre("document.querySelector('.app-alphabet')", 10000);
-  verifier('étape 1 : « ← Apprendre » et étapes', await evaluer("return !!document.querySelector('a.retour[href=\"#/apprendre\"]') && document.querySelectorAll('.app-etapes a').length === 4;"));
+  verifier('étape 1 : flèche ← de l’en-tête (plus de « ← Iqraʾ ») et étapes', await evaluer(`return !!document.querySelector('.nav-hist [data-nav=\"precedent\"]:not(:disabled)') && !document.querySelector('#contenu a.retour') && document.querySelectorAll('.app-etapes a').length === 4;`));
   // Étape 3 : une partie complète
   await aller('#/apprendre/3');
   await attendre("document.querySelector('[data-app=\"commencer\"]')", 10000);

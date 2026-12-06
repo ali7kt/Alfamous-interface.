@@ -120,7 +120,7 @@ async function vueLecture(contenu, id, q = '') {
   if (n >= 2) actions.push(`<button class="btn" type="button" data-tem="${t.masque ? 'demasquer' : 'masquer'}">${t.masque ? 'Démasquer' : 'Masquer'}</button>`);
   if (n >= 3) actions.push('<button class="btn danger" type="button" data-tem="supprimer">Supprimer définitivement</button>');
   else if (t.estAuteur && !t.masque) actions.push('<button class="btn danger" type="button" data-tem="retirer">Retirer mon témoignage</button>');
-  contenu.innerHTML = `<a class="retour" href="#/temoignages">← Témoignages</a>
+  contenu.innerHTML = `
     <article class="art-page">
       <div class="art-meta"><span>${signatureHtml(signature(t), t.anonyme ? null : t.auteurUid)} · ${dateCourte(t.creeLe)}${t.modifieLe ? ` · modifié le ${dateCourte(t.modifieLe)}` : ''}</span>
         ${t.masque ? puceMasque : compteurHtml(`temoignage:${t.id}`)}</div>
@@ -234,7 +234,7 @@ async function vueEditeur(contenu, id) {
     if (!t.estAuteur || t.masque) { contenu.innerHTML = `<p class="message">Seul l'auteur modifie son témoignage${t.masque ? ' (et pas lorsqu\'il est masqué)' : ''}. <a href="#/temoignage/${encodeURIComponent(id)}">Retour</a></p>`; return; }
   }
   const L = LIMITES_TEMOIGNAGE;
-  contenu.innerHTML = `<a class="retour" href="${id ? `#/temoignage/${encodeURIComponent(id)}` : '#/temoignages'}">← ${id ? 'Le témoignage' : 'Témoignages'}</a>
+  contenu.innerHTML = `
     <div class="titre"><h1>${id ? 'Modifier mon témoignage' : 'Témoigner'}</h1></div>
     <form class="editeur" id="editeur-tem">
       <label>Titre <input type="text" name="titre" maxlength="${L.titre}" required value="${echapper(t.titre)}" dir="auto"></label>

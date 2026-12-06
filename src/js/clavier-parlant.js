@@ -212,7 +212,7 @@ export async function vueClavierParlant(contenu) {
   parlant = false;
   contenu.innerHTML = '<p class="message">Chargement…</p>';
   index = await D.syllabes().catch(() => null);
-  contenu.innerHTML = `<a class="retour" href="#/sons" data-retour>← Retour</a>
+  contenu.innerHTML = `
     <div class="titre"><h1>Clavier parlant</h1></div>
     <p class="sons-intro"><b>Muet</b> : saisie libre, avec la conversion arabe ⇄ latin. <b>Parlant</b> : une lettre (arabe, française,
       kabyle ou tifinagh) insère sa fiche sur une nouvelle ligne et dit son nom. <b>Lire</b> part du curseur et surligne chaque syllabe dite.</p>

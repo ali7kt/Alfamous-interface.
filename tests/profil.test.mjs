@@ -5,7 +5,7 @@ import {
   lienProfil, uidDuLien, signatureHtml, cibleCommentaire, extraitCourt, moisAnnee, resumeContributions, PRESENTATION_MAX,
 } from '../src/js/profil-outils.js';
 import { profilInitial } from '../functions/noms-outils.js';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 test('adresse du profil : #/profil/<uid>, aller-retour', () => {
   assert.equal(lienProfil('abc123'), '#/profil/abc123');
@@ -58,19 +58,17 @@ test('limite de la présentation : la même dans la page et dans les règles', (
   assert.ok(regles.includes(`presentation.size() <= ${PRESENTATION_MAX}`));
 });
 
-// Règle de l'auteur (30 nov. 2026) : toute fenêtre ou page a un retour, une croix ou un bouton « Annuler ».
-test('retour : messages « introuvable » avec un lien ; profil, Aide et Statistiques avec « ← Retour »', () => {
+// Règle de l'auteur (30 nov. 2026) : toute fenêtre ou page a une sortie. Depuis le 6 déc. 2026, les pages ont les
+// flèches ← → de l'en-tête et du bas de page (navigation.js) au lieu de leurs liens « ← Retour ».
+test('sortie : flèches générales dans index.html, plus de liens « ← Retour » dans les pages', () => {
   const lire = (f) => readFileSync(new URL(`../src/js/${f}`, import.meta.url), 'utf8');
-  for (const f of ['articles.js', 'biblio.js', 'contact.js', 'notes.js', 'temoignages.js', 'profil.js', 'lexique.js']) {
-    for (const ligne of lire(f).split('\n').filter((l) => /innerHTML = .*(introuvable|n'existe pas)/.test(l))) {
-      assert.ok(/<a [^>]*href=|LIEN_RETOUR/.test(ligne), `${f} : ${ligne.trim().slice(0, 120)}`);
-    }
+  const index = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+  assert.equal((index.match(/data-nav="precedent"/g) || []).length, 2);
+  assert.equal((index.match(/data-nav="suivant"/g) || []).length, 2);
+  assert.equal((index.match(/data-nav="actualiser"/g) || []).length, 1);
+  for (const f of readdirSync(new URL('../src/js/', import.meta.url)).filter((x) => x.endsWith('.js'))) {
+    assert.ok(!/class="retour"|data-retour|LIEN_RETOUR/.test(lire(f)), f);
   }
-  const profil = lire('profil.js');
-  assert.equal((profil.match(/\$\{LIEN_RETOUR\}/g) || []).length, 3);
-  const app = lire('app.js');
-  assert.ok(/\$\{LIEN_RETOUR\}<div class="titre"><h1>Aide/.test(app));
-  assert.ok(/\$\{LIEN_RETOUR\}<div class="titre"><h1>Statistiques/.test(app));
   // La fenêtre commune pose toujours sa croix.
   assert.ok(/f\.innerHTML = `<button type="button" class="fermer" data-fermer aria-label="Fermer">×<\/button>\$\{html\}`/.test(lire('compte.js')));
 });

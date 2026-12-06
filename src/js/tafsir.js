@@ -15,7 +15,6 @@ import { firebase, avecDelai } from './firebase.js';
 import { session, surChangement } from './compte.js';
 import { echapper, messageErreur, dateCourte } from './commentaires-format.js';
 import { ajouterLimite } from './limite.js';
-import { LIEN_RETOUR } from './profil-outils.js';
 import { sourates } from './donnees.js';
 import { NOMS_SOURATES } from './sourates.js';
 import { afficherRacinesVerset } from './racines-verset.js';
@@ -109,7 +108,7 @@ async function dessiner(contenu) {
           Les interprétations importées sont signées « ${echapper(session.nom)} ».</p>
         <p class="form-msg" id="tafsir-import-msg" role="alert"></p>`;
 
-  contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Tafsir</h1><span class="resume">interprétations de versets</span></div>
+  contenu.innerHTML = `<div class="titre"><h1>Tafsir</h1><span class="resume">interprétations de versets</span></div>
     <p class="aide tafsir-intro">Pour interpréter un verset : bouton <b>Interprétations</b> sous chaque verset (une
       interprétation par membre, elle couvre tout le verset). Cliquez sur un verset de la liste pour ouvrir sa fiche : ses
       interprétations, ses commentaires et ses racines avec leurs interprétations du lexique.</p>
@@ -211,7 +210,7 @@ async function vueFiche(contenu, cle) {
   const [s, v] = (cle || '').split(':').map(Number);
   if (!cle || !(v >= 1 && v <= (nb.get(s) || 0))) {
     document.title = 'Tafsir — Alfamous';
-    contenu.innerHTML = `${LIEN_RETOUR}<p class="message">Verset introuvable. <a href="#/tafsir">Liste Tafsir</a></p>`;
+    contenu.innerHTML = `<p class="message">Verset introuvable. <a href="#/tafsir">Liste Tafsir</a></p>`;
     return;
   }
   document.title = `Tafsir ${cle} — Alfamous`;
@@ -222,7 +221,7 @@ async function vueFiche(contenu, cle) {
     ${apres ? `<a href="${lienFiche(apres)}" title="Fiche du verset suivant">${apres} →</a>` : '<span></span>'}</nav>`;
   const carte = await renduVerset(s, v);
   if (cleFiche(location.hash) !== cle) return; // page quittée pendant le chargement
-  contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Tafsir ${cle}</h1><span class="resume">${echapper(nomSourate(s))} · verset ${v} sur ${nb.get(s)}</span></div>
+  contenu.innerHTML = `<div class="titre"><h1>Tafsir ${cle}</h1><span class="resume">${echapper(nomSourate(s))} · verset ${v} sur ${nb.get(s)}</span></div>
     ${nav}<div class="fiche-tafsir">${carte}</div>
     <section class="bloc racines-verset" data-cle="${cle}"><h2>Racines du verset</h2><p class="aide">Chargement…</p></section>${nav}`;
   // Fiche complète : interprétations et commentaires ouverts d'office, puis les racines du verset.
@@ -285,7 +284,7 @@ function dessinerApercu(contenu) {
   const aEcrire = p.nouvelles.length + p.remplacees.length;
   const liste = (titre, items, rendu, ouvert = false) => (items.length
     ? `<details class="tafsir-details"${ouvert ? ' open' : ''}><summary>${titre} (${items.length})</summary><ul>${items.map(rendu).join('')}</ul></details>` : '');
-  contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Tafsir</h1><span class="resume">aperçu de l'import</span></div>
+  contenu.innerHTML = `<div class="titre"><h1>Tafsir</h1><span class="resume">aperçu de l'import</span></div>
     <div class="bloc tafsir-bloc">
       <h2>Aperçu : ${echapper(nom)} <small>rien n'est encore publié</small></h2>
       <div class="chiffres">
@@ -365,7 +364,7 @@ function resultat(creees, remplacees) {
   const contenu = document.querySelector('#contenu');
   const { nom } = plan;
   plan = null;
-  contenu.innerHTML = `${LIEN_RETOUR}<div class="titre"><h1>Tafsir</h1><span class="resume">import terminé</span></div>
+  contenu.innerHTML = `<div class="titre"><h1>Tafsir</h1><span class="resume">import terminé</span></div>
     <div class="bloc tafsir-bloc"><h2>Import terminé : ${echapper(nom)}</h2>
       <p>${creees} nouvelle${creees > 1 ? 's' : ''} interprétation${creees > 1 ? 's' : ''} publiée${creees > 1 ? 's' : ''},
         ${remplacees} remplacée${remplacees > 1 ? 's' : ''} (ancienne version dans l'historique).</p>

@@ -1,6 +1,26 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — navigation de l'application installée (branche `interface/navigation-historique`, 6 déc. 2026)
+- **← et →** en **en-tête** (à côté du compte) et en **bas de page** (« ← Page précédente », « Page suivante → ») :
+  un **historique général**, celui du navigateur (la souris, Alt+← / Alt+→ et le bouton retour du téléphone le suivent
+  aussi). Chaque entrée reçoit sa position (`history.state.navI`) : **←** ne sort jamais de l'application (inactif sur
+  la première page ouverte), **→** n'est actif qu'après un retour, un nouveau lien efface les pages suivantes. Les
+  flèches du bas sont cachées tant que les deux sont inactives. Module `navigation.js` (+ `navigation-outils.js`).
+- **⟳ Actualiser** (en-tête) : cherche une nouvelle version d'Alfamous, attend qu'elle soit prête, puis recharge la page
+  à la même adresse (données relues, historique gardé).
+- **Nouvelle version cherchée pendant que l'application reste ouverte** : toutes les 30 minutes et au retour dans la
+  fenêtre (au plus toutes les 5 minutes) ; une version trouvée fait paraître le bandeau « Recharger » existant.
+  Auparavant, elle n'était cherchée qu'à l'ouverture.
+- Téléphone (≤ 480 px) : logo plus petit, sous-titre « l'atelier du codex » caché, pour garder l'en-tête sur une ligne.
+### Retiré
+- Les liens « ← Retour », « ← Articles », « ← Biblio », « ← La fiche », « ← Notes », « ← Forum », « ← Tous les sons »,
+  « ← Tout le lexique », « ← Iqraʾ »… en haut des pages, et leur mécanisme (`LIEN_RETOUR`, `data-retour`, pile
+  des adresses d'`app.js`) : les flèches générales les remplacent. Les fenêtres gardent leur × ou « Annuler », et
+  les boutons « Annuler » des formulaires restent. Les `history.replaceState` gardent désormais `history.state`.
+- Tests : nouveau `navigation.test.mjs` ; `profil.test.mjs` (flèches dans index.html, plus aucun lien de retour) ;
+  nouvel essai de bout en bout `navigation` (←, →, bas de page, ⟳, 420 et 360 px) ; `menu`, `apprendre-onglet`,
+  `sons`, `tafsir-liste`, `tafsir-import`, `clavier-parlant` adaptés. Aucune migration.
 ### Modifié — quatre améliorations d'interface (branche `interface/ameliorations-6dec`, 6 déc. 2026)
 - **iqraʾ** : l'icône 🎒 (cartable) devient 🎓 (mortier des diplômés), partout (menu, bouton de chaque verset, Aide).
 - **iqraʾ › 3. Écouter et choisir** : le verdict « ✓ Juste » s'affiche en **vert** (classe `ok` déjà utilisée par les

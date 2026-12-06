@@ -75,8 +75,8 @@ export default async function (n) {
   verifier('Effacer : un premier clic demande confirmation', (await valeur()) === avant && /Confirmer/.test(await evaluer("return document.querySelector('[data-cp=\"effacer\"]').textContent;")));
   await evaluer("document.querySelector('[data-cp=\"effacer\"]').click(); return 1;");
   verifier('Effacer : le second clic vide le tableau', (await valeur()) === '');
-  await evaluer("document.querySelector('a.retour').click(); return 1;");
+  await evaluer("location.hash = '#/sons'; return 1;");
   await attendre("location.hash === '#/sons' && document.querySelector('.son-carte')", 8000);
-  verifier('← Tous les sons : retour à la liste, clavier fermé, préférence flottante rendue', await evaluer("return document.querySelector('.clavier-ar').hidden && !document.querySelector('.clavier-ar').classList.contains('ancre') && localStorage.getItem('clavierAncre') === null;"));
+  verifier('vers Sons : retour à la liste, clavier fermé, préférence flottante rendue', await evaluer("return document.querySelector('.clavier-ar').hidden && !document.querySelector('.clavier-ar').classList.contains('ancre') && localStorage.getItem('clavierAncre') === null;"));
   await capture('5-liste-bouton');
 }

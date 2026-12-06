@@ -256,7 +256,7 @@ async function vueEditeur(contenu, id, params) {
   }
   const l = n.lien || { type: 'aucun', cle: '' };
   const peutDepublier = n.publie && !n.nbReponsesAutrui;
-  contenu.innerHTML = `<a class="retour" href="#/notes">← Notes</a>
+  contenu.innerHTML = `
     <form class="editeur" id="editeur">
       <div class="fil-meta"><span class="etat ${n.publie ? 'publie' : 'prive'}">${n.publie ? 'publiée au forum' : 'privée'}</span>
         <span>${n.id ? `créée le ${dateCourte(n.creeLe)}` : 'nouvelle note'}</span>${n.publie ? `<a href="#/fil/${n.id}">voir le fil</a>` : ''}</div>
@@ -535,7 +535,7 @@ async function vueFil(contenu, id, q = '') {
   const titre = note.masque && session.niveau >= 2 ? `${note.prive?.titre ?? ''} (masqué)` : titreAffiche(note);
   document.title = `${titre} — Forum Alfamous`;
   const peutRepondre = note.publie && !note.masque;
-  contenu.innerHTML = `<a class="retour" href="#/forum">← Forum</a>
+  contenu.innerHTML = `
     <div class="fil-tete">
       <div class="fil-meta">${puceLien(note.lien)}${!note.publie ? '<span class="etat prive">note privée</span>' : ''}${note.publie && !note.masque ? compteurHtml(`fil:${id}`) : ''}</div>
       <h1>${echapper(titre)}</h1>${cite}

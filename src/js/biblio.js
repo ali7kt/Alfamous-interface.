@@ -174,7 +174,7 @@ async function vueFiche(contenu, id, q = '') {
     refusee: `Proposition refusée${r.valideParNom ? ` par ${echapper(r.valideParNom)}` : ''}. Motif : « ${echapper(r.motifRefus)} ». Vous pouvez la corriger : elle redeviendra une proposition.`,
     masquee: `Fiche masquée${r.valideParNom ? ` par ${echapper(r.valideParNom)}` : ''}${r.motifRefus ? ` : « ${echapper(r.motifRefus)} »` : ''}.`,
   }[r.statut];
-  contenu.innerHTML = `<a class="retour" href="#/biblio">← Biblio</a>
+  contenu.innerHTML = `
     <article class="art-page bib-fiche">
       <div class="art-meta">${puceType(r.type)}${puceStatut(r)}${r.statut === 'publiee' ? compteurHtml(`biblio:${r.id}`) : ''}</div>
       <h1 dir="auto">${echapper(r.titre)}</h1>
@@ -326,7 +326,7 @@ async function vueValider(contenu) {
   } catch (e) { contenu.innerHTML = erreurHtml(e); return; }
   const bloc = (titre, liste, vide, sup = () => '') => `<section class="bib-file"><h2>${titre} <small>${liste.length}</small></h2>
     <div class="liste-fils">${liste.map((r) => ligne(r, '', sup(r))).join('') || `<p class="vide">${vide}</p>`}</div></section>`;
-  contenu.innerHTML = `<a class="retour" href="#/biblio">← Biblio</a>
+  contenu.innerHTML = `
     <div class="titre"><h1>Biblio à valider</h1><span class="resume">ouvrez une fiche pour la publier, la modifier ou la refuser (avec motif)</span></div>
     ${bloc('Propositions en attente', attente, 'Aucune proposition en attente.', (r) => `<span class="art-meta"><span>proposée par ${echapper(r.proposeParNom)}</span></span>`)}
     ${bloc('Liens signalés morts', signalees, 'Aucun lien signalé.', (r) => `<span class="art-meta"><span class="etat brouillon">${pluriel(r.nbSignaux, 'signalement')}</span></span>`)}
@@ -355,7 +355,7 @@ async function vueEditeur(contenu, id) {
   const L = LIMITES_BIBLIO;
   const retour = id ? `#/biblio/${id}` : '#/biblio';
   const options = (o, v, vide) => `${vide ? `<option value="">${vide}</option>` : ''}${Object.entries(o).map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${l}</option>`).join('')}`;
-  contenu.innerHTML = `<a class="retour" href="${retour}">← ${id ? 'La fiche' : 'Biblio'}</a>
+  contenu.innerHTML = `
     <div class="titre"><h1>${id ? 'Modifier la ressource' : 'Proposer une ressource'}</h1>
       <span class="resume">${id && r.statut === 'publiee' ? 'fiche publiée : modification de modérateur' : 'publiée après validation par un modérateur'}</span></div>
     <form class="editeur bib-editeur" id="editeur-bib" novalidate>

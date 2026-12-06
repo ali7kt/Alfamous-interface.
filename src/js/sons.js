@@ -263,13 +263,13 @@ function blocLangues(son) {
 
 async function vueFiche(contenu, id, voyelle) {
   const son = SON_PAR_ID[id];
-  if (!son) { contenu.innerHTML = `<a class="retour" href="#/sons" data-retour>← Tous les sons</a><p class="message">Son inconnu : « ${echapper(id)} ».</p>`; return; }
+  if (!son) { contenu.innerHTML = `<p class="message">Son inconnu : « ${echapper(id)} ».</p>`; return; }
   const etranger = son.arabe === false;
   document.title = `${etranger ? son.id : `${son.ar} ${son.nom}`} — Sons — Alfamous`;
   const index = await D.syllabes();
   const graphies = [['API', `[${son.api}]`], ['translitt.', son.id], ['français', son.fr], ['anglais', son.en], ['kabyle', son.kab], ['tifinagh', son.tfng]]
     .map(([k, v]) => `<div><dt>${k}</dt><dd${k === 'tifinagh' ? ' class="tf"' : ''}>${v ? echapper(v) : vide}</dd></div>`).join('');
-  contenu.innerHTML = `<a class="retour" href="#/sons" data-retour>← Tous les sons</a>
+  contenu.innerHTML = `
     <section class="entree-tete son-tete">
       <div class="son-tete-haut">
         <span class="son-grande${etranger ? '' : ' ar'}" ${etranger ? '' : 'lang="ar"'}>${echapper(lettreDe(son))}</span>
