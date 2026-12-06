@@ -6,8 +6,8 @@
 //  - Partout dans l'application, un bouton data-terme-act="ecouter" ou "enregistrer" (avec data-terme et, au besoin,
 //    data-langue) fait entendre le terme (voix d'un membre s'il y en a une, sinon voix de l'appareil) ou ouvre
 //    l'enregistreur prérempli.
-// Pas dans les champs de saisie (la sélection y sert à écrire). Au-delà de 40 caractères (SYLLABE_MAX), le menu reste
-// (demande de l'auteur, 6 déc. 2026) mais ne propose qu'Écouter et Copier (termes-outils.js).
+// Pas dans les champs de saisie (la sélection y sert à écrire). De 41 à 500 caractères (SELECTION_MAX), le menu
+// propose Écouter, Rechercher ces mots et Copier ; au-delà, pas de menu (termes-outils.js, 6 déc. 2026).
 import * as D from './donnees.js';
 import { session } from './compte.js';
 import { fenetreEnregistrer, voixParSyllabe, jouer, arreterVoix, cleVoix } from './banque-voix.js';

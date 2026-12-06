@@ -99,7 +99,16 @@ export default async function (n) {
   await attendre("document.querySelector('.verset[data-cle=\"2:255\"] p.ar')", 15000);
   await evaluer("const p = document.querySelector('.verset[data-cle=\"2:255\"] p.ar'); const r = document.createRange(); r.selectNodeContents(p); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return 1;");
   await attendre("document.querySelector('.menu-terme:not([hidden])')", 5000);
-  verifier('long passage : menu Écouter, Copier', (await actsMenu()) === 'ecouter,copier', await actsMenu());
+  verifier('long passage (2:255, 408 caractères) : Écouter, Rechercher, Copier', (await actsMenu()) === 'ecouter,chercher,copier', await actsMenu());
   verifier('long passage : menu dans l\'écran', await evaluer("const r = document.querySelector('.menu-terme').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight;"));
   await capture('c6-long');
+  await clic('.menu-terme [data-menu-act="chercher"]');
+  await attendre("location.hash.startsWith('#/q/m') && document.querySelector('.verset[data-cle=\"2:255\"]')", 20000);
+  verifier('Rechercher ces mots : le verset 2:255 est trouvé', true, decodeURIComponent(await evaluer('return location.hash;')).slice(0, 60));
+  // Plus de 500 caractères (2:282) : pas de menu
+  await aller('#/q/2:282');
+  await attendre("document.querySelector('.verset[data-cle=\"2:282\"] p.ar')", 15000);
+  const n282 = await evaluer("const p = document.querySelector('.verset[data-cle=\"2:282\"] p.ar'); const r = document.createRange(); r.selectNodeContents(p); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return [...s.toString().trim()].length;");
+  await pause(700);
+  verifier('plus de 500 caractères : pas de menu', n282 > 500 && (await actsMenu()) === '', `${n282} caractères`);
 }

@@ -503,6 +503,8 @@ function rubriquesAide() {
         <li>Cliquez sur un mot arabe pour voir sa lecture, sa racine et son sens.</li>
         <li><b>Accueil</b> : le champ au-dessus des sourates les filtre par numéro (« 18 »), par nom en lettres
           latines (« kahf », « kawthar » ou « kawtar ») ou en arabe (« الكهف », « كهف ») ; Entrée ouvre la première sourate affichée.</li>
+        <li><b>Recherches récentes</b> : la liste qui s'ouvre sous le champ (50 au plus ; membre : sur toutes vos machines).
+          <b>×</b> au bout d'une ligne la retire (au clavier : ↓ puis Suppr) ; « Effacer » les retire toutes.</li>
       </ul>
       <p class="exemples-aide">Exemples de saisie : ${ex('2:255')} ${ex('2:255-257')} ${ex('p 50')} ${ex('رحم', true)} ${ex('رحم غفر', true)} ${ex('رحمن رحيم', true)} ${ex('r:كتب')} ${ex('sabr')}</p>`],
       ['Réglages sous le champ', `<ul>
@@ -620,6 +622,8 @@ function rubriquesAide() {
           Une syllabe arabe propose aussi 🎵 Fiche du son ; un mot en lettres latines, 🔍 En arabe (kitab → كتب).</li>
         <li><b>Plusieurs mots</b> sélectionnés : 🔊 Écouter, 🔍 Rechercher ces mots (versets qui les contiennent tous), 🎙 Enregistrer,
           📋 Copier.</li>
+        <li><b>Un long passage</b> (plus de 40 caractères, jusqu'à 500, un verset entier par exemple) : 🔊 Écouter, 🔍 Rechercher ces
+          mots, 📋 Copier (l'enregistrement est limité à 40 caractères). Au-delà de 500 caractères, pas de menu.</li>
       </ul>`],
     ] },
     { id: 'articles', icone: '📰', titre: 'Articles', sous: [
