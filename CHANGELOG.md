@@ -1,6 +1,16 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — racines du verset dans la section Interprétations (branche `tafsir/racines-interpreter`, 6 déc. 2026)
+- Sous les interprétations d'un verset (bouton **Interprétations**), un bloc **Racines du verset**, **replié par défaut**
+  et chargé à sa première ouverture : les racines du verset sans répétition, chacune **repliable**. Repliée, elle montre
+  ses mots dans le verset (avec leur sens) et les **noms des membres** qui l'ont interprétée (ou « aucune
+  interprétation ») ; dépliée, leurs interprétations signées du lexique, avec Ajouter / Modifier / « À étudier »
+  comme dans la fiche Tafsir. Le bloc reste ouvert quand la section est redessinée, la racine ouverte aussi après une
+  publication. La fiche Tafsir garde son bloc déplié. (`racines-verset.js` : option repliée, `blocRacinesReplie` ;
+  actions rattachées à leur propre bloc quand plusieurs versets sont ouverts.)
+- Tests : nouvel essai de bout en bout `racines-interpreter` (replié par défaut, رحم une fois en 1:1, noms des
+  interprètes, dépliage, ajout par un membre). Aucune migration.
 ### Modifié — champs, ampoules et menu (branche `interface/champs-ampoules`, 6 déc. 2026)
 - **Sens d'écriture des champs** : chaque champ de texte reçoit `dir="auto"` (clavier.js) et, ligne par ligne,
   `unicode-bidi: plaintext` + `text-align: start` : une ligne qui commence par une lettre arabe va à droite, les
