@@ -19,6 +19,7 @@ import { session, surChangement } from './compte.js';
 import { firebase, avecDelai } from './firebase.js';
 import { fenetreSerie } from './serie-voix.js';
 import { ETAPES, ALPHABET, formes, voyellesDe, creerQuestion, lectureCle, morceauxMot, etoiles, MAX_ETOILES, fusionnerAvancements, memeAvancement, versetVoisin, dureeRepeter, positionsMots, motAuCaractere, calendrierMots } from './apprendre-outils.js';
+import { ampouleTitre } from './aides-outils.js';
 
 const pref = {
   lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v == null ? defaut : JSON.parse(v); } catch { return defaut; } },
@@ -107,8 +108,7 @@ function vueAccueil(contenu) {
   const a = avancement();
   const total = ETAPES.reduce((t, e) => t + etoiles(e.n, a), 0);
   contenu.innerHTML = `<div class="app-accueil">
-    <div class="titre"><h1>🎓 Iqraʾ</h1><span class="resume">lire l'arabe du Coran, de la lettre au verset</span></div>
-    <p class="app-bienvenue">Quatre étapes, à faire dans l'ordre ou non. Touchez une lettre ou une syllabe : elle est dite à voix haute.</p>
+    <div class="titre"><h1>🎓 Iqraʾ</h1>${ampouleTitre('Iqraʾ', `Quatre étapes, à faire dans l'ordre ou non. Touchez une lettre ou une syllabe : elle est dite à voix haute.`)}<span class="resume">lire l'arabe du Coran, de la lettre au verset</span></div>
     <p class="app-total">${rangEtoiles(total, MAX_ETOILES)} <span class="discret">${total ? `${total} étoile${total > 1 ? 's' : ''} gagnée${total > 1 ? 's' : ''}` : 'Ouvrez une étape pour gagner une étoile.'}</span></p>
     <div class="app-cartes">${ETAPES.map((e) => {
       const max = e.n === 3 ? 3 : 1;
@@ -126,9 +126,7 @@ function vueAccueil(contenu) {
 
 // ---------- 1. Alphabet ----------
 function vueAlphabet(contenu) {
-  contenu.innerHTML = `${navEtapes(1)}<div class="titre"><h1>1. L'alphabet</h1><span class="resume">28 lettres et la hamza ; de droite à gauche</span></div>
-    <p class="sons-intro">Touchez une lettre pour entendre son nom. Dans le mot, la plupart des lettres se lient à la suivante et
-      changent de forme ; six ne se lient jamais à la suivante (ا د ذ ر ز و).</p>
+  contenu.innerHTML = `${navEtapes(1)}<div class="titre"><h1>1. L'alphabet</h1>${ampouleTitre("1. L'alphabet", `Touchez une lettre pour entendre son nom. Dans le mot, la plupart des lettres se lient à la suivante et changent de forme ; six ne se lient jamais à la suivante (ا د ذ ر ز و).`)}<span class="resume">28 lettres et la hamza ; de droite à gauche</span></div>
     <div class="app-alphabet">${ALPHABET.map((x) => {
       const f = formes(x.lettre);
       return `<div class="app-lettre">
@@ -145,10 +143,7 @@ function vueAlphabet(contenu) {
 // ---------- 2. Voyelles ----------
 function vueVoyelles(contenu) {
   const choisie = pref.lire('sonsApprendreLettre', 'ب');
-  contenu.innerHTML = `${navEtapes(2)}<div class="titre"><h1>2. Les voyelles</h1><span class="resume">une syllabe = une lettre + une voyelle</span></div>
-    <p class="sons-intro">Trois voyelles brèves s'écrivent au-dessus ou au-dessous de la lettre : <b>fatha</b> (a), <b>kasra</b> (i),
-      <b>damma</b> (ou). Le <b>soukoun</b> dit qu'il n'y a pas de voyelle. Alif, ya et waw allongent la voyelle. La <b>shadda</b>
-      double la lettre ; le <b>tanwin</b> ajoute un n.</p>
+  contenu.innerHTML = `${navEtapes(2)}<div class="titre"><h1>2. Les voyelles</h1>${ampouleTitre('2. Les voyelles', `Trois voyelles brèves s'écrivent au-dessus ou au-dessous de la lettre : <b>fatha</b> (a), <b>kasra</b> (i), <b>damma</b> (ou). Le <b>soukoun</b> dit qu'il n'y a pas de voyelle. Alif, ya et waw allongent la voyelle. La <b>shadda</b> double la lettre ; le <b>tanwin</b> ajoute un n.`)}<span class="resume">une syllabe = une lettre + une voyelle</span></div>
     <label class="app-choix-lettre">Lettre <select id="app-lettre">${ALPHABET.filter((x) => x.son).map((x) => `<option value="${x.lettre}"${x.lettre === choisie ? ' selected' : ''}>${x.lettre} · ${echapper(x.nom)}</option>`).join('')}</select></label>
     <div class="app-voyelles" id="app-voyelles"></div>${basEtape(2)}`;
   const dessiner = (l) => {
@@ -164,9 +159,7 @@ const QUESTIONS = 10;
 let jeu = null; // { mode, i, bons, question, repondu }
 function vueQuiz(contenu) {
   const mode = pref.lire('sonsApprendreMode', 'voyelle');
-  contenu.innerHTML = `${navEtapes(3)}<div class="titre"><h1>3. Écouter et choisir</h1><span class="resume">${QUESTIONS} syllabes</span></div>
-    <p class="sons-intro">Touchez <b>▶ Écouter</b>, puis la syllabe entendue. Commencez par les voyelles (même lettre), puis les lettres
-      voisines (ح / ه / خ, س / ص…), là où l'oreille se trompe le plus.</p>
+  contenu.innerHTML = `${navEtapes(3)}<div class="titre"><h1>3. Écouter et choisir</h1>${ampouleTitre('3. Écouter et choisir', `Touchez <b>▶ Écouter</b>, puis la syllabe entendue. Commencez par les voyelles (même lettre), puis les lettres voisines (ح / ه / خ, س / ص…), là où l'oreille se trompe le plus.`)}<span class="resume">${QUESTIONS} syllabes</span></div>
     <div class="filtres" role="group" aria-label="Difficulté">${[['voyelle', 'Les voyelles'], ['lettre', 'Les lettres'], ['tout', 'Tout']].map(([k, l]) => `<button type="button" data-app-mode="${k}" class="${k === mode ? 'actif' : ''}">${l}</button>`).join('')}</div>
     <div class="app-quiz bloc" id="app-quiz"></div>${basEtape(3)}`;
   const zone = contenu.querySelector('#app-quiz');
@@ -241,11 +234,7 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
       : echapper(x.texte))).join('')}</span>
       <small class="app-lecture" data-app="dire" data-dire="${echapper(arabe)}" data-langue="ar" role="button" tabindex="0" title="Entendre le mot">${echapper(lireMot(arabe))}</small><small class="discret">${echapper(sens || '')}</small></span>`;
   };
-  contenu.innerHTML = `${navEtapes(4)}<div class="titre"><h1>4. Lire un verset</h1><span class="resume">${s}:${v}${s === 1 ? ' · Al-Fatiha' : ''}</span></div>
-    <p class="sons-intro"><b>▶ Lire</b> dit le verset et encadre chaque mot, avec son sens : d'un trait (<b>normale</b>) ou
-      <b>mot à mot</b>, avec la pause de votre choix ; <b>⏸</b> la met en pause, <b>▶ Reprendre</b> repart du même mot.
-      Touchez un mot pour l'entendre : la lecture partira de lui (pendant une lecture, elle y saute).
-      <b>Syllabe par syllabe</b> surligne chaque syllabe ; <b>Récitateur</b> fait entendre la récitation.</p>
+  contenu.innerHTML = `${navEtapes(4)}<div class="titre"><h1>4. Lire un verset</h1>${ampouleTitre('4. Lire un verset', `<b>▶ Lire</b> dit le verset et encadre chaque mot, avec son sens : d'un trait (<b>normale</b>) ou <b>mot à mot</b>, avec la pause de votre choix ; <b>⏸</b> la met en pause, <b>▶ Reprendre</b> repart du même mot. Touchez un mot pour l'entendre : la lecture partira de lui (pendant une lecture, elle y saute). <b>Syllabe par syllabe</b> surligne chaque syllabe ; <b>Récitateur</b> fait entendre la récitation.`)}<span class="resume">${s}:${v}${s === 1 ? ' · Al-Fatiha' : ''}</span></div>
     <div class="app-barre">
       ${precedent ? `<a class="btn" href="${lienEtape(4)}?v=${precedent}" aria-label="Verset précédent">← ${precedent}</a>` : ''}
       <form class="app-aller" data-app-aller><input name="ref" value="${s}:${v}" inputmode="numeric" aria-label="Verset (sourate:verset)" data-sans-clavier><button class="btn">Aller</button></form>

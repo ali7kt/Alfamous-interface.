@@ -1,6 +1,24 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — champs, ampoules et menu (branche `interface/champs-ampoules`, 6 déc. 2026)
+- **Sens d'écriture des champs** : chaque champ de texte reçoit `dir="auto"` (clavier.js) et, ligne par ligne,
+  `unicode-bidi: plaintext` + `text-align: start` : une ligne qui commence par une lettre arabe va à droite, les
+  autres à gauche (zones de texte comprises). Vérifié dans toutes les pages à champs : aucune icône (clavier, ampoule,
+  ×, compteur) ne recouvre le texte. **Corrigé** : dans le Clavier parlant, l'ampoule recouvrait 23 px du tableau
+  (marge droite portée de 44 à 74 px).
+- **Menu des termes dans les champs** (champs d'une ligne, zones de texte, éditeur d'article) : sélectionner du texte
+  ouvre le menu (Écouter, Rechercher, En arabe, Enregistrer, Copier) sous le champ ; il se cache dès qu'on tape.
+- **Recherche principale** : l'ampoule remplace le « ? », comme partout ailleurs.
+- **Ampoules des titres de pages** (`ampouleTitre`, aides-outils.js) : les paragraphes d'introduction passent dans une
+  bulle ouverte par une ampoule à côté du titre : iqraʾ et ses quatre étapes, Sons, Clavier parlant, Enregistrer ma
+  voix, Biblio, Tafsir, Témoignages ; **Contact** : le « Bienvenue » pliable devient l'ampoule du titre. Règle
+  désormais constante : une ampoule plutôt qu'un long descriptif.
+- **Menu principal en pastilles**, comme les seconds bandeaux (onglet ouvert plein, couleur d'accent) ; **🎓 lisible en
+  thème sombre** (halo clair, classe `emoji-sombre`, aussi sur le bouton 🎓 des versets et le second bandeau).
+- Tests : `aides.test.mjs` (ampoule de la recherche, `ampouleTitre`, plus d'introductions sous les titres), nouveau
+  `selection-champ.test.mjs` ; nouvel essai de bout en bout `champs-sens` (icônes hors du texte et sens sur 14
+  pages, menu des termes dans un champ, ampoules des titres, pastilles, thème sombre) ; `champs` adapté. Aucune migration.
 ### Ajouté — navigation de l'application installée (branche `interface/navigation-historique`, 6 déc. 2026)
 - **← et →** en **en-tête** (à côté du compte) et en **bas de page** (« ← Page précédente », « Page suivante → ») :
   un **historique général**, celui du navigateur (la souris, Alt+← / Alt+→ et le bouton retour du téléphone le suivent

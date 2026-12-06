@@ -50,6 +50,10 @@ select, input, button { font: inherit; color: inherit; }
 /* Champs de saisie : 16 px au moins partout, sinon l'iPhone zoome quand on les touche (le zoom reste permis).
    Un champ prend la taille de son parent, mais jamais moins de 16 px ; tests/champs-16px.test.mjs. */
 input, select, textarea { font-size: max(16px, 1em); }
+/* Sens d'écriture des champs (6 déc. 2026) : dir="auto" (posé par clavier.js) et, ligne par ligne, unicode-bidi:
+   plaintext : une ligne qui commence par une lettre arabe va à droite, les autres à gauche. Les icônes (clavier,
+   ampoule, ×, compteur) sont à droite, dans la marge intérieure du champ : le texte ne passe jamais dessous. */
+input:not([type]), input[type='text'], input[type='search'], textarea, [contenteditable='true'] { unicode-bidi: plaintext; text-align: start; }
 select { background: var(--surface); border: 1px solid var(--bordure); border-radius: 8px; padding: 4px 8px; }
 /* Page précédente, suivante, actualiser (src/js/navigation.js) : un seul bloc, pour laisser la place au compte. */
 .nav-hist { display: inline-flex; border: 1px solid var(--bordure); border-radius: 18px; overflow: hidden; flex: none; }
@@ -116,6 +120,9 @@ main { padding: 16px; min-height: 60vh; }
 .titre { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 8px 0 16px; }
 .titre h1 { margin: 0; font-size: 22px; }
 .titre .ar { font-size: 30px; }
+/* Ampoule d'un titre de page (ampouleTitre, aides-outils.js) : collée au titre, le résumé reste à droite. */
+.titre > .ampoule-titre { position: static; transform: none; align-self: center; margin: 0 auto 0 -10px; width: 32px; height: 30px; }
+.titre > .ampoule-titre svg { width: 21px; height: 21px; }
 .resume { color: var(--discret); font-size: 15px; }
 .message { padding: 24px; text-align: center; color: var(--discret); }
 .erreur { color: #b42318; }
@@ -353,7 +360,7 @@ a.lien-profil:hover, a.lien-profil:focus-visible { color: var(--accent); text-de
    (une bordure avec marge négative serait rognée par le défilement). */
 /* Menu : trop d'onglets pour la largeur → il défile de côté ; flèches ‹ › et fondu là où des onglets sont cachés. */
 .menu-cadre { position: relative; max-width: 920px; margin: 8px auto 0; }
-.menu { display: flex; gap: 4px; box-shadow: inset 0 -1px var(--bordure); overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+.menu { display: flex; gap: 6px; padding: 2px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
 .menu-cadre.suite-gauche .menu { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px); mask-image: linear-gradient(to right, transparent 0, #000 44px); }
 .menu-cadre.suite-droite .menu { -webkit-mask-image: linear-gradient(to left, transparent 0, #000 44px); mask-image: linear-gradient(to left, transparent 0, #000 44px); }
 .menu-cadre.suite-gauche.suite-droite .menu { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%); }
@@ -362,8 +369,15 @@ a.lien-profil:hover, a.lien-profil:focus-visible { color: var(--accent); text-de
 .menu-fleche.droite { right: -6px; }
 .menu-fleche:hover, .menu-fleche:focus-visible { color: var(--texte); }
 .menu::-webkit-scrollbar { display: none; }
-.menu a { flex: none; padding: 6px 12px; text-decoration: none; color: var(--discret); border-bottom: 2px solid transparent; font-size: 15px; white-space: nowrap; }
-.menu a.actif { color: var(--texte); border-bottom-color: var(--accent); font-weight: 600; }
+/* Onglets en pastilles, comme le second bandeau (demande de l'auteur, 6 déc. 2026), un peu plus grandes. */
+.menu a { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 4px 14px; text-decoration: none; color: var(--texte); background: var(--surface);
+  border: 1px solid var(--bordure); border-radius: 999px; font-size: 15px; white-space: nowrap; }
+.menu a:hover { border-color: var(--accent); }
+.menu a.actif { color: var(--surface); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.menu a.actif .onglet-nb { background: var(--surface); color: var(--accent); }
+/* Thème sombre : les émojis sombres (🎓, coiffe noire) reçoivent un halo clair pour rester visibles. */
+:root[data-theme='sombre'] .emoji-sombre { filter: drop-shadow(0 0 1px #f3e5d6) drop-shadow(0 0 1px #f3e5d6); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='clair']) .emoji-sombre { filter: drop-shadow(0 0 1px #f3e5d6) drop-shadow(0 0 1px #f3e5d6); } }
 /* Onglet Lecture : une loupe (nom donné par aria-label et title). */
 .menu a.onglet-icone { display: inline-flex; align-items: center; }
 .menu a.onglet-icone svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
@@ -379,8 +393,8 @@ a.lien-profil:hover, a.lien-profil:focus-visible { color: var(--accent); text-de
 .sous-menu a.actif .onglet-nb { background: var(--surface); color: var(--accent); }
 /* Téléphone : les onglets passent sur deux lignes plutôt que de défiler (rien de caché, pas de flèches). */
 @media (max-width: 520px) {
-  .menu { flex-wrap: wrap; overflow-x: visible; gap: 0 2px; }
-  .menu a { padding: 5px 8px; }
+  .menu { flex-wrap: wrap; overflow-x: visible; gap: 4px; }
+  .menu a { padding: 3px 10px; }
 }
 
 /* ---------- Mes Notes et forum ---------- */
@@ -466,7 +480,6 @@ a.btn { text-decoration: none; display: inline-block; }
 
 /* ---------- Sons (chantier 2, docs/SONS.md) ---------- */
 .tf { font-family: 'Noto Sans Tifinagh', 'Ebrima', var(--latin); }
-.sons-intro { font-size: 15px; color: var(--discret); margin: -8px 0 12px; max-width: 70ch; }
 .sons-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
 .son-carte { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 10px 14px; background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px; color: inherit; text-decoration: none; }
 .son-carte:hover, .son-carte:focus-visible { border-color: var(--accent); }
@@ -528,7 +541,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .tableau-fond mark { background: var(--surligne); color: transparent; border-radius: 3px; }
 .tableau-champ { position: relative; background: transparent; color: var(--texte); font: 18px/1.7 var(--latin); min-height: 16em; resize: none; overflow: hidden;
   border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: break-word; unicode-bidi: plaintext; text-align: start; }
-.tableau .avec-clavier.zone > textarea.tableau-champ { padding-right: 44px; }
+.tableau .avec-clavier.zone > textarea.tableau-champ { padding-right: 74px; } /* clavier et ampoule en haut à droite */
 .cp-voix summary { cursor: pointer; font-weight: 600; }
 .cp-voix-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 16px; margin-top: 10px; }
 .cp-voix-grille fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 4px; }
@@ -565,7 +578,6 @@ a.btn { text-decoration: none; display: inline-block; }
 .app-carte:hover, .app-carte:focus-visible { border-color: var(--accent); }
 .app-num { font-size: 26px; font-weight: 700; color: var(--accent); min-width: 1.2em; text-align: center; }
 /* Accueil d'Apprendre (onglet, large public, enfants compris) : grandes cartes illustrées, étoiles, gros boutons. */
-.app-bienvenue { font-size: 17px; margin: 4px 0 8px; }
 .app-total { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
 .app-total .app-etoiles { font-size: 26px; }
 .app-accueil .app-cartes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
@@ -996,13 +1008,13 @@ button.avec-icone { display: inline-flex; align-items: center; gap: 5px; }
 }
 .bouton-aide svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .bouton-aide:hover, .bouton-aide:focus-visible, .bouton-aide[aria-expanded='true'] { color: var(--accent); background: var(--accent-doux); }
-.bouton-aide.ampoule, .bouton-aide.question { right: 38px; }
+.bouton-aide.ampoule { right: 38px; }
 .avec-clavier > input.a-aide { padding-right: 72px; }
 .avec-clavier.zone > .bouton-aide { top: 6px; transform: none; z-index: 1; }
 .avec-clavier.zone > textarea.a-aide { padding-right: 74px; }
 .avec-clavier:has(> .a-aide[hidden]) > .bouton-aide { display: none; }
-/* Recherche principale : × (effacer) à 38 px, clavier à 6 px, « ? » à leur gauche. */
-.recherche .bouton-aide.question { right: 70px; }
+/* Recherche principale : × (effacer) à 38 px, clavier à 6 px, ampoule à leur gauche. */
+.recherche .bouton-aide.ampoule { right: 70px; }
 .recherche input#requete { padding-right: 104px; }
 /* Compteur « affichés / total » au bout du filtre, avant l'ampoule et le clavier. */
 .compteur-filtre {
@@ -1114,9 +1126,6 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .bib-editeur .compteur.court { color: #b42318; }
 
 /* ---------- Contact : messagerie d'Alfamous (maquette : docs/maquettes/contact-messagerie.html) ---------- */
-.bienvenue { background: var(--surface); border: 1px solid var(--bordure); border-left: 4px solid var(--accent); border-radius: 12px; padding: 10px 16px; margin: 10px 0 14px; box-shadow: var(--ombre); }
-.bienvenue summary { cursor: pointer; font-weight: 600; font-size: 17px; }
-.bienvenue p, .bienvenue li { font-size: 15px; }
 .courriel-direct { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; background: var(--accent-doux); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; font-size: 15px; }
 .courriel-direct a { font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
 .barre-msg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
@@ -1192,7 +1201,6 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .interp-replier { font-size: 12px; color: var(--discret); }
 
 /* Page Tafsir : import et export au format tanzil (chantier Tafsir 3) */
-.tafsir-intro { margin: 0 0 12px; }
 .tafsir-bloc { background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
 .tafsir-bloc p { margin: 6px 0; }
 .tafsir-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; }

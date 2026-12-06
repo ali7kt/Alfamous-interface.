@@ -16,6 +16,7 @@ import { allerAuPassage } from './surligner.js';
 import {
   LIMITES_TEMOIGNAGE, signature, identite, verifierTemoignage, texteEnParagraphes, extrait, surlignerDans,
 } from './temoignages-outils.js';
+import { ampouleTitre } from './aides-outils.js';
 
 const PAR_PAGE = 50;
 const erreurHtml = (e) => `<p class="message erreur">${echapper(messageErreur(e))}</p>`;
@@ -61,9 +62,7 @@ async function vueListe(contenu) {
     const f = filtreListe.trim().toLocaleLowerCase('fr');
     const vus = liste.filter((t) => !f || `${t.titre} ${t.texte} ${signature(t)}`.toLocaleLowerCase('fr').includes(f));
     contenu.innerHTML = `
-      <div class="titre"><h1>Témoignages</h1><span class="resume">${liste.length}${suite ? '+' : ''} témoignage${liste.length > 1 ? 's' : ''} · les plus récents d'abord</span></div>
-      <p class="aide">Des parcours personnels, racontés par celles et ceux qui les ont vécus. Chacun peut signer de son nom ou
-        publier en Anonyme.</p>
+      <div class="titre"><h1>Témoignages</h1>${ampouleTitre('Témoignages', `Des parcours personnels, racontés par celles et ceux qui les ont vécus. Chacun peut signer de son nom ou publier en Anonyme.`)}<span class="resume">${liste.length}${suite ? '+' : ''} témoignage${liste.length > 1 ? 's' : ''} · les plus récents d'abord</span></div>
       <div class="barre-outils">
         <input class="art-recherche" type="search" data-aide="filtre-temoignages" placeholder="Filtrer les témoignages…" value="${echapper(filtreListe)}" aria-label="Filtrer">
         ${session.niveau >= 1 ? '<a class="btn principal" href="#/temoignages/nouveau">+ Témoigner</a>'

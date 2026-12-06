@@ -11,7 +11,6 @@ import { PRESENTATION_MAX } from './profil-outils.js';
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
 export const ICONES_AIDE = {
   ampoule: svg('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>'),
-  question: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/>'),
 };
 
 // ---------- Morceaux communs ----------
@@ -179,11 +178,18 @@ export function aideDe(d) {
   return null;
 }
 
-// Icône d'une aide : ? pour la recherche principale, ampoule partout ailleurs (filtres et zones d'écriture ;
-// la loupe des filtres a été remplacée par l'ampoule le 30 nov. 2026).
-export function iconeDe(cle) {
-  if (cle === 'recherche') return 'question';
+// Icône d'une aide : l'ampoule partout (la loupe des filtres l'a quittée le 30 nov. 2026, le « ? » de la recherche
+// principale le 6 déc. 2026, par cohérence).
+export function iconeDe() {
   return 'ampoule';
+}
+
+// Ampoule d'un titre de page (demande de l'auteur, 6 déc. 2026 : toujours une ampoule plutôt qu'un long descriptif).
+// À poser dans <div class="titre"> juste après le <h1> ; un clic ouvre la bulle (aides.js). html : texte fixe de
+// l'application (jamais une donnée saisie).
+export function ampouleTitre(titre, html) {
+  return `<button type="button" class="bouton-aide ampoule ampoule-titre" data-ampoule title="À savoir sur cette page" aria-label="À savoir : ${titre}"
+    aria-expanded="false" aria-controls="infobulle-champ">${ICONES_AIDE.ampoule}</button><template class="ampoule-contenu" data-titre="${titre}">${html}</template>`;
 }
 
 // Compteur d'un filtre : « 12 / 357 » ; « actif » quand le filtre retire des éléments ; « + » quand la liste
