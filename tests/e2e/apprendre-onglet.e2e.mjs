@@ -1,13 +1,13 @@
-// Essai de bout en bout : Onglet Apprendre (🎒).
+// Essai de bout en bout : Onglet Apprendre (🎓).
 // Repris des essais des chantiers (dossier temporaire de Claude) ; lancé par npm run test:e2e.
-export const titre = "Onglet Apprendre (🎒)";
+export const titre = "Onglet Apprendre (🎓)";
 
 export default async function (n) {
   const { evaluer, attendre, capture, verifier, aller, clic, texte } = n;
 
   await aller('#/');
   await attendre("document.querySelector('#menu a[href=\"#/apprendre\"]')", 15000);
-  verifier('menu : onglet 🎒 Apprendre après la loupe', await evaluer("const a = [...document.querySelectorAll('#menu a')]; return a[1]?.getAttribute('href') === '#/apprendre' && a[1].textContent.includes('🎒');"));
+  verifier('menu : onglet 🎓 Apprendre après la loupe', await evaluer("const a = [...document.querySelectorAll('#menu a')]; return a[1]?.getAttribute('href') === '#/apprendre' && a[1].textContent.includes('🎓');"));
   await clic('#menu a[href="#/apprendre"]');
   await attendre("document.querySelectorAll('.app-accueil .app-carte').length === 4", 10000);
   verifier('onglet actif, loupe inactive', await evaluer("return document.querySelector('#menu a[href=\"#/apprendre\"]').classList.contains('actif') && !document.querySelector('#menu a[href=\"#/\"]').classList.contains('actif');"));
@@ -22,12 +22,17 @@ export default async function (n) {
   await aller('#/apprendre/3');
   await attendre("document.querySelector('[data-app=\"commencer\"]')", 10000);
   await clic('[data-app="commencer"]');
+  // Verdict : vert (classe ok) si la réponse est juste, rouge sinon (6 déc. 2026)
+  const verdicts = [];
   for (let i = 0; i < 10; i++) {
     await attendre("document.querySelector('[data-app=\"repondre\"]:not(:disabled)')", 8000);
+    // Premier choix : juste environ une fois sur quatre, les deux cas sont donc vérifiés au fil de la partie
     await clic('[data-app="repondre"]');
     await attendre("document.querySelector('[data-app=\"suivante\"]')", 5000);
+    verdicts.push(await evaluer("const v = document.querySelector('#app-verdict'); const juste = v.textContent.includes('✓ Juste'); const [r, g] = getComputedStyle(v).color.match(/\\d+/g).map(Number); return { juste, ok: v.classList.contains('ok'), vert: g > r };"));
     await clic('[data-app="suivante"]');
   }
+  verifier('verdict : vert si juste, rouge sinon', verdicts.every((x) => x.ok === x.juste && x.vert === x.juste), JSON.stringify(verdicts.map((x) => `${x.juste ? 'J' : 'F'}${x.vert ? 'v' : 'r'}`)));
   await attendre("document.querySelector('.app-bravo')", 5000);
   verifier('fin de partie : message et score', true, (await texte('#app-quiz')).replace(/\s+/g, ' ').trim());
   await capture('a2-fin-partie');
@@ -48,5 +53,5 @@ export default async function (n) {
   // Aide
   await aller('#/aide');
   await attendre("document.querySelector('#contenu h2, #contenu h3')", 10000);
-  verifier('Aide : rubrique 🎒 Apprendre', await evaluer("return document.querySelector('#contenu').innerText.includes('🎒') && document.querySelector('#contenu').innerText.includes('Étoiles');"));
+  verifier('Aide : rubrique 🎓 Apprendre', await evaluer("return document.querySelector('#contenu').innerText.includes('🎓') && document.querySelector('#contenu').innerText.includes('Étoiles');"));
 }

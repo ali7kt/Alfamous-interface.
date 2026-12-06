@@ -94,4 +94,12 @@ export default async function (n) {
   verifier('clic sur le mot : recherche puis défilement au verset', true, decodeURIComponent(lien));
   verifier('verset ciblé visible à l\'écran', await evaluer("const r = document.querySelector('.verset.cible').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0;"));
   await capture('c5-cible');
+  // 6. Long passage (plus de 40 caractères, 6 déc. 2026) : le menu reste, avec Écouter et Copier
+  await aller('#/q/2:255');
+  await attendre("document.querySelector('.verset[data-cle=\"2:255\"] p.ar')", 15000);
+  await evaluer("const p = document.querySelector('.verset[data-cle=\"2:255\"] p.ar'); const r = document.createRange(); r.selectNodeContents(p); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return 1;");
+  await attendre("document.querySelector('.menu-terme:not([hidden])')", 5000);
+  verifier('long passage : menu Écouter, Copier', (await actsMenu()) === 'ecouter,copier', await actsMenu());
+  verifier('long passage : menu dans l\'écran', await evaluer("const r = document.querySelector('.menu-terme').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight;"));
+  await capture('c6-long');
 }

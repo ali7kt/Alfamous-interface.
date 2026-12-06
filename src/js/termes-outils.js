@@ -1,5 +1,5 @@
 // Commandes du menu des termes (selection-voix.js) : fonction pure, testée.
-import { analyserTerme } from './banque-voix-outils.js';
+import { analyserTerme, SYLLABE_MAX } from './banque-voix-outils.js';
 import { latinVersArabe } from './translitteration.js';
 
 // Recherche en arabe d'un terme latin : sans ses voyelles (les brèves ne s'écrivent pas en arabe ; la recherche ignore
@@ -11,6 +11,9 @@ export const versArabeRecherche = (texte) => latinVersArabe(String(texte).replac
 export function commandesTerme(texte, { ref = null, membre = false } = {}) {
   const a = analyserTerme(texte);
   if (!a.nature) return [];
+  // Long passage (plus de SYLLABE_MAX caractères, 6 déc. 2026) : le menu reste, avec Écouter et Copier seulement
+  // (l'enregistrement est limité à SYLLABE_MAX ; la recherche, les fiches et la racine visent un terme court).
+  if ([...a.terme].length > SYLLABE_MAX) return [{ act: 'ecouter', libelle: '🔊 Écouter' }, { act: 'copier', libelle: '📋 Copier' }];
   const arabe = a.langue === 'ar';
   const c = [{ act: 'ecouter', libelle: '🔊 Écouter' }];
   if (a.nature === 'syllabe' && arabe && a.son) c.push({ act: 'son', libelle: '🎵 Fiche du son' });

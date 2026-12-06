@@ -23,3 +23,12 @@ test('latin : rechercher, et chercher en arabe sans les voyelles', () => {
   assert.match(commandesTerme('kitab').find((c) => c.act === 'chercher-ar').libelle, /كتب/);
   assert.deepEqual(commandesTerme('  '), []);
 });
+
+test('long passage (plus de 40 caractères) : le menu reste, avec Écouter et Copier', () => {
+  const long = 'إِنَّا هَدَيْنَـٰهُ ٱلسَّبِيلَ إِمَّا شَاكِرًا وَإِمَّا كَفُورًا';
+  assert.ok([...long].length > 40);
+  assert.deepEqual(acts(long, { membre: true }), ['ecouter', 'copier']);
+  assert.deepEqual(acts('Le choix est donc simple : montrer ce que l\'on a reçu, ou le couvrir.', { membre: true }), ['ecouter', 'copier']);
+  assert.deepEqual(acts('x'.repeat(40), { membre: true }).at(-1), 'copier', '40 caractères : menu complet');
+  assert.ok(acts('x'.repeat(40), { membre: true }).includes('enregistrer'));
+});
