@@ -1,6 +1,14 @@
 # Journal des changements
 
 ## [Non publié]
+### Corrigé — page À propos : arabe copié de `donnees/texte/` (branche `app/a-propos`, 6 déc. 2026)
+- Texte de la boîte de dépôt claude.ai ⇄ Claude Code (« Page À propos », rédigé le 2 déc.) : il était déjà en place
+  depuis le 2 déc. ; seules les lignes arabes de **14:7** et **76:3** avaient été retapées (chadda et fatha dans l'ordre
+  inverse, un caractère de trop dans 76:3). Les trois versets cités (2:152, 14:7, 76:3) sont maintenant copiés
+  caractère pour caractère de `donnees/texte/`. Références s:v déjà cliquables (vers le verset), inchangées.
+- Tests : `apropos.test.mjs` (4 tests : arabe identique à `donnees/texte/`, liens des références, liste des sept
+  versets qui réunissent شكر et كفر recalculée à partir des racines) ; essai de bout en bout `apropos` complété
+  (versets de droite à gauche, clic sur 14:7 → le verset s'ouvre avec le même texte). Aucune migration.
 ### Ajouté — liste Tafsir et fiche du verset (branche `tafsir/liste-fiche`, chantier Tafsir 4, 4 déc. 2026)
 - **Page Tafsir** : liste **Versets interprétés** en tête de page. Membre connecté : **Mes versets** par défaut
   (décision de l'auteur) ; visiteur : tous les auteurs. Menu **Auteur** (mes versets, tous, chaque membre interprète),

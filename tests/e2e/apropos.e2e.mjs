@@ -21,4 +21,14 @@ export default async function (n) {
   verifier('lien tanzil.net dans À propos', await evaluer("return !!document.querySelector('.apropos-sources a[href=\"https://tanzil.net/trans/\"]');"));
   await evaluer("document.querySelector('.apropos-sources').scrollIntoView(); return 1;");
   await capture('p1-sources');
+
+  // Versets cités : arabe seul, de droite à gauche ; la référence s:v ouvre le verset dans l'atelier
+  const cites = await evaluer("return [...document.querySelectorAll('.apropos-verset')].map((f) => [f.querySelector('blockquote').dir, f.querySelector('figcaption a').getAttribute('href')].join(' ')).join(' | ');");
+  verifier('versets cités : rtl, liens 2:152, 14:7, 76:3', cites === 'rtl #/q/2%3A152 | rtl #/q/14%3A7 | rtl #/q/76%3A3', cites);
+  const arCite = await evaluer("return document.querySelectorAll('.apropos-verset blockquote')[1].textContent;");
+  await clic('.apropos-verset a[href="#/q/14%3A7"]');
+  await attendre("location.hash === '#/q/14%3A7' && document.querySelector('article.verset[data-cle=\"14:7\"]')", 15000);
+  const arVerset = await evaluer("return document.querySelector('article.verset[data-cle=\"14:7\"] p.ar').textContent;");
+  verifier('clic 14:7 : le verset s\'ouvre, même texte arabe', arVerset.includes(arCite), arVerset.slice(0, 60));
+  await capture('p2-verset-14-7');
 }
