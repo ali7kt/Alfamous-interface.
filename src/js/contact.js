@@ -10,6 +10,7 @@ import { firebase, avecDelai } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
+import { ampouleTitre } from './aides-outils.js';
 import { plages, surlignerDans, extrait } from './surligner.js';
 import { texteEnParagraphes } from './temoignages-outils.js';
 import { ajouterLimite } from './limite.js';
@@ -25,7 +26,6 @@ export const COURRIEL_CONTACT = 'contact@alfamous.ca';
 const champ = (f, nom) => f.elements.namedItem(nom);
 const erreurHtml = (e) => `<p class="message erreur">${echapper(messageErreur(e))}</p>`;
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
-const CLE_BIENVENUE = 'contactBienvenueVue';
 let onglet = 'nonlus';
 let filtreTexte = '';
 let ongletDe = null; // compte (et niveau) pour lequel l'onglet et le filtre ont été choisis
@@ -99,12 +99,9 @@ async function marquerLu(id) {
 }
 
 // ---------- Bienvenue et courriel direct ----------
+// Dans l'ampoule du titre (6 déc. 2026 : ampoule plutôt qu'un long descriptif ; c'était un « Bienvenue » pliable).
 function bienvenue() {
-  let vue = false;
-  try { vue = localStorage.getItem(CLE_BIENVENUE) === '1'; } catch { /* stockage indisponible */ }
-  return `<details class="bienvenue"${vue ? '' : ' open'}>
-    <summary>Bienvenue dans la messagerie d'Alfamous</summary>
-    <p>Cette page est votre <b>boîte de messages Alfamous</b> : une boîte secondaire, réservée au projet, à côté de votre
+  return ampouleTitre("Bienvenue dans la messagerie d'Alfamous", `<p>Cette page est votre <b>boîte de messages Alfamous</b> : une boîte secondaire, réservée au projet, à côté de votre
       courriel habituel. On y écrit, on y répond, et les réponses vous attendent ici à votre prochaine visite.</p>
     <ul>
       <li><b>Aucun courriel, jamais.</b> Alfamous n'envoie rien dans votre boîte personnelle : ni notification, ni
@@ -117,16 +114,10 @@ function bienvenue() {
         que personne n'a répondu (une réponse : tant qu'elle est la dernière du fil).</li>
       <li><b>Respect</b> : un message déplacé se signale en un clic ; les modérateurs veillent.</li>
     </ul>
-    <p>Vous préférez votre messagerie habituelle ? <a href="mailto:${COURRIEL_CONTACT}">${COURRIEL_CONTACT}</a>.</p>
-  </details>`;
+    <p>Vous préférez votre messagerie habituelle ? <a href="mailto:${COURRIEL_CONTACT}">${COURRIEL_CONTACT}</a>.</p>`);
 }
 const courrielDirect = () => `<p class="courriel-direct">Vous préférez votre messagerie habituelle ? Écrivez à
   <a href="mailto:${COURRIEL_CONTACT}">${COURRIEL_CONTACT}</a> <span class="aide">(réponse par courriel, hors de cette page)</span></p>`;
-function brancherBienvenue(contenu) {
-  contenu.querySelector('.bienvenue')?.addEventListener('toggle', (e) => {
-    try { if (!e.target.open) localStorage.setItem(CLE_BIENVENUE, '1'); } catch { /* rien */ }
-  });
-}
 
 // ---------- Liste ----------
 const objetAffiche = (m) => (m.masque ? 'Message masqué par un modérateur' : m.objet || (m.brouillon ? 'Brouillon sans objet' : 'Sans objet'));
@@ -152,14 +143,13 @@ async function vueListe(contenu) {
         <button class="btn" data-compte="inscription">Créer un compte</button></p>`
     : !membre() ? `<p class="message">Vérifiez d'abord le courriel de votre compte pour écrire et répondre.
         <button type="button" class="lien-bouton" data-compte="verifier">Que faire ?</button></p>` : '';
-  contenu.innerHTML = `<div class="titre"><h1>Contact</h1><span class="resume">messagerie d'Alfamous · aucun courriel envoyé</span></div>
-    ${bienvenue()}${courrielDirect()}${invitation}
+  contenu.innerHTML = `<div class="titre"><h1>Contact</h1>${bienvenue()}<span class="resume">messagerie d'Alfamous · aucun courriel envoyé</span></div>
+    ${courrielDirect()}${invitation}
     <div class="barre-msg"><input class="art-recherche filtre-contact" type="search" dir="auto" autocomplete="off" spellcheck="false"
       data-aide="filtre-contact" placeholder="Filtrer les messages…" value="${echapper(filtreTexte)}" aria-label="Filtrer les messages">${ecrire}</div>
     ${membre() ? `<div class="filtres onglets-msg">${onglets.map(([k, l]) => `<button type="button" data-onglet="${k}">${l}<span class="nb"></span></button>`).join('')}</div>` : ''}
     <div class="liste-fils liste-msg"></div>
     ${membre() ? '<p class="actions-art"><button type="button" class="btn" data-tout-lu>Tout marquer comme lu</button></p>' : ''}`;
-  brancherBienvenue(contenu);
 
   let chargement = null;
   const chargerReponses = () => {

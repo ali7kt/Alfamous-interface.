@@ -52,9 +52,9 @@ export function pastilleContact(n) {
 const ICONE_COMMUNAUTE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8A2.5 2.5 0 0 1 16 5.5v5a2.5 2.5 0 0 1-2.5 2.5H8l-3.5 3v-3.2A2.5 2.5 0 0 1 3 10.5z"/><path d="M19 8.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2v2.8L16 17.3h-4.5a2 2 0 0 1-2-1.8"/></svg>';
 const GROUPES = {
   iqra: {
-    titre: '<span aria-hidden="true">🎓</span> iqraʾ', aide: "iqraʾ (« lis ») : apprendre à lire l'arabe du Coran, de la lettre au verset ; les sons du Coran et des autres langues",
+    titre: '<span class="emoji-sombre" aria-hidden="true">🎓</span> iqraʾ', aide: "iqraʾ (« lis ») : apprendre à lire l'arabe du Coran, de la lettre au verset ; les sons du Coran et des autres langues",
     pages: [
-      { href: '#/apprendre', nom: '🎓 iqraʾ', re: /^#\/apprendre(\/|$|\?)/ },
+      { href: '#/apprendre', nom: '<span class="emoji-sombre" aria-hidden="true">🎓</span> iqraʾ', re: /^#\/apprendre(\/|$|\?)/ },
       { href: '#/sons', nom: '🎵 Sons', re: /^#\/sons(\/|$)/ },
       { href: '#/clavier', nom: '⌨️ Clavier parlant', re: /^#\/clavier$/ },
       { href: '#/voix', nom: '🎙 Enregistrer ma voix', re: /^#\/voix$/ },

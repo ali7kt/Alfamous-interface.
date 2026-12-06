@@ -19,6 +19,7 @@ import {
   TYPES_BIBLIO, LANGUES_BIBLIO, LIMITES_BIBLIO, STATUTS_BIBLIO,
   analyserLiens, liensEnTexte, cibleLien, verifierRessource, contenuDe, memeContenu, domaine,
 } from './biblio-outils.js';
+import { ampouleTitre } from './aides-outils.js';
 
 const erreurHtml = (e) => `<p class="message erreur">${echapper(messageErreur(e))}</p>`;
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -112,9 +113,7 @@ async function vueListe(contenu) {
     zone.querySelectorAll('.art-titre, .art-resume, .art-meta').forEach((el) => surlignerDans(el, t));
   };
   const types = [['', 'Tout'], ...Object.entries(TYPES_BIBLIO).map(([k, l]) => [k, `${l}s`.replace('Audios', 'Audio')])];
-  contenu.innerHTML = `<div class="titre"><h1>Biblio</h1><span class="resume"></span></div>
-    <p class="aide">Ressources gratuites et légales pour la recherche coranique : articles, livres, audio, vidéos, sites.
-      Chacune est résumée et validée par un modérateur.</p>
+  contenu.innerHTML = `<div class="titre"><h1>Biblio</h1>${ampouleTitre('Biblio', `Ressources gratuites et légales pour la recherche coranique : articles, livres, audio, vidéos, sites. Chacune est résumée et validée par un modérateur.`)}<span class="resume"></span></div>
     ${attente ? `<p class="bib-attente">Modération : <b>${pluriel(attente, 'proposition')}</b> en attente — <a href="#/biblio/valider">voir la file</a></p>`
       : session.niveau >= 2 ? '<p class="aide"><a href="#/biblio/valider">File de validation</a> (aucune proposition en attente).</p>' : ''}
     <div class="barre-outils">

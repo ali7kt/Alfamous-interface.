@@ -40,6 +40,7 @@ import { initHorsLigne, estInstallee, peutInstaller, installer, coranGarde, gard
 import { compteFiltre } from './aides.js';
 import { initClics, compter, compteurHtml, chargerPalmares } from './clics.js';
 import { cleRecherche, versetsComptes, requeteDeCle, abreger, libelleCompteur } from './clics-outils.js';
+import { ampouleTitre } from './aides-outils.js';
 
 const $ = (sel, racine = document) => racine.querySelector(sel);
 const contenu = $('#contenu');
@@ -137,7 +138,7 @@ function carteVerset(s, x, motsVerset, resultat, contexte = false) {
     resultat.nbCommentaires ? pluriel(resultat.nbCommentaires, 'commentaire') + ' Alfamous' : null,
   ].filter(Boolean) : [];
   return `<article class="verset${contexte ? ' contexte' : ''}${trVisible ? ' tr-visible' : ''}" data-cle="${s}:${x.v}">
-    <div class="verset-entete"><span class="ref-groupe"><a class="ref" href="${lienRequete(`${s}:${x.v}`)}">${s}:${x.v}</a>${boutonEcouter(s, x.v)}<button type="button" class="bouton-tr" data-tr aria-pressed="${trVisible}" aria-label="${trVisible ? 'Masquer' : 'Afficher'} la translittération du verset ${s}:${x.v}" title="Translittération">${ICONE_TR}</button><a class="bouton-tr bouton-mam" href="#/apprendre/4?v=${s}:${x.v}&lire=mots" title="Lire mot à mot (Apprendre)" aria-label="Lire le verset ${s}:${x.v} mot à mot"><span aria-hidden="true">🎓</span></a></span><span class="verset-infos">${compteurHtml(`verset:${s}:${x.v}`)}<span>${echapper(nomSourate(s)[1])} · page ${x.page ?? '?'}</span>${caseChoisir(`${s}:${x.v}`)}</span></div>
+    <div class="verset-entete"><span class="ref-groupe"><a class="ref" href="${lienRequete(`${s}:${x.v}`)}">${s}:${x.v}</a>${boutonEcouter(s, x.v)}<button type="button" class="bouton-tr" data-tr aria-pressed="${trVisible}" aria-label="${trVisible ? 'Masquer' : 'Afficher'} la translittération du verset ${s}:${x.v}" title="Translittération">${ICONE_TR}</button><a class="bouton-tr bouton-mam" href="#/apprendre/4?v=${s}:${x.v}&lire=mots" title="Lire mot à mot (Apprendre)" aria-label="Lire le verset ${s}:${x.v} mot à mot"><span class="emoji-sombre" aria-hidden="true">🎓</span></a></span><span class="verset-infos">${compteurHtml(`verset:${s}:${x.v}`)}<span>${echapper(nomSourate(s)[1])} · page ${x.page ?? '?'}</span>${caseChoisir(`${s}:${x.v}`)}</span></div>
     <p class="ar" lang="ar">${ar}</p>
     <p class="tr">${resultat?.latin && pos ? surlignerMots(x.tr, pos) : echapper(x.tr)}</p>
     ${tradTrouvee ? `<p class="trad"><span class="trad-source" title="Interprétation choisie dans l'en-tête">${echapper(traductionActive.nom)} (${CATEGORIES[traductionActive.categorie]})</span> ${surlignerMots(trad, resultat.positionsTrad)}</p>` : ''}
@@ -734,9 +735,7 @@ function rubriquesAide() {
 function vueVoix() {
   document.title = 'Enregistrer ma voix — iqraʾ — Alfamous';
   const membre = session.utilisateur && session.niveau >= 1;
-  contenu.innerHTML = `<div class="titre"><h1>Enregistrer ma voix</h1></div>
-    <p class="sons-intro">Votre voix rejoint la banque des <a href="#/sons">sons</a> : les 196 syllabes, les mots du Coran, ou ce que
-      vous voulez (mode Libre). Chaque enregistrement dure 10 secondes au plus, il est public et signé de votre nom.</p>
+  contenu.innerHTML = `<div class="titre"><h1>Enregistrer ma voix</h1>${ampouleTitre('Enregistrer ma voix', `Votre voix rejoint la banque des <a href="#/sons">sons</a> : les 196 syllabes, les mots du Coran, ou ce que vous voulez (mode Libre). Chaque enregistrement dure 10 secondes au plus, il est public et signé de votre nom.`)}</div>
     ${membre
     ? '<p><button type="button" class="btn principal" data-sons="serie">🎙 Ouvrir l\'enregistreur</button></p>'
     : session.utilisateur

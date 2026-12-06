@@ -16,6 +16,7 @@ import { ficheDeTouche, langueDeTouche, toutesLesFiches, texteAInserer, unitesDe
 import { sonDeTouche } from './sons-outils.js';
 import { voixParSyllabe, jouer, arreterVoix, cleVoix } from './banque-voix.js';
 import { LETTRES_FR } from './sons-donnees.js';
+import { ampouleTitre } from './aides-outils.js';
 
 const pref = {
   lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v == null ? defaut : JSON.parse(v); } catch { return defaut; } },
@@ -213,9 +214,7 @@ export async function vueClavierParlant(contenu) {
   contenu.innerHTML = '<p class="message">Chargement…</p>';
   index = await D.syllabes().catch(() => null);
   contenu.innerHTML = `
-    <div class="titre"><h1>Clavier parlant</h1></div>
-    <p class="sons-intro"><b>Muet</b> : saisie libre, avec la conversion arabe ⇄ latin. <b>Parlant</b> : une lettre (arabe, française,
-      kabyle ou tifinagh) insère sa fiche sur une nouvelle ligne et dit son nom. <b>Lire</b> part du curseur et surligne chaque syllabe dite.</p>
+    <div class="titre"><h1>Clavier parlant</h1>${ampouleTitre('Clavier parlant', `<b>Muet</b> : saisie libre, avec la conversion arabe ⇄ latin. <b>Parlant</b> : une lettre (arabe, française, kabyle ou tifinagh) insère sa fiche sur une nouvelle ligne et dit son nom. <b>Lire</b> part du curseur et surligne chaque syllabe dite.`)}</div>
     <div class="cp-barre">
       <button type="button" class="btn cp-mode" data-cp="mode" aria-pressed="false"></button>
       <button type="button" class="btn principal" data-cp="lire"></button>

@@ -417,6 +417,8 @@ export function fermer(refocus = true) {
 export function equiperClavier(champ) {
   if (champ.dataset.clavier || !accepteClavier(champ)) return;
   champ.dataset.clavier = '1';
+  // Sens d'écriture d'après le premier caractère (arabe → de droite à gauche) ; ligne par ligne : app.css.
+  if (!champ.hasAttribute('dir')) champ.setAttribute('dir', 'auto');
   const bouton = document.createElement('button');
   bouton.type = 'button';
   bouton.className = 'bouton-clavier';

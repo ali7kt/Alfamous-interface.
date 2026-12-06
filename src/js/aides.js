@@ -17,41 +17,41 @@ function fermer({ rendreFocus = false } = {}) {
   bulle = null;
 }
 
-// Sous le champ, alignée à droite (sous l'icône) ; au-dessus s'il manque de place en bas.
+// Champ : sous le champ, alignée à droite (sous l'icône). Titre de page (sans champ) : sous l'ampoule, alignée à
+// gauche. Au-dessus s'il manque de place en bas.
 function placer() {
   const { el, bouton, champ } = bulle;
-  const r = (champ.closest('.avec-clavier, .recherche .champ') || champ).getBoundingClientRect();
+  const r = champ ? (champ.closest('.avec-clavier, .recherche .champ') || champ).getBoundingClientRect() : bouton.getBoundingClientRect();
   const largeur = Math.min(420, window.innerWidth - 16);
   el.style.width = `${largeur}px`;
-  const gauche = r.right - largeur;
+  const gauche = champ ? r.right - largeur : r.left - 8;
   el.style.left = `${Math.max(8, Math.min(gauche, window.innerWidth - largeur - 8))}px`;
-  const zone = champ.tagName === 'TEXTAREA' ? bouton.getBoundingClientRect() : r;
+  const zone = !champ || champ.tagName === 'TEXTAREA' ? bouton.getBoundingClientRect() : r;
   const h = el.offsetHeight;
   const dessous = zone.bottom + 6;
   el.style.top = `${dessous + h > window.innerHeight - 8 && zone.top - h - 6 > 8 ? zone.top - h - 6 : dessous}px`;
 }
 
-function ouvrir(bouton, champ, cle) {
+// aide = { titre, html } ; champ : le champ de l'ampoule (null pour l'ampoule d'un titre de page).
+function ouvrir(bouton, champ, aide, plus = '') {
   const deja = bulle?.bouton === bouton;
   fermer();
   if (deja) return;
-  const aide = AIDES[cle];
   const el = document.createElement('div');
   el.className = 'infobulle';
   el.id = 'infobulle-champ';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-label', aide.titre);
   el.innerHTML = `<button type="button" class="fermer-bulle" aria-label="Fermer" title="Fermer">×</button>
-    <h4>${aide.titre}</h4>${aide.html}
-    ${cle === 'recherche' ? '<p class="infobulle-plus">Tout le détail : onglet <a href="#/aide">Aide</a>.</p>' : ''}`;
-  premierPlan(el, champ); // dans la fenêtre du champ s'il y en a une, devant les autres bulles
+    <h4>${aide.titre}</h4>${aide.html}${plus}`;
+  premierPlan(el, champ || bouton); // dans la fenêtre du champ s'il y en a une, devant les autres bulles
   bulle = { el, bouton, champ };
   bouton.setAttribute('aria-expanded', 'true');
   placer();
   el.addEventListener('click', (e) => {
     if (e.target.closest('.fermer-bulle')) { fermer({ rendreFocus: true }); return; }
     const ex = e.target.closest('[data-exemple]');
-    if (ex) {
+    if (ex && champ) {
       // Un exemple cliqué remplit le champ (sans lancer la recherche : on peut le compléter).
       champ.value = ex.dataset.exemple;
       champ.dispatchEvent(new Event('input', { bubbles: true }));
@@ -87,13 +87,14 @@ export function equiperAide(champ) {
   b.type = 'button';
   b.className = `bouton-aide ${icone}`;
   const titre = cle === 'recherche' ? 'Comment chercher ?' : cle.startsWith('filtre') ? 'Comment filtrer ?' : 'Conseils pour écrire';
+  const plus = cle === 'recherche' ? '<p class="infobulle-plus">Tout le détail : onglet <a href="#/aide">Aide</a>.</p>' : '';
   b.title = titre;
   b.setAttribute('aria-label', titre);
   b.setAttribute('aria-expanded', 'false');
   b.setAttribute('aria-controls', 'infobulle-champ');
   b.innerHTML = ICONES_AIDE[icone];
   b.addEventListener('mousedown', (e) => e.preventDefault()); // le champ garde le focus (et le clavier ouvert)
-  b.addEventListener('click', (e) => { e.stopPropagation(); ouvrir(b, champ, cle); });
+  b.addEventListener('click', (e) => { e.stopPropagation(); ouvrir(b, champ, AIDES[cle], plus); });
   env.append(b);
   champ.classList.add('a-aide');
   env.classList.add('avec-aide');
@@ -128,6 +129,15 @@ function majCompteur(champ) {
 }
 
 export function initAides() {
+  // Ampoule d'un titre de page (ampouleTitre, aides-outils.js) : son texte attend dans le <template> qui la suit.
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('[data-ampoule]');
+    if (!b) return;
+    const t = b.nextElementSibling;
+    if (!t?.matches('template.ampoule-contenu')) return;
+    e.stopImmediatePropagation(); // la fermeture ci-dessous ne doit pas la refermer aussitôt
+    ouvrir(b, null, { titre: t.dataset.titre, html: t.innerHTML });
+  });
   document.addEventListener('click', (e) => { if (bulle && !bulle.el.contains(e.target)) fermer(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bulle) fermer({ rendreFocus: true }); });
   // Défilement de la page ou changement de taille : la bulle (position fixe) se fermerait loin du champ.

@@ -24,6 +24,7 @@ import {
   idInterpretation, lireFichierTanzil, planImport, fichierTanzil, nomFichierTanzil, enLots, uneLigne,
   cleFiche, lienFiche, versetsInterpretes, filtrerVersetsTafsir,
 } from './interpretations-outils.js';
+import { ampouleTitre } from './aides-outils.js';
 
 // Taille des lots : chaque modification fait lire 3 documents aux règles (interprétation avant/après, version) ;
 // Firestore en accepte 20 par requête. Les créations n'en lisent que 2 en tout (limite, interprète).
@@ -108,10 +109,7 @@ async function dessiner(contenu) {
           Les interprétations importées sont signées « ${echapper(session.nom)} ».</p>
         <p class="form-msg" id="tafsir-import-msg" role="alert"></p>`;
 
-  contenu.innerHTML = `<div class="titre"><h1>Tafsir</h1><span class="resume">interprétations de versets</span></div>
-    <p class="aide tafsir-intro">Pour interpréter un verset : bouton <b>Interprétations</b> sous chaque verset (une
-      interprétation par membre, elle couvre tout le verset). Cliquez sur un verset de la liste pour ouvrir sa fiche : ses
-      interprétations, ses commentaires et ses racines avec leurs interprétations du lexique.</p>
+  contenu.innerHTML = `<div class="titre"><h1>Tafsir</h1>${ampouleTitre('Tafsir', `Pour interpréter un verset : bouton <b>Interprétations</b> sous chaque verset (une interprétation par membre, elle couvre tout le verset). Cliquez sur un verset de la liste pour ouvrir sa fiche : ses interprétations, ses commentaires et ses racines avec leurs interprétations du lexique.`)}<span class="resume">interprétations de versets</span></div>
     ${blocListe(membres, uid)}
     <div class="bloc tafsir-bloc"><h2>Exporter <small>format tanzil : sourate|verset|texte</small></h2>${exporter}</div>
     <div class="bloc tafsir-bloc"><h2>Importer vos interprétations <small>même format</small></h2>${importer}</div>`;
