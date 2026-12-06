@@ -30,28 +30,28 @@ export default async function (n) {
   verifier('🎓 iqraʾ → iqraʾ, second bandeau iqraʾ · Sons · Clavier parlant · Enregistrer ma voix', (await sous()) === '*🎓 iqraʾ | 🎵 Sons | ⌨️ Clavier parlant | 🎙 Enregistrer ma voix', await sous());
   await clic('#sous-menu a[href="#/clavier"]');
   await attendre("document.querySelector('#tableau')", 15000);
-  verifier('Clavier parlant : page du bandeau d\'iqraʾ, avec ← Retour', (await sous()) === '🎓 iqraʾ | 🎵 Sons | *⌨️ Clavier parlant | 🎙 Enregistrer ma voix'
-    && await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'iqra' && !!document.querySelector('#contenu a.retour');"), await sous());
+  verifier('Clavier parlant : page du bandeau d\'iqraʾ, avec la flèche ←', (await sous()) === '🎓 iqraʾ | 🎵 Sons | *⌨️ Clavier parlant | 🎙 Enregistrer ma voix'
+    && await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'iqra' && !!document.querySelector('.nav-hist [data-nav=\"precedent\"]:not(:disabled)') && !document.querySelector('#contenu a.retour');"), await sous());
   await aller('#/sons/clavier');
   await attendre("location.hash === '#/clavier'", 10000);
   verifier('ancienne adresse #/sons/clavier → #/clavier', true);
   await clic('#sous-menu a[href="#/voix"]');
   await attendre("document.querySelector('#contenu h1')?.textContent === 'Enregistrer ma voix'", 10000);
-  verifier('Enregistrer ma voix (visiteur) : invité à se connecter, ← Retour', (await sous()).includes('*🎙 Enregistrer ma voix')
-    && await evaluer("return !!document.querySelector('#contenu [data-compte=\"connexion\"]') && !!document.querySelector('#contenu a.retour');"), await sous());
+  verifier('Enregistrer ma voix (visiteur) : invité à se connecter, flèche ←', (await sous()).includes('*🎙 Enregistrer ma voix')
+    && await evaluer("return !!document.querySelector('#contenu [data-compte=\"connexion\"]') && !!document.querySelector('.nav-hist [data-nav=\"precedent\"]:not(:disabled)') && !document.querySelector('#contenu a.retour');"), await sous());
   await clic('#sous-menu a[href="#/sons"]');
   await attendre("document.querySelectorAll('.son-carte').length > 0", 15000);
   verifier('Sons : onglet 🎓 iqraʾ actif, Sons actif dans le bandeau', (await sous()) === '🎓 iqraʾ | *🎵 Sons | ⌨️ Clavier parlant | 🎙 Enregistrer ma voix'
     && await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'iqra';"), await sous());
 
-  // Lexique : Lexique et Tafsir (page d'attente, avec ← Retour)
+  // Lexique : Lexique et Tafsir (page d'attente, avec la flèche ←)
   await clic('#menu a[data-groupe="lexique"]');
   await attendre("location.hash === '#/lexique' && !document.querySelector('#sous-menu').hidden", 10000);
   verifier('Lexique → Lexique, second bandeau Lexique · Tafsir', (await sous()) === '*Lexique | Tafsir', await sous());
   await clic('#sous-menu a[href="#/tafsir"]');
   await attendre("location.hash === '#/tafsir' && document.querySelector('#contenu h1')?.textContent === 'Tafsir'", 10000);
-  verifier('Tafsir : page d\'attente avec ← Retour, champ de recherche caché', (await sous()) === 'Lexique | *Tafsir'
-    && await evaluer("return !!document.querySelector('#contenu a.retour') && document.documentElement.dataset.vue === 'autre';"), await sous());
+  verifier('Tafsir : page d\'attente avec la flèche ←, champ de recherche caché', (await sous()) === 'Lexique | *Tafsir'
+    && await evaluer("return !!document.querySelector('.nav-hist [data-nav=\"precedent\"]:not(:disabled)') && !document.querySelector('#contenu a.retour') && document.documentElement.dataset.vue === 'autre';"), await sous());
   await capture('menu2-tafsir');
 
   // Communauté : Articles, Biblio, Forum, Témoignages, Contact (Membres : admin seulement)

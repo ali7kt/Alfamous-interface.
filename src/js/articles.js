@@ -144,7 +144,7 @@ async function vueLecture(contenu, cle, q = '') {
   if (!a) { contenu.innerHTML = '<p class="message">Article introuvable. <a href="#/articles">Tous les articles</a></p>'; return; }
   document.title = `${a.titre || 'Article'} — Alfamous`;
   const sources = (a.sources || []).filter((s) => s && (s.titre || s.url));
-  contenu.innerHTML = `<a class="retour" href="#/articles">← Articles</a>
+  contenu.innerHTML = `
     <article class="art-page">
       <div class="art-meta">${puceFamille(a.famille)}${(a.libelles || []).map((l) => `<a class="libelle" href="#/articles?libelle=${encodeURIComponent(l)}">${echapper(l)}</a>`).join('')}
         <span>${signatureHtml(a.auteurNom, a.auteurUid)}${a.publieLe ? ` · publié le ${dateCourte(a.publieLe)}` : ''}${a.republieLe ? ` · mis à jour le ${dateCourte(a.republieLe)}` : ''}</span>${a.statut === 'publie' ? compteurHtml(`article:${a.id}`) : ''}${puceEtat(a)}</div>
@@ -256,7 +256,7 @@ async function vueEditeur(contenu, id) {
 
   const publie = a?.statut === 'publie';
   const jamaisPublie = !a || a.statut === 'brouillon';
-  contenu.innerHTML = `<a class="retour" href="${a ? adresse(a) : '#/articles'}">← ${a ? 'Retour à l\'article' : 'Articles'}</a>
+  contenu.innerHTML = `
     ${proposerLocal ? `<div class="bandeau-local">Une copie locale plus récente (${new Date(local.t).toLocaleString('fr-CA')}) existe sur ce navigateur. <button class="btn" type="button" data-local="reprendre">La reprendre</button> <button class="lien-bouton" type="button" data-local="ignorer">L'ignorer</button></div>` : ''}
     <div class="atelier">
       <form class="editeur editeur-article" autocomplete="off">
@@ -525,7 +525,7 @@ async function vueEditeur(contenu, id) {
       a = { id: ref.id, statut: 'brouillon', slug: null, nbVersions: 0, auteurUid: session.utilisateur.uid, auteurNom: session.nom };
       await avecDelai(F.setDoc(F.doc(db, `articles/${a.id}/atelier/brouillon`), atelier));
       effacerLocal(null);
-      history.replaceState(null, '', `#/article/${a.id}/modifier`);
+      history.replaceState(history.state, '', `#/article/${a.id}/modifier`);
     } else {
       await avecDelai(F.setDoc(F.doc(db, `articles/${a.id}/atelier/brouillon`), atelier));
       // Brouillon jamais publié : titre, famille… tenus à jour pour la liste des rédacteurs.

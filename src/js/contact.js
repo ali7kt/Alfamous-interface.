@@ -222,7 +222,7 @@ async function vueListe(contenu) {
 // ---------- Formulaire : nouveau message, brouillon, modification ----------
 async function vueFormulaire(contenu, { brouillon = null, modifier = null }) {
   if (!membre()) {
-    contenu.innerHTML = `<a class="retour" href="#/contact">← Contact</a><p class="message">Connectez-vous (courriel vérifié) pour écrire.
+    contenu.innerHTML = `<p class="message">Connectez-vous (courriel vérifié) pour écrire.
       <button class="btn principal" data-compte="connexion">Se connecter</button></p>`;
     return;
   }
@@ -247,7 +247,7 @@ async function vueFormulaire(contenu, { brouillon = null, modifier = null }) {
     }
   } catch (e) { contenu.innerHTML = erreurHtml(e); return; }
   const opt = (v, l, choisi) => `<option value="${v}"${choisi ? ' selected' : ''}>${l}</option>`;
-  contenu.innerHTML = `<a class="retour" href="${modifier ? `#/contact/message/${modifier}` : '#/contact'}">← ${modifier ? 'Le message' : 'Contact'}</a>
+  contenu.innerHTML = `
     <div class="titre"><h1>${modifier ? 'Modifier le message' : brouillon ? 'Brouillon' : 'Nouveau message'}</h1></div>
     <form class="editeur form-message" novalidate>
       <div class="ligne-2">
@@ -290,7 +290,7 @@ async function vueFormulaire(contenu, { brouillon = null, modifier = null }) {
     try {
       const ref = idBrouillon ? F.doc(db, `brouillonsMessages/${idBrouillon}`) : F.doc(F.collection(db, 'brouillonsMessages'));
       await avecDelai(F.setDoc(ref, { auteurUid: session.utilisateur.uid, ...v, modifieLe: F.serverTimestamp() }));
-      if (!idBrouillon) { idBrouillon = ref.id; history.replaceState(null, '', `#/contact/nouveau?brouillon=${ref.id}`); }
+      if (!idBrouillon) { idBrouillon = ref.id; history.replaceState(history.state, '', `#/contact/nouveau?brouillon=${ref.id}`); }
       msg.textContent = `Brouillon enregistré à ${new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })} (onglet Envois).`;
       etat = null;
     } catch (e) { msg.textContent = messageErreur(e); }
@@ -408,7 +408,7 @@ async function vueMessage(contenu, id) {
   const titre = m.masque ? (n >= 2 ? `${m.prive?.objet ?? ''} (masqué)` : 'Message masqué par un modérateur') : m.objet;
   const peutRepondre = membre() && !m.masque;
   const lecteurs = POUR[m.a].toLowerCase();
-  contenu.innerHTML = `<a class="retour" href="#/contact">← Contact</a>
+  contenu.innerHTML = `
     <div class="titre"><h1 dir="auto">${echapper(titre)}</h1></div>
     ${bulle({ ...m, texte: m.texte }, m, { tete: true, mienne: estMien })}
     ${m.reps.map((r) => bulle(r, m, { tete: false, mienne: mienneRep(r) })).join('')}

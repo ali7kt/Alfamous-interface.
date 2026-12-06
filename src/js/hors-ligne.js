@@ -105,7 +105,13 @@ export function initHorsLigne() {
     b.querySelector('.btn').addEventListener('click', () => location.reload());
     b.querySelector('.fermer').addEventListener('click', () => b.remove());
   });
-  navigator.serviceWorker.register('./sw.js').then(async () => {
+  navigator.serviceWorker.register('./sw.js').then(async (reg) => {
+    // L'application installée reste souvent ouverte des jours : nouvelle version cherchée toutes les 30 minutes et
+    // à chaque retour dans la fenêtre (au plus toutes les 5 minutes) ; une version trouvée → bandeau « Recharger ».
+    let derniere = Date.now();
+    const verifier = () => { if (!navigator.onLine || Date.now() - derniere < 5 * 60e3) return; derniere = Date.now(); reg.update().catch(() => {}); };
+    setInterval(() => { derniere = 0; verifier(); }, 30 * 60e3);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifier(); });
     await navigator.serviceWorker.ready;
     // Application installée : le Coran entier est gardé d'office (une fois par version des données).
     let garde = null;

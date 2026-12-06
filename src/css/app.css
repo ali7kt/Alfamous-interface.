@@ -51,6 +51,27 @@ select, input, button { font: inherit; color: inherit; }
    Un champ prend la taille de son parent, mais jamais moins de 16 px ; tests/champs-16px.test.mjs. */
 input, select, textarea { font-size: max(16px, 1em); }
 select { background: var(--surface); border: 1px solid var(--bordure); border-radius: 8px; padding: 4px 8px; }
+/* Page précédente, suivante, actualiser (src/js/navigation.js) : un seul bloc, pour laisser la place au compte. */
+.nav-hist { display: inline-flex; border: 1px solid var(--bordure); border-radius: 18px; overflow: hidden; flex: none; }
+.nav-hist button { background: none; border: 0; width: 34px; height: 34px; padding: 0; cursor: pointer; font-size: 18px; line-height: 1; color: var(--texte); }
+.nav-hist button + button { border-left: 1px solid var(--bordure); }
+.nav-hist button:hover:not(:disabled), .nav-hist button:focus-visible { background: var(--accent-doux); color: var(--accent); }
+.nav-hist button:disabled { color: var(--discret); opacity: .45; cursor: default; }
+.nav-hist .tourne { animation: nav-tourne .8s linear infinite; }
+@keyframes nav-tourne { to { transform: rotate(360deg); } }
+.pied-nav { display: flex; justify-content: center; gap: 10px; margin-bottom: 14px; }
+.pied-nav button:disabled { opacity: .45; cursor: default; }
+.pied-nav:not(:has(button:not(:disabled))) { display: none; }
+/* Téléphone : en-tête plus serré (logo, flèches, compte et thème sur une ligne). */
+@media (max-width: 480px) {
+  .entete-haut { gap: 8px; }
+  .entete-actions { gap: 6px; }
+  .logo { font-size: 20px; gap: 6px; }
+  .logo-image { width: 34px; height: 34px; }
+  .logo-sous { display: none; }
+  .nav-hist button { width: 30px; height: 32px; font-size: 16px; }
+}
+@media print { .nav-hist, .pied-nav { display: none !important; } }
 .bouton-icone { background: none; border: 1px solid var(--bordure); border-radius: 50%; width: 36px; height: 36px; cursor: pointer; font-size: 18px; }
 
 .recherche { display: flex; gap: 8px; margin-top: 12px; }
@@ -386,7 +407,6 @@ a.btn { text-decoration: none; display: inline-block; }
 :root[data-theme='sombre'] .etat.publie { background: #1f3b27; color: #9fd9ae; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='clair']) .etat.publie { background: #1f3b27; color: #9fd9ae; } }
 .vide { padding: 24px; text-align: center; color: var(--discret); margin: 0; }
-.retour { display: inline-block; margin-bottom: 10px; font-size: 14px; }
 .editeur { background: var(--surface); border: 1px solid var(--bordure); border-radius: 12px; padding: 14px 16px; box-shadow: var(--ombre); }
 .editeur label { display: block; font-size: 14px; color: var(--discret); margin: 10px 0 4px; }
 .editeur input[type=text], .editeur textarea, .editeur select { display: block; width: 100%; margin-top: 4px; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); }

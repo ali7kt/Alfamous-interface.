@@ -28,7 +28,7 @@ export default async function (n) {
   await clic('#tafsir-liste .lex-ligne[data-cle="112:2"]');
   await attendre("location.hash === '#/tafsir/112:2' && document.querySelector('.fiche-tafsir .interp .interp-cat')", 15000);
   verifier('fiche : titre « Tafsir 112:2 »', /Tafsir 112:2/.test(await texteDe('#contenu h1')));
-  verifier('fiche : une sortie (← Retour)', !!(await evaluer("return document.querySelector('#contenu a.retour') ? 1 : 0;")));
+  verifier('fiche : une sortie (flèche ← de l’en-tête)', await evaluer("return !!document.querySelector('.nav-hist [data-nav=\"precedent\"]:not(:disabled)') && !document.querySelector('#contenu a.retour');"));
   verifier('fiche : interprétation d\'Admin Essai dépliée', /verset suivant/.test(await texteDe('.fiche-tafsir .com.interp-item.ouvert')));
   verifier('fiche : Alfamous dépliées, Tanzil repliées', (await evaluer("return document.querySelectorAll('.fiche-tafsir .interp-item:not(.tanzil):not(.ouvert), .fiche-tafsir .interp-item.tanzil.ouvert').length;")) === 0);
   await attendre(existe(ligneRacine('صمد')), 15000);

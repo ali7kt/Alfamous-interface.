@@ -44,7 +44,7 @@ export default async function (n) {
   verifier('fiche p : pas de syllabes du Coran, lettre française p', await evaluer("return !document.querySelector('.son-syllabe') && /p/.test(document.querySelector('.son-lettres-fr')?.textContent || '');"));
   await aller('#/sons/inconnu');
   await attendre("document.querySelector('.message')");
-  verifier('son inconnu : message et ← Tous les sons', await evaluer("return /inconnu/.test(document.querySelector('.message').textContent) && !!document.querySelector('a.retour');"));
+  verifier('son inconnu : message, plus de « ← Tous les sons »', await evaluer("return /inconnu/.test(document.querySelector('.message').textContent) && !document.querySelector('a.retour');"));
 
   // Connexion (membre d'essai) puis commentaire sur le son ʿ
   await evaluer("const m = await import('./js/firebase.js'); const { auth, A } = await m.firebase(); await A.signInWithEmailAndPassword(auth, 'membre@essai.local', 'essai123'); return 1;");

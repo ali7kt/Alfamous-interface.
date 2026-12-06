@@ -30,6 +30,12 @@
     <div class="entete-haut">
       <a class="logo" href="#/"><img class="logo-image" src="img/logo.png" alt="" width="40" height="40"><span>Alfamous<span class="logo-sous">l'atelier du codex</span></span></a>
       <div class="entete-actions">
+        <!-- Page précédente, suivante, actualiser : src/js/navigation.js (l'application installée n'a pas ceux du navigateur). -->
+        <span class="nav-hist" role="group" aria-label="Navigation">
+          <button type="button" data-nav="precedent" title="Page précédente (Alt+←)" aria-label="Page précédente" disabled>←</button>
+          <button type="button" data-nav="suivant" title="Page suivante (Alt+→)" aria-label="Page suivante" disabled>→</button>
+          <button type="button" data-nav="actualiser" title="Actualiser la page (et prendre la nouvelle version d'Alfamous s'il y en a une)" aria-label="Actualiser">⟳</button>
+        </span>
         <span id="compte" class="compte"></span>
         <button id="theme" class="bouton-icone" type="button" title="Thème clair ou sombre" aria-label="Changer de thème">◐</button>
       </div>
@@ -73,6 +79,10 @@
   <dialog id="fenetre" class="fenetre"></dialog>
 
   <footer class="pied">
+    <nav class="pied-nav" aria-label="Navigation">
+      <button type="button" class="btn" data-nav="precedent" disabled>← Page précédente</button>
+      <button type="button" class="btn" data-nav="suivant" disabled>Page suivante →</button>
+    </nav>
     Alfamous1 — code sous licence GPL v3 ·
     <a href="https://github.com/amhanathali/alfamous1">source</a> ·
     <a href="#/apropos">À propos</a>

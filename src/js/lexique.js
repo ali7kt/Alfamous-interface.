@@ -137,7 +137,7 @@ async function vueEntree(contenu, cleBrute, q = '') {
     tete = `<div class="liens-entree">${estArabe(cle) ? `<a href="${lienRequete(cle)}">Chercher dans le Coran</a>` : ''}</div>`;
   }
   const proches = racine || (estArabe(cle) && !/\s/.test(cle));
-  contenu.innerHTML = `<a class="retour" href="#/lexique">← Tout le lexique</a>
+  contenu.innerHTML = `
     <section class="entree-tete">
       <div class="entree-haut">
         <div><h1 class="entree-cle" dir="auto"><span class="${estArabe(cle) ? 'ar' : ''}" lang="${estArabe(cle) ? 'ar' : 'fr'}">${echapper(cle)}</span></h1>

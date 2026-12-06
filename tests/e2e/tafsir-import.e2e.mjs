@@ -20,7 +20,7 @@ export default async function (n) {
   await aller('#/tafsir');
   await attendre("document.querySelector('#tafsir-auteur option')", 15000);
   verifier('export : Admin Essai dans la liste des interprètes', /Admin Essai/.test(await texteDe('#tafsir-auteur')));
-  verifier('page avec une sortie (← Retour)', await evaluer("return !!document.querySelector('#contenu a[href], #contenu button')?.textContent;"));
+  verifier('page ouverte en premier : flèches de l’en-tête présentes, plus de « ← Retour »', await evaluer("return !!document.querySelector('.nav-hist [data-nav=\"precedent\"]') && !document.querySelector('#contenu a.retour');"));
   await evaluer("const s = document.querySelector('#tafsir-auteur'); s.value = [...s.options].find((o) => o.textContent.startsWith('Admin Essai')).value; return 1;");
   await clic('[data-tafsir="exporter"]');
   await attendre("/Fichier Interpretations-Admin-Essai\.txt : 2 versets/.test(document.querySelector('#tafsir-export-msg')?.textContent)", 15000);
