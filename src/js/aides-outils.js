@@ -90,8 +90,8 @@ export const AIDES = {
       <li><b>▶ Lire</b> : à partir du curseur, chaque syllabe arabe (chaque mot latin) est dite et surlignée ; <b>■</b> arrête.</li>
       <li>Le texte reste dans ce navigateur jusqu'à « Effacer ».</li></ul>`,
   },
-  'filtre-articles': filtre('Filtrer les articles', 'les titres et les résumés des articles affichés',
-    { accents: false, plus: '<li>Se combine avec la famille et le libellé choisis ; « Articles plus anciens » complète la liste.</li>' }),
+  'filtre-articles': filtre('Filtrer les articles', 'le titre, le résumé et le texte complet des articles affichés (un extrait montre le passage trouvé dans le texte)',
+    { plus: '<li>Se combine avec la famille et le libellé choisis ; « Articles plus anciens » complète la liste.</li>' }),
   'filtre-notes': filtre('Filtrer mes notes', 'le titre, le texte et la cible (verset, racine, entrée du lexique) de vos notes',
     { plus: '<li>Vos notes privées ne sont visibles que par vous.</li>' }),
   'filtre-forum': filtre('Filtrer le forum', 'le titre, le texte, les réponses, l\'auteur et la cible des fils'),
