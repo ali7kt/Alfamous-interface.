@@ -41,6 +41,7 @@ import { compteFiltre } from './aides.js';
 import { initClics, compter, compteurHtml, chargerPalmares } from './clics.js';
 import { cleRecherche, versetsComptes, requeteDeCle, abreger, libelleCompteur } from './clics-outils.js';
 import { ampouleTitre } from './aides-outils.js';
+import { initSite } from './site.js';
 
 const $ = (sel, racine = document) => racine.querySelector(sel);
 const contenu = $('#contenu');
@@ -1163,6 +1164,7 @@ initApprendre();
 initSelectionVoix();
 initMembres(contenu);
 initMentions();
+initSite();
 initHistorique({ lexique: clesLexique });
 initSelection({ traduction: () => traductionActive });
 initArticlesLiens(contenu);
