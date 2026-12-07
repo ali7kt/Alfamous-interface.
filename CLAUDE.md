@@ -37,15 +37,23 @@ ne doit JAMAIS être modifiée depuis ce dépôt.
     vérifier d'abord), jamais avec un `taskkill` général. Les données saisies pendant l'essai ne sont pas réexportées.
 
 ## Répartition du travail
-- **Claude Code (VS Code)** : tout le code d'Alfamous1. Chantiers, tests, émulateurs, mises en ligne sur l'essai, branches,
-  commits, push et PR ; journal du hub Notion « Alfamous.ca — application (hub) », tableau « Journal Alfamous1 »,
-  une ligne par chantier en fin de conversation (Notion = source de vérité ; ne rien modifier d'autre dans Notion
-  sans accord).
-- **Claude sur claude.ai** (projet « Gestion des projets Amha ») : blog, livres, courriels, pilotage Notion,
-  vérifications en ligne dans le navigateur, cadrage d'une idée avant de la coder, deuxième avis sur une PR si
-  l'auteur le demande. Il ne modifie pas le dépôt.
-- Les deux ne se parlent pas : l'auteur fait le lien. Une demande cadrée sur claude.ai arrive ici sous forme de
-  prompt « Chantier … ».
-- Inchangé : fusion dans `main` et déploiement en production après l'essai réussi de l'auteur (sans lui redemander
-  confirmation, règle 1) ; jamais de secret
-  dans Git ; `fTabVersets1.js` et `fTabLexique1.js` intouchables ; une conversation = un chantier.
+Deux pages Notion font foi (aiguillage décidé le 6 déc. 2026) :
+- « Qui fait quoi — claude.ai et Claude Code » (sous « Tableau de bord — Projets Alfamous ») : la répartition
+  entre Claude Code (le code d'Alfamous1) et Claude sur claude.ai (édition, pilotage), et le modèle de prompt.
+- « Boîte de dépôt — claude.ai ⇄ Claude Code » (hub « Alfamous.ca — application (hub) ») : les demandes
+  d'un agent pour l'autre.
+
+**Avant chaque demande, classer selon Qui fait quoi** : à moi → traiter ; à claude.ai → ne pas traiter, rédiger le
+prompt (modèle de la page), le déposer dans la boîte (état « À faire ») et le donner à l'auteur, prêt à coller ;
+mixte → ma part + le prompt pour l'autre part ; doute → une seule question à l'auteur. Une simple question
+d'explication peut recevoir une réponse en lecture seule ; toute modification revient à l'agent responsable.
+**Au début de chaque chantier, lire la boîte** et traiter les entrées « À faire » pour Claude Code ; **à la fin**, les
+passer à « Fait » (PR, commit).
+
+Journal : une ligne par chantier dans le tableau « Journal Alfamous1 » du hub Notion « Alfamous.ca — application
+(hub) », en fin de conversation (Notion = source de vérité). Dans Notion, ne rien modifier d'autre que ce journal et
+l'état des entrées de la boîte sans accord de l'auteur.
+
+Inchangé : fusion dans `main` et déploiement en production après l'essai réussi de l'auteur (sans lui redemander
+confirmation, règle 1) ; jamais de secret dans Git ; `fTabVersets1.js` et `fTabLexique1.js` intouchables ; une
+conversation = un chantier.

@@ -1,6 +1,11 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — règle d'aiguillage dans CLAUDE.md (branche `docs/aiguillage`, 7 déc. 2026)
+- La section « Répartition du travail » renvoie aux pages Notion « Qui fait quoi — claude.ai et Claude Code » et
+  « Boîte de dépôt — claude.ai ⇄ Claude Code » : classer chaque demande (à moi, à claude.ai, mixte, doute), déposer
+  un prompt dans la boîte pour l'autre agent, lire la boîte au début de chaque chantier et passer les entrées à
+  « Fait » à la fin. Aucun changement de l'application.
 ### Modifié — bouton 👤 « Mon compte » (branche `interface/onglet-moi`, 6 déc. 2026)
 - L'en-tête n'a plus le nom, le statut ni « Se déconnecter » (trois lignes sur téléphone) : il tient sur une ligne.
 - Connecté, un bouton **👤** prend la place de « Se connecter » (en haut à droite) ; le menu ne change pas. Il ouvre la
