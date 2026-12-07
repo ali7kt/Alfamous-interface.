@@ -51,3 +51,14 @@ test('données du dépôt : أَمَّن (27:60-64) n\'est plus traduit « on fa
     assert.equal(w[3], 'ou bien celui qui', `27:${v}`);
   }
 });
+
+test('données du dépôt : أُمّ « mère » sous أمم ; أم ne garde que أَمْ et أَمَّن', () => {
+  const formes = new Set();
+  for (let s = 1; s <= 114; s++) {
+    const m = JSON.parse(readFileSync(`donnees/mots/${String(s).padStart(3, '0')}.json`, 'utf8'));
+    for (const l of Object.values(m.versets)) for (const w of l) if (w?.[1] === 'أم') formes.add(w[2].normalize('NFC').replace(/[ً-ْ]/g, ''));
+  }
+  assert.deepEqual([...formes].sort(), ['أم', 'أمن']);
+  const m6 = JSON.parse(readFileSync('donnees/mots/006.json', 'utf8'));
+  assert.ok(m6.versets[92].some((w) => w[1] === 'أمم' && w[3] === 'la mère (de)'));
+});

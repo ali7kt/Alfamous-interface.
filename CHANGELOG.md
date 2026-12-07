@@ -1,6 +1,11 @@
 # Journal des changements
 
 ## [Non publié]
+### Corrigé — أُمّ « mère » sous أمم (même branche, 6 déc. 2026)
+- Les 7 أُمّ (أُمَّ, أُمُّ, أُمِّ : 6:92, 7:150, 13:39, 28:7, 28:10, 42:7, 43:4) passent de **أم** à **أمم**, avec les
+  autres أُمّ, أُمَّة et إِمَام. **أم** ne garde que la particule أَمْ (« ou bien ») et أَمَّن.
+- Leur mot à mot disait partout « (ma) mère! » : devant un complément (أُمَّ ٱلْقُرَىٰ, أُمُّ ٱلْكِتَٰبِ, أُمِّ مُوسَىٰ) il
+  dit maintenant « la mère (de) » ; 7:150 (ٱبْنَ أُمَّ, « fils de ma mère ») est inchangé.
 ### Corrigé — sens de أَمَّن en 27:60-64 (même branche, 6 déc. 2026)
 - **أَمَّن** = **أَمْ** (« ou bien ») + **مَنْ** (« celui qui ») : le mot à mot de 27:60 à 27:64 le traduisait
   « on fait confiance » (confusion avec أَمِنَ). Corrigé en « ou bien celui qui ». Il reste sous **أم**, comme les

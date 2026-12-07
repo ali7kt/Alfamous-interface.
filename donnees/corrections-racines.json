@@ -314,6 +314,16 @@
         "مَّنَّ"
       ],
       "source": "مَنَّ « octroyer des faveurs » : racine منن ; 6 déc. 2026"
+    },
+    {
+      "de": "أم",
+      "vers": "أمم",
+      "mots": [
+        "أُمَّ",
+        "أُمُّ",
+        "أُمِّ"
+      ],
+      "source": "أُمّ « mère » rangé avec les autres أُمّ, أُمَّة, إِمَام sous أمم ; أم ne garde que la particule أَمْ (et أَمَّن) ; validé par l’auteur le 6 déc. 2026"
     }
   ],
   "sens": [
@@ -329,6 +339,20 @@
         "27:64"
       ],
       "source": "أَمَّن = أَمْ (ou bien) + مَنْ (celui qui), confondu avec أَمِنَ ; signalé par l’auteur le 6 déc. 2026"
+    },
+    {
+      "racine": "أمم",
+      "de": "(ma) mère!",
+      "vers": "la mère (de)",
+      "versets": [
+        "6:92",
+        "13:39",
+        "28:7",
+        "28:10",
+        "42:7",
+        "43:4"
+      ],
+      "source": "أُمّ suivi d’un complément (أُمَّ ٱلْقُرَىٰ, أُمُّ ٱلْكِتَٰبِ, أُمِّ مُوسَىٰ) : pas « (ma) mère! » ; 7:150 (ٱبْنَ أُمَّ, fils de ma mère) inchangé ; 6 déc. 2026"
     }
   ]
 }
