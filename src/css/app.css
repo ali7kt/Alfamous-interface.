@@ -1258,3 +1258,8 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .moi-alerte { margin: 0 0 10px; font-size: 14px; }
 .moi-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .moi-actions .btn { text-decoration: none; }
+/* Bouton 👤 de l'en-tête (membre connecté, à la place de « Se connecter ») : vers Mon compte (#/moi). */
+.compte-moi { position: relative; display: inline-flex; align-items: center; justify-content: center; color: var(--texte); text-decoration: none; }
+.compte-moi svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.compte-moi.actif { background: var(--accent); border-color: var(--accent); color: #fff; }
+.compte-moi .onglet-nb { position: absolute; top: -5px; right: -5px; background: #c62828; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 16px; min-width: 16px; padding: 0 4px; }

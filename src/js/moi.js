@@ -1,4 +1,4 @@
-// Onglet 👤 « Moi » (6 déc. 2026, demande de l'auteur) : l'en-tête n'a plus le nom, le statut ni « Se déconnecter »
+// Bouton 👤 « Mon compte » (6 déc. 2026, demande de l'auteur ; en haut à droite, à la place de « Se connecter ») : l'en-tête n'a plus le nom, le statut ni « Se déconnecter »
 // (ils prenaient trois lignes sur téléphone). La page #/moi les regroupe : nom, statut, courriel, Mon compte (nom,
 // courriel, mot de passe), Qui suis-je (profil public), Membres (admin), Se déconnecter. Le second bandeau du groupe :
 // Mon compte · Qui suis-je · Membres (admin, déplacé de Communauté) ; notes.js.
@@ -6,8 +6,6 @@ import { session, NOMS_NIVEAUX } from './compte.js';
 import { echapper } from './commentaires-format.js';
 
 export const estRouteMoi = (hash) => hash === '#/moi';
-// Quelque chose à régler (pas de nom, courriel non vérifié) : point sur l'onglet 👤.
-export const moiAlerte = () => !!session.utilisateur && (!session.nom || !session.verifie);
 
 export function routeMoi(contenu) {
   document.title = 'Mon compte — Alfamous';

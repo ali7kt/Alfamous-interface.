@@ -1,13 +1,13 @@
 # Journal des changements
 
 ## [Non publié]
-### Modifié — onglet 👤 « Moi » (branche `interface/onglet-moi`, 6 déc. 2026)
+### Modifié — bouton 👤 « Mon compte » (branche `interface/onglet-moi`, 6 déc. 2026)
 - L'en-tête n'a plus le nom, le statut ni « Se déconnecter » (trois lignes sur téléphone) : il tient sur une ligne.
-  Visiteur : « Se connecter » reste en haut.
-- Nouvel onglet **👤** au bout du menu (membres connectés) : page **Mon compte** (#/moi, src/js/moi.js) avec le nom, le
-  statut, le courriel, « Nom, courriel, mot de passe » (la fenêtre Mon compte), Qui suis-je, Membres (admin) et
-  Se déconnecter ; second bandeau **Mon compte · Qui suis-je · Membres** (admin). **Membres** quitte Communauté.
-  Un « ! » sur l'onglet quand il reste un nom à choisir ou un courriel à vérifier. Aide mise à jour.
+- Connecté, un bouton **👤** prend la place de « Se connecter » (en haut à droite) ; le menu ne change pas. Il ouvre la
+  page **Mon compte** (#/moi, src/js/moi.js) : nom, statut, courriel, « Nom, courriel, mot de passe » (la fenêtre Mon
+  compte), Qui suis-je, Membres (admin) et Se déconnecter ; second bandeau **Mon compte · Qui suis-je · Membres**
+  (admin) ; le 👤 est actif sur ces pages. **Membres** quitte Communauté. Un « ! » rouge sur le 👤 quand il reste un nom
+  à choisir ou un courriel à vérifier. Aide mise à jour.
 - Test : tests/e2e/onglet-moi.e2e.mjs.
 ### Corrigé — أُمّ « mère » sous أمم (même branche, 6 déc. 2026)
 - Les 7 أُمّ (أُمَّ, أُمُّ, أُمِّ : 6:92, 7:150, 13:39, 28:7, 28:10, 42:7, 43:4) passent de **أم** à **أمم**, avec les

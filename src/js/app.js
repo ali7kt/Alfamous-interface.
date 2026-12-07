@@ -696,9 +696,9 @@ function rubriquesAide() {
           Le courriel et le mot de passe n'y figurent jamais.</li>
       </ul>`],
       ['Mon compte', `<ul>
-        <li>Onglet <b>👤</b> du menu (membres connectés) : votre nom et votre statut ; <b>Mon compte</b> pour changer votre nom
+        <li>Bouton <b>👤</b> en haut à droite (à la place de « Se connecter » une fois connecté) : votre nom et votre statut ; <b>Mon compte</b> pour changer votre nom
           affiché, votre courriel ou votre mot de passe (visibles de vous seul) ; <b>Qui suis-je</b>, votre profil public, pour écrire
-          votre présentation ; <b>Se déconnecter</b>. Un « ! » sur l'onglet : nom à choisir ou courriel à vérifier.</li>
+          votre présentation ; <b>Se déconnecter</b>. Un « ! » sur le bouton : nom à choisir ou courriel à vérifier.</li>
         <li><b>Nom affiché</b> : unique parmi les membres, un changement tous les 30 jours. Vos contenus déjà publiés gardent l'ancien nom.</li>
         <li><b>Courriel</b> : un lien est envoyé à la nouvelle adresse ; le changement n'a lieu qu'après le clic, puis vous vous
           reconnectez. <b>Mot de passe</b> : l'actuel est demandé.</li>

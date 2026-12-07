@@ -4,7 +4,6 @@
 // Modèle et règles : docs/MODELE-DONNEES.md, firestore.rules (collection notes).
 import { firebase, avecDelai } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
-import { moiAlerte } from './moi.js';
 import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
 import { ajouterLimite } from './limite.js';
@@ -50,7 +49,6 @@ export function pastilleContact(n) {
 // Contact, Membres pour l'admin ; deux bulles de dialogue dans le menu) · ? (Aide, À propos). L'onglet d'un groupe mène
 // à la dernière page ouverte du groupe (sa première page au départ) ; dans le groupe, un second bandeau (#sous-menu)
 // en montre les pages.
-const ICONE_MOI = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
 const ICONE_COMMUNAUTE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8A2.5 2.5 0 0 1 16 5.5v5a2.5 2.5 0 0 1-2.5 2.5H8l-3.5 3v-3.2A2.5 2.5 0 0 1 3 10.5z"/><path d="M19 8.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2v2.8L16 17.3h-4.5a2 2 0 0 1-2-1.8"/></svg>';
 const GROUPES = {
   iqra: {
@@ -89,8 +87,10 @@ const GROUPES = {
   },
   // 👤 Moi (6 déc. 2026) : membres connectés seulement. Mon compte (nom, statut, se déconnecter : moi.js), Qui suis-je
   // (son propre profil), Membres (admin, venu de Communauté). Pages calculées : le profil dépend du compte.
+  // Pas d'onglet dans le menu (horsMenu) : on l'ouvre par le bouton 👤 de l'en-tête, à la place de « Se connecter »
+  // (compte.js) ; ce groupe donne le second bandeau et l'état actif du bouton.
   moi: {
-    titre: 'Moi', aide: 'Mon compte : nom, statut, profil public (Qui suis-je), se déconnecter', icone: ICONE_MOI, connecte: true,
+    titre: 'Moi', aide: 'Mon compte : nom, statut, profil public (Qui suis-je), se déconnecter', connecte: true, horsMenu: true,
     pages: () => {
       const profil = `#/profil/${encodeURIComponent(session.utilisateur?.uid ?? '')}`;
       return [
@@ -126,8 +126,7 @@ export function menuNotes() {
       return `<a href="#/notes" class="${/^#\/notes?(\/|$)/.test(h) ? 'actif' : ''}"${session.utilisateur && session.niveau >= 1 ? '' : ' title="Connectez-vous pour utiliser Notes"'}>Notes</a>`;
     }
     const g = GROUPES[cle];
-    // 👤 : « ! » quand il reste à choisir un nom ou à vérifier le courriel (moi.js).
-    const nb = cle === 'communaute' ? nbHtml() : cle === 'moi' && moiAlerte() ? '<span class="onglet-nb" title="À régler : nom ou courriel">!</span>' : '';
+    const nb = cle === 'communaute' ? nbHtml() : '';
     const titre = cle === 'communaute' && nbContact ? `${g.aide} — ${nbContact} message${nbContact > 1 ? 's' : ''} non lu${nbContact > 1 ? 's' : ''}` : g.aide;
     const classes = [groupeOuvert === cle ? 'actif' : '', cle === 'aide' ? 'onglet-aide' : '', g.icone ? 'onglet-icone' : ''].filter(Boolean).join(' ');
     // aria-label seulement pour les onglets sans texte (icône) ou trop courts (« ? ») ; sinon le texte visible suffit.
@@ -141,7 +140,9 @@ export function menuNotes() {
   // de Notes et du profil.
   const lecture = !groupeOuvert && !/^#\/(notes?(\/|$)|profil\/)/.test(h);
   zone.innerHTML = `<a href="#/" class="onglet-icone${lecture ? ' actif' : ''}" title="Lecture et recherche" aria-label="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
-    ${groupesVisibles().map(([cle]) => onglet(cle)).join('')}`;
+    ${groupesVisibles().filter(([, g]) => !g?.horsMenu).map(([cle]) => onglet(cle)).join('')}`;
+  // Bouton 👤 de l'en-tête (compte.js) : actif sur Mon compte, Qui suis-je et Membres.
+  document.querySelector('#compte .compte-moi')?.classList.toggle('actif', groupeOuvert === 'moi');
   // Second bandeau : les pages du groupe ouvert.
   const sous = document.querySelector('#sous-menu');
   if (sous) {
