@@ -240,10 +240,6 @@ code { background: var(--accent-doux); padding: 0 4px; border-radius: 4px; }
 
 /* ---------- Comptes (phase 2) ---------- */
 .compte { display: flex; align-items: center; gap: 8px; font-size: 14px; flex-wrap: wrap; justify-content: flex-end; }
-.compte-nom { font-weight: 600; }
-.compte-nom-bouton { background: none; border: 0; padding: 2px 4px; border-radius: 6px; cursor: pointer; color: var(--texte); font: inherit; font-weight: 600; }
-.compte-nom-bouton:hover, .compte-nom-bouton:focus-visible { background: var(--accent-doux); }
-.compte-nom-bouton::after { content: ' BE'; font-size: 11px; color: var(--discret); }
 /* Fenêtre « Mon compte » (docs/maquettes/mon-compte.html) */
 .mc-section { border-top: 1px solid var(--bordure); padding: 10px 0 4px; }
 .mc-section summary { cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; list-style: none; }
@@ -1254,3 +1250,16 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .lien-bouton.danger { color: #b42318; }
 .etiquette.a-etudier { color: var(--accent); border-color: var(--accent); background: var(--accent-doux); margin-inline-start: 0; font-weight: 600; }
 .lex-cle .etiquette.a-etudier { margin-inline-start: 6px; }
+
+/* Onglet 👤 : page Mon compte (#/moi, moi.js, 6 déc. 2026) */
+.moi-carte { border: 1px solid var(--bordure); border-radius: 12px; background: var(--surface); padding: 14px 16px; max-width: 560px; }
+.moi-nom { margin: 0 0 4px; font-size: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.moi-courriel { margin: 0 0 10px; color: var(--discret); font-size: 14px; overflow-wrap: anywhere; }
+.moi-alerte { margin: 0 0 10px; font-size: 14px; }
+.moi-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.moi-actions .btn { text-decoration: none; }
+/* Bouton 👤 de l'en-tête (membre connecté, à la place de « Se connecter ») : vers Mon compte (#/moi). */
+.compte-moi { position: relative; display: inline-flex; align-items: center; justify-content: center; color: var(--texte); text-decoration: none; }
+.compte-moi svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.compte-moi.actif { background: var(--accent); border-color: var(--accent); color: #fff; }
+.compte-moi .onglet-nb { position: absolute; top: -5px; right: -5px; background: #c62828; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 16px; min-width: 16px; padding: 0 4px; }

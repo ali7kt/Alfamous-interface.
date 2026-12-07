@@ -8,7 +8,7 @@ import { echapper, messageErreur } from './commentaires-format.js';
 const $ = (s) => document.querySelector(s);
 const abonnes = new Set();
 export const session = { utilisateur: null, niveau: 0, nom: '', verifie: false, pret: false };
-const NOMS_NIVEAUX = ['visiteur', 'membre', 'modérateur', 'admin'];
+export const NOMS_NIVEAUX = ['visiteur', 'membre', 'modérateur', 'admin'];
 const DELAI_NOM_JOURS = 30; // même délai que functions/noms-outils.js (vérifié par le serveur)
 const dateCourte = (ms) => new Date(ms).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -32,6 +32,7 @@ async function lireJeton(u, forcer = false) {
 }
 
 // ---------- En-tête ----------
+const ICONE_MOI = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
 function dessinerEntete() {
   const zone = $('#compte');
   if (!session.pret) { zone.innerHTML = ''; return; }
@@ -39,13 +40,12 @@ function dessinerEntete() {
     zone.innerHTML = '<button type="button" class="lien-bouton" data-compte="connexion">Se connecter</button>';
     return;
   }
-  const n = session.niveau;
-  const nom = echapper(session.nom || session.utilisateur.email);
-  zone.innerHTML = `<button type="button" class="compte-nom compte-nom-bouton" data-compte="moncompte" title="Mon compte : nom, courriel, mot de passe ; lien vers votre profil public">${nom}</button>
-    ${!session.nom ? '<button type="button" class="lien-bouton alerte" data-compte="moncompte">choisir un nom</button>' : ''}
-    ${n >= 2 ? `<span class="badge-niveau">${NOMS_NIVEAUX[n] || `niveau ${n}`}</span>` : ''}
-    ${!session.verifie ? '<button type="button" class="lien-bouton alerte" data-compte="verifier">courriel à vérifier</button>' : ''}
-    <button type="button" class="lien-bouton" data-compte="deconnexion">Se déconnecter</button>`;
+  // Connecté : à la place de « Se connecter », le bouton 👤 vers la page Mon compte (#/moi, moi.js, 6 déc. 2026) qui
+  // regroupe nom, statut, Qui suis-je, Membres (admin) et « Se déconnecter » ; « ! » s'il reste un nom à choisir ou un
+  // courriel à vérifier. Actif sur les pages du groupe 👤 (notes.js, menuNotes).
+  const alerte = !session.nom || !session.verifie;
+  const titre = `Mon compte (${echapper(session.nom || session.utilisateur.email)})${alerte ? ' — à régler : nom ou courriel' : ''}`;
+  zone.innerHTML = `<a href="#/moi" class="bouton-icone compte-moi" title="${titre}" aria-label="${titre}">${ICONE_MOI}${alerte ? '<span class="onglet-nb">!</span>' : ''}</a>`;
 }
 
 // ---------- Fenêtre ----------
@@ -100,7 +100,7 @@ async function soumettre(form) {
       const { user } = await A.createUserWithEmailAndPassword(auth, d.email.trim(), d.mdp);
       let avis = '';
       try { await appeler('changerNom', { nom }); } catch (e) {
-        avis = `Votre nom n'a pas pu être enregistré (${echapper(messageErreur(e))}) : choisissez-en un dans « Mon compte » (cliquez votre adresse en haut).`;
+        avis = `Votre nom n'a pas pu être enregistré (${echapper(messageErreur(e))}) : choisissez-en un dans « Mon compte » (bouton 👤 en haut à droite).`;
       }
       await A.sendEmailVerification(user);
       await lireJeton(user, true); dessinerEntete(); prevenir();

@@ -76,7 +76,6 @@ const GROUPES = {
       { href: '#/forum', nom: 'Forum', re: /^#\/(forum|fil)(\/|$|\?)/ },
       { href: '#/temoignages', nom: 'Témoignages', re: /^#\/temoignages?(\/|$|\?)/ },
       { href: '#/contact', nom: 'Contact', re: /^#\/contact(\/|$|\?)/ },
-      { href: '#/membres', nom: 'Membres', re: /^#\/membres/, admin: true },
     ],
   },
   aide: {
@@ -86,13 +85,31 @@ const GROUPES = {
       { href: '#/apropos', nom: 'À propos', re: /^#\/apropos$/ },
     ],
   },
+  // 👤 Moi (6 déc. 2026) : membres connectés seulement. Mon compte (nom, statut, se déconnecter : moi.js), Qui suis-je
+  // (son propre profil), Membres (admin, venu de Communauté). Pages calculées : le profil dépend du compte.
+  // Pas d'onglet dans le menu (horsMenu) : on l'ouvre par le bouton 👤 de l'en-tête, à la place de « Se connecter »
+  // (compte.js) ; ce groupe donne le second bandeau et l'état actif du bouton.
+  moi: {
+    titre: 'Moi', aide: 'Mon compte : nom, statut, profil public (Qui suis-je), se déconnecter', connecte: true, horsMenu: true,
+    pages: () => {
+      const profil = `#/profil/${encodeURIComponent(session.utilisateur?.uid ?? '')}`;
+      return [
+        { href: '#/moi', nom: 'Mon compte', re: /^#\/moi$/ },
+        { href: profil, nom: 'Qui suis-je', re: { test: (h) => h.split('?')[0] === profil } },
+        { href: '#/membres', nom: 'Membres', re: /^#\/membres/, admin: true },
+      ];
+    },
+  },
 };
+const pagesDe = (g) => (typeof g.pages === 'function' ? g.pages() : g.pages);
+// Groupes montrés : 👤 seulement pour un membre connecté.
+const groupesVisibles = () => Object.entries(GROUPES).filter(([, g]) => !g?.connecte || !!session.utilisateur);
 // Dernière page ouverte de chaque groupe (pendant la visite) ; au départ, la première du groupe.
-const derniere = Object.fromEntries(Object.entries(GROUPES).filter(([, g]) => g).map(([cle, g]) => [cle, g.pages[0].href]));
+const derniere = {};
 const nbHtml = () => (nbContact ? `<span class="onglet-nb">${nbContact}</span>` : '');
 const titreNb = () => (nbContact ? ` title="${nbContact} message${nbContact > 1 ? 's' : ''} non lu${nbContact > 1 ? 's' : ''}"` : '');
 // Pages montrées dans le second bandeau (Membres : admin seulement).
-const pagesVisibles = (g) => g.pages.filter((p) => !p.admin || session.niveau >= 3);
+const pagesVisibles = (g) => pagesDe(g).filter((p) => !p.admin || session.niveau >= 3);
 
 export function menuNotes() {
   const zone = document.querySelector('#menu');
@@ -100,8 +117,8 @@ export function menuNotes() {
   const h = location.hash;
   let groupeOuvert = null;
   let pageOuverte = null;
-  for (const [cle, g] of Object.entries(GROUPES)) {
-    const p = g?.pages.find((x) => x.re.test(h));
+  for (const [cle, g] of groupesVisibles()) {
+    const p = g && pagesDe(g).find((x) => x.re.test(h));
     if (p) { groupeOuvert = cle; pageOuverte = p; derniere[cle] = p.href; }
   }
   const onglet = (cle) => {
@@ -114,19 +131,24 @@ export function menuNotes() {
     const classes = [groupeOuvert === cle ? 'actif' : '', cle === 'aide' ? 'onglet-aide' : '', g.icone ? 'onglet-icone' : ''].filter(Boolean).join(' ');
     // aria-label seulement pour les onglets sans texte (icône) ou trop courts (« ? ») ; sinon le texte visible suffit.
     const etiquette = g.icone || cle === 'aide' ? ` aria-label="${g.aide}"` : '';
-    return `<a href="${derniere[cle]}" data-groupe="${cle}" class="${classes}" title="${titre}"${etiquette}>${g.icone ?? g.titre}${nb}</a>`;
+    // Dernière page du groupe si elle y est encore (autre compte, niveau changé), sinon la première.
+    const hrefs = pagesVisibles(g).map((p) => p.href);
+    const lien = hrefs.includes(derniere[cle]) ? derniere[cle] : hrefs[0];
+    return `<a href="${lien}" data-groupe="${cle}" class="${classes}" title="${titre}"${etiquette}>${g.icone ?? g.titre}${nb}</a>`;
   };
   // Lecture : une loupe au lieu du mot (le champ de recherche n'apparaît que dans cet onglet) ; active hors des groupes,
   // de Notes et du profil.
   const lecture = !groupeOuvert && !/^#\/(notes?(\/|$)|profil\/)/.test(h);
   zone.innerHTML = `<a href="#/" class="onglet-icone${lecture ? ' actif' : ''}" title="Lecture et recherche" aria-label="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
-    ${Object.keys(GROUPES).map(onglet).join('')}`;
+    ${groupesVisibles().filter(([, g]) => !g?.horsMenu).map(([cle]) => onglet(cle)).join('')}`;
+  // Bouton 👤 de l'en-tête (compte.js) : actif sur Mon compte, Qui suis-je et Membres.
+  document.querySelector('#compte .compte-moi')?.classList.toggle('actif', groupeOuvert === 'moi');
   // Second bandeau : les pages du groupe ouvert.
   const sous = document.querySelector('#sous-menu');
   if (sous) {
     sous.hidden = !groupeOuvert;
     sous.setAttribute('aria-label', groupeOuvert ? GROUPES[groupeOuvert].aide : '');
-    sous.innerHTML = groupeOuvert ? pagesVisibles(GROUPES[groupeOuvert]).map((p) => `<a href="${p.href}"${p === pageOuverte ? ' class="actif" aria-current="page"' : ''}${p.href === '#/contact' ? titreNb() : ''}>${p.nom}${p.href === '#/contact' ? nbHtml() : ''}</a>`).join('') : '';
+    sous.innerHTML = groupeOuvert ? pagesVisibles(GROUPES[groupeOuvert]).map((p) => `<a href="${p.href}"${p.href === pageOuverte?.href ? ' class="actif" aria-current="page"' : ''}${p.href === '#/contact' ? titreNb() : ''}>${p.nom}${p.href === '#/contact' ? nbHtml() : ''}</a>`).join('') : '';
   }
   majDefilementMenu(true);
 }

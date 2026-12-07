@@ -24,6 +24,7 @@ import { initHistorique, noterRecherche } from './historique.js';
 import { initSelection, caseChoisir } from './selection.js';
 import { routeMembres, initMembres } from './membres.js';
 import { routeProfil, estRouteProfil } from './profil.js';
+import { routeMoi, estRouteMoi } from './moi.js';
 import { initNavigation } from './navigation.js';
 import { initMentions } from './mentions.js';
 import { routeArticles } from './articles.js';
@@ -695,8 +696,9 @@ function rubriquesAide() {
           Le courriel et le mot de passe n'y figurent jamais.</li>
       </ul>`],
       ['Mon compte', `<ul>
-        <li>Cliquez votre <b>nom</b> en haut de la page : changer votre nom affiché, votre courriel ou votre mot de passe (visibles de
-          vous seul), et aller à votre profil public pour écrire votre présentation.</li>
+        <li>Bouton <b>👤</b> en haut à droite (à la place de « Se connecter » une fois connecté) : votre nom et votre statut ; <b>Mon compte</b> pour changer votre nom
+          affiché, votre courriel ou votre mot de passe (visibles de vous seul) ; <b>Qui suis-je</b>, votre profil public, pour écrire
+          votre présentation ; <b>Se déconnecter</b>. Un « ! » sur le bouton : nom à choisir ou courriel à vérifier.</li>
         <li><b>Nom affiché</b> : unique parmi les membres, un changement tous les 30 jours. Vos contenus déjà publiés gardent l'ancien nom.</li>
         <li><b>Courriel</b> : un lien est envoyé à la nouvelle adresse ; le changement n'a lieu qu'après le clic, puis vous vous
           reconnectez. <b>Mot de passe</b> : l'actuel est demandé.</li>
@@ -927,7 +929,7 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
-function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|tafsir(\/|$)|sons(\/|$)|clavier$|voix$|profil\/|aide$|apropos$)/.test(h) ? 'autre' : 'lecture'; }
+function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|moi$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|tafsir(\/|$)|sons(\/|$)|clavier$|voix$|profil\/|aide$|apropos$)/.test(h) ? 'autre' : 'lecture'; }
 async function router() {
   fiche.hidden = true;
   // Champ principal et réglages visibles seulement dans Lecture (même calcul que dans index.html).
@@ -937,6 +939,12 @@ async function router() {
   if (/^#\/(notes|note\/|forum|fil\/)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
     try { await routeNotes(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    return;
+  }
+  // 👤 Mon compte (#/moi) : nom, statut, Mon compte, Qui suis-je, Membres (admin), Se déconnecter (moi.js)
+  if (estRouteMoi(location.hash)) {
+    $('#requete').value = ''; $('#effacer').hidden = true;
+    routeMoi(contenu); window.scrollTo(0, 0);
     return;
   }
   // Membres (#/membres, admins seulement)
@@ -1175,7 +1183,7 @@ initLecteur({ contenu, naviguer: (hash) => { if (location.hash === hash) return;
 surChangement(() => {
   menuNotes();
   remplirMenu(); // « (vous) » à côté de son nom dans la catégorie Alfamous
-  if (/^#\/(notes|note\/|forum|fil\/|lexique$|sons\/|membres$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|profil\/|voix$)/.test(location.hash)) router();
+  if (/^#\/(notes|note\/|forum|fil\/|lexique$|sons\/|membres$|moi$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|profil\/|voix$)/.test(location.hash)) router();
   // Messages non lus de Contact (pastille de l'onglet) ; la page Contact les compte elle-même.
   if (!/^#\/contact(\/|$)/.test(location.hash)) compterNonLus();
 });
