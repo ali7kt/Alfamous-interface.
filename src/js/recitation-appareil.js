@@ -12,11 +12,15 @@ const BASE = 'alfamous-recitation';
 let base = null;
 function ouvrirBase() {
   if (base) return base;
+  // Jamais d'attente sans fin (stockage d'une application installée sur iPhone) : erreur lisible après 6 s.
   base = new Promise((ok, ko) => {
+    const echec = (e) => { base = null; ko(Object.assign(new Error(`Stockage de l'appareil indisponible (${e?.message || e?.name || 'pas de réponse'}). Fermez puis rouvrez l'application.`), { lisible: true })); };
+    const minuterie = setTimeout(() => echec(null), 6000);
     const r = indexedDB.open(BASE, 1);
     r.onupgradeneeded = () => { r.result.createObjectStore('fichiers'); r.result.createObjectStore('etat'); };
-    r.onsuccess = () => ok(r.result);
-    r.onerror = () => { base = null; ko(r.error); };
+    r.onsuccess = () => { clearTimeout(minuterie); ok(r.result); };
+    r.onerror = () => { clearTimeout(minuterie); echec(r.error); };
+    r.onblocked = () => { clearTimeout(minuterie); echec({ message: 'base occupée par une autre fenêtre' }); };
   });
   return base;
 }

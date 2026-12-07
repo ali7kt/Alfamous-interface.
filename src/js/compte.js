@@ -2,7 +2,8 @@
 // Le niveau vient du jeton (docs/DROITS.md) : jamais modifiable par le client.
 // Le nom affiché (signature) aussi : revendication « nom », posée seulement par la Cloud Function changerNom
 // (unique, un changement tous les 30 jours). Maquette validée le 29 nov. 2026 : docs/maquettes/mon-compte.html.
-import { firebase, LOCAL } from './firebase.js';
+import { firebase, LOCAL, avecDelai } from './firebase.js';
+import { avis } from './avis.js';
 import { echapper, messageErreur } from './commentaires-format.js';
 import { corpsRecitation, remplirRecitation, resumeRecitation } from './recitation.js';
 
@@ -121,9 +122,13 @@ async function fenetreMonCompte(msg = null, ouverte = 'nom') {
   const u = session.utilisateur;
   if (!u) return formulaireConnexion();
   let h = {};
+  // Attente limitée (essai de l'auteur sur iPhone, 7 déc. 2026 : la fenêtre ne s'ouvrait pas) : une lecture Firestore
+  // qui ne répond pas ne doit jamais empêcher la fenêtre de s'ouvrir.
   try {
-    const { db, F } = await firebase();
-    h = (await F.getDoc(F.doc(db, `nomsHistorique/${u.uid}`))).data() || {};
+    h = await avecDelai((async () => {
+      const { db, F } = await firebase();
+      return (await F.getDoc(F.doc(db, `nomsHistorique/${u.uid}`))).data() || {};
+    })(), 4000);
   } catch { /* historique illisible : le serveur vérifie le délai de toute façon */ }
   const depuis = h.depuis?.toMillis?.() || 0;
   const prochain = session.nom && depuis ? depuis + DELAI_NOM_JOURS * 864e5 : 0;
@@ -230,7 +235,8 @@ export const demanderConnexion = (mode = 'connexion') => action(mode);
 export async function initCompte() {
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-compte]');
-    if (b) { e.preventDefault(); action(b.dataset.compte).catch((err) => console.error(err)); }
+    // Un échec se dit à l'écran (jamais seulement dans la console).
+    if (b) { e.preventDefault(); action(b.dataset.compte).catch((err) => { console.error(err); avis(`Mon compte : action impossible (${messageErreur(err)}).`, { duree: 15000 }); }); }
     if (e.target.closest('[data-fermer]')) fermerFenetre();
   });
   document.addEventListener('submit', (e) => {

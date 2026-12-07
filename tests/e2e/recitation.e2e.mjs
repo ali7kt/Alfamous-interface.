@@ -112,6 +112,20 @@ export default async function (n) {
   // Verset absent de la récitation et pas d'EveryAyah : message clair (le lien d'essai n'existe pas).
   verifier('aucune requête vers everyayah.com sans permission', (await versEveryayah()) === 0);
 
+  // 5 bis. Page 👤 : bouton « Ma récitation » ; Firestore muet (essai de l'auteur sur iPhone) : la fenêtre s'ouvre quand même.
+  await aller('#/moi');
+  await attendre("document.querySelector('.moi-actions [data-compte=\"recitation\"]')", 15000);
+  await cmd('Network.setBlockedURLs', { urls: ['*google.firestore*', '*Firestore*'] });
+  const t0 = Date.now();
+  await evaluer("document.querySelector('.moi-actions [data-compte=\"recitation\"]').click(); return 1;");
+  await attendre("document.querySelector('#fenetre[open] details[open] [data-rc=\"racine\"]')", 9000);
+  verifier('page 👤 › Ma récitation : fenêtre ouverte même si Firestore ne répond pas', true, `${Date.now() - t0} ms`);
+  await attendre("document.querySelector('#fenetre [data-rc=\"contenu\"]')?.textContent.trim()", 12000);
+  verifier('section remplie (appareil réglé, lue sur cet appareil)', /7 versets sur 6 236/.test(await texte('#fenetre [data-rc="contenu"]')));
+  await cmd('Network.setBlockedURLs', { urls: [] });
+  await capture('r4b-moi-recitation');
+  await evaluer("document.querySelector('#fenetre [data-fermer]').click(); return 1;");
+
   // 6. Admin : case EveryAyah du membre dans Membres, journal.
   await evaluer("const m = await import('./js/firebase.js'); const { auth, A } = await m.firebase(); await A.signOut(auth); return 1;");
   await connecter('admin@essai.local');

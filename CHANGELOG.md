@@ -22,6 +22,10 @@
   boutons de choix sont désormais le champ de fichier lui-même (Safari ignore parfois un clic par programme sur un champ
   caché), sans filtre de type pour le zip (zip de Google Drive mal typé) ; message dès le toucher (téléchargement
   depuis Google Drive ou iCloud avant qu'Alfamous reçoive le fichier), puis « Fichier reçu : … » ; section jamais vide.
+- Essai de l'auteur sur iPhone (7 déc., suite) : « Nom, courriel, mot de passe » n'ouvrait pas Mon compte. La fenêtre
+  attendait une lecture Firestore sans fin : attente limitée à 4 s (5 s pour Ma récitation, 6 s pour le stockage de
+  l'appareil, avec message), et un échec d'une action du compte s'affiche (avis) au lieu de rester dans la console.
+  Page 👤 : nouveau bouton **Ma récitation**.
 - Tests : tests/recitation.test.mjs, tests/lecteur.test.mjs, tests/membres.test.mjs ; règles (recitations) ;
   e2e recitation (et scénarios du son connectés avec un compte autorisé).
 ### Modifié — robustesse : son jamais muet, lecture et écriture hors connexion (branche `robustesse/hors-ligne`, 7 déc. 2026)

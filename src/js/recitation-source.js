@@ -3,7 +3,7 @@
 // de son jeton, cochée par un admin dans Membres) et que le réseau est là ; sinon sa source personnelle : cet appareil
 // (recitation-appareil.js), puis son lien personnel. Visiteur : aucune récitation, aucune requête vers EveryAyah.
 // Lien personnel et liste de ses appareils : recitationsPerso/{uid}, privé (lisible et modifiable par lui seul).
-import { firebase } from './firebase.js';
+import { firebase, avecDelai } from './firebase.js';
 import { session, surChangement } from './compte.js';
 import { urlAudio } from './lecteur-outils.js';
 import { choisirSource, urlDepuisModele, MESSAGES_RECITATION } from './recitation-outils.js';
@@ -24,8 +24,10 @@ export async function chargerPerso() {
   Object.assign(perso, { uid, lien: '', appareils: {} }, depuisLocal(uid) || {});
   if (session.niveau < 1) return perso;
   try {
-    const { db, F } = await firebase();
-    const d = (await F.getDoc(F.doc(db, `recitationsPerso/${uid}`))).data() || {};
+    const d = await avecDelai((async () => {
+      const { db, F } = await firebase();
+      return (await F.getDoc(F.doc(db, `recitationsPerso/${uid}`))).data() || {};
+    })(), 5000);
     Object.assign(perso, { uid, lien: d.lien || '', appareils: d.appareils || {} });
     versLocal();
   } catch { /* hors connexion : la copie locale suffit */ }
