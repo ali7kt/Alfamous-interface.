@@ -8,6 +8,7 @@ import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, messageErreur } from './commentaires-format.js';
 import { plages, surlignerDans } from './surligner.js';
 import { compteFiltre } from './aides.js';
+import { avis } from './avis.js';
 
 const NIVEAUX = ['0 · bloqué', '1 · membre', '2 · modérateur', '3 · admin'];
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -30,7 +31,7 @@ function filtrer(liste) {
   const q = saisie.trim();
   return liste.filter((m) => (!q || plages(`${m.nom || ''} ${anciensNoms(m)} ${m.courriel || ''} ${NIVEAUX[m.niveau] || ''}`, q).length > 0)
     && (filtre === 'tous' || (filtre === 'admins' && m.niveau === 3) || (filtre === 'modos' && m.niveau === 2)
-      || (filtre === 'bloques' && m.bloque) || (filtre === 'nonverifies' && !m.verifie)));
+      || (filtre === 'bloques' && m.bloque) || (filtre === 'nonverifies' && !m.verifie) || (filtre === 'everyayah' && m.everyayah)));
 }
 
 function celluleNiveau(m) {
@@ -48,6 +49,9 @@ const ligneMembre = (m) => `<tr class="${m.bloque ? 'bloque' : ''}">
         <td data-l="Connexion" class="date">${date(m.vuLe)}</td>
         <td data-l="Commentaires" class="nombre" title="${nb(m.commentaires)} commentaire(s) de versets + ${nb(m.definitions)} interprétation(s) du lexique">${m.commentaires === null || m.definitions === null ? '?' : m.commentaires + m.definitions}</td>
         <td data-l="Forum" class="nombre" title="${nb(m.fils)} fil(s) publié(s) + ${nb(m.reponses)} réponse(s)">${m.fils === null || m.reponses === null ? '?' : m.fils + m.reponses}</td>
+        <td data-l="EveryAyah" class="col-ea">${m.verifie
+          ? `<input type="checkbox" data-everyayah="${echapper(m.uid)}"${m.everyayah ? ' checked' : ''} aria-label="${echapper(m.nom || m.courriel)} : lire la récitation depuis EveryAyah" title="Lire la récitation depuis EveryAyah">`
+          : '<input type="checkbox" disabled title="Possible après la vérification du courriel" aria-label="Possible après la vérification du courriel">'}</td>
         <td data-l="Niveau" class="col-niveau">${celluleNiveau(m)}</td></tr>`;
 
 // Seul le tableau est redessiné pendant la frappe : le champ garde le focus (et le clavier arabe reste ouvert).
@@ -56,7 +60,7 @@ function dessinerListe(contenu) {
   const liste = filtrer(membres);
   compteFiltre(contenu.querySelector('#filtre-membres'), liste.length, membres.length);
   const corps = contenu.querySelector('table.membres tbody');
-  corps.innerHTML = liste.map(ligneMembre).join('') || '<tr><td colspan="7" class="vide">Aucun membre ne correspond.</td></tr>';
+  corps.innerHTML = liste.map(ligneMembre).join('') || '<tr><td colspan="8" class="vide">Aucun membre ne correspond.</td></tr>';
   corps.querySelectorAll('.nom, .anciens-noms, .courriel').forEach((el) => surlignerDans(el, saisie.trim()));
 }
 
@@ -64,19 +68,20 @@ function dessiner(contenu) {
   const { membres, journal, journalNoms = [] } = donnees;
   const n = (k) => membres.filter((m) => m.niveau === k && m.verifie).length;
   contenu.innerHTML = `<div class="titre"><h1>Membres</h1>
-      <span class="resume">${pluriel(membres.length, 'inscrit')} · ${pluriel(n(3), 'admin')} · ${pluriel(n(2), 'modérateur')} · plus récents en premier</span></div>
+      <span class="resume">${pluriel(membres.length, 'inscrit')} · ${pluriel(n(3), 'admin')} · ${pluriel(n(2), 'modérateur')} · ${pluriel(membres.filter((m) => m.everyayah).length, 'lecteur')} EveryAyah · plus récents en premier</span></div>
     <div class="barre-outils">
       <input id="filtre-membres" class="art-recherche" type="search" dir="auto" autocomplete="off" spellcheck="false" data-aide="filtre-membres" placeholder="Filtrer les membres…" value="${echapper(saisie)}" aria-label="Filtrer les membres">
       <button type="button" class="btn" data-membres="recharger">Actualiser</button>
     </div>
-    <div class="barre-outils"><div class="filtres">${[['tous', 'Tous'], ['admins', 'Admins'], ['modos', 'Modérateurs'], ['bloques', 'Bloqués'], ['nonverifies', 'Courriel non vérifié']]
+    <div class="barre-outils"><div class="filtres">${[['tous', 'Tous'], ['admins', 'Admins'], ['modos', 'Modérateurs'], ['bloques', 'Bloqués'], ['nonverifies', 'Courriel non vérifié'], ['everyayah', 'EveryAyah']]
       .map(([k, l]) => `<button type="button" data-filtre-membres="${k}" class="${filtre === k ? 'actif' : ''}">${l}</button>`).join('')}</div></div>
     <table class="membres">
       <thead><tr><th>Membre</th><th>Courriel vérifié</th><th>Inscrit le</th><th>Dernière connexion</th>
-        <th title="Commentaires de versets + interprétations du lexique">Commentaires</th><th title="Fils publiés + réponses">Forum</th><th>Niveau</th></tr></thead>
+        <th title="Commentaires de versets + interprétations du lexique">Commentaires</th><th title="Fils publiés + réponses">Forum</th><th title="Lire la récitation depuis EveryAyah">EveryAyah</th><th>Niveau</th></tr></thead>
       <tbody></tbody></table>
-    <section class="panneau journal-niveaux"><h2>Journal des changements de niveau</h2>
-      ${journal.length ? journal.map((j) => `<p>${dateHeure(j.le)} · <b>${echapper(j.parNom)}</b> : ${echapper(j.cibleNom)} ${NIVEAUX[j.avant] ?? j.avant} → <b>${NIVEAUX[j.apres] ?? j.apres}</b></p>`).join('')
+    <section class="panneau journal-niveaux"><h2>Journal des changements de niveau et de permission</h2>
+      ${journal.length ? journal.map((j) => `<p>${dateHeure(j.le)} · <b>${echapper(j.parNom)}</b> : ${echapper(j.cibleNom)} ${j.permission === 'everyayah'
+        ? `· EveryAyah <b>${j.apres ? 'autorisé' : 'retiré'}</b>` : `${NIVEAUX[j.avant] ?? j.avant} → <b>${NIVEAUX[j.apres] ?? j.apres}</b>`}</p>`).join('')
         : '<p>Aucun changement pour l\'instant.</p>'}</section>
     <section class="panneau journal-niveaux"><h2>Journal des changements de nom</h2>
       ${journalNoms.length ? journalNoms.map((j) => `<p>${dateHeure(j.le)} · ${echapper(j.avant)} → <b>${echapper(j.apres)}</b></p>`).join('')
@@ -123,7 +128,23 @@ export function initMembres(contenu) {
     if (f && donnees) { filtre = f.dataset.filtreMembres; dessiner(contenu); return; }
     if (e.target.closest('[data-membres="recharger"]')) charger(contenu);
   });
-  contenu.addEventListener('change', (e) => {
+  contenu.addEventListener('change', async (e) => {
+    // Case EveryAyah : enregistrée tout de suite (sans confirmation), journal rechargé ; en cas d'échec, la case revient.
+    const c = e.target.closest('input[data-everyayah]');
+    if (c && donnees) {
+      const m = donnees.membres.find((x) => x.uid === c.dataset.everyayah);
+      c.disabled = true;
+      try {
+        await appeler('changerEveryayah', { uid: m.uid, oui: c.checked });
+        await charger(contenu);
+        if (m.uid === session.utilisateur?.uid) avis('Votre permission EveryAyah sera prise en compte au prochain rechargement de la page.', { duree: 10000 });
+      } catch (err) {
+        c.checked = !c.checked;
+        c.disabled = false;
+        avis(`Permission EveryAyah non enregistrée : ${messageErreur(err)}`, { duree: 12000 });
+      }
+      return;
+    }
     const s = e.target.closest('select[data-membre]');
     if (!s || !donnees) return;
     const m = donnees.membres.find((x) => x.uid === s.dataset.membre);

@@ -74,10 +74,9 @@ for (const nom of scenarios) {
   const note = premier ? (ko.length ? ', échoue deux fois' : ', réussi au 2e essai') : '';
   dire(`${ko.length ? '✘' : '✔'} ${nom} — ${module.titre} (${res.length - ko.length}/${res.length}, ${Math.round((Date.now() - debut) / 1000)} s${note})`);
   for (const r of ko) { dire(`    ✘ ${r.nom}${r.detail ? ` — ${r.detail}` : ''}`); echecs.push(`${nom} : ${r.nom}`); }
-  if (premier && !ko.length) {
-    instables.push(nom);
-    for (const r of premier) dire(`    (1er essai : ${r.nom}${r.detail ? ` — ${r.detail}` : ''})`);
-  }
+  if (premier && !ko.length) instables.push(nom);
+  // 1er essai montré aussi quand le scénario échoue deux fois : le 2e peut échouer autrement (données laissées par le 1er).
+  if (premier) for (const r of premier) dire(`    (1er essai : ${r.nom}${r.detail ? ` — ${r.detail}` : ''})`);
 }
 serveur.kill();
 serveurDist.kill();

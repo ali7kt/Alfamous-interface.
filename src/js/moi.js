@@ -25,6 +25,7 @@ export function routeMoi(contenu) {
       ${!session.verifie ? '<p class="moi-alerte">Votre courriel n\'est pas encore vérifié. <button type="button" class="lien-bouton alerte" data-compte="verifier">vérifier le courriel</button></p>' : ''}
       <div class="moi-actions">
         <button type="button" class="btn" data-compte="moncompte">Nom, courriel, mot de passe</button>
+        <button type="button" class="btn" data-compte="recitation">Ma récitation</button>
         <a class="btn" href="#/profil/${encodeURIComponent(u.uid)}">Qui suis-je (profil public)</a>
         ${n >= 3 ? '<a class="btn" href="#/membres">Membres</a>' : ''}
         <button type="button" class="btn" data-compte="deconnexion">Se déconnecter</button>

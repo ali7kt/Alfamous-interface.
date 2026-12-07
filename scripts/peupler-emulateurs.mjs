@@ -30,7 +30,8 @@ const COMPTES = [
   { email: 'visiteur@essai.local', nom: 'Visiteur Essai', niveau: 0, verifie: false },
   { email: 'membre@essai.local', nom: 'Membre Essai', niveau: 1, verifie: true },
   { email: 'modo@essai.local', nom: 'Modo Essai', niveau: 2, verifie: true },
-  { email: 'admin@essai.local', nom: 'Admin Essai', niveau: 3, verifie: true },
+  // Admin : permission « Lire la récitation depuis EveryAyah » (case de Membres, 7 déc. 2026) ; le membre ne l'a pas.
+  { email: 'admin@essai.local', nom: 'Admin Essai', niveau: 3, verifie: true, everyayah: true },
 ];
 
 for (const c of COMPTES) {
@@ -41,7 +42,7 @@ for (const c of COMPTES) {
     u = await auth.createUser({ email: c.email, password: 'essai123', displayName: c.nom, emailVerified: c.verifie });
   }
   // Nom posé comme le fait la Cloud Function changerNom (signature lue par les règles, mentions « @ »).
-  await auth.setCustomUserClaims(u.uid, { niveau: c.niveau, nom: c.nom });
+  await auth.setCustomUserClaims(u.uid, { niveau: c.niveau, nom: c.nom, ...(c.everyayah ? { everyayah: true } : {}) });
   await db.doc(`nomsMembres/${u.uid}`).set({ nom: c.nom, cle: cleNom(c.nom) });
   await db.doc(`nomsHistorique/${u.uid}`).set({ nom: c.nom, depuis: null, anciens: [] });
   uids[c.niveau] = u.uid;

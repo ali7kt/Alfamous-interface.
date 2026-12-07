@@ -1,6 +1,33 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — récitation : EveryAyah sur permission, « Ma récitation » (branche `recitation/source-personnelle`, 7 déc. 2026)
+- **Qui écoute** (décision de l'auteur, maquette `docs/maquettes/recitation.html`) : la récitation d'EveryAyah n'est plus
+  lue que pour les membres qu'un admin a autorisés (**case EveryAyah** de l'onglet Membres, décochée pour tous au départ,
+  filtre et journal « niveau et permission » ; Cloud Function `changerEveryayah`, revendication `everyayah` du jeton,
+  prise en compte au rechargement de la page). Visiteur, ou membre sans permission ni récitation : message de l'auteur
+  (« L'écoute de la récitation n'est pas encore ouverte… ») avec Créer un compte / Se connecter ou Ouvrir Ma récitation ;
+  aucune requête vers everyayah.com.
+- **Mon compte › Ma récitation** : récitation personnelle, privée, jamais envoyée à Alfamous. **Sur cet appareil** :
+  zip (celui d'EveryAyah compris, décompressé par l'application), fichiers ou dossier ; lus sur place sur ordinateur
+  avec Chrome ou Edge, copiés dans l'espace de l'application ailleurs (iPhone : ≈ 1,9 Go) ; versets comptés, liste de
+  ce qui manque, lecture d'essai, vérification facultative avec `000_checksum.md5` ; marche sans connexion.
+  **Lien personnel** : modèle `https://…/{SSS}{VVV}.mp3`, essayé sur 1:1, 2:255 et 114:6, gardé dans le compte
+  (`recitationsPerso/{uid}`, règle fermée à tout autre).
+- **Ordre d'écoute** : EveryAyah (si autorisé et en ligne), puis cet appareil, puis le lien ; si un verset échoue sur le
+  réseau, la source suivante prend le relais. Fichier par sourate accepté (sans suivi verset par verset). La fenêtre de
+  lecture dit d'où vient le son. Même règle dans Apprendre › Lire un verset (avis avec bouton).
+- Aide (Écouter le Coran, sans réseau) et À propos (sources) à jour ; docs/LECTURE-AUDIO.md § 7, MODELE-DONNEES.md.
+- Essai de l'auteur sur iPhone (7 déc.) : « Choisir le zip… » ne réagissait pas. Sur iPhone, iPad, Firefox et Safari, les
+  boutons de choix sont désormais le champ de fichier lui-même (Safari ignore parfois un clic par programme sur un champ
+  caché), sans filtre de type pour le zip (zip de Google Drive mal typé) ; message dès le toucher (téléchargement
+  depuis Google Drive ou iCloud avant qu'Alfamous reçoive le fichier), puis « Fichier reçu : … » ; section jamais vide.
+- Essai de l'auteur sur iPhone (7 déc., suite) : « Nom, courriel, mot de passe » n'ouvrait pas Mon compte. La fenêtre
+  attendait une lecture Firestore sans fin : attente limitée à 4 s (5 s pour Ma récitation, 6 s pour le stockage de
+  l'appareil, avec message), et un échec d'une action du compte s'affiche (avis) au lieu de rester dans la console.
+  Page 👤 : nouveau bouton **Ma récitation**.
+- Tests : tests/recitation.test.mjs, tests/lecteur.test.mjs, tests/membres.test.mjs ; règles (recitations) ;
+  e2e recitation (et scénarios du son connectés avec un compte autorisé).
 ### Modifié — robustesse : son jamais muet, lecture et écriture hors connexion (branche `robustesse/hors-ligne`, 7 déc. 2026)
 - **Son** : la récitation dit toujours pourquoi elle se tait (hors connexion, fichier injoignable, appareil qui refuse,
   rien après 10 s : pistes volume, bouton silencieux de l'iPhone, redémarrer) avec **Réessayer** ; même chose dans

@@ -39,6 +39,21 @@ export function revendications(actuelles, niveau) {
   return niveau === 1 ? autres : { ...autres, niveau };
 }
 
+// Permission « Lire la récitation depuis EveryAyah » (case de l'onglet Membres, décision de l'auteur du 7 déc. 2026) :
+// revendication « everyayah: true » ; absente = pas de permission (décochée par défaut pour tous).
+// Demande : { uid, oui } ; un admin peut cocher sa propre case.
+export function validerPermission(data) {
+  const uid = data?.uid;
+  if (typeof uid !== 'string' || !uid || uid.length > 128) throw new ErreurMembres('invalid-argument', 'Compte non précisé.');
+  if (typeof data?.oui !== 'boolean') throw new ErreurMembres('invalid-argument', 'Permission non précisée (oui ou non).');
+  return { uid, oui: data.oui };
+}
+export function revendicationsEveryayah(actuelles, oui) {
+  const autres = { ...(actuelles || {}) };
+  delete autres.everyayah;
+  return oui ? { ...autres, everyayah: true } : autres;
+}
+
 // Ligne de la liste des membres (aucune autre donnée du compte n'est renvoyée).
 export function resumeMembre(compte, compteurs = {}) {
   const date = (t) => (t ? Date.parse(t) || null : null);
@@ -50,6 +65,7 @@ export function resumeMembre(compte, compteurs = {}) {
     verifie: compte.emailVerified === true,
     niveau: niveauDe(compte),
     bloque: compte.emailVerified === true && compte.customClaims?.niveau === 0,
+    everyayah: compte.customClaims?.everyayah === true,
     creeLe: date(m.creationTime),
     vuLe: date(m.lastRefreshTime) || date(m.lastSignInTime),
     commentaires: compteurs.commentaires ?? null,

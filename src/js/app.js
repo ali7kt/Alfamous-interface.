@@ -36,6 +36,8 @@ import { surlignerDans, effacerSurlignage, plierDigrammes } from './surligner.js
 import { estArabe } from './arabe.js';
 import { initArticlesLiens } from './articles-liens.js';
 import { initLecteur, boutonEcouter } from './lecteur.js';
+import { initRecitation } from './recitation-source.js';
+import { initRecitationCompte } from './recitation.js';
 import { versetVoisin } from './lecteur-outils.js';
 import { initChamps } from './champs.js';
 import { initHorsLigne, estInstallee, peutInstaller, installer, coranGarde, garderLeCoran, surChangementHorsLigne } from './hors-ligne.js';
@@ -541,6 +543,11 @@ function rubriquesAide() {
           la lecture continue de verset en verset (et de sourate en sourate), le verset en cours est encadré et la page le suit.</li>
         <li>La fenêtre de lecture (en bas) : lecture/pause, précédent/suivant, vitesse (0,75 à 1,5), « Reprendre à » (2:255, 3, p 50),
           réduire en pastille, fermer. Elle reste ouverte quand on change d'onglet.</li>
+        <li><b>Qui peut écouter</b> : en attendant l'autorisation du Complexe du roi Fahd ou d'EveryAyah, la récitation
+          d'EveryAyah est réservée aux membres qu'un admin a autorisés (onglet Membres). Tout membre peut indiquer <b>sa propre
+          récitation</b> dans <b>Mon compte › Ma récitation</b> : fichiers de son appareil (un fichier par verset, nommé comme
+          <code>003014.mp3</code>, ou le zip de ces fichiers ; marche aussi sans connexion) ou lien personnel
+          (<code>https://…/{SSS}{VVV}.mp3</code>). Elle reste privée et n'est jamais envoyée à Alfamous. Un visiteur ne peut pas écouter.</li>
       </ul>`],
       ['Statistiques et compteurs', `<ul>
         <li><b>Icône des statistiques</b> : <a href="#/stats">statistiques des racines</a> (occurrences de chaque racine) et « Les plus consultés ».</li>
@@ -819,8 +826,9 @@ function vueAPropos() {
         <li><b>Android, ordinateur</b> (Chrome, Edge) : bouton « Installer » ci-dessus, ou menu du navigateur, « Installer l'application ».</li>
         <li>Sans réseau, les articles, témoignages, notes, fils du forum et commentaires <b>déjà lus</b> (ou gardés ci-dessus) restent
           lisibles. Vos <b>notes</b> et <b>commentaires</b> écrits sans réseau partent seuls au retour de la connexion (compteur ⏳ en
-          haut) ; un témoignage ou un message reste gardé sur l'appareil, à envoyer une fois connecté. La récitation et les voix des
-          membres demandent le réseau ; la voix de synthèse dépend de l'appareil.</li></ul>
+          haut) ; un témoignage ou un message reste gardé sur l'appareil, à envoyer une fois connecté. La récitation d'EveryAyah, un lien
+          personnel et les voix des membres demandent le réseau ; votre récitation réglée sur l'appareil (Mon compte › Ma récitation)
+          marche sans réseau ; la voix de synthèse dépend de l'appareil.</li></ul>
       <h2>Sources et remerciements</h2>
       <p>Alfamous rend visible le travail d'autres que lui : le voici, avec gratitude.</p>
       <ul class="apropos-sources">
@@ -829,7 +837,8 @@ function vueAPropos() {
         <li><b>Interprétations Tanzil</b> (niveau 1, non vérifiées) : textes publiés par
           <a href="https://tanzil.net/trans/">tanzil.net</a>, chacun sous les conditions de son auteur (usage non commercial).</li>
         <li><b>Récitation</b> : <b>Muhammad Ayyoub</b>, récitation enregistrée pour le Complexe du roi Fahd (Médine), verset par
-          verset, diffusée par <a href="https://everyayah.com/">EveryAyah</a>.</li>
+          verset, diffusée par <a href="https://everyayah.com/">EveryAyah</a>, pour les membres autorisés en attendant l'autorisation
+          du Complexe ou d'EveryAyah. Alfamous n'héberge aucune récitation : chaque membre peut indiquer la sienne (Mon compte).</li>
         <li><b>Mot à mot et racines</b> : classeur Lexique-Coran de l'auteur d'Alfamous ; translittération calculée par Alfamous.</li>
         <li><b>Polices</b> : Amiri (Khaled Hosny), Noto Sans Tifinagh (Google) et Source Sans 3 (Adobe), sous licence SIL Open Font
           License, servies par Google Fonts.</li>
@@ -1223,6 +1232,8 @@ initHistorique({ lexique: clesLexique });
 initSelection({ traduction: () => traductionActive });
 initArticlesLiens(contenu);
 initCompte();
+initRecitation();
+initRecitationCompte();
 initLecteur({ contenu, naviguer: (hash) => { if (location.hash === hash) return; sansHistorique = true; location.hash = hash; } })
   .catch((e) => console.error('Lecteur audio :', e));
 // Connexion ou déconnexion : menu à jour ; Mes Notes et forum redessinés.

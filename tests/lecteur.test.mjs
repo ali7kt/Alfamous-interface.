@@ -264,3 +264,76 @@ test('erreur du fichier : échec signalé (Réessayer possible), pause et arrêt
   assert.equal(minuterie.en.size, 0);
   assert.equal(l.etat.echec, false);
 });
+
+// ---------- Récitation personnelle (7 déc. 2026, docs/maquettes/recitation.html) ----------
+test('adresse en attente (fichiers de l\'appareil) : déblocage dans le geste, lecture à l\'arrivée', async () => {
+  const debloques = [];
+  const { l, audio } = nouveau({
+    source: (s, v) => ({ type: 'appareil', adresse: Promise.resolve({ src: `blob:${s}:${v}` }) }),
+    debloquer: (a) => { debloques.push(a); a.src = 'data:audio/wav;base64,'; a.play(); },
+    reseauRequis: (t) => t !== 'appareil', enLigne: () => false,
+  });
+  l.jouerDepuis(1, 1);
+  assert.equal(debloques.length, 1, 'élément débloqué tout de suite');
+  assert.equal(l.etat.enLecture, true, 'hors connexion, l\'appareil suffit');
+  audio.finir(); // fin du son vide : ignorée
+  assert.equal(l.etat.v, 1);
+  await attendre();
+  assert.equal(audio.src, 'blob:1:1');
+  assert.equal(audio.lectures.at(-1), 'blob:1:1');
+  assert.equal(l.etat.source, 'appareil');
+  audio.finir();
+  await attendre();
+  assert.equal(audio.src, 'blob:1:2');
+});
+
+test('verset absent de la récitation : message lisible, pas de saut silencieux', async () => {
+  const { l } = nouveau({
+    source: () => ({ type: 'appareil', adresse: Promise.reject(Object.assign(new Error('Le verset 2:255 manque'), { lisible: true })) }),
+    reseauRequis: () => false,
+  });
+  l.jouerDepuis(2, 255);
+  await attendre();
+  assert.equal(l.etat.echec, true);
+  assert.equal(l.etat.message, 'Le verset 2:255 manque');
+});
+
+test('secours : EveryAyah échoue → la récitation de l\'appareil prend le relais pour ce verset', async () => {
+  const { l, audio } = nouveau({
+    source: (s, v) => ({ type: 'everyayah', adresse: urlAudio(s, v) }),
+    secours: (s, v, essayes) => (essayes.includes('appareil') ? null : { type: 'appareil', adresse: Promise.resolve({ src: `blob:${s}:${v}` }) }),
+  });
+  l.jouerDepuis(3, 14);
+  audio.casser();
+  assert.equal(l.etat.echec, false);
+  assert.equal(l.etat.source, 'appareil');
+  await attendre();
+  assert.equal(audio.lectures.at(-1), 'blob:3:14');
+  audio.casser(); // le secours échoue aussi : message
+  assert.equal(l.etat.echec, true);
+});
+
+test('fichier de toute la sourate : à la fin, sourate suivante (pas verset suivant)', async () => {
+  const { l, audio } = nouveau({
+    source: (s) => ({ type: 'appareil', adresse: Promise.resolve({ src: `blob:${s}`, sourate: true }) }),
+    reseauRequis: () => false,
+  });
+  l.jouerDepuis(112, 3);
+  await attendre();
+  assert.equal(l.etat.sourate, true);
+  assert.match(l.etat.message, /sourate 112/);
+  audio.finir();
+  await attendre();
+  assert.deepEqual([l.etat.s, l.etat.v], [113, 1]);
+  assert.equal(audio.src, 'blob:113');
+});
+
+test('arrêt pendant l\'attente : l\'adresse arrivée ensuite n\'est pas jouée', async () => {
+  let resoudre;
+  const { l, audio } = nouveau({ source: () => ({ type: 'appareil', adresse: new Promise((r) => { resoudre = r; }) }), reseauRequis: () => false });
+  l.jouerDepuis(1, 1);
+  l.arreter();
+  resoudre({ src: 'blob:tard' });
+  await attendre();
+  assert.notEqual(audio.src, 'blob:tard');
+});

@@ -53,6 +53,22 @@ service cloud.firestore {
       allow read: if request.auth != null && (uid == moi() || niveau() >= 3);
     }
 
+    // ---------- Ma récitation (maquette docs/maquettes/recitation.html, 7 déc. 2026) ----------
+    // recitationsPerso/{uid} { lien, appareils, majLe } : réglages PRIVÉS de la récitation personnelle d'un membre.
+    // lien = modèle d'adresse https://…{SSS}{VVV}… ('' = aucun) ; appareils = { idAppareil: { nom, versets, le } }
+    // (sur quels appareils une récitation est réglée ; jamais les fichiers). Lu et écrit par le membre seul (courriel
+    // vérifié, non bloqué) ; personne d'autre, admins compris.
+    function recitationValide(d) {
+      return d.keys().hasOnly(['lien', 'appareils', 'majLe'])
+        && (!('lien' in d) || (d.lien is string && d.lien.size() <= 500 && (d.lien == '' || d.lien.matches('^https://.+'))))
+        && (!('appareils' in d) || (d.appareils is map && d.appareils.size() <= 20))
+        && (!('majLe' in d) || d.majLe == request.time);
+    }
+    match /recitationsPerso/{uid} {
+      allow read, delete: if request.auth != null && uid == moi() && niveau() >= 1;
+      allow create, update: if request.auth != null && uid == moi() && niveau() >= 1 && recitationValide(request.resource.data);
+    }
+
     // ---------- Profil public « Qui suis-je » (décision du 30 nov. 2026, docs/MODELE-DONNEES.md) ----------
     // profils/{uid} { nom, cle, inscritLe, presentation, majLe, efface } : lisible par TOUS (visiteurs compris) ;
     // jamais de courriel. nom, cle, inscritLe : écrits seulement par le serveur (changerNom, migrer-noms).

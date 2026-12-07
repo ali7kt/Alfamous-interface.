@@ -4,7 +4,9 @@
 import * as D from './donnees.js';
 import { analyserRequete } from './recherche.js';
 import { NOMS_SOURATES } from './sourates.js';
-import { creerLecteur, departDepuisSaisie, versetVoisin, RECITATION } from './lecteur-outils.js';
+import { creerLecteur, departDepuisSaisie, versetVoisin } from './lecteur-outils.js';
+import { planEcoute, adresseSource, adresseSecours, libelleSource, debloquer } from './recitation-source.js';
+import { messageBlocage } from './recitation-outils.js';
 
 const ICONE_LIRE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>';
 const ICONE_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
@@ -77,7 +79,8 @@ function construireFenetre() {
         <button type="submit">Lire</button>
       </form>
       <p class="lecteur-erreur" id="lecteur-erreur" data-l="erreur" role="alert" hidden></p>
-      <p class="lecteur-source">Récitation : ${echapper(RECITATION.nom)} · ${echapper(RECITATION.source)}</p>
+      <p class="lecteur-source" data-l="source"></p>
+      <div class="lecteur-bloque" data-l="bloque" role="status" hidden><p data-l="bloque-texte"></p><div class="lecteur-bloque-boutons" data-l="bloque-boutons"></div></div>
     </div>
     <div class="lecteur-pastille">
       <button type="button" class="lecteur-jouer" data-l="jouer2"></button>
@@ -102,9 +105,29 @@ function ouvrir() {
 function fermer() {
   lecteur.arreter();
   fenetre.hidden = true;
-  fenetre.classList.remove('reduit');
+  fenetre.classList.remove('reduit', 'bloque');
   document.body.classList.remove('lecteur-ouvert', 'lecteur-reduit');
   marquer(null);
+}
+
+// ---------- Écoute non ouverte (visiteur, membre sans permission ni récitation) ----------
+function bloquer(quoi, s, v) {
+  lecteur.arreter();
+  marquer(null);
+  el('ref').textContent = el('ref2').textContent = `${s}:${v}`;
+  const [ar, lat] = NOMS_SOURATES[s - 1] || ['', ''];
+  el('sourate').textContent = `${lat} · ${ar}`;
+  el('bloque-texte').textContent = messageBlocage(quoi);
+  el('bloque-boutons').innerHTML = (quoi === 'visiteur'
+    ? '<button type="button" class="btn principal" data-compte="inscription">Créer un compte</button><button type="button" class="btn" data-compte="connexion">Se connecter</button>'
+    : '<button type="button" class="btn principal" data-compte="recitation">Ouvrir Ma récitation</button>')
+    + '<button type="button" class="btn" data-l="bloque-fermer">Fermer</button>';
+  el('bloque').hidden = false;
+  fenetre.classList.add('bloque');
+  fenetre.classList.remove('reduit');
+  document.body.classList.remove('lecteur-reduit');
+  ouvrir();
+  el('bloque-boutons').querySelector('button')?.focus();
 }
 
 // ---------- Mise à jour de la fenêtre ----------
@@ -117,6 +140,7 @@ async function majFenetre(etat) {
     b.setAttribute('aria-label', etat.enLecture ? 'Pause' : 'Lecture');
     b.title = etat.enLecture ? 'Pause' : 'Lecture';
   }
+  el('source').textContent = etat.source && etat.source !== 'bloque' ? `Récitation : ${libelleSource(etat.source)}` : '';
   el('vitesse').textContent = `${nombre(etat.vitesse)}×`;
   el('vitesse').setAttribute('aria-label', `Vitesse de lecture : ${nombre(etat.vitesse)} fois`);
   el('prec').disabled = cle === '1:1';
@@ -204,7 +228,19 @@ export async function initLecteur({ contenu: zone, naviguer: nav }) {
   const precharge = new Audio();
   precharge.preload = 'auto';
   precharge.muted = true;
-  lecteur = creerLecteur({ audio, precharge, nbVersets, surChangement: majFenetre, enLigne: () => navigator.onLine !== false });
+  // Source de chaque verset (docs/maquettes/recitation.html) : EveryAyah si permis et en ligne, sinon la récitation
+  // personnelle (appareil, puis lien) ; recalculée à chaque verset, avec secours si un verset échoue.
+  lecteur = creerLecteur({
+    audio, precharge, nbVersets, surChangement: majFenetre, enLigne: () => navigator.onLine !== false,
+    source: (s, v) => {
+      const p = planEcoute();
+      if (p.bloque) return { type: 'bloque', adresse: Promise.reject(Object.assign(new Error(messageBlocage(p.bloque)), { lisible: true })) };
+      return { type: p.type, adresse: adresseSource(p.type, s, v) };
+    },
+    secours: (s, v, essayes) => adresseSecours(s, v, essayes),
+    reseauRequis: (type) => type !== 'appareil' && type !== 'bloque',
+    debloquer,
+  });
   // iPhone, application installée : session audio « lecture » (iOS 17+, si l'API existe), pour que le son ne soit pas
   // traité comme un son d'ambiance coupé par le bouton silencieux (boîte de dépôt, 7 déc. 2026). Sans effet ailleurs.
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* API absente ou refusée */ }
@@ -218,6 +254,11 @@ export async function initLecteur({ contenu: zone, naviguer: nav }) {
     const [s, v] = b.dataset.ecouter.split(':').map(Number);
     origine = vueCourante() || 'recherche';
     dernierVerset = '';
+    // Visiteur, ou membre sans permission ni récitation : message de l'auteur, aucune requête vers EveryAyah.
+    const plan = planEcoute();
+    if (plan.bloque === 'visiteur' || plan.bloque === 'membre') { bloquer(plan.bloque, s, v); return; }
+    fenetre.classList.remove('bloque');
+    el('bloque').hidden = true;
     ouvrir();
     lecteur.jouerDepuis(s, v); // dans le geste de l'utilisateur (Safari)
   });
@@ -230,6 +271,8 @@ export async function initLecteur({ contenu: zone, naviguer: nav }) {
   el('reduire').addEventListener('click', () => reduire(true));
   el('agrandir').addEventListener('click', () => reduire(false));
   el('fermer').addEventListener('click', fermer);
+  // Boutons du message « écoute pas encore ouverte » : Fermer, ou Mon compte / connexion (compte.js) qui ferment la fenêtre.
+  el('bloque-boutons').addEventListener('click', (e) => { if (e.target.closest('button')) fermer(); });
   el('fermer2').addEventListener('click', fermer);
   el('aller').addEventListener('click', () => {
     const { s, v } = lecteur.etat;
@@ -238,6 +281,7 @@ export async function initLecteur({ contenu: zone, naviguer: nav }) {
     naviguer(versDepuis(s, v));
   });
   fenetre.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && fenetre.classList.contains('bloque')) { e.stopPropagation(); fermer(); return; }
     if (e.key === 'Escape' && !fenetre.classList.contains('reduit')) { e.stopPropagation(); reduire(true); }
   });
 

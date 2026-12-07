@@ -5,7 +5,9 @@ let boite = null;
 let minuterie = null;
 const dejaDits = new Set();
 
-export function avis(message, { duree = 8000, cle = null } = {}) {
+// compte : bouton facultatif { texte, action } qui ouvre une fenêtre de compte (data-compte de compte.js : « recitation »,
+// « inscription »…), puis ferme l'avis.
+export function avis(message, { duree = 8000, cle = null, compte = null } = {}) {
   if (typeof document === 'undefined' || !message) return;
   // cle : avis donné une seule fois par visite (ex. « pas de voix arabe sur cet appareil »).
   if (cle) { if (dejaDits.has(cle)) return; dejaDits.add(cle); }
@@ -13,11 +15,19 @@ export function avis(message, { duree = 8000, cle = null } = {}) {
     boite = document.createElement('div');
     boite.className = 'avis';
     boite.setAttribute('role', 'status');
-    boite.innerHTML = '<span class="avis-texte"></span><button type="button" class="avis-fermer" aria-label="Fermer">×</button>';
+    boite.innerHTML = '<span class="avis-texte"></span><span class="avis-action"></span><button type="button" class="avis-fermer" aria-label="Fermer">×</button>';
     boite.querySelector('.avis-fermer').addEventListener('click', fermerAvis);
+    boite.querySelector('.avis-action').addEventListener('click', (e) => { if (e.target.closest('button')) fermerAvis(); });
     document.body.append(boite);
   }
   boite.querySelector('.avis-texte').textContent = message;
+  const action = boite.querySelector('.avis-action');
+  action.innerHTML = '';
+  if (compte) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'lien-bouton'; b.dataset.compte = compte.action; b.textContent = compte.texte;
+    action.append(b);
+  }
   boite.hidden = false;
   clearTimeout(minuterie);
   if (duree) minuterie = setTimeout(fermerAvis, duree);

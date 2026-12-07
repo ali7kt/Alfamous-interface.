@@ -2,12 +2,15 @@
 // Le niveau vient du jeton (docs/DROITS.md) : jamais modifiable par le client.
 // Le nom affiché (signature) aussi : revendication « nom », posée seulement par la Cloud Function changerNom
 // (unique, un changement tous les 30 jours). Maquette validée le 29 nov. 2026 : docs/maquettes/mon-compte.html.
-import { firebase, LOCAL } from './firebase.js';
+import { firebase, LOCAL, avecDelai } from './firebase.js';
+import { avis } from './avis.js';
 import { echapper, messageErreur } from './commentaires-format.js';
+import { corpsRecitation, remplirRecitation, resumeRecitation } from './recitation.js';
 
 const $ = (s) => document.querySelector(s);
 const abonnes = new Set();
-export const session = { utilisateur: null, niveau: 0, nom: '', verifie: false, pret: false };
+// everyayah : permission de lire la récitation depuis EveryAyah (revendication posée par un admin dans Membres).
+export const session = { utilisateur: null, niveau: 0, nom: '', verifie: false, everyayah: false, pret: false };
 export const NOMS_NIVEAUX = ['visiteur', 'membre', 'modérateur', 'admin'];
 const DELAI_NOM_JOURS = 30; // même délai que functions/noms-outils.js (vérifié par le serveur)
 const dateCourte = (ms) => new Date(ms).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -21,13 +24,14 @@ export function surChangement(f) { abonnes.add(f); }
 const prevenir = () => abonnes.forEach((f) => f(session));
 
 async function lireJeton(u, forcer = false) {
-  if (!u) return Object.assign(session, { utilisateur: null, niveau: 0, nom: '', verifie: false });
+  if (!u) return Object.assign(session, { utilisateur: null, niveau: 0, nom: '', verifie: false, everyayah: false });
   const r = await u.getIdTokenResult(forcer);
   const verifie = r.claims.email_verified === true;
   return Object.assign(session, {
     // Signature : seulement la revendication « nom » (les règles refusent toute autre signature).
     utilisateur: u, verifie, nom: typeof r.claims.nom === 'string' ? r.claims.nom : '',
     niveau: verifie ? (Number.isInteger(r.claims.niveau) ? r.claims.niveau : 1) : 0,
+    everyayah: verifie && r.claims.everyayah === true,
   });
 }
 
@@ -118,9 +122,13 @@ async function fenetreMonCompte(msg = null, ouverte = 'nom') {
   const u = session.utilisateur;
   if (!u) return formulaireConnexion();
   let h = {};
+  // Attente limitée (essai de l'auteur sur iPhone, 7 déc. 2026 : la fenêtre ne s'ouvrait pas) : une lecture Firestore
+  // qui ne répond pas ne doit jamais empêcher la fenêtre de s'ouvrir.
   try {
-    const { db, F } = await firebase();
-    h = (await F.getDoc(F.doc(db, `nomsHistorique/${u.uid}`))).data() || {};
+    h = await avecDelai((async () => {
+      const { db, F } = await firebase();
+      return (await F.getDoc(F.doc(db, `nomsHistorique/${u.uid}`))).data() || {};
+    })(), 4000);
   } catch { /* historique illisible : le serveur vérifie le délai de toute façon */ }
   const depuis = h.depuis?.toMillis?.() || 0;
   const prochain = session.nom && depuis ? depuis + DELAI_NOM_JOURS * 864e5 : 0;
@@ -151,7 +159,9 @@ async function fenetreMonCompte(msg = null, ouverte = 'nom') {
         <label>Nouveau mot de passe (6 caractères ou plus)<input name="nouveau" type="password" required minlength="6" autocomplete="new-password"></label>
         <label>Nouveau mot de passe (encore)<input name="nouveau2" type="password" required minlength="6" autocomplete="new-password"></label>
         ${m('mdp')}
-        <div class="fenetre-bas"><button class="btn principal">Changer le mot de passe</button></div></form>`)}`);
+        <div class="fenetre-bas"><button class="btn principal">Changer le mot de passe</button></div></form>`)}
+    ${sec('recitation', 'Ma récitation', echapper(resumeRecitation()), corpsRecitation())}`);
+  remplirRecitation(fenetre()).catch(() => {});
   // Focus dans la section ouverte seulement (pas dans un champ désactivé ou replié).
   const champ = fenetre().querySelector('details[open] input:not([disabled])');
   if (champ) champ.focus(); else document.activeElement?.blur?.();
@@ -199,6 +209,7 @@ async function action(nom) {
   const { auth, A } = await firebase();
   if (nom === 'connexion' || nom === 'inscription') return formulaireConnexion(nom);
   if (nom === 'moncompte') return fenetreMonCompte();
+  if (nom === 'recitation') return fenetreMonCompte(null, 'recitation');
   if (nom === 'deconnexion') return A.signOut(auth);
   if (nom === 'verifier') return fenetreVerification();
   if (nom === 'renvoyer') {
@@ -224,7 +235,8 @@ export const demanderConnexion = (mode = 'connexion') => action(mode);
 export async function initCompte() {
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-compte]');
-    if (b) { e.preventDefault(); action(b.dataset.compte).catch((err) => console.error(err)); }
+    // Un échec se dit à l'écran (jamais seulement dans la console).
+    if (b) { e.preventDefault(); action(b.dataset.compte).catch((err) => { console.error(err); avis(`Mon compte : action impossible (${messageErreur(err)}).`, { duree: 15000 }); }); }
     if (e.target.closest('[data-fermer]')) fermerFenetre();
   });
   document.addEventListener('submit', (e) => {
