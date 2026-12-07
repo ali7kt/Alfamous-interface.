@@ -44,6 +44,8 @@ a { color: var(--lien); }
 .logo-image { flex: none; width: 40px; height: 40px; display: block; }
 /* Champ principal et réglages : seulement dans Lecture (html[data-vue], posé dans index.html puis par le routeur). */
 :root[data-vue='autre'] .recherche, :root[data-vue='autre'] .options { display: none; }
+/* Site d'essai (alfamous-essai) : pastille rouge au logo (scripts/lib/site-essai.mjs). */
+.badge-essai { align-self: center; padding: 3px 7px; border-radius: 999px; background: #c62828; color: #fff; font: 700 11px/1 var(--latin); letter-spacing: .06em; }
 .logo-sous { display: block; font-weight: 400; font-size: 13px; color: var(--discret); margin-top: 2px; }
 .entete-actions { display: flex; align-items: center; gap: 10px; }
 select, input, button { font: inherit; color: inherit; }

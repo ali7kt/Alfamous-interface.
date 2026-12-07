@@ -9,13 +9,14 @@
 //   npm run construire -- --articles --projet prod    alfamous-atelier (pages de blog.alfamous.ca, indexées)
 // Lecture des articles publiés avec la clé de service HORS du dépôt (GOOGLE_APPLICATION_CREDENTIALS),
 // comme npm run importer:articles. deployerAlfamous1.bat s'en charge.
-import { cpSync, rmSync, mkdirSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, rmSync, mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODULES_SDK, lireModuleSdk } from './lib/sdk-firebase.mjs';
 import { VENDOR, cheminVendor } from './lib/vendor.mjs';
 import { versionDonnees, estampiller } from './lib/version-donnees.mjs';
 import { preparerServiceWorker } from './lib/hors-ligne.mjs';
+import { marquerManifeste, marquerIndex } from './lib/site-essai.mjs';
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(RACINE, 'dist');
@@ -49,15 +50,23 @@ for (const nom of Object.keys(VENDOR)) {
   cpSync(cheminVendor(RACINE, nom), join(DIST, 'vendor', nom));
 }
 
+// Cible (--projet essai | prod) ; l'essai est marqué « ESSAI » (nom, icônes, couleur, titres) avant le calcul de la
+// version de l'application, pour que les appareils reçoivent le changement.
+const args = process.argv.slice(2);
+const iProjet = args.indexOf('--projet');
+const alias = iProjet >= 0 ? args[iProjet + 1] : null;
+if (alias === 'essai') {
+  for (const [f, marquer] of [['manifest.webmanifest', marquerManifeste], ['index.html', marquerIndex]]) {
+    writeFileSync(join(DIST, f), marquer(readFileSync(join(DIST, f), 'utf8')));
+  }
+} else rmSync(join(DIST, 'img', 'essai'), { recursive: true, force: true });
+
 // Application installable et lisible sans réseau : versions et liste des fichiers gardés dans dist/sw.js.
 const VERSION_APP = preparerServiceWorker(DIST, VERSION_DONNEES);
 
 // ---------- Pages publiques des articles ----------
-const args = process.argv.slice(2);
 let pagesArticles = '';
 if (args.includes('--articles')) {
-  const i = args.indexOf('--projet');
-  const alias = i >= 0 ? args[i + 1] : null;
   const { construirePagesArticles } = await import('./lib/construire-articles.mjs');
   const { nb, site } = await construirePagesArticles({ racine: RACINE, dist: DIST, alias });
   pagesArticles = ` ${nb} pages d'articles (${site.base}${site.indexer ? '' : ', non indexées'}).`;

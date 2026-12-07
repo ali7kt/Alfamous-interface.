@@ -12,6 +12,14 @@
   autres mots soudés gardent la racine de leur premier élément (مِمَّا → من, عَمَّا → عن).
 - `donnees/corrections-racines.json` accepte désormais des **corrections de sens** (`sens` : racine, sens fautif,
   sens juste, versets), appliquées par `npm run racines:corriger -- --ecrire`.
+### Ajouté — site d'essai reconnaissable (branche `app/essai-distinct`, 6 déc. 2026)
+- Installées, l'application d'essai et celle de production portaient le même nom, la même icône et le même titre.
+  La construction pour l'essai (`npm run construire -- --projet essai`, donc `deployerAlfamous1.bat`) marque
+  désormais `dist/` (scripts/lib/site-essai.mjs) : nom **« Alfamous ESSAI »**, couleur de fenêtre **rouge**
+  (#c62828), icônes avec un **bandeau « ESSAI »** (src/img/essai/, produites par scripts/icones-essai.mjs), pastille
+  rouge « ESSAI » à côté du logo, et **chaque titre de page commence par « ESSAI · »** (src/js/site.js). La
+  production n'est pas touchée (vérifié : aucune trace d'ESSAI, dossier img/essai retiré). Test :
+  tests/site-essai.test.mjs.
 ### Corrigé — racine de مِن et de مَن (même branche, 6 déc. 2026)
 - La préposition **مِن** (« de, issu de ») et le pronom **مَن** (« qui ») étaient rangés sous **أم** (centre, mère)
   quand ils n'avaient pas de préfixe (2 759 mots), sous **من** avec préfixe (وَمِنَ, مِنْهُم, وَمَن, لِمَن…). Décision de
