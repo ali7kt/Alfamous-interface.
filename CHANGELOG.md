@@ -1,6 +1,14 @@
 # Journal des changements
 
 ## [Non publié]
+### Corrigé — racine de مِن et de مَن (même branche, 6 déc. 2026)
+- La préposition **مِن** (« de, issu de ») et le pronom **مَن** (« qui ») étaient rangés sous **أم** (centre, mère)
+  quand ils n'avaient pas de préfixe (2 759 mots), sous **من** avec préfixe (وَمِنَ, مِنْهُم, وَمَن, لِمَن…). Décision de
+  l'auteur : sous **من**. Au passage : **أَمِنَ** (2:283, faire confiance) → **أمن** ; **مَنَّ** (octroyer des faveurs,
+  4 fois) → **منن**. Quatre règles dans `donnees/corrections-racines.json`, appliquées par `npm run racines:corriger`
+  (2 763 racines dans `texte/`, 2 764 dans `mots/`) ; `racines.json` et `syllabes.json` reconstruits. أم passe de
+  2 903 à 140 occurrences (أُمّ, أَمْ « ou bien », أَمَّن) ; من de 1 292 à 4 050. Restent sous أم, en attente de
+  l'avis de l'auteur : أَمْ / أَمِ (« ou bien ») et أَمَّن.
 ### Ajouté — racines du verset dans la section Interprétations (branche `tafsir/racines-interpreter`, 6 déc. 2026)
 - Sous les interprétations d'un verset (bouton **Interprétations**), un bloc **Racines du verset**, **replié par défaut**
   et chargé à sa première ouverture : les racines du verset sans répétition, chacune **repliable**. Repliée, elle montre
