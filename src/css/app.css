@@ -1277,3 +1277,21 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .avis-fermer { background: none; border: 0; color: var(--discret); font-size: 20px; line-height: 1; cursor: pointer; padding: 0 2px; }
 body.lecteur-ouvert .avis { bottom: calc(190px + env(safe-area-inset-bottom)); }
 body.lecteur-reduit .avis { bottom: calc(80px + env(safe-area-inset-bottom)); }
+/* Bandeau « Hors ligne » affiché : l’avis passe au-dessus (spécificité basse : le lecteur ouvert garde sa place). */
+body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-area-inset-bottom)); }
+
+/* File d'attente hors connexion (Notes et commentaires, robustesse 7 déc. 2026) : compteur ⏳ de l'en-tête, fenêtre. */
+.file-attente { border: 1px solid var(--bordure); background: var(--surface); color: var(--texte); border-radius: 999px;
+  font: inherit; font-size: 13px; padding: 3px 9px; cursor: pointer; white-space: nowrap; }
+.file-attente[hidden] { display: none; }
+.file-attente.refus { border-color: #c62828; color: #c62828; }
+.en-attente { font-size: 12px; color: var(--accent); white-space: nowrap; }
+.fa-entree { border: 1px solid var(--bordure); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.fa-entree.refuse { border-color: #c62828; }
+.fa-tete small { color: var(--discret); }
+.fa-etat { font-size: 13px; margin: 2px 0 6px; }
+.fa-entree.refuse .fa-etat { color: #c62828; }
+.fa-texte { margin: 0 0 6px; padding: 6px 8px; border-left: 3px solid var(--bordure); white-space: pre-wrap; max-height: 9em; overflow: auto; user-select: text; }
+.fa-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='clair']) :is(.file-attente.refus, .fa-entree.refuse .fa-etat) { color: #ff8a80; } }
+:root[data-theme='sombre'] :is(.file-attente.refus, .fa-entree.refuse .fa-etat) { color: #ff8a80; }

@@ -532,6 +532,11 @@ async function vueEditeur(contenu, id) {
     const d = lire();
     if (d.corps.length > LIMITES.corps) throw new Error('Texte trop long (300 000 caractères au plus).');
     if (d.image && (d.image.length > 300 || !imageOk(d.image))) throw new Error('Image de couverture : adresse https://… de 300 caractères au plus.');
+    // Sans réseau : rien n'est envoyé (pas d'envoi en double au retour) ; la copie locale de l'éditeur garde tout.
+    if (navigator.onLine === false) {
+      ecrireLocal(a?.id, d);
+      throw Object.assign(new Error('Pas de connexion : rien n’est enregistré en ligne. Votre texte est gardé sur cet appareil (copie locale de l’éditeur) ; enregistrez une fois connecté.'), { code: 'hors-ligne-garde' });
+    }
     const { db, F } = await firebase();
     const ts = F.serverTimestamp();
     const atelier = { titre: d.titre, famille: d.famille, libelles: d.libelles, resume: d.resume, image: d.image, corps: d.corps, contexte: d.contexte, majLe: ts, majPar: session.utilisateur.uid };

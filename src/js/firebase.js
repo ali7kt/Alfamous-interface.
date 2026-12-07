@@ -63,13 +63,14 @@ async function configurationEnLigne() {
 // (la page le dit). Rien de gardé pour cette lecture : erreur « hors-ligne » au message clair (messageErreur).
 const enPanne = (e) => ['unavailable', 'deadline-exceeded', 'hors-ligne'].includes(e?.code) || navigator.onLine === false;
 const HORS_LIGNE = "Pas de connexion, et cette page n'est pas encore gardée sur cet appareil. Ouvrez-la une fois en ligne, ou utilisez « Garder les articles et témoignages » (À propos).";
-export async function lireDocs(requete, ms = 8000) {
+// videPermis : une copie vide est une vraie réponse (ex. réponses d'un fil gardé, qui n'en a pas encore).
+export async function lireDocs(requete, ms = 8000, { videPermis = false } = {}) {
   const { F } = await firebase();
   if (navigator.onLine !== false) {
     try { return Object.assign(await avecDelai(F.getDocsFromServer(requete), ms), { horsLigne: false }); } catch (e) { if (!enPanne(e)) throw e; }
   }
   const snap = await F.getDocsFromCache(requete).catch(() => null);
-  if (!snap || snap.empty) throw Object.assign(new Error(HORS_LIGNE), { code: 'hors-ligne' });
+  if (!snap || (snap.empty && !videPermis)) throw Object.assign(new Error(HORS_LIGNE), { code: 'hors-ligne' });
   return Object.assign(snap, { horsLigne: true });
 }
 export async function lireDoc(ref, ms = 8000) {

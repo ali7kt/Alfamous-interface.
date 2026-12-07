@@ -39,6 +39,7 @@ import { versetVoisin } from './lecteur-outils.js';
 import { initChamps } from './champs.js';
 import { initHorsLigne, estInstallee, peutInstaller, installer, coranGarde, garderLeCoran, surChangementHorsLigne } from './hors-ligne.js';
 import { etatGarde, garderTextes, garderImages, initGardeCommunaute } from './garder-communaute.js';
+import { initFileAttente } from './file-attente.js';
 import { messageErreur } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
 import { initClics, compter, compteurHtml, chargerPalmares } from './clics.js';
@@ -1202,6 +1203,7 @@ definirRenduVerset(async (s, v) => {
 initNavigation();
 initHorsLigne();
 initGardeCommunaute(); // articles et témoignages gardés : mis à jour au retour du réseau (robustesse, 7 déc. 2026)
+initFileAttente(); // Notes et commentaires écrits sans réseau : compteur ⏳, envoi au retour, refus gardés
 initCommentaires(contenu);
 initInterpretations(contenu);
 initChamps();

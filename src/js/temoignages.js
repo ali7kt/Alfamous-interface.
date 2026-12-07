@@ -5,6 +5,7 @@
 //   #/temoignage/<id>/modifier     modifier le sien (historique conservé)
 // Case « Masquer mon nom (publier en Anonyme) » : le document public ne porte alors ni le nom ni le compte ;
 // l'auteur réel est dans temoignages/<id>/prive/auteur (lu par lui seul et l'admin). Règles : firestore.rules.
+import { sansReseau, MESSAGE_GARDE, garderTexte, oublierTexte, retrouverTexte } from './texte-garde.js';
 import { firebase, avecDelai, lireDocs, lireDoc } from './firebase.js';
 import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
@@ -259,6 +260,10 @@ async function vueEditeur(contenu, id) {
       ? 'Signé « Anonyme » : ni votre nom ni votre compte n\'apparaissent sur la page. Vous seul (et l\'administrateur) savez que ce témoignage est le vôtre ; vous pourrez le modifier.'
       : `Signé « ${session.nom} ». ${id ? '' : 'Publié tout de suite, lisible par tous. '}Vous pourrez le modifier ou cocher « Masquer mon nom » plus tard.`;
   };
+  // Texte écrit sans connexion lors d'une visite précédente (texte-garde.js) : il revient ici.
+  const cleGarde = `temoignage:${id || 'nouveau'}`;
+  const retrouve = retrouverTexte(form, cleGarde);
+  if (retrouve) { msg.style.color = 'var(--discret)'; msg.textContent = retrouve; }
   form.anonyme.addEventListener('change', majSignature);
   majSignature();
   form.addEventListener('submit', async (e) => {
@@ -267,6 +272,8 @@ async function vueEditeur(contenu, id) {
     const d = { titre: form.titre.value.trim(), texte: form.texte.value.trim() };
     const err = verifierTemoignage(d);
     if (err) { msg.textContent = err; return; }
+    msg.style.color = '';
+    if (sansReseau()) { garderTexte(cleGarde, { ...d, anonyme: form.anonyme.checked }); msg.textContent = MESSAGE_GARDE; return; }
     const ident = identite(form.anonyme.checked, session.utilisateur.uid, session.nom);
     const bouton = form.querySelector('[type=submit]');
     bouton.disabled = true;
@@ -279,6 +286,7 @@ async function vueEditeur(contenu, id) {
         lot.set(F.doc(db, `temoignages/${ref.id}/prive/auteur`), { auteurUid: session.utilisateur.uid, auteurNom: session.nom });
         await ajouterLimite(lot, db, F, session);
         await avecDelai(lot.commit());
+        oublierTexte(cleGarde);
         location.hash = `#/temoignage/${ref.id}`;
         return;
       }
@@ -289,6 +297,7 @@ async function vueEditeur(contenu, id) {
       lot.update(F.doc(db, `temoignages/${id}`), { ...d, ...ident, modifieLe: F.serverTimestamp(), nbVersions: t.nbVersions + 1 });
       await avecDelai(lot.commit());
       compter(`temoignage:${id}`, { force: true }); // modification enregistrée : +1 (journal des clics)
+      oublierTexte(cleGarde);
       location.hash = `#/temoignage/${id}`;
     } catch (err2) { msg.textContent = messageErreur(err2); bouton.disabled = false; }
   });
