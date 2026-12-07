@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Récitation : EveryAyah sur permission, source personnelle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<!-- Feuille de l'application, liée directement (ouvrir ce fichier depuis le dépôt : docs/maquettes/recitation.html). -->
+<link rel="stylesheet" href="../../src/css/app.css">
+<style>
+.maq-bandeau { max-width: 920px; margin: 16px auto; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 14px; color: var(--discret); }
+.maq-vues { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.maq-vues button { border: 1px solid var(--bordure); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; color: var(--texte); }
+.maq-vues button.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.vue[hidden] { display: none; }
+.maq-notes { max-width: 920px; margin: 24px auto; font-size: 14px; padding: 0 16px; }
+.maq-notes li { margin: 4px 0; }
+.maq-fenetre { position: static; display: block; margin: 16px auto; max-width: 540px; }
+.maq-lecteur { position: static; margin: 16px auto; }
+.maq-bulle { max-width: 540px; margin: 8px auto; padding: 10px 14px; border: 1px solid var(--bordure); border-radius: 10px; background: var(--surface); font-size: 14px; box-shadow: var(--ombre); }
+.maq-bulle b:first-child { display: block; margin-bottom: 4px; }
+.mc-section { border-top: 1px solid var(--bordure); padding: 10px 0 4px; }
+.mc-section summary { cursor: pointer; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; list-style: none; }
+.mc-section summary::-webkit-details-marker { display: none; }
+.mc-section summary b { font-size: 16px; }
+.mc-section summary .actuel { color: var(--discret); font-size: 14px; text-align: right; }
+.mc-section[open] summary .actuel { display: none; }
+.mc-limite { font-size: 13px; color: var(--discret); margin: 4px 0; }
+.form-msg.ok { color: #1f6b35; }
+.rc-choix { display: grid; gap: 8px; margin: 8px 0; }
+.rc-choix label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--bordure); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.rc-choix label.actif { border-color: var(--accent); background: var(--accent-doux); }
+.rc-choix small { display: block; color: var(--discret); font-size: 13px; }
+.rc-etat { font-size: 14px; border-left: 3px solid var(--accent); padding: 6px 10px; margin: 8px 0; background: var(--accent-doux); border-radius: 0 8px 8px 0; }
+.rc-etat.manque { border-left-color: #b26a00; }
+.rc-barre { height: 8px; border-radius: 4px; background: var(--bordure); overflow: hidden; margin: 6px 0; }
+.rc-barre span { display: block; height: 100%; background: var(--accent); }
+.rc-ligne { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.rc-amp { border: 0; background: none; cursor: help; font-size: 17px; padding: 0 4px; }
+.rc-ordre { font-size: 14px; margin: 6px 0 2px; padding-left: 20px; }
+.lecteur-bloque { padding: 10px 14px; font-size: 15px; }
+.lecteur-bloque p { margin: 6px 0; }
+td.col-ea { text-align: center; }
+td.col-ea input { width: 20px; height: 20px; accent-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="maq-bandeau"><b>Maquette — Récitation : EveryAyah sur permission (Membres) et « Ma récitation » (Mon compte)</b>
+  (rien n'est enregistré ; données fictives). Révision de l'auteur du 7 déc. 2026, 8 h 30 et 8 h 36 (boîte de dépôt Notion).
+  <div class="maq-vues">
+    <button class="actif" data-vue="membres">1. Membres : case EveryAyah</button>
+    <button data-vue="choix">2. Ma récitation : rien de réglé</button>
+    <button data-vue="appareil">3. Appareil : zip ou fichiers</button>
+    <button data-vue="appareil-ok">4. Appareil : réglé</button>
+    <button data-vue="lien">5. Lien personnel</button>
+    <button data-vue="autorise">6. Membre autorisé</button>
+    <button data-vue="visiteur">7. Écouter : visiteur</button>
+    <button data-vue="non-autorise">8. Écouter : membre sans source</button>
+    <button data-vue="lecture">9. Écouter : avec sa source</button>
+    <button data-vue="apprendre">10. Apprendre › Lire un verset</button>
+  </div>
+</div>
+
+<!-- 1. Membres -->
+<section class="vue" data-vue="membres">
+  <main id="contenu">
+    <div class="titre"><h1>Membres</h1><span class="resume">4 inscrits · 1 admin · 1 modérateur · 1 lecteur EveryAyah</span></div>
+    <div class="barre-outils"><input class="art-recherche" type="search" placeholder="Filtrer les membres…"></div>
+    <div class="barre-outils"><div class="filtres"><button class="actif">Tous</button><button>Admins</button><button>Modérateurs</button><button>Bloqués</button><button>Courriel non vérifié</button><button>EveryAyah</button></div></div>
+    <table class="membres">
+      <thead><tr><th>Membre</th><th>Courriel vérifié</th><th>Inscrit le</th><th>Dernière connexion</th><th>Commentaires</th><th>Forum</th><th title="Lire la récitation depuis EveryAyah">EveryAyah</th><th>Niveau</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Membre"><span class="nom">Amha Nathali</span> <span class="toi">vous</span><span class="courriel">amha@exemple.ca</span></td>
+          <td><span class="pastille ok">vérifié</span></td><td class="date">2 nov. 2026</td><td class="date">7 déc. 2026</td><td class="nombre">120</td><td class="nombre">14</td>
+          <td class="col-ea" data-l="EveryAyah"><input type="checkbox" checked aria-label="Amha Nathali : lire la récitation depuis EveryAyah"></td><td>3 · admin</td></tr>
+        <tr><td data-l="Membre"><span class="nom">Amina Kaci</span><span class="courriel">amina@exemple.ca</span></td>
+          <td><span class="pastille ok">vérifié</span></td><td class="date">1 sept. 2026</td><td class="date">29 nov. 2026</td><td class="nombre">42</td><td class="nombre">7</td>
+          <td class="col-ea" data-l="EveryAyah"><input type="checkbox" aria-label="Amina Kaci : lire la récitation depuis EveryAyah"></td><td>2 · modérateur</td></tr>
+        <tr><td data-l="Membre"><span class="nom">Yanis B.</span><span class="courriel">yanis@exemple.ca</span></td>
+          <td><span class="pastille ok">vérifié</span></td><td class="date">20 nov. 2026</td><td class="date">28 nov. 2026</td><td class="nombre">3</td><td class="nombre">1</td>
+          <td class="col-ea" data-l="EveryAyah"><input type="checkbox" aria-label="Yanis B. : lire la récitation depuis EveryAyah"></td><td>1 · membre</td></tr>
+        <tr><td data-l="Membre"><span class="nom">(sans nom)</span><span class="courriel">nouveau@exemple.ca</span></td>
+          <td><span class="pastille non">non vérifié</span></td><td class="date">6 déc. 2026</td><td class="date">6 déc. 2026</td><td class="nombre">0</td><td class="nombre">0</td>
+          <td class="col-ea" data-l="EveryAyah"><input type="checkbox" disabled title="Possible après la vérification du courriel"></td><td>0 · en attente</td></tr>
+      </tbody>
+    </table>
+    <section class="panneau journal-niveaux"><h2>Journal des changements de niveau et de permission</h2>
+      <p>7 déc. 2026 à 09 h 12 · <b>Amha Nathali</b> : Amha Nathali · EveryAyah <b>autorisé</b></p>
+      <p>…(changements de niveau, inchangés)</p></section>
+  </main>
+  <div class="maq-notes"><ul>
+    <li>Nouvelle colonne <b>EveryAyah</b> : une case par membre, <b>décochée pour tous</b> au départ (membres existants et nouveaux). L'admin peut cocher sa propre case.</li>
+    <li>Cocher ou décocher enregistre tout de suite (sans fenêtre de confirmation, l'action est sans risque) et ajoute une ligne au journal, renommé « Journal des changements de niveau et de permission ».</li>
+    <li>Pris en compte au <b>prochain rechargement</b> de la page du membre (comme le niveau : la permission est portée par son jeton, posée par une Cloud Function réservée aux admins).</li>
+    <li>Nouveau filtre <b>EveryAyah</b> ; le résumé compte les lecteurs autorisés. Sur iPhone, la case suit la ligne « EveryAyah » de la carte du membre.</li>
+  </ul></div>
+</section>
+
+<!-- 2. Ma récitation : rien de réglé -->
+<section class="vue" data-vue="choix" hidden>
+  <div class="fenetre maq-fenetre">
+    <button type="button" class="fermer" aria-label="Fermer">×</button>
+    <h2>Mon compte</h2>
+    <details class="mc-section"><summary><b>Nom affiché</b><span class="actuel">Yanis B.</span></summary></details>
+    <details class="mc-section"><summary><b>Courriel</b><span class="actuel">yanis@exemple.ca</span></summary></details>
+    <details class="mc-section"><summary><b>Mot de passe</b><span class="actuel">••••••••</span></summary></details>
+    <details class="mc-section" open>
+      <summary><b>Ma récitation</b><span class="actuel">aucune</span></summary>
+      <p class="rc-ligne">Où se trouve la récitation que vous voulez écouter ?
+        <button type="button" class="rc-amp" title="À savoir" data-bulle="b-choix">💡</button></p>
+      <div class="maq-bulle" id="b-choix" hidden><b>Ma récitation</b>
+        Alfamous n'héberge ni ne diffuse aucune récitation. Vous indiquez ici une récitation que vous avez vous-même : elle
+        reste privée (personne d'autre ne la voit ni ne l'écoute) et n'est jamais envoyée à Alfamous. Format attendu : un
+        fichier par verset, nommé comme <code>003014.mp3</code> (sourate 3, verset 14), ou le paquet zip de ces fichiers.</div>
+      <div class="rc-choix">
+        <label><input type="radio" name="rc"> <span><b>Sur cet appareil</b><small>Un dossier, des fichiers ou un zip. Fonctionne aussi sans connexion. Vaut seulement sur cet appareil.</small></span></label>
+        <label><input type="radio" name="rc"> <span><b>Lien personnel</b><small>Votre propre espace en ligne (Firebase Storage, serveur…). Vaut sur tous vos appareils, demande le réseau.</small></span></label>
+      </div>
+      <p class="form-msg" role="alert"></p>
+      <div class="fenetre-bas"><button type="button" class="btn">Annuler</button><button type="button" class="btn principal">Continuer</button></div>
+    </details>
+  </div>
+  <div class="maq-notes"><ul>
+    <li>Nouvelle section <b>Ma récitation</b> dans la fenêtre « Mon compte » (même présentation que Nom, Courriel, Mot de passe), réservée aux membres au courriel vérifié.</li>
+    <li>Deux choix, cumulables : <b>appareil</b> et <b>lien</b>. Si les deux sont réglés, l'appareil passe en premier (pas de réseau, pas de délai).</li>
+    <li>L'explication longue est dans l'<b>ampoule</b> 💡 (cliquer pour la voir).</li>
+  </ul></div>
+</section>
+
+<!-- 3. Appareil : choisir -->
+<section class="vue" data-vue="appareil" hidden>
+  <div class="fenetre maq-fenetre">
+    <button type="button" class="fermer" aria-label="Fermer">×</button>
+    <h2>Mon compte</h2>
+    <details class="mc-section" open>
+      <summary><b>Ma récitation</b><span class="actuel">aucune</span></summary>
+      <p class="rc-ligne"><b>Sur cet appareil</b> <button type="button" class="rc-amp" data-bulle="b-app">💡</button></p>
+      <div class="maq-bulle" id="b-app" hidden><b>Sur cet appareil</b>
+        <u>Ordinateur (Chrome, Edge)</u> : choisissez le dossier ou le zip ; il est lu sur place, rien n'est copié. Le
+        navigateur redemande l'accès une fois par session (un clic).<br>
+        <u>iPhone, iPad, Firefox, Safari sur Mac</u> : le navigateur ne peut pas garder l'accès à un dossier ; les fichiers
+        sont donc <b>copiés dans l'espace de l'application</b> sur l'appareil (environ 1,9 Go pour une récitation complète à
+        128 kbps). L'application demande à iOS de ne pas effacer cet espace, mais le désinstaller (retirer l'icône) ou
+        manquer de place peut l'effacer : il faudrait alors refaire ce réglage.<br>
+        Le fichier <code>000_checksum.md5</code>, s'il est joint, sert à vérifier les fichiers (plus lent).</div>
+      <div class="rc-ligne">
+        <button type="button" class="btn principal">Choisir le zip…</button>
+        <button type="button" class="btn">Choisir des fichiers…</button>
+        <button type="button" class="btn">Choisir un dossier…</button>
+      </div>
+      <p class="mc-limite">« Choisir un dossier » n'apparaît que là où le navigateur le permet (Chrome, Edge sur ordinateur).</p>
+      <div class="rc-etat">
+        <b>000_versebyverse.zip</b> · 1,86 Go<br>
+        Copie sur l'appareil : 2 814 / 6 236 versets
+        <div class="rc-barre"><span style="width:45%"></span></div>
+        Gardez l'application ouverte pendant la copie (quelques minutes).
+      </div>
+      <p class="form-msg" role="alert"></p>
+      <div class="fenetre-bas"><button type="button" class="btn">Annuler la copie</button></div>
+    </details>
+  </div>
+  <div class="maq-notes"><ul>
+    <li><b>Cas de référence</b> : le zip d'EveryAyah téléchargé par l'auteur (1,86 Go). Sur iPhone, choisir le zip dans l'app Fichiers évite de sélectionner 6 236 fichiers un à un ; l'application le décompresse elle-même.</li>
+    <li>Fichiers reconnus : <code>SSSVVV.mp3</code> (ex. <code>003014.mp3</code>), les mêmes noms dans des sous-dossiers, et <code>SSS_VVV.mp3</code>, <code>S_V.mp3</code>. Les fichiers <code>SSS000.mp3</code> (basmala ou ta'awwudh selon les récitations) sont ignorés : la basmala est le verset 1:1 dans les données d'Alfamous.</li>
+    <li>Un fichier par sourate (<code>003.mp3</code>) est accepté, mais sans suivi verset par verset : la fenêtre de lecture le dira.</li>
+  </ul></div>
+</section>
+
+<!-- 4. Appareil : réglé -->
+<section class="vue" data-vue="appareil-ok" hidden>
+  <div class="fenetre maq-fenetre">
+    <button type="button" class="fermer" aria-label="Fermer">×</button>
+    <h2>Mon compte</h2>
+    <details class="mc-section" open>
+      <summary><b>Ma récitation</b><span class="actuel">cet appareil · 6 236 versets</span></summary>
+      <div class="rc-etat"><b>Sur cet appareil</b> (iPhone) · réglé le 7 déc. 2026<br>
+        6 236 versets sur 6 236 · 1,86 Go · lecture d'essai réussie (1:1)</div>
+      <div class="rc-etat manque"><b>Autre exemple</b> : 6 200 versets sur 6 236. Manquent : 2:255 à 2:286, 18:1 à 18:4.
+        <a href="#">Voir la liste</a> · <a href="#">Ajouter les fichiers manquants…</a></div>
+      <p class="mc-limite">Ailleurs : <b>ordinateur</b> (Chrome) · réglé le 6 déc. 2026 — chaque appareil garde sa propre récitation.</p>
+      <div class="rc-ligne">
+        <button type="button" class="btn">▶ Écouter un essai</button>
+        <button type="button" class="btn">Remplacer…</button>
+        <button type="button" class="btn danger">Retirer de cet appareil</button>
+      </div>
+      <p class="form-msg ok" role="alert">Récitation prête sur cet appareil.</p>
+      <div class="fenetre-bas"><button type="button" class="btn">Fermer</button></div>
+    </details>
+  </div>
+  <div class="maq-notes"><ul>
+    <li>Vérification avant d'accepter : nombre de versets (6 236 attendus), <b>lecture d'essai</b>, liste précise de ce qui manque.</li>
+    <li>« Ailleurs » : le compte retient seulement <b>sur quels appareils</b> une récitation est réglée (nom de l'appareil, nombre de versets, date), jamais les fichiers. C'est privé : lisible par le membre seul.</li>
+  </ul></div>
+</section>
+
+<!-- 5. Lien personnel -->
+<section class="vue" data-vue="lien" hidden>
+  <div class="fenetre maq-fenetre">
+    <button type="button" class="fermer" aria-label="Fermer">×</button>
+    <h2>Mon compte</h2>
+    <details class="mc-section" open>
+      <summary><b>Ma récitation</b><span class="actuel">lien personnel</span></summary>
+      <p class="rc-ligne"><b>Lien personnel</b> <button type="button" class="rc-amp" data-bulle="b-lien">💡</button></p>
+      <div class="maq-bulle" id="b-lien" hidden><b>Lien personnel</b>
+        Donnez l'adresse d'un fichier en remplaçant la sourate par <code>{SSS}</code> et le verset par <code>{VVV}</code>
+        (sur 3 chiffres) ou <code>{S}</code> et <code>{V}</code> (sans zéros). L'espace doit vous appartenir
+        (votre propre Firebase Storage, votre serveur…) et accepter la lecture depuis un navigateur.<br>
+        <u>Google Drive</u> ne convient pas : chaque fichier y a une adresse sans rapport avec son nom.<br>
+        Le lien est enregistré dans votre compte, en privé : personne d'autre ne le lit.</div>
+      <form class="form-compte">
+        <label>Modèle d'adresse<input type="url" value="https://monespace.exemple.ca/coran/{SSS}{VVV}.mp3" spellcheck="false"></label>
+        <p class="mc-limite">Exemple pour 3:14 : https://monespace.exemple.ca/coran/003014.mp3</p>
+        <div class="rc-etat">Essai : 1:1 ✓ · 2:255 ✓ · 114:6 ✓ — le lien fonctionne.</div>
+        <p class="form-msg" role="alert"></p>
+        <div class="fenetre-bas"><button type="button" class="btn">Annuler</button><button type="button" class="btn">Essayer le lien</button><button type="button" class="btn principal">Enregistrer</button></div>
+      </form>
+    </details>
+  </div>
+  <div class="maq-notes"><ul>
+    <li>« Essayer le lien » lit trois versets témoins (début, milieu, fin) ; « Enregistrer » refuse un modèle sans <code>{SSS}</code>/<code>{S}</code> et <code>{VVV}</code>/<code>{V}</code>, ou qui n'est pas en <code>https</code>.</li>
+    <li>Le contrôle des 6 236 versets n'est pas fait pour un lien (trop de requêtes) : un verset manquant est signalé au moment de l'écoute, comme aujourd'hui.</li>
+  </ul></div>
+</section>
+
+<!-- 6. Membre autorisé -->
+<section class="vue" data-vue="autorise" hidden>
+  <div class="fenetre maq-fenetre">
+    <button type="button" class="fermer" aria-label="Fermer">×</button>
+    <h2>Mon compte</h2>
+    <details class="mc-section" open>
+      <summary><b>Ma récitation</b><span class="actuel">EveryAyah · secours : cet appareil</span></summary>
+      <div class="rc-etat"><b>EveryAyah autorisé</b> par un admin (Muhammad Ayyoub, 128 kbps).</div>
+      <p>Ordre d'écoute :</p>
+      <ol class="rc-ordre">
+        <li>EveryAyah, quand le réseau est là ;</li>
+        <li>sinon, votre récitation : <b>cet appareil</b> (6 236 versets), puis votre lien personnel (aucun).</li>
+      </ol>
+      <div class="rc-ligne"><button type="button" class="btn">Régler ma récitation de secours…</button></div>
+      <div class="fenetre-bas"><button type="button" class="btn">Fermer</button></div>
+    </details>
+  </div>
+  <div class="maq-notes"><ul>
+    <li>Un membre autorisé n'a rien à régler pour écouter ; sa source personnelle sert <b>hors connexion</b> ou si EveryAyah ne répond pas.</li>
+    <li>Si EveryAyah échoue pour un verset (réseau coupé en cours de lecture), la lecture passe à la source personnelle pour ce verset, sans s'arrêter, et la fenêtre l'indique.</li>
+  </ul></div>
+</section>
+
+<!-- 7. Visiteur -->
+<section class="vue" data-vue="visiteur" hidden>
+  <section class="lecteur maq-lecteur" aria-label="Lecture audio">
+    <div class="lecteur-tete"><span class="lecteur-ref">3:14</span><span class="lecteur-sourate">Āl ʿImrān</span>
+      <button type="button" class="lecteur-icone" aria-label="Fermer" title="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lecteur-bloque" role="status">
+      <p>L'écoute de la récitation n'est pas encore ouverte. Alfamous attend l'autorisation du Complexe du roi Fahd ou d'EveryAyah pour diffuser la récitation. Créez un compte pour indiquer votre propre récitation.</p>
+      <div class="rc-ligne"><button type="button" class="btn principal">Créer un compte</button><button type="button" class="btn">Se connecter</button><button type="button" class="btn">Fermer</button></div>
+    </div>
+  </section>
+  <div class="maq-notes"><ul>
+    <li>Visiteur non connecté : texte repris tel quel de claude.ai, dernière phrase remplacée ; boutons Créer un compte / Se connecter / Fermer.</li>
+    <li>Le bouton écouter (▶ à côté de la référence) reste visible pour tous : il ouvre ce message au lieu de rester muet. Aucune requête n'est faite vers EveryAyah.</li>
+  </ul></div>
+</section>
+
+<!-- 8. Membre non autorisé sans source -->
+<section class="vue" data-vue="non-autorise" hidden>
+  <section class="lecteur maq-lecteur" aria-label="Lecture audio">
+    <div class="lecteur-tete"><span class="lecteur-ref">3:14</span><span class="lecteur-sourate">Āl ʿImrān</span>
+      <button type="button" class="lecteur-icone" aria-label="Fermer" title="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lecteur-bloque" role="status">
+      <p>L'écoute de la récitation n'est pas encore ouverte. Alfamous attend l'autorisation du Complexe du roi Fahd ou d'EveryAyah pour diffuser la récitation. En attendant, si vous êtes membre, vous pouvez indiquer votre propre récitation (fichiers de votre appareil ou lien personnel) dans Mon compte.</p>
+      <div class="rc-ligne"><button type="button" class="btn principal">Ouvrir Ma récitation</button><button type="button" class="btn">Fermer</button></div>
+    </div>
+  </section>
+  <div class="maq-notes"><ul>
+    <li>Membre connecté, case EveryAyah décochée, aucune source réglée <b>sur cet appareil</b> ni lien : texte de base, et un bouton qui ouvre directement la section « Ma récitation » de Mon compte.</li>
+    <li>Même message pour un membre autorisé <b>hors connexion</b> sans source sur l'appareil ? Non : pour lui, le message reste celui d'aujourd'hui (« Pas de connexion : la récitation a besoin du réseau… »), complété par « ou réglez une récitation sur cet appareil dans Mon compte ».</li>
+  </ul></div>
+</section>
+
+<!-- 9. Lecture avec sa source -->
+<section class="vue" data-vue="lecture" hidden>
+  <section class="lecteur maq-lecteur" aria-label="Lecture audio">
+    <div class="lecteur-tete"><span class="lecteur-ref">3:14</span><span class="lecteur-sourate">Āl ʿImrān</span>
+      <button type="button" class="lecteur-icone" aria-label="Réduire"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button type="button" class="lecteur-icone" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lecteur-texte"><p class="ar" lang="ar" dir="rtl">زُيِّنَ لِلنَّاسِ حُبُّ ٱلشَّهَوَٰتِ</p><p class="tr">zuyyina linnāsi ḥubbu š-šahawāti…</p></div>
+    <div class="lecteur-commandes">
+      <button type="button" class="lecteur-icone" aria-label="Verset précédent"><svg viewBox="0 0 24 24"><path d="M7 6v12M18 6l-8 6 8 6z"/></svg></button>
+      <button type="button" class="lecteur-jouer">⏸</button>
+      <button type="button" class="lecteur-icone" aria-label="Verset suivant"><svg viewBox="0 0 24 24"><path d="M17 6v12M6 6l8 6-8 6z"/></svg></button>
+      <button type="button" class="lecteur-vitesse">1×</button>
+    </div>
+    <p class="lecteur-etat">Lecture…</p>
+    <p class="lecteur-source">Récitation : ma récitation · cet appareil</p>
+  </section>
+  <div class="maq-notes"><ul>
+    <li>La fenêtre de lecture ne change pas ; seule la ligne du bas dit d'où vient le son : « Muhammad Ayyoub · EveryAyah », « ma récitation · cet appareil » ou « ma récitation · lien personnel ».</li>
+    <li>Fichier par sourate : « Ma récitation · un fichier par sourate : pas de suivi verset par verset ».</li>
+  </ul></div>
+</section>
+
+<!-- 10. Apprendre -->
+<section class="vue" data-vue="apprendre" hidden>
+  <main id="contenu">
+    <div class="maq-bulle"><b>Apprendre › Lire un verset — bouton « 🎙 Récitateur »</b>
+      Même règle que la fenêtre de lecture : EveryAyah si autorisé et en ligne, sinon la récitation personnelle. Sans
+      source, l'avis en bas de l'écran affiche le même texte (visiteur ou membre) avec un lien « Mon compte » ou
+      « Créer un compte ». Les autres lectures d'Apprendre (▶ Lire, syllabe par syllabe : voix de l'appareil) ne changent pas.</div>
+  </main>
+</section>
+
+<div class="maq-notes">
+  <h2>À valider par l'auteur</h2>
+  <ol>
+    <li><b>Permission dans le jeton</b> (comme le niveau) : prise en compte au prochain rechargement de la page du membre. D'accord ?</li>
+    <li><b>Limite honnête</b> : la case cache EveryAyah dans l'application, mais ne peut pas empêcher quelqu'un d'aller lui-même sur everyayah.com. Le but est qu'Alfamous ne diffuse pas la récitation à qui n'est pas autorisé.</li>
+    <li><b>iPhone</b> : copie dans l'espace de l'application (≈ 1,9 Go) ; pas d'accès durable à un dossier (Safari n'a pas <code>showDirectoryPicker</code>). Choix du <b>zip</b> recommandé. Sur ordinateur Chrome/Edge : dossier ou zip lu sur place, sans copie.</li>
+    <li><b>Vérification MD5</b> avec <code>000_checksum.md5</code> : proposée en option (« Vérifier les fichiers », lent sur iPhone : plusieurs minutes pour 1,86 Go). Le compte des versets et la lecture d'essai sont toujours faits.</li>
+    <li><b>Lien personnel</b> gardé dans le compte (privé, lisible par le membre seul) ; Google Drive exclu (adresses sans rapport avec le nom des fichiers).</li>
+    <li>Docs/LECTURE-AUDIO.md et l'Aide mis à jour ; mention d'EveryAyah dans l'Aide gardée pour les membres autorisés.</li>
+  </ol>
+</div>
+
+<script>
+document.querySelectorAll('.maq-vues button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.maq-vues button').forEach((x) => x.classList.toggle('actif', x === b));
+  document.querySelectorAll('section.vue').forEach((v) => { v.hidden = v.dataset.vue !== b.dataset.vue; });
+}));
+document.querySelectorAll('[data-bulle]').forEach((b) => b.addEventListener('click', () => {
+  const d = document.getElementById(b.dataset.bulle); d.hidden = !d.hidden;
+}));
+document.querySelectorAll('.rc-choix label').forEach((l) => l.addEventListener('click', () => {
+  document.querySelectorAll('.rc-choix label').forEach((x) => x.classList.toggle('actif', x === l));
+}));
+</script>
+</body>
+</html>
