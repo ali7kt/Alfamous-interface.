@@ -43,20 +43,24 @@ export async function voixParSyllabe(langue) {
 }
 export { cleVoix };
 
-// Joue un enregistrement ; la promesse se résout à la fin (ou en cas d'erreur, ou après 15 s).
+// Joue un enregistrement ; la promesse se résout à la fin (ou après 15 s) et est REJETÉE si le fichier ne se lit pas
+// (réseau, fichier absent, lecture refusée) : l'appelant passe alors à la voix de l'appareil ou le dit (robustesse,
+// 7 déc. 2026 ; avant, l'échec était muet et la voix de l'appareil ne prenait jamais le relais).
 let enCours = null;
 export async function jouer(a) {
   enCours?.pause();
+  if (navigator.onLine === false) throw Object.assign(new Error('hors connexion'), { code: 'hors-ligne' });
   const { st, S } = await stockage();
   const url = await S.getDownloadURL(S.ref(st, `sons/${a.fichier}`));
-  return new Promise((fini) => {
+  return new Promise((fini, echec) => {
     const audio = new Audio(url);
     enCours = audio;
     const minuterie = setTimeout(fini, 15000);
-    const terminer = () => { clearTimeout(minuterie); if (enCours === audio) enCours = null; fini(); };
-    audio.onended = terminer;
-    audio.onerror = terminer;
-    audio.play().catch(terminer);
+    const finir = (f) => (x) => { clearTimeout(minuterie); if (enCours === audio) enCours = null; f(x); };
+    audio.onended = finir(fini);
+    audio.onerror = finir(() => echec(new Error('voix injoignable')));
+    // AbortError : remplacé par une autre voix (arreterVoix, nouveau jouer) : pas un échec.
+    audio.play().catch((e) => (e?.name === 'AbortError' ? finir(fini)() : finir(echec)(e)));
   });
 }
 export function arreterVoix() { enCours?.pause(); enCours = null; }

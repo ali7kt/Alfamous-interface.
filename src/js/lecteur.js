@@ -70,6 +70,7 @@ function construireFenetre() {
         <button type="button" class="lecteur-vitesse" data-l="vitesse" title="Vitesse (clic pour changer)"></button>
       </div>
       <p class="lecteur-etat" data-l="etat" role="status"></p>
+      <p class="lecteur-echec" data-l="echec" hidden><button type="button" class="btn" data-l="reessayer">Réessayer</button></p>
       <form class="lecteur-reprendre" data-l="form" novalidate>
         <label for="lecteur-saisie">Reprendre à</label>
         <input id="lecteur-saisie" type="text" autocomplete="off" spellcheck="false" dir="auto" placeholder="3.14 · 3 · p 3" aria-describedby="lecteur-erreur">
@@ -121,6 +122,10 @@ async function majFenetre(etat) {
   el('prec').disabled = cle === '1:1';
   el('suiv').disabled = cle === '114:6';
   el('etat').textContent = etat.message;
+  // Échec (réseau, refus, rien ne joue) : message en évidence et « Réessayer » ; pastille réduite : on agrandit.
+  el('etat').classList.toggle('echec', !!etat.echec);
+  el('echec').hidden = !etat.echec;
+  if (etat.echec && fenetre.classList.contains('reduit')) reduire(false);
   if (cle === dernierVerset) return;
   dernierVerset = cle;
   el('ref').textContent = el('ref2').textContent = cle;
@@ -199,7 +204,10 @@ export async function initLecteur({ contenu: zone, naviguer: nav }) {
   const precharge = new Audio();
   precharge.preload = 'auto';
   precharge.muted = true;
-  lecteur = creerLecteur({ audio, precharge, nbVersets, surChangement: majFenetre });
+  lecteur = creerLecteur({ audio, precharge, nbVersets, surChangement: majFenetre, enLigne: () => navigator.onLine !== false });
+  // iPhone, application installée : session audio « lecture » (iOS 17+, si l'API existe), pour que le son ne soit pas
+  // traité comme un son d'ambiance coupé par le bouton silencieux (boîte de dépôt, 7 déc. 2026). Sans effet ailleurs.
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* API absente ou refusée */ }
   const vitesse = Number(preferences.lire('lecteurVitesse', '1'));
   lecteur.regleVitesse(vitesse);
 
@@ -214,7 +222,8 @@ export async function initLecteur({ contenu: zone, naviguer: nav }) {
     lecteur.jouerDepuis(s, v); // dans le geste de l'utilisateur (Safari)
   });
 
-  for (const nom of ['jouer', 'jouer2']) el(nom).addEventListener('click', () => lecteur.basculer());
+  for (const nom of ['jouer', 'jouer2']) el(nom).addEventListener('click', () => (lecteur.etat.echec ? lecteur.reessayer() : lecteur.basculer()));
+  el('reessayer').addEventListener('click', () => lecteur.reessayer()); // dans le geste (Safari)
   el('prec').addEventListener('click', () => lecteur.aller(-1));
   el('suiv').addEventListener('click', () => lecteur.aller(1));
   el('vitesse').addEventListener('click', () => { lecteur.vitesseSuivante(); preferences.ecrire('lecteurVitesse', String(lecteur.etat.vitesse)); });

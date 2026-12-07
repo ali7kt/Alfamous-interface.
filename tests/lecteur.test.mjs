@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  urlAudio, versetVoisin, departDepuisSaisie, creerLecteur, VITESSES, AIDE_SAISIE,
+  urlAudio, versetVoisin, departDepuisSaisie, creerLecteur, VITESSES, AIDE_SAISIE, MESSAGES_LECTURE, DELAI_SILENCE,
 } from '../src/js/lecteur-outils.js';
 
 const lire = (f) => JSON.parse(readFileSync(new URL(`../donnees/${f}`, import.meta.url)));
@@ -24,12 +24,18 @@ class FauxAudio extends EventTarget {
   finir() { this.joue = false; this.dispatchEvent(new Event('ended')); }
   casser() { this.dispatchEvent(new Event('error')); }
 }
+// Fausse minuterie : les délais ne partent que quand l'essai le demande (sonner()).
+function fausseMinuterie() {
+  let n = 0; const en = new Map();
+  return { en, poser: (f, ms) => { en.set(++n, { f, ms }); return n; }, annuler: (id) => en.delete(id), sonner() { for (const [id, { f }] of [...en]) { en.delete(id); f(); } } };
+}
 function nouveau(options = {}) {
   const audio = new FauxAudio();
   const precharge = new FauxAudio();
   const etats = [];
-  const l = creerLecteur({ audio, precharge, nbVersets, surChangement: (e) => etats.push(e), ...options });
-  return { l, audio, precharge, etats };
+  const minuterie = fausseMinuterie();
+  const l = creerLecteur({ audio, precharge, nbVersets, surChangement: (e) => etats.push(e), minuterie, ...options });
+  return { l, audio, precharge, etats, minuterie };
 }
 const attendre = () => new Promise((r) => setTimeout(r, 0));
 
@@ -181,8 +187,9 @@ test('lecture refusée par le navigateur (iPhone sans geste) : message, pas d\'�
   l.jouerDepuis(1, 1);
   await attendre();
   assert.equal(l.etat.enLecture, false);
-  assert.equal(l.etat.message, 'Appuyez sur lecture pour démarrer.');
-  assert.equal(etats.at(-1).message, 'Appuyez sur lecture pour démarrer.');
+  assert.equal(l.etat.message, MESSAGES_LECTURE.refus);
+  assert.equal(etats.at(-1).message, MESSAGES_LECTURE.refus);
+  assert.equal(l.etat.echec, true);
   audio.echec = 'AbortError'; // lecture interrompue par un autre verset : pas de message
   l.jouerDepuis(1, 2);
   await attendre();
@@ -202,4 +209,58 @@ test('vitesse : 0,75 · 1 · 1,25 · 1,5, appliquée aux versets suivants', () =
   assert.equal(audio.playbackRate, 0.75, 'gardée au verset suivant');
   l.regleVitesse(3); // hors liste : ignorée
   assert.equal(l.etat.vitesse, 0.75);
+});
+
+// ---------- Robustesse (7 déc. 2026) : jamais de lecture muette ----------
+test('rien ne joue après 10 s : message avec pistes, échec signalé, Réessayer relance', () => {
+  const { l, audio, minuterie } = nouveau();
+  l.jouerDepuis(1, 1);
+  assert.equal([...minuterie.en.values()][0].ms, DELAI_SILENCE);
+  minuterie.sonner();
+  assert.equal(l.etat.enLecture, false);
+  assert.equal(l.etat.echec, true);
+  assert.match(l.etat.message, /bouton silencieux/);
+  assert.match(l.etat.message, /redémarrez/);
+  l.reessayer();
+  assert.equal(l.etat.echec, false);
+  assert.equal(l.etat.enLecture, true);
+  assert.deepEqual(audio.lectures.slice(-1), [urlAudio(1, 1)]);
+});
+
+test('le son joue (playing ou progrès) : pas d’alerte', () => {
+  const { l, audio, minuterie } = nouveau();
+  l.jouerDepuis(1, 1);
+  audio.dispatchEvent(new Event('playing'));
+  assert.equal(minuterie.en.size, 0);
+  minuterie.sonner();
+  assert.equal(l.etat.echec, false);
+  // Blocage en cours de lecture (réseau lent) : le chien de garde repart.
+  audio.dispatchEvent(new Event('waiting'));
+  assert.equal(minuterie.en.size, 1);
+  audio.currentTime = 2; audio.dispatchEvent(new Event('timeupdate'));
+  assert.equal(minuterie.en.size, 0);
+});
+
+test('hors connexion : dit avant d’essayer, aucun play()', () => {
+  const { l, audio } = nouveau({ enLigne: () => false });
+  l.jouerDepuis(1, 1);
+  assert.equal(audio.lectures.length, 0);
+  assert.equal(l.etat.enLecture, false);
+  assert.equal(l.etat.message, MESSAGES_LECTURE.horsLigne);
+  assert.equal(l.etat.echec, true);
+});
+
+test('erreur du fichier : échec signalé (Réessayer possible), pause et arrêt sans minuterie restante', () => {
+  const { l, audio, minuterie } = nouveau();
+  l.jouerDepuis(2, 1);
+  audio.casser();
+  assert.equal(l.etat.echec, true);
+  assert.equal(minuterie.en.size, 0);
+  l.reessayer();
+  l.pause();
+  assert.equal(minuterie.en.size, 0);
+  l.jouerDepuis(2, 2);
+  l.arreter();
+  assert.equal(minuterie.en.size, 0);
+  assert.equal(l.etat.echec, false);
 });
