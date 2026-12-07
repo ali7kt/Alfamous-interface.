@@ -38,6 +38,8 @@ import { initLecteur, boutonEcouter } from './lecteur.js';
 import { versetVoisin } from './lecteur-outils.js';
 import { initChamps } from './champs.js';
 import { initHorsLigne, estInstallee, peutInstaller, installer, coranGarde, garderLeCoran, surChangementHorsLigne } from './hors-ligne.js';
+import { etatGarde, garderTextes, garderImages, initGardeCommunaute } from './garder-communaute.js';
+import { messageErreur } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
 import { initClics, compter, compteurHtml, chargerPalmares } from './clics.js';
 import { cleRecherche, versetsComptes, requeteDeCle, abreger, libelleCompteur } from './clics-outils.js';
@@ -894,7 +896,9 @@ async function zoneHorsLigne() {
       <p>${garde ? '<span aria-hidden="true">✅</span> Le Coran est gardé sur cet appareil : il se lit sans réseau.'
         : progres ? `<span aria-hidden="true">⏳</span> Téléchargement du Coran : ${progres}`
           : `<button type="button" class="btn" data-garder><span aria-hidden="true">📥</span> Garder le Coran sur cet appareil</button>
-             <span class="discret">environ 9 Mo${installee ? ', fait d’office dans l’application installée' : ''}</span>`}</p>`;
+             <span class="discret">environ 9 Mo${installee ? ', fait d’office dans l’application installée' : ''}</span>`}</p>
+      <p data-communaute>${zoneCommunaute()}</p>`;
+    lierCommunaute(zone.querySelector('[data-communaute]'));
     zone.querySelector('[data-installer]')?.addEventListener('click', () => installer());
     zone.querySelector('[data-garder]')?.addEventListener('click', async () => {
       progres = '0 %';
@@ -908,6 +912,42 @@ async function zoneHorsLigne() {
   };
   desabonnerHorsLigne = surChangementHorsLigne(dessiner);
   await dessiner();
+}
+
+// À propos › « Garder les articles et témoignages » (robustesse, 7 déc. 2026) : textes d'abord (quelques Mo), puis les
+// images sur demande, leur nombre annoncé ; poids gardé affiché ; mis à jour seul au retour du réseau.
+const mo = (o) => `${(o / 1048576).toLocaleString('fr', { maximumFractionDigits: 1 })} Mo`;
+function zoneCommunaute(progres = '') {
+  if (progres) return `<span aria-hidden="true">⏳</span> ${echapper(progres)}`;
+  const e = etatGarde();
+  if (!e) {
+    return `<button type="button" class="btn" data-garder-communaute><span aria-hidden="true">📥</span> Garder les articles et témoignages</button>
+      <span class="discret">textes seulement (quelques Mo) ; les images vous seront proposées ensuite</span>`;
+  }
+  const images = e.avecImages
+    ? ` ; images : ${e.imagesGardees} gardée${e.imagesGardees > 1 ? 's' : ''} (${mo(e.octets || 0)})${e.imagesRefusees ? `, ${e.imagesRefusees} visible${e.imagesRefusees > 1 ? 's' : ''} en ligne seulement (le site d'origine refuse la copie)` : ''}`
+    : '';
+  return `<span aria-hidden="true">✅</span> Articles (${e.articles}) et témoignages (${e.temoignages}) gardés sur cet appareil, mis à jour le ${new Date(e.le).toLocaleDateString('fr')}${images}.
+    ${!e.avecImages && e.images ? `<button type="button" class="btn" data-garder-images>Garder aussi les ${e.images} images</button>` : ''}
+    <button type="button" class="lien-bouton" data-garder-communaute>Mettre à jour</button>`;
+}
+function lierCommunaute(p) {
+  const dire = (t) => { p.innerHTML = zoneCommunaute(t); };
+  const erreur = (err) => { p.innerHTML = zoneCommunaute(); p.insertAdjacentHTML('beforeend', ` <span class="message erreur">${echapper(messageErreur(err))}</span>`); lierCommunaute(p); };
+  p.querySelector('[data-garder-communaute]')?.addEventListener('click', async () => {
+    dire('Articles et témoignages : téléchargement…');
+    try {
+      const avant = etatGarde();
+      const { images } = await garderTextes();
+      if (avant?.avecImages) await garderImages(images, (f, t) => dire(`Images : ${f} / ${t}`));
+    } catch (err) { erreur(err); return; }
+    dire(); lierCommunaute(p);
+  });
+  p.querySelector('[data-garder-images]')?.addEventListener('click', async () => {
+    const e = etatGarde();
+    try { await garderImages(e?.urls || [], (f, t) => dire(`Images : ${f} / ${t}`)); } catch (err) { erreur(err); return; }
+    dire(); lierCommunaute(p);
+  });
 }
 
 // Remerciements nominatifs : les membres qui ont prêté leur voix, avec leur nombre d'enregistrements.
@@ -1161,6 +1201,7 @@ definirRenduVerset(async (s, v) => {
 });
 initNavigation();
 initHorsLigne();
+initGardeCommunaute(); // articles et témoignages gardés : mis à jour au retour du réseau (robustesse, 7 déc. 2026)
 initCommentaires(contenu);
 initInterpretations(contenu);
 initChamps();

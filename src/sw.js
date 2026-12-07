@@ -14,7 +14,10 @@ const APP = `alfamous-app-${VERSION_APP}`;
 const DONNEES = `alfamous-donnees-${VERSION_DONNEES}`;
 const POLICES = 'alfamous-polices';
 const AUTRES = 'alfamous-pages';
-const GARDES = [APP, DONNEES, POLICES, AUTRES];
+// Images des articles gardées par « Garder les articles et témoignages » (garder-communaute.js, 7 déc. 2026) : la page
+// les range elle-même ; le service worker les sert quand le réseau manque.
+const IMAGES = 'alfamous-images';
+const GARDES = [APP, DONNEES, POLICES, AUTRES, IMAGES];
 
 self.addEventListener('install', (e) => {
   if (VERSION_APP === 'dev') { self.skipWaiting(); return; }
@@ -57,6 +60,12 @@ self.addEventListener('fetch', (e) => {
   // Polices Google (Amiri, Source Sans 3, Noto Sans Tifinagh) : gardées à la première visite.
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     e.respondWith(cacheDAbord(e.request, POLICES));
+    return;
+  }
+  // Image d'un autre site : réseau, sinon la copie gardée (rien n'est ajouté ici : une image vue en passant serait une
+  // réponse « opaque », qui coûte environ 7 Mo d'espace dans Chrome).
+  if (url.origin !== self.location.origin && e.request.destination === 'image') {
+    e.respondWith(fetch(e.request).catch(async (err) => (await caches.match(e.request.url, { cacheName: IMAGES })) || Promise.reject(err)));
     return;
   }
   // Autres sites (Firebase, récitation, voix des membres) et pages réservées de Firebase (/__/) : réseau seul.

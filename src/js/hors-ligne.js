@@ -86,7 +86,7 @@ function bandeau(classe, html) {
 
 // Bandeau court (il ne doit pas cacher le texte sur un téléphone) ; le détail est dans À propos ; × le ferme.
 function majHorsLigne() {
-  const b = bandeau('hors-ligne', navigator.onLine ? '' : '<span><span aria-hidden="true">📴</span> Hors ligne : Coran, recherche et iqraʾ restent lisibles.</span> <button type="button" class="fermer" aria-label="Fermer">×</button>');
+  const b = bandeau('hors-ligne', navigator.onLine ? '' : '<span><span aria-hidden="true">📴</span> Hors ligne : Coran, recherche, iqraʾ et les pages déjà gardées restent lisibles.</span> <button type="button" class="fermer" aria-label="Fermer">×</button>');
   b?.querySelector('.fermer').addEventListener('click', () => b.remove());
 }
 

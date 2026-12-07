@@ -22,3 +22,13 @@ test('chapeau : un résumé repris loin dans le texte reste affiché', () => {
   const corps = `<p>${'mot '.repeat(200)}</p><p>Phrase de fin reprise.</p>`;
   assert.equal(chapeauUtile('Phrase de fin reprise.', corps), true);
 });
+
+test('images à garder : couverture et <img> du texte, https seulement, sans doublon', async () => {
+  const { imagesDesArticles } = await import('../src/js/articles-outils.js');
+  const urls = imagesDesArticles([
+    { image: 'https://ex.org/a.jpg', corps: '<p><img alt="" src="https://ex.org/b.png?x=1&amp;y=2"></p><img src="https://ex.org/a.jpg"><img src=\'http://ex.org/c.gif\'><img src="/v0/b/local.png">' },
+    { image: null, corps: '<IMG class="x" SRC="https://ex.org/d.webp">' },
+    {},
+  ]);
+  assert.deepEqual(urls, ['https://ex.org/a.jpg', 'https://ex.org/b.png?x=1&y=2', 'https://ex.org/d.webp']);
+});
