@@ -1237,6 +1237,18 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .rv-actions { margin-left: auto; display: inline-flex; gap: 10px; }
 .rv-aucune { margin: 4px 0 0; }
 .rv-ajouter { margin-top: 6px; font-size: 13px; padding: 3px 10px; }
+/* Version repliée, dans la section Interprétations d'un verset (6 déc. 2026) : bloc et racines repliables. */
+.rv-plie { margin-top: 12px; border-top: 1px dashed var(--bordure); padding-top: 8px; }
+.rv-plie > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.rv-plie > summary .rv-titre { font-weight: 600; font-size: 15px; }
+.rv-plie > summary small { color: var(--discret); font-size: 13px; }
+.rv-plie .rv-corps { margin-top: 4px; }
+.rv-plie details.rv-ligne > summary { cursor: pointer; list-style: none; }
+.rv-plie details.rv-ligne > summary::-webkit-details-marker { display: none; }
+.rv-plie details.rv-ligne > summary::before { content: '▸'; color: var(--discret); margin-right: 2px; }
+.rv-plie details.rv-ligne[open] > summary::before { content: '▾'; }
+.rv-qui { font-size: 13px; color: var(--accent); }
+.rv-qui.discret { color: var(--discret); }
 .lien-bouton.danger { color: #b42318; }
 .etiquette.a-etudier { color: var(--accent); border-color: var(--accent); background: var(--accent-doux); margin-inline-start: 0; font-weight: 600; }
 .lex-cle .etiquette.a-etudier { margin-inline-start: 6px; }

@@ -268,6 +268,91 @@
         "يُرَدُّ"
       ],
       "source": "يُرَدُّ (être repoussé) : verbe ردّ ; 3 déc. 2026"
+    },
+    {
+      "de": "أم",
+      "vers": "من",
+      "mots": [
+        "مِن",
+        "مِنَ",
+        "مِّن",
+        "مِّنَ",
+        "مِنْ",
+        "مِّنْ",
+        "مِنۢ",
+        "مِّنۢ"
+      ],
+      "source": "Préposition (harf jarr) مِن « de, issu de » rangée sous أم (centre, mère) sans préfixe, sous من avec préfixe (وَمِنَ, مِنْهُم…) ; décision de l'auteur du 6 déc. 2026 : sous من"
+    },
+    {
+      "de": "أم",
+      "vers": "من",
+      "mots": [
+        "مَن",
+        "مَنْ",
+        "مَّن",
+        "مَّنْ",
+        "مَنِ",
+        "مَّنِ",
+        "مَنۢ"
+      ],
+      "source": "Pronom مَن « qui, celui qui » : sous من comme ses formes à préfixe (وَمَن, فَمَن, لِمَن…) ; 6 déc. 2026, avec la correction de مِن"
+    },
+    {
+      "de": "أم",
+      "vers": "أمن",
+      "mots": [
+        "أَمِنَ"
+      ],
+      "source": "2:283 أَمِنَ « faire confiance » : verbe de la racine أمن ; 6 déc. 2026"
+    },
+    {
+      "de": "أم",
+      "vers": "منن",
+      "mots": [
+        "مَنَّ",
+        "مَّنَّ"
+      ],
+      "source": "مَنَّ « octroyer des faveurs » : racine منن ; 6 déc. 2026"
+    },
+    {
+      "de": "أم",
+      "vers": "أمم",
+      "mots": [
+        "أُمَّ",
+        "أُمُّ",
+        "أُمِّ"
+      ],
+      "source": "أُمّ « mère » rangé avec les autres أُمّ, أُمَّة, إِمَام sous أمم ; أم ne garde que la particule أَمْ (et أَمَّن) ; validé par l’auteur le 6 déc. 2026"
+    }
+  ],
+  "sens": [
+    {
+      "racine": "أم",
+      "de": "on fait confiance",
+      "vers": "ou bien celui qui",
+      "versets": [
+        "27:60",
+        "27:61",
+        "27:62",
+        "27:63",
+        "27:64"
+      ],
+      "source": "أَمَّن = أَمْ (ou bien) + مَنْ (celui qui), confondu avec أَمِنَ ; signalé par l’auteur le 6 déc. 2026"
+    },
+    {
+      "racine": "أمم",
+      "de": "(ma) mère!",
+      "vers": "la mère (de)",
+      "versets": [
+        "6:92",
+        "13:39",
+        "28:7",
+        "28:10",
+        "42:7",
+        "43:4"
+      ],
+      "source": "أُمّ suivi d’un complément (أُمَّ ٱلْقُرَىٰ, أُمُّ ٱلْكِتَٰبِ, أُمِّ مُوسَىٰ) : pas « (ma) mère! » ; 7:150 (ٱبْنَ أُمَّ, fils de ma mère) inchangé ; 6 déc. 2026"
     }
   ]
 }

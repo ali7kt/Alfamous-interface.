@@ -1,6 +1,35 @@
 # Journal des changements
 
 ## [Non publié]
+### Corrigé — أُمّ « mère » sous أمم (même branche, 6 déc. 2026)
+- Les 7 أُمّ (أُمَّ, أُمُّ, أُمِّ : 6:92, 7:150, 13:39, 28:7, 28:10, 42:7, 43:4) passent de **أم** à **أمم**, avec les
+  autres أُمّ, أُمَّة et إِمَام. **أم** ne garde que la particule أَمْ (« ou bien ») et أَمَّن.
+- Leur mot à mot disait partout « (ma) mère! » : devant un complément (أُمَّ ٱلْقُرَىٰ, أُمُّ ٱلْكِتَٰبِ, أُمِّ مُوسَىٰ) il
+  dit maintenant « la mère (de) » ; 7:150 (ٱبْنَ أُمَّ, « fils de ma mère ») est inchangé.
+### Corrigé — sens de أَمَّن en 27:60-64 (même branche, 6 déc. 2026)
+- **أَمَّن** = **أَمْ** (« ou bien ») + **مَنْ** (« celui qui ») : le mot à mot de 27:60 à 27:64 le traduisait
+  « on fait confiance » (confusion avec أَمِنَ). Corrigé en « ou bien celui qui ». Il reste sous **أم**, comme les
+  autres mots soudés gardent la racine de leur premier élément (مِمَّا → من, عَمَّا → عن).
+- `donnees/corrections-racines.json` accepte désormais des **corrections de sens** (`sens` : racine, sens fautif,
+  sens juste, versets), appliquées par `npm run racines:corriger -- --ecrire`.
+### Corrigé — racine de مِن et de مَن (même branche, 6 déc. 2026)
+- La préposition **مِن** (« de, issu de ») et le pronom **مَن** (« qui ») étaient rangés sous **أم** (centre, mère)
+  quand ils n'avaient pas de préfixe (2 759 mots), sous **من** avec préfixe (وَمِنَ, مِنْهُم, وَمَن, لِمَن…). Décision de
+  l'auteur : sous **من**. Au passage : **أَمِنَ** (2:283, faire confiance) → **أمن** ; **مَنَّ** (octroyer des faveurs,
+  4 fois) → **منن**. Quatre règles dans `donnees/corrections-racines.json`, appliquées par `npm run racines:corriger`
+  (2 763 racines dans `texte/`, 2 764 dans `mots/`) ; `racines.json` et `syllabes.json` reconstruits. أم passe de
+  2 903 à 140 occurrences (أُمّ, أَمْ « ou bien », أَمَّن) ; من de 1 292 à 4 050. Restent sous أم, en attente de
+  l'avis de l'auteur : أَمْ / أَمِ (« ou bien ») et أَمَّن.
+### Ajouté — racines du verset dans la section Interprétations (branche `tafsir/racines-interpreter`, 6 déc. 2026)
+- Sous les interprétations d'un verset (bouton **Interprétations**), un bloc **Racines du verset**, **replié par défaut**
+  et chargé à sa première ouverture : les racines du verset sans répétition, chacune **repliable**. Repliée, elle montre
+  ses mots dans le verset (avec leur sens) et les **noms des membres** qui l'ont interprétée (ou « aucune
+  interprétation ») ; dépliée, leurs interprétations signées du lexique, avec Ajouter / Modifier / « À étudier »
+  comme dans la fiche Tafsir. Le bloc reste ouvert quand la section est redessinée, la racine ouverte aussi après une
+  publication. La fiche Tafsir garde son bloc déplié. (`racines-verset.js` : option repliée, `blocRacinesReplie` ;
+  actions rattachées à leur propre bloc quand plusieurs versets sont ouverts.)
+- Tests : nouvel essai de bout en bout `racines-interpreter` (replié par défaut, رحم une fois en 1:1, noms des
+  interprètes, dépliage, ajout par un membre). Aucune migration.
 ### Modifié — champs, ampoules et menu (branche `interface/champs-ampoules`, 6 déc. 2026)
 - **Sens d'écriture des champs** : chaque champ de texte reçoit `dir="auto"` (clavier.js) et, ligne par ligne,
   `unicode-bidi: plaintext` + `text-align: start` : une ligne qui commence par une lettre arabe va à droite, les

@@ -12,6 +12,7 @@ import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } fr
 import { ajouterLimite } from './limite.js';
 import { signatureHtml } from './profil-outils.js';
 import { idInterpretation, trierInterpretations, libelleBouton, lienFiche, MENTION_TANZIL } from './interpretations-outils.js';
+import { blocRacinesReplie, afficherRacinesVerset } from './racines-verset.js';
 
 const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
 const ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>';
@@ -193,10 +194,15 @@ async function dessiner(zone, liste, erreur = null) {
     ? `<p class="aide erreur">Interprétations Alfamous indisponibles : ${echapper(erreur)}</p>`
     : triee.length ? triee.map((c) => itemAlfamous(c, cle, tout)).join('') : '<p class="aide">Aucune interprétation de membre pour l\'instant.</p>';
 
+  // Racines du verset (6 déc. 2026) : bloc replié sous les interprétations, sauf dans la fiche Tafsir (qui a le sien).
+  // Ouvert avant ce nouveau dessin : il le reste (et se recharge).
+  const racinesOuvert = !!zone.querySelector(':scope > details.racines-verset[open]');
   zone.innerHTML = `<div class="com-entete"><h3>Interprétations</h3>
       <span class="discret">chacune couvre tout le verset${tout ? '' : ` · cliquez sur un nom pour la lire · <a href="${lienFiche(cle)}" class="interp-fiche" title="Page Tafsir : toutes les interprétations et les commentaires du verset">Fiche du verset</a>`}</span></div>
     ${tanzil}
-    <div class="interp-cat"><h4>Alfamous <span class="discret">· membres${liste ? ` · ${liste.length}` : ''}</span></h4>${alfamous}${ecrire}</div>`;
+    <div class="interp-cat"><h4>Alfamous <span class="discret">· membres${liste ? ` · ${liste.length}` : ''}</span></h4>${alfamous}${ecrire}</div>
+    ${tout ? '' : blocRacinesReplie(cle, racinesOuvert)}`;
+  if (racinesOuvert) afficherRacinesVerset(zone.querySelector(':scope > details.racines-verset'));
 }
 
 // ---------- Actions ----------

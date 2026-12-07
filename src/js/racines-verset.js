@@ -4,6 +4,9 @@
 // pour cette racine ; sur la sienne : « Modifier » (l'ancienne version reste dans l'historique). « Supprimer » : admin
 // seulement, comme partout (firestore.rules : l'auteur ne supprime pas ce qu'il a publié).
 // Une interprétation peut être vide : la racine est alors marquée « À étudier » (demande de l'auteur, 4 déc. 2026).
+// Aussi dans la section « Interprétations » de chaque verset (6 déc. 2026), en version repliée (option plie) : un
+// <details> « Racines du verset » fermé par défaut, chargé à la première ouverture ; chaque racine est repliable et
+// montre, repliée, les noms des membres qui l'ont interprétée.
 import * as D from './donnees.js';
 import { session, surChangement, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, enrichir, dateCourte, messageErreur, TEXTE_MAX } from './commentaires-format.js';
@@ -14,12 +17,15 @@ import { racinesDuVerset, normaliserCle } from './lexique-outils.js';
 
 const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
 let installe = false;
-let parId = new Map(); // interprétations affichées (pour les actions)
+const parId = new Map(); // interprétations affichées (pour les actions), toutes zones confondues
+let zoneActive = null; // zone de la dernière action (fenêtre ouverte depuis elle)
 
-// Zone : <section class="racines-verset" data-cle="2:255">.
+// Zone : <section class="racines-verset" data-cle="2:255"> (fiche Tafsir) ou, repliée,
+// <details class="racines-verset" data-cle="2:255" data-plie> (section Interprétations d'un verset).
 export async function afficherRacinesVerset(zone) {
   if (!zone) return;
   installer();
+  zone.dataset.charge = '1';
   const [s, v] = zone.dataset.cle.split(':').map(Number);
   let racines; let defs;
   try {
@@ -31,6 +37,10 @@ export async function afficherRacinesVerset(zone) {
   dessiner(zone, racines, defs);
 }
 
+// Bloc replié de la section Interprétations (rien n'est chargé avant la première ouverture).
+export const blocRacinesReplie = (cle, ouvert = false) => installer() || `<details class="racines-verset rv-plie" data-cle="${echapper(cle)}" data-plie${ouvert ? ' open' : ''}>
+  <summary><span class="rv-titre">Racines du verset</span> <small class="rv-resume">cliquez pour les voir, avec leurs interprétations du lexique</small></summary><div class="rv-corps"></div></details>`;
+
 function dessiner(zone, racines, defs) {
   const n = session.niveau;
   const uid = session.utilisateur?.uid;
@@ -39,7 +49,9 @@ function dessiner(zone, racines, defs) {
     if (!parCle.has(d.cle)) parCle.set(d.cle, []);
     parCle.get(d.cle).push(d);
   }
-  parId = new Map((defs || []).map((d) => [d.id, d]));
+  for (const d of defs || []) parId.set(d.id, d);
+  const plie = zone.hasAttribute('data-plie');
+  const ouvertes = new Set([...zone.querySelectorAll('details.rv-ligne[open]')].map((x) => x.dataset.racine)); // gardées au rechargement
   let total = 0;
   let aEtudier = 0; // racines dont aucune interprétation visible n'a de texte
   const lignes = racines.map((r) => {
@@ -63,11 +75,15 @@ function dessiner(zone, racines, defs) {
     }).join('');
     const ajouter = n >= 1 && !aLaSienne && defs
       ? `<button type="button" class="btn rv-ajouter" data-rv-act="ajouter" data-racine="${echapper(cle)}">+ Ajouter mon interprétation</button>` : '';
-    return `<div class="rv-ligne" data-racine="${echapper(cle)}">
-      <div class="rv-tete"><a class="rv-racine ar" lang="ar" href="${lienEntree(cle)}" title="Entrée du lexique">${echapper(cle)}</a>
-        <span class="rv-mots">${mots}</span></div>
-      ${items ? `<ul class="rv-liste">${items}</ul>` : `<p class="aide rv-aucune">${defs ? 'Aucune interprétation au lexique.' : ''}</p>`}
-      ${ajouter}</div>`;
+    const tete = `<a class="rv-racine ar" lang="ar" href="${lienEntree(cle)}" title="Entrée du lexique">${echapper(cle)}</a>
+        <span class="rv-mots">${mots}</span>`;
+    const corps = `${items ? `<ul class="rv-liste">${items}</ul>` : `<p class="aide rv-aucune">${defs ? 'Aucune interprétation au lexique.' : ''}</p>`}
+      ${ajouter}`;
+    if (!plie) return `<div class="rv-ligne" data-racine="${echapper(cle)}"><div class="rv-tete">${tete}</div>${corps}</div>`;
+    // Repliée : les membres qui ont interprété la racine (noms sans doublon), ou « aucune interprétation ».
+    const noms = [...new Set(liste.filter((d) => !d.masque).map((d) => d.auteurNom))];
+    const qui = !defs ? '' : noms.length ? `<span class="rv-qui">${noms.map((x) => echapper(x)).join(', ')}</span>` : '<span class="rv-qui discret">aucune interprétation</span>';
+    return `<details class="rv-ligne" data-racine="${echapper(cle)}"${ouvertes.has(cle) ? ' open' : ''}><summary class="rv-tete">${tete}${qui}</summary>${corps}</details>`;
   }).join('');
 
   const entete = !defs
@@ -75,11 +91,18 @@ function dessiner(zone, racines, defs) {
     : !session.utilisateur
       ? '<p class="aide">Connectez-vous avec un compte au courriel vérifié pour interpréter une racine. <button type="button" class="lien-bouton" data-compte="connexion">Se connecter</button></p>'
       : n < 1 ? '<p class="aide">Vérifiez votre courriel pour pouvoir interpréter une racine.</p>' : '';
-  zone.innerHTML = `<h2>Racines du verset <small>${racines.length} racine${racines.length > 1 ? 's' : ''}${defs ? ` · ${total} interprétation${total > 1 ? 's' : ''} au lexique${aEtudier ? ` · ${aEtudier} à étudier` : ''}` : ''}</small></h2>
+  const resume = `${racines.length} racine${racines.length > 1 ? 's' : ''}${defs ? ` · ${total} interprétation${total > 1 ? 's' : ''} au lexique${aEtudier ? ` · ${aEtudier} à étudier` : ''}` : ''}`;
+  if (plie) {
+    zone.querySelector('.rv-resume').textContent = resume;
+    zone.querySelector('.rv-corps').innerHTML = `${entete}${lignes || '<p class="aide">Aucune racine pour ce verset.</p>'}`;
+    return;
+  }
+  zone.innerHTML = `<h2>Racines du verset <small>${resume}</small></h2>
     ${entete}${lignes || '<p class="aide">Aucune racine pour ce verset.</p>'}`;
 }
 
-const recharger = (zone) => afficherRacinesVerset(zone);
+const recharger = (zone) => (zone?.isConnected ? afficherRacinesVerset(zone) : null);
+const zonesChargees = () => [...document.querySelectorAll('.racines-verset[data-cle][data-charge]')];
 
 function fenetre({ titre, racine, id = '', texte = '' }) {
   ouvrirFenetre(`<h2>${titre}</h2>
@@ -93,7 +116,6 @@ function fenetre({ titre, racine, id = '', texte = '' }) {
 }
 
 const avertir = (racine) => document.dispatchEvent(new CustomEvent('commentaire-publie', { detail: { type: 'lexique', cle: racine } }));
-const zoneOuverte = () => document.querySelector('.racines-verset[data-cle]');
 
 async function enregistrer(form) {
   const texte = form.texte.value.trim();
@@ -109,7 +131,7 @@ async function enregistrer(form) {
       await publierCommentaire('lexique', racine, texte); // prévient le lexique lui-même
     }
     fermerFenetre();
-    await recharger(zoneOuverte());
+    await recharger(zoneActive);
   } catch (e) { msg.textContent = messageErreur(e); bouton.disabled = false; }
 }
 
@@ -130,12 +152,13 @@ function installer() {
     if (conf) {
       const d = parId.get(conf.dataset.id);
       conf.disabled = true;
-      try { await supprimerCommentaire(conf.dataset.id); avertir(d?.cle); fermerFenetre(); await recharger(zoneOuverte()); }
+      try { await supprimerCommentaire(conf.dataset.id); avertir(d?.cle); fermerFenetre(); await recharger(zoneActive); }
       catch (err) { conf.closest('dialog').querySelector('.form-msg').textContent = messageErreur(err); conf.disabled = false; }
       return;
     }
     const b = e.target.closest('[data-rv-act]');
     if (!b) return;
+    zoneActive = b.closest('.racines-verset');
     const act = b.dataset.rvAct;
     if (act === 'ajouter') { fenetre({ titre: 'Interpréter la racine', racine: b.dataset.racine }); return; }
     const d = parId.get(b.dataset.id);
@@ -147,5 +170,13 @@ function installer() {
     if (e.target.matches('[data-rv-form]')) { e.preventDefault(); enregistrer(e.target); }
   });
   // Connexion, déconnexion : boutons à jour.
-  surChangement(() => { const z = zoneOuverte(); if (z) recharger(z); });
+  surChangement(() => zonesChargees().forEach(recharger));
+  // Bloc replié : chargé à sa première ouverture.
+  document.addEventListener('toggle', (e) => {
+    const z = e.target;
+    if (z.matches?.('details.racines-verset[data-plie]') && z.open && !z.dataset.charge) {
+      z.querySelector('.rv-corps').innerHTML = '<p class="aide">Chargement…</p>';
+      afficherRacinesVerset(z);
+    }
+  }, true);
 }

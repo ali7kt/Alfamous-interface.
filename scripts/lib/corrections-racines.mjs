@@ -32,6 +32,20 @@ export function corrigerMots(index, mots) {
   return n;
 }
 
+// Corrections de sens du mot à mot (table.sens, 6 déc. 2026) : { racine, de, vers, versets: ["s:v", …] }. Seul le mot
+// de ces versets qui a cette racine ET exactement ce sens change. Rend le nombre de sens changés.
+export function corrigerSens(table, mots) {
+  let n = 0;
+  for (const r of table?.sens ?? []) {
+    for (const ref of r.versets ?? []) {
+      const [s, v] = ref.split(':').map(Number);
+      if (s !== mots.sourate) continue;
+      for (const w of mots.versets[v] ?? []) if (w && nfc(w[1]) === nfc(r.racine) && w[3] === r.de) { w[3] = r.vers; n++; }
+    }
+  }
+  return n;
+}
+
 // Index racine → occurrences « s:v:n », reconstruit depuis les fichiers texte.
 export function indexRacines(textes) {
   const racines = new Map();
