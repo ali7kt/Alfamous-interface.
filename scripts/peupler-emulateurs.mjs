@@ -123,7 +123,8 @@ const ARTICLES = {
   'essai-a1': art(uids[3], 'Admin Essai', "[Essai] Le mot aḥad dans 112:1", 'racines', 'publie', 18,
     { slug: 'essai-le-mot-ahad', publieLe: jour(18), nbVersions: 1, libelles: ['Les mots du Coran'] }),
   'essai-a2': art(uids[2], 'Modo Essai', "[Essai] Article critique du modérateur", 'critiques', 'publie', 20,
-    { slug: 'essai-article-critique', publieLe: jour(20), nbVersions: 1, libelles: ['Société'] }),
+    // Résumé fait des premiers mots du texte, comme les articles importés de Blogger : pas de chapeau en double.
+    { slug: 'essai-article-critique', publieLe: jour(20), nbVersions: 1, libelles: ['Société'], resume: "[Texte d'essai] Introduction…" }),
   'essai-a3': art(uids[2], 'Modo Essai', "[Essai] Brouillon du modérateur", 'reflexions', 'brouillon', 22, { corps: '' }),
 };
 for (const [id, a] of Object.entries(ARTICLES)) {

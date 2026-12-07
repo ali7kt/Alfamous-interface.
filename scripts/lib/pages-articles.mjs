@@ -11,7 +11,7 @@
 //   base      adresse des pages publiques, sans / final (prod : https://blog.alfamous.ca)
 //   atelier   adresse de l'application (prod : https://atelier.alfamous.ca)
 //   indexer   false sur alfamous-essai : noindex partout et robots.txt fermé (pas de contenu en double chez Google)
-import { FAMILLES } from '../../src/js/articles-outils.js';
+import { FAMILLES, chapeauUtile } from '../../src/js/articles-outils.js';
 
 export const ORDRE_FAMILLES = ['racines', 'critiques', 'identite', 'reflexions'];
 export const NB_FLUX = 50;
@@ -149,7 +149,7 @@ export function pageArticle(a, site, { assainir }) {
       <div class="art-meta">${puceFamille(a.famille)}${(a.libelles || []).map(puceLibelle).join('')}</div>
       <h1>${echapper(a.titre || 'Sans titre')}</h1>
       <p class="pub-signature">${echapper(a.auteurNom || 'Amha Nathali')}${pub ? ` · <time datetime="${pub.toISOString()}">${dateLongue(pub)}</time>` : ''}${mod && pub && mod.getTime() - pub.getTime() > 86400000 ? ` · mis à jour le <time datetime="${mod.toISOString()}">${dateLongue(mod)}</time>` : ''}</p>
-      ${a.resume ? `<p class="chapeau">${echapper(a.resume)}</p>` : ''}
+      ${chapeauUtile(a.resume, a.corps) ? `<p class="chapeau">${echapper(a.resume)}</p>` : ''}
       ${couverture}
       <div class="corps-art">${corpsHtml}</div>
 ${sources.length ? `      <section class="pub-sources"><h2>Sources</h2><ul>${sources.map((s) => `<li>${/^https?:\/\//.test(s.url || '') ? `<a href="${echapper(s.url)}" target="_blank" rel="noopener noreferrer">${echapper(s.titre || s.url)}</a>` : echapper(s.titre)}${s.note ? ` — ${echapper(s.note)}` : ''}</li>`).join('')}</ul></section>\n` : ''}${versets.length ? `      <section class="pub-versets"><h2>Versets cités</h2><p>${versets.map((r) => `<a href="${echapper(lienVerset(site, r))}">${r}</a>`).join(' · ')}</p></section>\n` : ''}      <p class="pub-atelier"><a class="bouton-lien" href="${echapper(lienAtelier(site, a))}">Lire et commenter dans l'atelier</a></p>

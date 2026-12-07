@@ -79,3 +79,33 @@ export function champsCites(contexte) {
     .filter((r) => /^\d{1,3}:\d{1,3}$/.test(r)).slice(0, LIMITES.versets);
   return { versets, sourates: souratesDe(versets) };
 }
+
+// ---------- Texte du corps et chapeau (7 déc. 2026, boîte de dépôt « Recherche et résumé des articles ») ----------
+// Texte brut du corps HTML (sans balises, entités courantes décodées) : filtre de la liste et comparaison au résumé.
+// Pur (sans DOM) : servi aussi aux pages publiques construites par Node.
+const ENTITES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', laquo: '«', raquo: '»', hellip: '…', rsquo: '’', lsquo: '‘', ndash: '–', mdash: '—' };
+export function texteDuCorps(html) {
+  return String(html ?? '')
+    .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+      if (e[0] === '#') { const n = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)); return Number.isFinite(n) ? String.fromCodePoint(n) : m; }
+      return ENTITES[e.toLowerCase()] ?? m;
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Forme de comparaison : minuscules, sans accents ni voyelles arabes, lettres et chiffres seulement.
+const comparable = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ًͯ-ٰٟ]/g, '')
+  .toLocaleLowerCase('fr').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+// Le chapeau (résumé) est-il utile en tête de l'article ? Non quand le texte commence déjà par lui : résumés importés de
+// Blogger faits des premiers mots du texte (« … » final ignoré). Le résumé reste pour la liste, la description et
+// Open Graph des pages publiques et le Dossier pour Claude.
+export function chapeauUtile(resume, corpsHtml) {
+  const r = comparable(String(resume ?? '').replace(/(…|\.\.\.)\s*$/, ''));
+  if (!r) return false;
+  const debut = comparable(texteDuCorps(corpsHtml)).slice(0, r.length + 300);
+  return !debut.includes(r);
+}

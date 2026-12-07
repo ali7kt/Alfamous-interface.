@@ -1,6 +1,17 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — articles : recherche dans le texte, résumé jamais en double (branche `articles/recherche-resume`, 7 déc. 2026)
+- **Filtre de la liste** : cherche aussi dans le **texte complet** (plus seulement le titre et le résumé), sans
+  majuscules, accents ni voyelles arabes. Mot trouvé seulement dans le texte : un court **extrait** du passage, mot
+  surligné, remplace le résumé (comme Mes Notes) ; l'article ouvert depuis le filtre surligne le mot. Aide du filtre
+  mise à jour. Le corps était déjà chargé avec la liste : aucun poids en plus.
+- **Résumé en double** : le chapeau n'est plus affiché quand le texte commence déjà par le résumé (résumés importés de
+  Blogger faits des premiers mots du texte, « … » final ignoré) : onglet Articles, aperçu de l'éditeur, pages
+  publiques. **Aucune donnée modifiée** : le résumé reste pour la liste, la description et Open Graph des pages
+  publiques et le Dossier pour Claude (src/js/articles-outils.js : texteDuCorps, chapeauUtile).
+- Tests : tests/articles-corps.test.mjs, tests/e2e/articles-recherche.e2e.mjs ; article d'essai « critique » au
+  résumé repris du texte.
 ### Modifié — règle d'aiguillage dans CLAUDE.md (branche `docs/aiguillage`, 7 déc. 2026)
 - La section « Répartition du travail » renvoie aux pages Notion « Qui fait quoi — claude.ai et Claude Code » et
   « Boîte de dépôt — claude.ai ⇄ Claude Code » : classer chaque demande (à moi, à claude.ai, mixte, doute), déposer

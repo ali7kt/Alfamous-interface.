@@ -12,11 +12,11 @@ import { compteFiltre } from './aides.js';
 import { signatureHtml } from './profil-outils.js';
 import { afficherCommentaires } from './commentaires.js';
 import {
-  FAMILLES, LIMITES, slugifier, slugValide, nettoyerLibelles, champsCites,
+  FAMILLES, LIMITES, slugifier, slugValide, nettoyerLibelles, champsCites, texteDuCorps, chapeauUtile,
 } from './articles-outils.js';
 import { assainisseur, texteBrut } from './articles-assainir.js';
 import { versDocx, markdownVersHtml, texteVersHtml } from './articles-import.js';
-import { surlignerDans, allerAuPassage, avecTerme } from './surligner.js';
+import { surlignerDans, allerAuPassage, avecTerme, plages, extrait } from './surligner.js';
 import { creerPanneau, normaliserContexte, developperRefs, verset, fenetreDossier } from './articles-contexte.js';
 
 const PAR_PAGE = 30;
@@ -84,19 +84,35 @@ async function vueListe(contenu, params) {
     if (l) p.set('libelle', l);
     return `#/articles${p.toString() ? `?${p}` : ''}`;
   };
+  // Texte brut du corps, calculé une fois par article.
+  const textes = new WeakMap();
+  const texteDe = (a) => { if (!textes.has(a)) textes.set(a, texteDuCorps(a.corps)); return textes.get(a); };
+  const resumeLigne = (a) => {
+    const f = filtre();
+    if (f && !plages(`${a.titre || ''} ${a.resume || ''}`, f).length && plages(texteDe(a), f).length) {
+      // Le résumé de la liste tient en deux lignes : l'extrait commence quelques mots avant le passage trouvé.
+      const t = texteDe(a);
+      const i = plages(t, f)[0][0];
+      const coupe = i > 40 ? t.lastIndexOf(' ', i - 30) + 1 : 0;
+      return `<span class="art-resume art-extrait">${coupe ? '…' : ''}${echapper(extrait(t.slice(coupe), 140, f))}</span>`;
+    }
+    return a.resume ? `<span class="art-resume">${echapper(a.resume)}</span>` : '';
+  };
   const ligne = (a) => {
     const image = imageOk(a.image) ? `<img src="${echapper(a.image)}" alt="" loading="lazy">` : '';
     return `<a class="art-ligne" href="${avecTerme(adresse(a), filtre())}">
       <span class="vignette">${image || echapper((String(a.titre || '').match(/\p{L}/u) || ['?'])[0])}</span>
       <span class="art-centre"><span class="art-titre">${echapper(a.titre || 'Sans titre')}</span>
-        ${a.resume ? `<span class="art-resume">${echapper(a.resume)}</span>` : ''}
+        ${resumeLigne(a)}
         <span class="art-meta">${puceFamille(a.famille)}${(a.libelles || []).map((l) => `<span class="libelle">${echapper(l)}</span>`).join('')}${puceEtat(a)}${a.statut === 'publie' ? compteurHtml(`article:${a.id}`) : ''}</span></span>
       <span class="art-droite">${a.statut === 'publie' ? dateCourte(a.publieLe) : `modifié le ${dateCourte(a.modifieLe)}`}</span>
     </a>`;
   };
   const dessiner = () => {
-    const f = filtre().toLocaleLowerCase('fr');
-    const garde = (a) => !f || `${a.titre} ${a.resume}`.toLocaleLowerCase('fr').includes(f);
+    // Filtre (7 déc. 2026) : titre, résumé ET texte complet, sans majuscules, accents ni voyelles arabes (plages,
+    // surligner.js) ; trouvé seulement dans le texte : un court extrait du passage remplace le résumé (comme Mes Notes).
+    const f = filtre();
+    const garde = (a) => !f || plages(`${a.titre || ''} ${a.resume || ''} ${texteDe(a)}`, f).length > 0;
     const vus = publies.filter(garde);
     const libs = [...new Set([...LIBELLES_CONNUS, ...publies.flatMap((a) => a.libelles || [])])];
     contenu.innerHTML = `
@@ -149,7 +165,7 @@ async function vueLecture(contenu, cle, q = '') {
       <div class="art-meta">${puceFamille(a.famille)}${(a.libelles || []).map((l) => `<a class="libelle" href="#/articles?libelle=${encodeURIComponent(l)}">${echapper(l)}</a>`).join('')}
         <span>${signatureHtml(a.auteurNom, a.auteurUid)}${a.publieLe ? ` · publié le ${dateCourte(a.publieLe)}` : ''}${a.republieLe ? ` · mis à jour le ${dateCourte(a.republieLe)}` : ''}</span>${a.statut === 'publie' ? compteurHtml(`article:${a.id}`) : ''}${puceEtat(a)}</div>
       <h1>${echapper(a.titre || 'Sans titre')}</h1>
-      ${a.resume ? `<p class="chapeau">${echapper(a.resume)}</p>` : ''}
+      ${chapeauUtile(a.resume, a.corps) ? `<p class="chapeau">${echapper(a.resume)}</p>` : ''}
       ${redacteur() ? `<p class="actions-art">${proprio(a) ? `<a class="btn principal" href="#/article/${encodeURIComponent(a.id)}/modifier">Modifier</a>` : '<span class="aide">Article d\'un autre rédacteur : lecture seule.</span>'}
         ${a.nbVersions ? `<button class="btn" type="button" data-historique>Historique (${a.nbVersions} version${a.nbVersions > 1 ? 's' : ''})</button>` : ''}</p>` : ''}
       ${imageOk(a.image) && !String(a.corps || '').includes(echapper(a.image)) ? `<img class="couverture" src="${echapper(a.image)}" alt="">` : ''}
@@ -599,7 +615,7 @@ async function vueEditeur(contenu, id) {
     if (act === 'apercu') {
       const d = lire();
       ouvrirFenetre(`<h2>Aperçu</h2><article class="art-page"><div class="art-meta">${puceFamille(d.famille)}${d.libelles.map((l) => `<span class="libelle">${echapper(l)}</span>`).join('')}</div>
-        <h1>${echapper(d.titre || 'Sans titre')}</h1>${d.resume ? `<p class="chapeau">${echapper(d.resume)}</p>` : ''}<div class="corps-art">${d.corps}</div></article>`);
+        <h1>${echapper(d.titre || 'Sans titre')}</h1>${chapeauUtile(d.resume, d.corps) ? `<p class="chapeau">${echapper(d.resume)}</p>` : ''}<div class="corps-art">${d.corps}</div></article>`);
       document.querySelector('#fenetre').classList.add('large');
       lierVersets(document.querySelector('#fenetre .corps-art'));
       return;
