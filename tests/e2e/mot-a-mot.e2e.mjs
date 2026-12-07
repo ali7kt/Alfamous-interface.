@@ -8,6 +8,9 @@ export default async function (n) {
 
   const motDit = () => evaluer("return [...document.querySelectorAll('.app-mot')].findIndex((m) => m.classList.contains('dit'));");
   await aller('#/q/1');
+  // Récitation d'EveryAyah : réservée aux membres autorisés (7 déc. 2026) ; le compte admin d'essai l'est.
+  await n.connecter('admin@essai.local');
+  await n.attendre("document.querySelector('.compte-moi')", 15000);
   await attendre("document.querySelector('.verset[data-cle=\"1:1\"] .bouton-mam')", 15000);
   verifier('verset : bouton 🎓 mot à mot', (await evaluer("return document.querySelector('.verset[data-cle=\"1:1\"] .bouton-mam').getAttribute('href');")) === '#/apprendre/4?v=1:1&lire=mots');
   await capture('m1-carte');

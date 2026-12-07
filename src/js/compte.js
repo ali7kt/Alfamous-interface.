@@ -4,10 +4,12 @@
 // (unique, un changement tous les 30 jours). Maquette validée le 29 nov. 2026 : docs/maquettes/mon-compte.html.
 import { firebase, LOCAL } from './firebase.js';
 import { echapper, messageErreur } from './commentaires-format.js';
+import { corpsRecitation, remplirRecitation, resumeRecitation } from './recitation.js';
 
 const $ = (s) => document.querySelector(s);
 const abonnes = new Set();
-export const session = { utilisateur: null, niveau: 0, nom: '', verifie: false, pret: false };
+// everyayah : permission de lire la récitation depuis EveryAyah (revendication posée par un admin dans Membres).
+export const session = { utilisateur: null, niveau: 0, nom: '', verifie: false, everyayah: false, pret: false };
 export const NOMS_NIVEAUX = ['visiteur', 'membre', 'modérateur', 'admin'];
 const DELAI_NOM_JOURS = 30; // même délai que functions/noms-outils.js (vérifié par le serveur)
 const dateCourte = (ms) => new Date(ms).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -21,13 +23,14 @@ export function surChangement(f) { abonnes.add(f); }
 const prevenir = () => abonnes.forEach((f) => f(session));
 
 async function lireJeton(u, forcer = false) {
-  if (!u) return Object.assign(session, { utilisateur: null, niveau: 0, nom: '', verifie: false });
+  if (!u) return Object.assign(session, { utilisateur: null, niveau: 0, nom: '', verifie: false, everyayah: false });
   const r = await u.getIdTokenResult(forcer);
   const verifie = r.claims.email_verified === true;
   return Object.assign(session, {
     // Signature : seulement la revendication « nom » (les règles refusent toute autre signature).
     utilisateur: u, verifie, nom: typeof r.claims.nom === 'string' ? r.claims.nom : '',
     niveau: verifie ? (Number.isInteger(r.claims.niveau) ? r.claims.niveau : 1) : 0,
+    everyayah: verifie && r.claims.everyayah === true,
   });
 }
 
@@ -151,7 +154,9 @@ async function fenetreMonCompte(msg = null, ouverte = 'nom') {
         <label>Nouveau mot de passe (6 caractères ou plus)<input name="nouveau" type="password" required minlength="6" autocomplete="new-password"></label>
         <label>Nouveau mot de passe (encore)<input name="nouveau2" type="password" required minlength="6" autocomplete="new-password"></label>
         ${m('mdp')}
-        <div class="fenetre-bas"><button class="btn principal">Changer le mot de passe</button></div></form>`)}`);
+        <div class="fenetre-bas"><button class="btn principal">Changer le mot de passe</button></div></form>`)}
+    ${sec('recitation', 'Ma récitation', echapper(resumeRecitation()), corpsRecitation())}`);
+  remplirRecitation(fenetre()).catch(() => {});
   // Focus dans la section ouverte seulement (pas dans un champ désactivé ou replié).
   const champ = fenetre().querySelector('details[open] input:not([disabled])');
   if (champ) champ.focus(); else document.activeElement?.blur?.();
@@ -199,6 +204,7 @@ async function action(nom) {
   const { auth, A } = await firebase();
   if (nom === 'connexion' || nom === 'inscription') return formulaireConnexion(nom);
   if (nom === 'moncompte') return fenetreMonCompte();
+  if (nom === 'recitation') return fenetreMonCompte(null, 'recitation');
   if (nom === 'deconnexion') return A.signOut(auth);
   if (nom === 'verifier') return fenetreVerification();
   if (nom === 'renvoyer') {

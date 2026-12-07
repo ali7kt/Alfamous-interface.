@@ -98,3 +98,34 @@ récitation de Ghamidi : un audio par verset s'aligne donc sans conversion.
 
 Données coraniques : les versets affichés viennent de `donnees/texte/*.json` ; `fTabVersets1.js` et
 `fTabLexique1.js` ne sont ni lus ni modifiés.
+
+## 7. EveryAyah sur permission et « Ma récitation » (7 déc. 2026)
+
+Maquette : `docs/maquettes/recitation.html`, validée par l'auteur le 7 déc. 2026 (« OK pour tout »). Révision de
+l'auteur du 7 déc. (8 h 30 et 8 h 36, boîte de dépôt Notion) : EveryAyah est gardé, mais seulement pour les membres qui
+en ont la permission ; chacun peut indiquer sa propre récitation ; les visiteurs n'écoutent pas.
+
+| Qui | Ce qui est lu |
+| --- | --- |
+| Visiteur non connecté | rien : message de l'auteur, « Créez un compte pour indiquer votre propre récitation. » |
+| Membre autorisé (case EveryAyah de Membres) | EveryAyah quand le réseau est là ; sinon (ou si un verset échoue) sa récitation |
+| Autre membre | sa récitation : cet appareil, puis son lien personnel ; sans récitation : message de l'auteur |
+
+- **Permission** : revendication `everyayah: true` du jeton, posée par la Cloud Function `changerEveryayah` (admins) ;
+  prise en compte au rechargement de la page du membre. Elle n'empêche personne d'aller soi-même sur everyayah.com :
+  elle fait qu'Alfamous ne diffuse pas la récitation à qui n'est pas autorisé.
+- **Sur cet appareil** (`src/js/recitation-appareil.js`) : ordinateur avec Chrome ou Edge → dossier ou zip lu sur place
+  (poignée gardée dans IndexedDB, accès redemandé une fois par session au clic sur écouter) ; ailleurs (iPhone, iPad,
+  Firefox, Safari) → fichiers copiés dans IndexedDB (`alfamous-recitation`), `navigator.storage.persist()` demandé.
+  Safari n'a pas `showDirectoryPicker` : pas d'accès durable à un dossier sur iPhone ; le **zip** est le plus simple
+  (l'application lit sa table et extrait un fichier à la fois, jamais tout en mémoire). Retirer l'application de
+  l'écran d'accueil ou manquer de place peut effacer la copie : refaire le réglage.
+- **Noms reconnus** : `SSSVVV.mp3` (EveryAyah), `S_V.mp3`, `S-V.mp3`, dans tout sous-dossier ; `SSS.mp3` = toute la
+  sourate (lecture sans suivi verset par verset, puis sourate suivante). `SSS000.mp3` ignoré (la basmala est 1:1).
+  `000_checksum.md5` : vérification facultative (MD5 calculé dans le navigateur, lent sur iPhone).
+- **Lien personnel** : modèle avec `{SSS}{VVV}` ou `{S}{V}`, `https` seulement ; Google Drive refusé (adresses sans
+  rapport avec le nom des fichiers). Gardé dans `recitationsPerso/{uid}` (privé) et sur l'appareil.
+- **Lecture** (`lecteur-outils.js`) : la source est recalculée à chaque verset (`recitation-source.js`) ; une adresse
+  qui arrive après une attente (fichiers de l'appareil) est jouée sur un élément audio débloqué dans le geste par un son
+  vide (Safari) ; échec d'un verset → source suivante (« EveryAyah ne répond pas : lecture depuis votre récitation »).
+- Le retrait complet d'EveryAyah (point 5 du prompt d'origine) est **annulé** par la révision de l'auteur.

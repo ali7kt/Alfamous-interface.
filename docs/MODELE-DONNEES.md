@@ -200,6 +200,20 @@ Un nom est **unique** : refusé si un autre compte le porte ou l'a porté (même
 30 jours** (le premier nom, à l'inscription ou à la migration, ne compte pas). L'onglet Membres affiche les noms
 précédents et le journal des changements de nom (Cloud Function `membres`).
 
+## `recitationsPerso/{uid}` — Ma récitation (privé)
+Maquette : `docs/maquettes/recitation.html` (validée le 7 déc. 2026) ; voir `docs/LECTURE-AUDIO.md` § 7.
+
+| Champ | Contenu |
+| --- | --- |
+| `lien` | modèle d'adresse du lien personnel (`https://…/{SSS}{VVV}.mp3`), `''` = aucun |
+| `appareils` | `{ idAppareil: { nom, versets, le } }` : sur quels appareils une récitation est réglée (jamais les fichiers) ; 20 au plus |
+| `majLe` | heure du serveur |
+
+Lu et écrit par le membre seul (courriel vérifié, non bloqué) ; personne d'autre, admins compris. Les fichiers
+« sur cet appareil » restent dans le navigateur (IndexedDB `alfamous-recitation`) et ne sont jamais envoyés.
+La permission EveryAyah est une revendication du jeton (`everyayah: true`), posée par la Cloud Function
+`changerEveryayah` (admins), inscrite dans `journalNiveaux` (`permission: 'everyayah'`).
+
 ## `profils/{uid}` — profil public « Qui suis-je »
 Décision du 30 nov. 2026 : visible par tous ; courriel et mot de passe seulement dans « Mon compte ». Route `#/profil/<uid>`
 (l'uid ne change jamais, le nom peut changer), ouverte par une mention `@Nom` ou par la signature d'un contenu.

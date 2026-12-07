@@ -11,6 +11,9 @@ export default async function (n) {
   };
 
   await aller('#/q/1');
+  // Récitation d'EveryAyah : réservée aux membres autorisés (7 déc. 2026) ; le compte admin d'essai l'est.
+  await n.connecter('admin@essai.local');
+  await n.attendre("document.querySelector('.compte-moi')", 15000);
   await attendre("document.querySelector('[data-ecouter=\"1:1\"]')", 15000);
 
   // 1. Fichier bloqué : erreur → message « indisponible » + Réessayer.

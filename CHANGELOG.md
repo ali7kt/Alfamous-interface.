@@ -1,6 +1,25 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — récitation : EveryAyah sur permission, « Ma récitation » (branche `recitation/source-personnelle`, 7 déc. 2026)
+- **Qui écoute** (décision de l'auteur, maquette `docs/maquettes/recitation.html`) : la récitation d'EveryAyah n'est plus
+  lue que pour les membres qu'un admin a autorisés (**case EveryAyah** de l'onglet Membres, décochée pour tous au départ,
+  filtre et journal « niveau et permission » ; Cloud Function `changerEveryayah`, revendication `everyayah` du jeton,
+  prise en compte au rechargement de la page). Visiteur, ou membre sans permission ni récitation : message de l'auteur
+  (« L'écoute de la récitation n'est pas encore ouverte… ») avec Créer un compte / Se connecter ou Ouvrir Ma récitation ;
+  aucune requête vers everyayah.com.
+- **Mon compte › Ma récitation** : récitation personnelle, privée, jamais envoyée à Alfamous. **Sur cet appareil** :
+  zip (celui d'EveryAyah compris, décompressé par l'application), fichiers ou dossier ; lus sur place sur ordinateur
+  avec Chrome ou Edge, copiés dans l'espace de l'application ailleurs (iPhone : ≈ 1,9 Go) ; versets comptés, liste de
+  ce qui manque, lecture d'essai, vérification facultative avec `000_checksum.md5` ; marche sans connexion.
+  **Lien personnel** : modèle `https://…/{SSS}{VVV}.mp3`, essayé sur 1:1, 2:255 et 114:6, gardé dans le compte
+  (`recitationsPerso/{uid}`, règle fermée à tout autre).
+- **Ordre d'écoute** : EveryAyah (si autorisé et en ligne), puis cet appareil, puis le lien ; si un verset échoue sur le
+  réseau, la source suivante prend le relais. Fichier par sourate accepté (sans suivi verset par verset). La fenêtre de
+  lecture dit d'où vient le son. Même règle dans Apprendre › Lire un verset (avis avec bouton).
+- Aide (Écouter le Coran, sans réseau) et À propos (sources) à jour ; docs/LECTURE-AUDIO.md § 7, MODELE-DONNEES.md.
+- Tests : tests/recitation.test.mjs, tests/lecteur.test.mjs, tests/membres.test.mjs ; règles (recitations) ;
+  e2e recitation (et scénarios du son connectés avec un compte autorisé).
 ### Modifié — robustesse : son jamais muet, lecture et écriture hors connexion (branche `robustesse/hors-ligne`, 7 déc. 2026)
 - **Son** : la récitation dit toujours pourquoi elle se tait (hors connexion, fichier injoignable, appareil qui refuse,
   rien après 10 s : pistes volume, bouton silencieux de l'iPhone, redémarrer) avec **Réessayer** ; même chose dans

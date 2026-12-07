@@ -13,7 +13,9 @@ import * as D from './donnees.js';
 import { echapper } from './commentaires-format.js';
 import { dire } from './clavier-parlant.js';
 import { voixParSyllabe, jouer, arreterVoix, cleVoix } from './banque-voix.js';
-import { urlAudio, MESSAGES_LECTURE, DELAI_SILENCE } from './lecteur-outils.js';
+import { MESSAGES_LECTURE, DELAI_SILENCE } from './lecteur-outils.js';
+import { planEcoute, adresseSource, adresseSecours, debloquer } from './recitation-source.js';
+import { messageBlocage } from './recitation-outils.js';
 import { avis } from './avis.js';
 import { lireMot } from './sons-outils.js';
 import { session, surChangement } from './compte.js';
@@ -393,17 +395,42 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
     toutArreter();
     type = null;
     majBoutons();
-    // Robustesse (7 déc. 2026) : hors connexion, refus, erreur ou rien après 10 s → dit (avis), jamais muet.
-    if (navigator.onLine === false) { avis(MESSAGES_LECTURE.horsLigne); return; }
-    const audio = new Audio(urlAudio(s, v));
+    // Source (7 déc. 2026, docs/maquettes/recitation.html) : EveryAyah si permis et en ligne, sinon la récitation
+    // personnelle ; visiteur ou membre sans source : message de l'auteur. Robustesse : hors connexion, refus, erreur ou
+    // rien après 10 s → dit (avis), jamais muet.
+    const plan = planEcoute();
+    if (plan.bloque) {
+      avis(messageBlocage(plan.bloque), {
+        duree: 20000,
+        compte: plan.bloque === 'visiteur' ? { texte: 'Créer un compte', action: 'inscription' } : { texte: 'Ma récitation', action: 'recitation' },
+      });
+      return;
+    }
+    const audio = new Audio();
     recitation = audio;
     verset.classList.add('recite');
     boutonRec.textContent = '⏸ Pause';
+    const essayes = [plan.type];
+    const enVrai = () => !String(audio.src).startsWith('data:'); // pas le son vide du déblocage
     const garde = setTimeout(() => { if (recitation === audio && !audio.paused && !(audio.currentTime > 0)) echecRecitation(null, MESSAGES_LECTURE.silence); }, DELAI_SILENCE);
-    audio.addEventListener('playing', () => clearTimeout(garde));
-    audio.onended = () => { clearTimeout(garde); toutArreter(); continuer('reciter'); };
-    audio.onerror = () => { clearTimeout(garde); echecRecitation(null, MESSAGES_LECTURE.indisponible(`${s}:${v}`)); };
-    audio.play().catch((e) => { clearTimeout(garde); echecRecitation(e); });
+    audio.addEventListener('playing', () => { if (enVrai()) clearTimeout(garde); });
+    audio.onended = () => { if (!enVrai()) return; clearTimeout(garde); toutArreter(); continuer('reciter'); };
+    // Échec d'un verset : source personnelle suivante (secours), sinon message.
+    const poser = (adresse) => {
+      if (typeof adresse === 'string') { audio.src = adresse; audio.play().catch((e) => { if (e?.name === 'NotAllowedError' || !secourir()) { clearTimeout(garde); echecRecitation(e); } }); return; }
+      debloquer(audio);
+      adresse.then((r) => { if (recitation !== audio) return; audio.src = r.src; audio.play().catch((e) => { clearTimeout(garde); echecRecitation(e); }); },
+        (e) => { if (recitation === audio && !secourir()) { clearTimeout(garde); echecRecitation(null, e?.lisible ? e.message : MESSAGES_LECTURE.indisponible(`${s}:${v}`)); } });
+    };
+    const secourir = () => {
+      const r = adresseSecours(s, v, essayes);
+      if (!r || recitation !== audio) return false;
+      essayes.push(r.type);
+      poser(r.adresse);
+      return true;
+    };
+    audio.onerror = () => { if (!enVrai() || recitation !== audio) return; if (secourir()) return; clearTimeout(garde); echecRecitation(null, navigator.onLine === false ? MESSAGES_LECTURE.horsLigne : MESSAGES_LECTURE.indisponible(`${s}:${v}`)); };
+    poser(adresseSource(plan.type, s, v));
   });
   function echecRecitation(e, message = null) {
     if (e?.name === 'AbortError') return; // arrêtée ou remplacée : pas un échec
