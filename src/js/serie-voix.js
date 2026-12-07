@@ -16,6 +16,7 @@ import { chargerVoix, publierVoix } from './banque-voix.js';
 import { verifierEnregistrement, formatEnregistrement, analyserTerme, languesAudio, langueProposee, SYLLABE_MAX, MOT_MAX } from './banque-voix-outils.js';
 import { lireMot } from './sons-outils.js';
 import { SERIE, rangVoisin, motsDuChamp, decouper, ajusterMorceaux, reechantillonner, encoderWav, modeInitial } from './serie-voix-outils.js';
+import { avis } from './avis.js';
 
 const FREQUENCE = 16000;
 const PRISE_MAX = 15; // secondes : la syllabe et deux mots, avec les silences
@@ -224,7 +225,7 @@ export async function fenetreSerie({ mode = null, terme = '', facultatif = null,
       lecteur?.pause();
       const m = prise.morceaux.length === etiquettes().length ? prise.morceaux[Number(j.dataset.serieJouer)] : prise.entiere;
       lecteur = new Audio(URL.createObjectURL(m.blob));
-      lecteur.play().catch(() => {});
+      lecteur.play().catch((err) => { if (err?.name !== 'AbortError') avis('Réécoute impossible sur cet appareil : vérifiez le volume, puis réessayez.'); });
       return;
     }
     if (e.target.closest('[data-serie-act="enregistrer"]')) {
