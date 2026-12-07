@@ -59,7 +59,7 @@ export async function fenetreSerie({ mode = null, terme = '', facultatif = null,
   const format = pris ? formatEnregistrement((m) => MediaRecorder.isTypeSupported(m)) : null;
   const [index, mesVoix, sourates] = await Promise.all([
     D.syllabes(),
-    chargerVoix({ langue: 'ar' }).then((l) => l.filter((a) => a.auteurUid === session.utilisateur.uid)).catch(() => []),
+    chargerVoix({ langue: 'ar' }).then((l) => l.filter((a) => a.auteurUid === session.utilisateur.uid)).catch(() => { avis('Vos voix déjà enregistrées n’ont pas pu être lues (réseau ?) : la série les propose de nouveau.'); return []; }),
     D.sourates(),
   ]);
   const faites = new Set(mesVoix.map((a) => a.syllabe.normalize('NFC')));

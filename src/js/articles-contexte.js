@@ -1,6 +1,7 @@
 // Panneau « Contexte » de l'éditeur d'articles (privé, sert à écrire) et « Dossier pour Claude » (docs/ARTICLES.md § 2 et 7).
 // Éléments : versets, racines, lexique, sources, fichiers, discussions du forum, Mes Notes liées, vérification
 // (fait / déduction / hypothèse), interprétations proposées « à valider », recherches Alfamous, articles liés.
+import { avis } from './avis.js';
 import { firebase, avecDelai, stockage } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
@@ -47,7 +48,7 @@ export function creerPanneau(o) {
   const c = () => o.ctx();
   let racinesCoran = {};
   let filsAuto = [];
-  D.racines().then((r) => { racinesCoran = r; dessiner(); }).catch(() => {});
+  D.racines().then((r) => { racinesCoran = r; dessiner(); }).catch(() => avis('Liste des racines du Coran indisponible (réseau ?) : rechargez la page une fois connecté.', { cle: 'racines-indisponibles' }));
 
   async function chargerFilsAuto() {
     const a = o.article();

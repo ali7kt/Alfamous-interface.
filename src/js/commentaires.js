@@ -91,7 +91,8 @@ async function charger(zone) {
     const { db, F } = await firebase();
     const q = F.query(F.collection(db, 'commentaires'), F.where('type', '==', type), F.where('cle', '==', cle), F.orderBy('creeLe', 'desc'));
     // Serveur ; sans réseau, la copie de l'appareil (avec ce qui attend d'être envoyé : « en attente »).
-    const snap = await lireDocs(q);
+    // Copie vide permise : sans réseau, on peut écrire le premier commentaire (file d'attente).
+    const snap = await lireDocs(q, 8000, { videPermis: true });
     const liste = snap.docs.map((d) => ({ id: d.id, ...d.data(), enAttente: d.metadata.hasPendingWrites }));
     // Modérateurs : texte des commentaires masqués et nombre de signalements.
     if (session.niveau >= 2) {

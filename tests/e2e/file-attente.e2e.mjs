@@ -8,7 +8,7 @@ export default async function (n) {
   const avion = (oui) => cmd('Network.emulateNetworkConditions', { offline: oui, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   const naviguer = async (hash) => { await evaluer(`location.hash = ${JSON.stringify(hash)}; return 1;`); await pause(600); };
   const compteur = () => evaluer("const b = document.querySelector('#file-attente'); return b && !b.hidden ? b.textContent.trim() : '';");
-  const RACINE = encodeURIComponent('بشر');
+  const RACINE = encodeURIComponent('كتب'); // racine que les autres scénarios ne comptent pas (émulateurs partagés)
   await cmd('Network.enable');
 
   // En ligne : connexion, Mes Notes et la fiche du lexique lues une fois (copie de l'appareil).
@@ -88,7 +88,7 @@ export default async function (n) {
   verifier('Mes Notes (serveur) : la note est envoyée, plus « en attente »',
     await evaluer("const l = [...document.querySelectorAll('.fil-ligne')].find((x) => x.textContent.includes('Note écrite en avion')); return !!l && !l.querySelector('.en-attente') && !document.querySelector('.hors-ligne-copie');"));
   const surServeur = await evaluer(`const { firebase } = await import('./js/firebase.js'); const { db, F } = await firebase();
-    const s = await F.getDocsFromServer(F.query(F.collection(db, 'commentaires'), F.where('type', '==', 'lexique'), F.where('cle', '==', 'بشر')));
+    const s = await F.getDocsFromServer(F.query(F.collection(db, 'commentaires'), F.where('type', '==', 'lexique'), F.where('cle', '==', 'كتب')));
     return s.docs.some((d) => d.data().texte === 'Interprétation écrite en avion');`);
   verifier('interprétation présente sur le serveur', surServeur);
 }

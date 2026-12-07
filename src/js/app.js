@@ -12,7 +12,8 @@ import { initNotes, routeNotes, menuNotes } from './notes.js';
 import { initCommentaires, boutonCommentaires, textesCommentairesVersets } from './commentaires.js';
 import { initInterpretations, boutonInterpretations, definirSourcesInterpretations, redessinerInterpretations } from './interpretations.js';
 import { optionsMenu, sourceDe, carteInterpretations, CATEGORIES } from './interpretations-outils.js';
-import { firebase, avecDelai } from './firebase.js';
+import { firebase, avecDelai, lireDocs } from './firebase.js';
+import { avis } from './avis.js';
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
 import { routeTafsir, definirRenduVerset } from './tafsir.js';
 import { routeSons, initSons } from './sons.js';
@@ -94,7 +95,7 @@ async function afficherVersets(items, { titre, resume, avant = '', surligner = t
     const sourates = [...new Set(lot.map((x) => x.s))];
     const [textes, motsS] = await Promise.all([
       Promise.all(sourates.map(D.texte)),
-      Promise.all(sourates.map((s) => D.mots(s).catch(() => null))),
+      Promise.all(sourates.map((s) => D.motsSiPossible(s))),
     ]);
     const parS = new Map(sourates.map((s, i) => [s, { t: textes[i], m: motsS[i] }]));
     liste.insertAdjacentHTML('beforeend', lot.map((it) => {
@@ -176,7 +177,7 @@ contenu.addEventListener('click', async (e) => {
   if (adjacente?.dataset?.cle === cle) { adjacente.classList.remove('eclair'); void adjacente.offsetWidth; adjacente.classList.add('eclair'); return; }
   bouton.disabled = true;
   try {
-    const [t, m] = await Promise.all([D.texte(cible[0]), D.mots(cible[0]).catch(() => null)]);
+    const [t, m] = await Promise.all([D.texte(cible[0]), D.motsSiPossible(cible[0])]);
     const x = t.versets.find((y) => y.v === cible[1]);
     carte.insertAdjacentHTML(sens < 0 ? 'beforebegin' : 'afterend', carteVerset(cible[0], x, m?.versets[cible[1]], null, true));
     const nouvelle = sens < 0 ? carte.previousElementSibling : carte.nextElementSibling;
@@ -816,8 +817,10 @@ function vueAPropos() {
       <div id="hors-ligne" class="hors-ligne-zone"></div>
       <ul><li><b>iPhone, iPad</b> (Safari) : bouton Partager, puis « Sur l'écran d'accueil ».</li>
         <li><b>Android, ordinateur</b> (Chrome, Edge) : bouton « Installer » ci-dessus, ou menu du navigateur, « Installer l'application ».</li>
-        <li>Sans réseau, les voix des membres, la récitation, le forum, les notes et les commentaires ne sont pas disponibles ; la voix
-          de synthèse dépend de l'appareil.</li></ul>
+        <li>Sans réseau, les articles, témoignages, notes, fils du forum et commentaires <b>déjà lus</b> (ou gardés ci-dessus) restent
+          lisibles. Vos <b>notes</b> et <b>commentaires</b> écrits sans réseau partent seuls au retour de la connexion (compteur ⏳ en
+          haut) ; un témoignage ou un message reste gardé sur l'appareil, à envoyer une fois connecté. La récitation et les voix des
+          membres demandent le réseau ; la voix de synthèse dépend de l'appareil.</li></ul>
       <h2>Sources et remerciements</h2>
       <p>Alfamous rend visible le travail d'autres que lui : le voici, avec gratitude.</p>
       <ul class="apropos-sources">
@@ -1137,7 +1140,7 @@ async function chargerInterpretes() {
 }
 async function carteMembre(uid) {
   const { db, F } = await firebase();
-  const snap = await avecDelai(F.getDocsFromServer(F.query(F.collection(db, 'interpretations'), F.where('auteurUid', '==', uid))));
+  const snap = await lireDocs(F.query(F.collection(db, 'interpretations'), F.where('auteurUid', '==', uid))); // sans réseau : copie de l'appareil
   return carteInterpretations(snap.docs.map((d) => d.data()));
 }
 let membres = [];
@@ -1159,7 +1162,7 @@ async function appliquerSource() {
     traductionActive = t ? { valeur: select.value, categorie: 'tanzil', id: t.id, nom: t.nom, carte: await D.traduction(t.id) } : null;
   } else {
     const m = membres.find((x) => x.uid === src.uid);
-    traductionActive = m ? { valeur: select.value, categorie: 'alfamous', uid: m.uid, nom: m.nom, carte: await carteMembre(m.uid).catch(() => new Map()) } : null;
+    traductionActive = m ? { valeur: select.value, categorie: 'alfamous', uid: m.uid, nom: m.nom, carte: await carteMembre(m.uid).catch(() => { avis(`Interprétations de ${m.nom} indisponibles pour l’instant (réseau ?) : réessayez une fois connecté.`); return new Map(); }) } : null;
   }
 }
 async function initTraductions() {
@@ -1196,7 +1199,7 @@ window.addEventListener('hashchange', router);
 definirSourcesInterpretations({ tanzil: () => tanzilDispo, texteTanzil: (id) => D.traduction(id), active: () => traductionActive });
 // Fiche du verset (page Tafsir) : la même carte que dans Lecture.
 definirRenduVerset(async (s, v) => {
-  const [t, m] = await Promise.all([D.texte(s), D.mots(s).catch(() => null)]);
+  const [t, m] = await Promise.all([D.texte(s), D.motsSiPossible(s)]);
   const x = t.versets.find((y) => y.v === v);
   return x ? carteVerset(s, x, m?.versets[v], null) : '';
 });

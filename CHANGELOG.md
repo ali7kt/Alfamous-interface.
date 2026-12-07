@@ -1,6 +1,24 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — robustesse : son jamais muet, lecture et écriture hors connexion (branche `robustesse/hors-ligne`, 7 déc. 2026)
+- **Son** : la récitation dit toujours pourquoi elle se tait (hors connexion, fichier injoignable, appareil qui refuse,
+  rien après 10 s : pistes volume, bouton silencieux de l'iPhone, redémarrer) avec **Réessayer** ; même chose dans
+  Apprendre et la réécoute. Voix des membres et voix de l'appareil : un **avis** en bas de l'écran en cas d'échec.
+  Clavier parlant : l'option « voix des membres » est enfin utilisée (elle ne l'était jamais).
+- **Lire hors connexion** : copie Firestore sur l'appareil ; articles, témoignages, Mes Notes, forum et commentaires déjà
+  lus restent lisibles en mode avion (bandeau « copie gardée ») ; À propos › **Garder les articles et témoignages**
+  (et leurs images) ; message clair pour une page jamais gardée.
+- **Écrire hors connexion** (décision de l'auteur : Notes et commentaires) : note et commentaire écrits sans réseau
+  partent seuls au retour ; compteur **⏳** dans l'en-tête, « en attente d'envoi » sur la page ; un envoi refusé
+  (droits, 20 publications par heure, contenu modifié ailleurs) garde son texte (**⚠**, Copier, Ouvrir, Retirer).
+  Témoignages et messages Contact : rien n'est envoyé, le texte est gardé et revient en rouvrant la page ; articles :
+  message clair, copie locale de l'éditeur. Limite de fréquence : compteur juste hors connexion (increment).
+- **Échecs silencieux** triés : mot à mot, profil (« aucune contribution » quand le réseau manquait), exemples du
+  clavier parlant, interprétations d'un membre choisies, racines de l'éditeur, propositions de la Biblio, voix déjà
+  enregistrées : désormais un avis ou un message. « Service injoignable » ne parle plus des émulateurs en ligne.
+- Tests : tests/lecteur.test.mjs, tests/file-attente.test.mjs, tests/e2e/son-robuste, hors-ligne-communaute,
+  file-attente ; règles (limite).
 ### Modifié — articles : recherche dans le texte, résumé jamais en double (branche `articles/recherche-resume`, 7 déc. 2026)
 - **Filtre de la liste** : cherche aussi dans le **texte complet** (plus seulement le titre et le résumé), sans
   majuscules, accents ni voyelles arabes. Mot trouvé seulement dans le texte : un court **extrait** du passage, mot
