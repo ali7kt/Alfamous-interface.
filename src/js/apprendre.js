@@ -13,7 +13,8 @@ import * as D from './donnees.js';
 import { echapper } from './commentaires-format.js';
 import { dire } from './clavier-parlant.js';
 import { voixParSyllabe, jouer, arreterVoix, cleVoix } from './banque-voix.js';
-import { urlAudio } from './lecteur-outils.js';
+import { urlAudio, MESSAGES_LECTURE, DELAI_SILENCE } from './lecteur-outils.js';
+import { avis } from './avis.js';
 import { lireMot } from './sons-outils.js';
 import { session, surChangement } from './compte.js';
 import { firebase, avecDelai } from './firebase.js';
@@ -385,20 +386,31 @@ async function vueVerset(contenu, ref, params = new URLSearchParams()) {
   const boutonRec = contenu.querySelector('[data-app="reciter"]');
   boutonRec.addEventListener('click', () => {
     if (recitation) {
-      if (recitation.paused) { recitation.play().catch(() => {}); boutonRec.textContent = '⏸ Pause'; }
+      if (recitation.paused) { recitation.play().catch((e) => echecRecitation(e)); boutonRec.textContent = '⏸ Pause'; }
       else { recitation.pause(); boutonRec.textContent = '▶ Reprendre la récitation'; }
       return;
     }
     toutArreter();
     type = null;
     majBoutons();
-    recitation = new Audio(urlAudio(s, v));
+    // Robustesse (7 déc. 2026) : hors connexion, refus, erreur ou rien après 10 s → dit (avis), jamais muet.
+    if (navigator.onLine === false) { avis(MESSAGES_LECTURE.horsLigne); return; }
+    const audio = new Audio(urlAudio(s, v));
+    recitation = audio;
     verset.classList.add('recite');
     boutonRec.textContent = '⏸ Pause';
-    recitation.onended = () => { toutArreter(); continuer('reciter'); };
-    recitation.onerror = () => { toutArreter(); boutonRec.textContent = 'Récitation injoignable'; };
-    recitation.play().catch(() => toutArreter());
+    const garde = setTimeout(() => { if (recitation === audio && !audio.paused && !(audio.currentTime > 0)) echecRecitation(null, MESSAGES_LECTURE.silence); }, DELAI_SILENCE);
+    audio.addEventListener('playing', () => clearTimeout(garde));
+    audio.onended = () => { clearTimeout(garde); toutArreter(); continuer('reciter'); };
+    audio.onerror = () => { clearTimeout(garde); echecRecitation(null, MESSAGES_LECTURE.indisponible(`${s}:${v}`)); };
+    audio.play().catch((e) => { clearTimeout(garde); echecRecitation(e); });
   });
+  function echecRecitation(e, message = null) {
+    if (e?.name === 'AbortError') return; // arrêtée ou remplacée : pas un échec
+    toutArreter();
+    boutonRec.textContent = '▶ Réessayer la récitation';
+    avis(message || (e?.name === 'NotAllowedError' ? MESSAGES_LECTURE.refus : MESSAGES_LECTURE.indisponible(`${s}:${v}`)), { duree: 12000 });
+  }
   // « Continuer au verset suivant » vaut pour les trois lectures (▶ Lire, syllabe par syllabe, récitateur) : la page du
   // verset suivant relance la même lecture (?lire=mots|syllabes|reciter). Le 🎓 d'un verset lance ?lire=mots.
   function continuer(type) {

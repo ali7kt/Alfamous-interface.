@@ -19,6 +19,7 @@ import { indexerVoix } from './banque-voix-outils.js';
 import { normaliserArabe } from './arabe.js';
 import { fenetreSerie } from './serie-voix.js';
 import { ampouleTitre } from './aides-outils.js';
+import { avis } from './avis.js';
 
 export const lienSon = (id, v = null) => `#/sons/${encodeURIComponent(id)}${v ? `?v=${v}` : ''}`;
 const nombre = (n) => n.toLocaleString('fr-CA');
@@ -224,7 +225,7 @@ async function actionVoix(b) {
   const li = b.closest('[data-voix-id]');
   const a = voixFiche.liste.find((x) => x.id === li?.dataset.voixId);
   if (!a) return;
-  if (b.dataset.voix === 'jouer') { arreterVoix(); jouer(a).catch(() => {}); return; }
+  if (b.dataset.voix === 'jouer') { arreterVoix(); jouer(a).catch((e) => avis(e?.code === 'hors-ligne' ? 'Pas de connexion : les voix des membres ont besoin du réseau.' : 'Cette voix n’a pas pu être jouée : vérifiez le réseau, puis réessayez.')); return; }
   if (b.dataset.voix === 'supprimer') {
     // Deux clics : le premier demande confirmation (3 secondes).
     if (b.dataset.confirmer !== '1') {

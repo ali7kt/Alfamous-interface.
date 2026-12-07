@@ -147,6 +147,11 @@ async function chargerContributions(contenu, uid) {
     lire(F.query(col('articles'), F.where('auteurUid', '==', uid), F.where('statut', '==', 'publie'), F.orderBy('publieLe', 'desc'), F.limit(5))),
   ]);
   if (!zone.isConnected) return; // page quittée entre-temps
+  // Lecture en échec (null) : le dire, plutôt qu'afficher « aucune contribution » (robustesse, 7 déc. 2026).
+  if ([commentaires, interpretations, fils, articles].includes(null)) {
+    zone.innerHTML = '<p class="aide erreur">Contributions indisponibles pour l’instant : vérifiez la connexion, puis rechargez la page.</p>';
+    return;
+  }
   const resume = resumeContributions({ commentaires, interpretations, fils, articles });
 
   const blocs = [];

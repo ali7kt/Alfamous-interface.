@@ -4,7 +4,8 @@
 // - Les plus récents en premier ; la liste défile si elle est longue.
 // - Écrire dès le niveau 1 ; modifier le sien (historique) ; signaler ; masquer (2+) ; supprimer (3).
 // Modèle et règles : docs/MODELE-DONNEES.md, firestore.rules.
-import { firebase, avecDelai } from './firebase.js';
+import { firebase, avecDelai, lireDocs } from './firebase.js';
+import { envoyer, MESSAGE_EN_ATTENTE } from './file-attente.js';
 import { compter as compterClic, compteurHtml } from './clics.js';
 import { session, surChangement, demanderConnexion, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX, sourceArticleHtml } from './commentaires-format.js';
@@ -89,8 +90,10 @@ async function charger(zone) {
   try {
     const { db, F } = await firebase();
     const q = F.query(F.collection(db, 'commentaires'), F.where('type', '==', type), F.where('cle', '==', cle), F.orderBy('creeLe', 'desc'));
-    const snap = await avecDelai(F.getDocsFromServer(q)); // jamais le cache : émulateur éteint = erreur visible
-    const liste = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    // Serveur ; sans réseau, la copie de l'appareil (avec ce qui attend d'être envoyé : « en attente »).
+    // Copie vide permise : sans réseau, on peut écrire le premier commentaire (file d'attente).
+    const snap = await lireDocs(q, 8000, { videPermis: true });
+    const liste = snap.docs.map((d) => ({ id: d.id, ...d.data(), enAttente: d.metadata.hasPendingWrites }));
     // Modérateurs : texte des commentaires masqués et nombre de signalements.
     if (session.niveau >= 2) {
       await Promise.all(liste.map(async (c) => {
@@ -105,6 +108,7 @@ async function charger(zone) {
     listes.set(k, liste);
     nombres.set(k, liste.length);
     dessiner(zone, liste);
+    if (snap.horsLigne) zone.querySelector('.com-entete')?.insertAdjacentHTML('afterend', `<p class="aide hors-ligne-copie">Hors connexion : ${type === 'lexique' ? 'interprétations gardées' : 'commentaires gardés'} sur cet appareil.</p>`);
   } catch (e) {
     zone.innerHTML = `<p class="aide erreur">Commentaires Alfamous indisponibles : ${echapper(messageErreur(e))}</p>`;
   }
@@ -141,7 +145,7 @@ function dessiner(zone, liste) {
       <div class="avatar" aria-hidden="true">${echapper(initiale(c.auteurNom))}</div>
       <div class="com-corps">
         <div class="com-meta">${signatureHtml(c.auteurNom, c.auteurUid, 'auteur')}${moi ? '<span class="toi">vous</span>' : ''}
-          <span>${dateCourte(c.creeLe)}</span>${c.nbVersions > 1 ? `<span title="Modifié le ${dateCourte(c.modifieLe)}">· modifié</span>` : ''}${c.masque ? '' : compteurHtml(`commentaire:${c.id}`)}</div>
+          <span>${dateCourte(c.creeLe)}</span>${c.enAttente ? '<span class="en-attente" title="Envoi automatique au retour du réseau">⏳ en attente d’envoi</span>' : ''}${c.nbVersions > 1 ? `<span title="Modifié le ${dateCourte(c.modifieLe)}">· modifié</span>` : ''}${c.masque ? '' : compteurHtml(`commentaire:${c.id}`)}</div>
         ${corps}
         ${acts.length ? `<div class="com-actions">${acts.join('')}</div>` : ''}
       </div></div>`;
@@ -202,15 +206,17 @@ const signature = () => ({ par: session.utilisateur.uid, parNom: session.nom });
 export async function publierCommentaire(type, cle, texte) {
   const { db, F } = await firebase();
   const lot = F.writeBatch(db);
-  lot.set(F.doc(F.collection(db, 'commentaires')), {
+  const ref = F.doc(F.collection(db, 'commentaires'));
+  lot.set(ref, {
     type, cle, auteurUid: session.utilisateur.uid, auteurNom: session.nom, texte,
     creeLe: F.serverTimestamp(), modifieLe: null, nbVersions: 1, masque: null,
   });
   await ajouterLimite(lot, db, F, session);
-  await avecDelai(lot.commit());
+  const r = await envoyer(lot, { genre: 'commentaire', libelle: `Commentaire sur ${type === 'verset' ? cle : `« ${cle} »`}`, lien: location.hash, chemin: `commentaires/${ref.id}`, texte });
   textesVersets = null; // la recherche latine relira les commentaires
   nombres.delete(`${type}|${cle}`);
   document.dispatchEvent(new CustomEvent('commentaire-publie', { detail: { type, cle } }));
+  return r;
 }
 
 // Afficher directement les commentaires d'une zone (fiche d'une entrée du lexique).
@@ -224,9 +230,10 @@ async function publier(form) {
   const bouton = form.querySelector('.principal');
   bouton.disabled = true; msg.textContent = '';
   try {
-    await publierCommentaire(zone.dataset.comType, zone.dataset.comCle, texte);
+    const r = await publierCommentaire(zone.dataset.comType, zone.dataset.comCle, texte);
     brouillons.delete(`${zone.dataset.comType}|${zone.dataset.comCle}`);
     await charger(zone);
+    if (r.enAttente) direEnAttente(zone);
   } catch (e) { msg.textContent = messageErreur(e); bouton.disabled = false; }
 }
 
@@ -249,9 +256,10 @@ async function enregistrer(form) {
   // Lexique : une interprétation vide est permise (racine « à étudier », firestore.rules).
   if ((!texte && zone.dataset.comType !== 'lexique') || texte === c.texte) { await charger(zone); return; }
   try {
-    await modifierCommentaire(c, texte);
+    const r = await modifierCommentaire(c, texte);
     changement(zone);
     await charger(zone);
+    if (r.enAttente) direEnAttente(zone);
   } catch (e) { msg.textContent = messageErreur(e); }
 }
 
@@ -262,9 +270,16 @@ export async function modifierCommentaire(c, texte) {
   const lot = F.writeBatch(db);
   lot.set(F.doc(db, `commentaires/${c.id}/versions/${c.nbVersions}`), { texte: c.texte, le: c.modifieLe ?? c.creeLe });
   lot.update(F.doc(db, `commentaires/${c.id}`), { texte, modifieLe: F.serverTimestamp(), nbVersions: c.nbVersions + 1 });
-  await avecDelai(lot.commit());
+  const r = await envoyer(lot, { genre: 'commentaire', libelle: `Modification d’un commentaire sur ${c.type === 'verset' ? c.cle : `« ${c.cle} »`}`, lien: location.hash, chemin: `commentaires/${c.id}`, texte });
   textesVersets = null; // la recherche latine relira les commentaires
-  compterClic(`commentaire:${c.id}`, { force: true }); // modification enregistrée : +1 (décision de l'auteur)
+  if (!r.enAttente) compterClic(`commentaire:${c.id}`, { force: true }); // modification enregistrée : +1 (décision de l'auteur)
+  return r;
+}
+
+// Écrit sans réseau : dit sous le formulaire que l'envoi se fera au retour de la connexion.
+function direEnAttente(zone) {
+  const m = zone.querySelector('[data-com-form] .form-msg');
+  if (m) { m.style.color = 'var(--discret)'; m.textContent = MESSAGE_EN_ATTENTE; }
 }
 
 async function historique(zone, c) {

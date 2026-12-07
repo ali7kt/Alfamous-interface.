@@ -6,6 +6,7 @@
 //   #/contact/message/<id>             un message et ses réponses
 //   #/contact/modifier/<id>            modifier son message (tant qu'il n'a aucune réponse)
 // Écritures depuis le navigateur, vérifiées par firestore.rules (messages, brouillonsMessages, lus).
+import { sansReseau, MESSAGE_GARDE, garderTexte, oublierTexte, retrouverTexte } from './texte-garde.js';
 import { firebase, avecDelai } from './firebase.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
@@ -265,6 +266,16 @@ async function vueFormulaire(contenu, { brouillon = null, modifier = null }) {
     champ(f, 'a').disabled = anonyme;
     f.querySelector('.aide-pour').textContent = anonyme ? AIDE_ANONYME : AIDE_POUR[Number(champ(f, 'a').value)];
   };
+  // Texte écrit sans connexion lors d'une visite précédente (texte-garde.js) : il revient ici.
+  const cleGarde = modifier ? `message:${modifier}` : brouillon ? `brouillon:${brouillon}` : 'message:nouveau';
+  const retrouve = retrouverTexte(f, cleGarde);
+  if (retrouve) msg.textContent = retrouve;
+  const garderSiSansReseau = () => {
+    if (!sansReseau()) return false;
+    garderTexte(cleGarde, { de: champ(f, 'de').value, a: champ(f, 'a').value, objet: champ(f, 'objet').value, texte: champ(f, 'texte').value });
+    msg.textContent = MESSAGE_GARDE;
+    return true;
+  };
   champ(f, 'de').addEventListener('change', majPour);
   champ(f, 'a').addEventListener('change', majPour);
   majPour();
@@ -276,11 +287,13 @@ async function vueFormulaire(contenu, { brouillon = null, modifier = null }) {
     const v = valeurs();
     const err = verifierMessage(v, { brouillon: true });
     if (err) { msg.textContent = err; return; }
+    if (garderSiSansReseau()) return;
     occupe(true);
     try {
       const ref = idBrouillon ? F.doc(db, `brouillonsMessages/${idBrouillon}`) : F.doc(F.collection(db, 'brouillonsMessages'));
       await avecDelai(F.setDoc(ref, { auteurUid: session.utilisateur.uid, ...v, modifieLe: F.serverTimestamp() }));
       if (!idBrouillon) { idBrouillon = ref.id; history.replaceState(history.state, '', `#/contact/nouveau?brouillon=${ref.id}`); }
+      oublierTexte(cleGarde);
       msg.textContent = `Brouillon enregistré à ${new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })} (onglet Envois).`;
       etat = null;
     } catch (e) { msg.textContent = messageErreur(e); }
@@ -295,10 +308,12 @@ async function vueFormulaire(contenu, { brouillon = null, modifier = null }) {
     const v = valeurs();
     const err = verifierMessage(v);
     if (err) { msg.textContent = err; return; }
+    if (garderSiSansReseau()) return;
     occupe(true); msg.textContent = '';
     try {
       if (modifier) {
         await avecDelai(F.updateDoc(F.doc(db, `messages/${modifier}`), { objet: v.objet, texte: v.texte, a: v.a, modifieLe: F.serverTimestamp() }));
+        oublierTexte(cleGarde);
         location.hash = `#/contact/message/${modifier}`;
         return;
       }
@@ -314,6 +329,7 @@ async function vueFormulaire(contenu, { brouillon = null, modifier = null }) {
       if (idBrouillon) lot.delete(F.doc(db, `brouillonsMessages/${idBrouillon}`));
       await ajouterLimite(lot, db, F, session);
       await avecDelai(lot.commit());
+      oublierTexte(cleGarde);
       etat = null;
       await F.updateDoc(F.doc(db, `lus/${uid}`), { [`vus.${ref.id}`]: F.serverTimestamp() }).catch(() => {});
       location.hash = `#/contact/message/${ref.id}`;

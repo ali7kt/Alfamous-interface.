@@ -109,3 +109,17 @@ export function chapeauUtile(resume, corpsHtml) {
   const debut = comparable(texteDuCorps(corpsHtml)).slice(0, r.length + 300);
   return !debut.includes(r);
 }
+
+// Images d'articles à garder pour la lecture hors connexion (robustesse, 7 déc. 2026) : image de couverture et <img>
+// du texte, adresses https seulement, sans doublon.
+export function imagesDesArticles(articles) {
+  const vues = new Set();
+  for (const a of articles ?? []) {
+    if (/^https:\/\//.test(a?.image || '')) vues.add(a.image);
+    for (const m of String(a?.corps ?? '').matchAll(/<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/gi)) {
+      const url = m[1].replace(/&amp;/g, '&');
+      if (/^https:\/\//.test(url)) vues.add(url);
+    }
+  }
+  return [...vues];
+}

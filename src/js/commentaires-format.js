@@ -43,6 +43,11 @@ export function dateCourte(t) {
 export const initiale = (nom) => (String(nom || '?').trim()[0] || '?').toUpperCase();
 
 // Message lisible pour une erreur Firebase.
+// Réseau en panne : en local, les émulateurs sont sans doute éteints ; en ligne, la connexion (robustesse, 7 déc. 2026 :
+// le message parlait de LANCER_EMULATEURS.bat à tout le monde).
+const enLocal = () => ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname);
+const injoignable = () => (enLocal() ? 'Service injoignable. En local, lancez LANCER_EMULATEURS.bat.'
+  : (globalThis.navigator?.onLine === false ? 'Pas de connexion : réessayez une fois connecté.' : 'Service injoignable : vérifiez la connexion, puis réessayez.'));
 export function messageErreur(e) {
   const code = e?.code || '';
   // Cloud Functions : le message du serveur est déjà en français (« Réservé aux admins. »…).
@@ -51,7 +56,7 @@ export function messageErreur(e) {
   }
   const M = {
     'permission-denied': 'Action refusée : vos droits ne le permettent pas.',
-    unavailable: 'Service injoignable. En local, lancez LANCER_EMULATEURS.bat.',
+    unavailable: injoignable(),
     'auth/invalid-credential': 'Courriel ou mot de passe incorrect.',
     'auth/invalid-email': 'Adresse courriel invalide.',
     'auth/email-already-in-use': 'Un compte existe déjà avec ce courriel.',
@@ -60,11 +65,11 @@ export function messageErreur(e) {
     'auth/missing-password': 'Indiquez votre mot de passe actuel.',
     'auth/weak-password': 'Mot de passe trop court (6 caractères au moins).',
     'auth/too-many-requests': 'Trop d\'essais : réessayez dans quelques minutes.',
-    'auth/network-request-failed': 'Connexion impossible. En local, lancez LANCER_EMULATEURS.bat.',
+    'auth/network-request-failed': injoignable(),
     'auth/configuration-not-found': 'Connexion par courriel non activée sur ce projet (console Firebase › Authentication).',
     'auth/operation-not-allowed': 'Connexion par courriel non activée sur ce projet (console Firebase › Authentication).',
     'functions/internal': 'Erreur du serveur (Cloud Functions). Réessayez plus tard.',
-    'functions/unavailable': 'Service injoignable. En local, lancez LANCER_EMULATEURS.bat.',
+    'functions/unavailable': injoignable(),
   };
   return M[code] || e?.message || 'Erreur inconnue.';
 }

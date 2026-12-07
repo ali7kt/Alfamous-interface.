@@ -2,7 +2,9 @@
 // Une note est privée (Mes Notes) ; « Publier » en fait un fil du forum, lisible par tous.
 // Routes : #/notes, #/note/nouvelle[?type=verset&cle=112:1], #/note/<id>, #/forum[?cle=112:1], #/fil/<id>
 // Modèle et règles : docs/MODELE-DONNEES.md, firestore.rules (collection notes).
-import { firebase, avecDelai } from './firebase.js';
+import { firebase, avecDelai, lireDoc, lireDocs } from './firebase.js';
+import { envoyer, MESSAGE_EN_ATTENTE } from './file-attente.js';
+import { avis } from './avis.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, enrichir, dateCourte, initiale, messageErreur, TEXTE_MAX } from './commentaires-format.js';
 import { compteFiltre } from './aides.js';
@@ -221,7 +223,8 @@ async function vueMesNotes(contenu) {
   try {
     const { db, F } = await firebase();
     const q = F.query(F.collection(db, 'notes'), F.where('auteurUid', '==', session.utilisateur.uid), F.orderBy('modifieLe', 'desc'));
-    const notes = (await avecDelai(F.getDocsFromServer(q))).docs.map((d) => ({ id: d.id, ...d.data() }));
+    const snapNotes = await lireDocs(q); // sans réseau : la copie de l'appareil (robustesse, 7 déc. 2026)
+    const notes = snapNotes.docs.map((d) => ({ id: d.id, ...d.data(), enAttente: d.metadata.hasPendingWrites }));
     // Filtre texte : titre, texte et cible (verset, racine…) ; sans majuscules ni accents ni voyelles (surligner.js).
     const trouve = (n, t) => !t || plages(`${n.titre || ''} ${n.texte} ${n.lien?.cle || ''}`, t).length > 0;
     // Seule la liste est redessinée pendant la frappe : le champ garde le focus (et le clavier arabe reste ouvert).
@@ -236,7 +239,7 @@ async function vueMesNotes(contenu) {
         const ext = t && !plages(n.titre || '', t).length ? extrait(n.texte, 160, t) : `${n.texte.slice(0, 90)}${n.texte.length > 90 ? '…' : ''}`;
         return `<a class="fil-ligne" href="#/note/${n.id}">
             <div><div class="fil-titre">${echapper(n.masque ? 'Fil masqué par un modérateur' : n.titre || 'Sans titre')}</div>
-              <div class="fil-meta"><span class="etat ${n.publie ? 'publie' : 'prive'}">${n.publie ? 'publiée' : 'privée'}</span>${puceLien(n.lien, false)}
+              <div class="fil-meta"><span class="etat ${n.publie ? 'publie' : 'prive'}">${n.publie ? 'publiée' : 'privée'}</span>${n.enAttente ? '<span class="en-attente">⏳ en attente d’envoi</span>' : ''}${puceLien(n.lien, false)}
                 <span class="extrait" dir="auto">${echapper(ext)}</span></div></div>
             <div class="fil-droite">modifiée le<b>${dateCourte(n.modifieLe)}</b>${n.publie ? pluriel(n.nbReponses, 'réponse') : ''}</div></a>`;
       }).join('') || `<p class="vide">${t ? 'Aucune note ne correspond.' : 'Aucune note pour l\'instant.'}</p>`;
@@ -250,6 +253,7 @@ async function vueMesNotes(contenu) {
         </div>
         <div class="barre-outils"><input class="art-recherche filtre-notes" type="search" dir="auto" autocomplete="off" spellcheck="false"
           data-aide="filtre-notes" placeholder="Filtrer mes notes…" value="${echapper(filtreTexteNotes)}" aria-label="Filtrer mes notes"></div>
+        ${snapNotes.horsLigne ? '<p class="aide hors-ligne-copie">Hors connexion : notes gardées sur cet appareil ; ce que vous écrivez sera envoyé au retour du réseau.</p>' : ''}
         <div class="liste-fils"></div>`;
       contenu.querySelectorAll('[data-filtre-notes]').forEach((b) => b.addEventListener('click', () => { filtreNotes = b.dataset.filtreNotes; dessiner(); }));
       contenu.querySelector('.filtre-notes').addEventListener('input', (e) => { filtreTexteNotes = e.target.value; dessinerListe(); });
@@ -269,7 +273,7 @@ async function vueEditeur(contenu, id, params) {
   } else {
     try {
       const { db, F } = await firebase();
-      const snap = await avecDelai(F.getDocFromServer(F.doc(db, `notes/${id}`)));
+      const snap = await lireDoc(F.doc(db, `notes/${id}`));
       if (!snap.exists()) { contenu.innerHTML = '<p class="message">Note introuvable. <a href="#/notes">Mes Notes</a></p>'; return; }
       n = { id, ...snap.data() };
       if (n.auteurUid !== session.utilisateur.uid) { location.hash = `#/fil/${id}`; return; }
@@ -325,6 +329,8 @@ async function vueEditeur(contenu, id, params) {
     return '';
   };
 
+  // Trace dans la file d'attente hors connexion (file-attente.js) : libellé, page, document et texte à vérifier.
+  const quoi = (id, d, quoiFait) => ({ genre: 'note', libelle: `${quoiFait} : ${d.titre || d.texte.slice(0, 40)}`, lien: `#/note/${id}`, chemin: `notes/${id}`, texte: d.texte });
   async function agir(action) {
     msg.style.color = ''; msg.textContent = '';
     const d = lire();
@@ -344,31 +350,40 @@ async function vueEditeur(contenu, id, params) {
             nbReponses: 0, nbReponsesAutrui: 0, nbVersions: 1, masque: null,
           });
           await ajouterLimite(lot, db, F, session);
-          await avecDelai(lot.commit());
+          const r = await envoyer(lot, quoi(ref.id, d, publier ? 'Publication au forum' : 'Nouvelle note'));
           location.hash = publier ? `#/fil/${ref.id}` : `#/note/${ref.id}`;
+          if (r.enAttente) avis(MESSAGE_EN_ATTENTE);
           return;
         }
         if (!n.publie && action === 'publier') {
-          await avecDelai(F.updateDoc(F.doc(db, `notes/${n.id}`), { ...d, publie: true, publieLe: ts, activiteLe: ts, modifieLe: ts }));
+          const lot = F.writeBatch(db);
+          lot.update(F.doc(db, `notes/${n.id}`), { ...d, publie: true, publieLe: ts, activiteLe: ts, modifieLe: ts });
+          const r = await envoyer(lot, quoi(n.id, d, 'Publication au forum'));
           location.hash = `#/fil/${n.id}`;
+          if (r.enAttente) avis(MESSAGE_EN_ATTENTE);
           return;
         }
+        let enAttente = false;
         if (!n.publie) {
-          await avecDelai(F.updateDoc(F.doc(db, `notes/${n.id}`), { ...d, modifieLe: ts }));
+          const lot = F.writeBatch(db);
+          lot.update(F.doc(db, `notes/${n.id}`), { ...d, modifieLe: ts });
+          enAttente = (await envoyer(lot, quoi(n.id, d, 'Note modifiée'))).enAttente;
         } else {
           if (d.titre === n.titre && d.texte === n.texte && JSON.stringify(d.lien) === JSON.stringify(n.lien)) { msg.textContent = 'Aucun changement.'; return; }
           const lot = F.writeBatch(db);
           lot.set(F.doc(db, `notes/${n.id}/versions/${n.nbVersions}`), { titre: n.titre, texte: n.texte, lien: n.lien, le: n.modifieLe });
           lot.update(F.doc(db, `notes/${n.id}`), { ...d, modifieLe: ts, nbVersions: n.nbVersions + 1 });
-          await avecDelai(lot.commit());
-          compter(`fil:${n.id}`, { force: true }); // fil modifié : +1 (journal des clics)
+          enAttente = (await envoyer(lot, quoi(n.id, d, 'Fil modifié'))).enAttente;
+          if (!enAttente) compter(`fil:${n.id}`, { force: true }); // fil modifié : +1 (journal des clics)
         }
         await vueEditeur(contenu, n.id, params);
-        const m2 = contenu.querySelector('.form-msg'); m2.style.color = 'var(--discret)'; m2.textContent = 'Enregistré.';
+        const m2 = contenu.querySelector('.form-msg'); m2.style.color = 'var(--discret)'; m2.textContent = enAttente ? MESSAGE_EN_ATTENTE : 'Enregistré.';
         return;
       }
       if (action === 'depublier') {
-        await avecDelai(F.updateDoc(F.doc(db, `notes/${n.id}`), { publie: false, publieLe: null }));
+        const lot = F.writeBatch(db);
+        lot.update(F.doc(db, `notes/${n.id}`), { publie: false, publieLe: null });
+        await envoyer(lot, { ...quoi(n.id, d, 'Dépublication'), texte: null });
         await vueEditeur(contenu, n.id, params);
         const m2 = contenu.querySelector('.form-msg'); m2.style.color = 'var(--discret)'; m2.textContent = 'Le fil est redevenu une note privée.';
         return;
@@ -411,7 +426,7 @@ async function vueForum(contenu, cle) {
   try {
     const { db, F } = await firebase();
     const q = F.query(F.collection(db, 'notes'), F.where('publie', '==', true), F.orderBy('activiteLe', 'desc'), F.limit(200));
-    const fils = (await avecDelai(F.getDocsFromServer(q))).docs.map((d) => ({ id: d.id, ...d.data() }));
+    const fils = (await lireDocs(q)).docs.map((d) => ({ id: d.id, ...d.data() }));
     forumAffiche = fils;
     // Réponses des fils (pour le filtre) : lues fil par fil au premier terme tapé, puis gardées pendant la visite
     // (relues si le nombre de réponses a changé). Une requête « groupe de collections » n'est pas possible : la
@@ -495,11 +510,11 @@ async function vueForum(contenu, cle) {
 // ---------- Un fil ----------
 async function chargerFil(id) {
   const { db, F } = await firebase();
-  const snap = await avecDelai(F.getDocFromServer(F.doc(db, `notes/${id}`)));
+  const snap = await lireDoc(F.doc(db, `notes/${id}`)); // sans réseau : la copie de l'appareil
   if (!snap.exists()) return null;
-  const note = { id, ...snap.data() };
-  const reps = await avecDelai(F.getDocsFromServer(F.query(F.collection(db, `notes/${id}/reponses`), F.orderBy('creeLe', 'asc'))));
-  const reponses = reps.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const note = { id, ...snap.data(), enAttente: snap.metadata.hasPendingWrites, horsLigne: snap.horsLigne };
+  const reps = await lireDocs(F.query(F.collection(db, `notes/${id}/reponses`), F.orderBy('creeLe', 'asc')), 8000, { videPermis: true });
+  const reponses = reps.docs.map((d) => ({ id: d.id, ...d.data(), enAttente: d.metadata.hasPendingWrites }));
   if (session.niveau >= 2) {
     const prive = async (chemin) => (await F.getDoc(F.doc(db, chemin)).catch(() => null))?.data();
     const compte = async (chemin) => (await F.getCountFromServer(F.collection(db, chemin)).catch(() => null))?.data().count || 0;
@@ -531,7 +546,7 @@ function blocMessage(m, { tete, note }) {
   return `<div class="message-fil${m.masque ? ' masque' : ''}" data-msg="${tete ? 'note' : m.id}">
     <div class="avatar" aria-hidden="true">${echapper(initiale(m.auteurNom))}</div>
     <div class="com-corps"><div class="com-meta">${signatureHtml(m.auteurNom, m.auteurUid, 'auteur')}${mien ? '<span class="toi">vous</span>' : ''}
-      <span>${dateCourte(tete ? m.publieLe : m.creeLe)}</span>${m.nbVersions > 1 ? '<span>· modifié</span>' : ''}</div>
+      <span>${dateCourte(tete ? m.publieLe : m.creeLe)}</span>${m.nbVersions > 1 ? '<span>· modifié</span>' : ''}${m.enAttente ? '<span class="en-attente" title="Envoi automatique au retour du réseau">⏳ en attente d’envoi</span>' : ''}</div>
       ${corps}${acts.length ? `<div class="com-actions">${acts.join('')}</div>` : ''}</div></div>`;
 }
 
@@ -558,6 +573,7 @@ async function vueFil(contenu, id, q = '') {
   document.title = `${titre} — Forum Alfamous`;
   const peutRepondre = note.publie && !note.masque;
   contenu.innerHTML = `
+    ${note.horsLigne ? '<p class="aide hors-ligne-copie">Hors connexion : fil gardé sur cet appareil.</p>' : ''}
     <div class="fil-tete">
       <div class="fil-meta">${puceLien(note.lien)}${!note.publie ? '<span class="etat prive">note privée</span>' : ''}${note.publie && !note.masque ? compteurHtml(`fil:${id}`) : ''}</div>
       <h1>${echapper(titre)}</h1>${cite}
@@ -589,6 +605,8 @@ async function repondre(contenu, form) {
   const msg = form.querySelector('.form-msg');
   if (!texte) return;
   const bouton = form.querySelector('.principal');
+  // Une réponse prend le numéro suivant, connu du serveur seulement : pas de file d'attente ici ; le texte reste dans le champ.
+  if (navigator.onLine === false) { msg.textContent = 'Pas de connexion : la réponse ne peut pas partir maintenant. Votre texte reste dans le champ ; répondez une fois connecté.'; return; }
   bouton.disabled = true; msg.textContent = '';
   const { db, F } = await firebase();
   const id = filCourant.note.id;
@@ -655,9 +673,10 @@ async function actionFil(contenu, b) {
           const lot = F.writeBatch(db);
           lot.set(F.doc(db, `${base}/versions/${m.nbVersions}`), { texte: m.texte, le: m.modifieLe ?? m.creeLe });
           lot.update(F.doc(db, base), { texte, modifieLe: ts, nbVersions: m.nbVersions + 1 });
-          await avecDelai(lot.commit());
-          compter(`fil:${filCourant.note.id}`, { force: true }); // message du fil modifié : +1 au fil
-          vueFil(contenu, filCourant.note.id);
+          const r = await envoyer(lot, { genre: 'note', libelle: `Réponse modifiée : ${titreAffiche(filCourant.note)}`, lien: `#/fil/${filCourant.note.id}`, chemin: base, texte });
+          if (!r.enAttente) compter(`fil:${filCourant.note.id}`, { force: true }); // message du fil modifié : +1 au fil
+          await vueFil(contenu, filCourant.note.id);
+          if (r.enAttente) avis(MESSAGE_EN_ATTENTE);
         } catch (err) { f.querySelector('.form-msg').textContent = messageErreur(err); }
       });
       f.texte.focus();

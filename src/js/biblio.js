@@ -6,6 +6,7 @@
 //   #/biblio/<id>/modifier    modifier (la personne qui propose tant que non publiée ; modérateurs toujours)
 //   #/biblio/valider          file des modérateurs : propositions, liens signalés morts, fiches masquées
 // Règles : firestore.rules (collection biblio) ; modèle : docs/MODELE-DONNEES.md.
+import { avis } from './avis.js';
 import { firebase, avecDelai } from './firebase.js';
 import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
@@ -93,7 +94,7 @@ async function vueListe(contenu) {
   contenu.innerHTML = '<p class="message">Chargement…</p>';
   let liste; let miennes = []; let attente = 0;
   try {
-    [liste, miennes] = await Promise.all([publiees(), mesPropositions().catch(() => [])]);
+    [liste, miennes] = await Promise.all([publiees(), mesPropositions().catch(() => { avis('Vos propositions n’ont pas pu être lues (réseau ?) : rechargez la page pour les voir.'); return []; })]);
     if (session.niveau >= 2) {
       const { db, F } = await firebase();
       attente = (await F.getCountFromServer(F.query(F.collection(db, 'biblio'), F.where('statut', '==', 'proposee')))).data().count;

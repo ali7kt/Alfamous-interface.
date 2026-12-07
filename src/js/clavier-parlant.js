@@ -17,6 +17,7 @@ import { sonDeTouche } from './sons-outils.js';
 import { voixParSyllabe, jouer, arreterVoix, cleVoix } from './banque-voix.js';
 import { LETTRES_FR } from './sons-donnees.js';
 import { ampouleTitre } from './aides-outils.js';
+import { avis } from './avis.js';
 
 const pref = {
   lire(cle, defaut) { try { const v = localStorage.getItem(cle); return v == null ? defaut : JSON.parse(v); } catch { return defaut; } },
@@ -52,14 +53,27 @@ export function dire(texte, langue, suivi = {}) {
   return new Promise((fini) => {
     const minuterie = setTimeout(fini, delai + 1500);
     const terminer = () => { clearTimeout(minuterie); fini(); };
-    if (!p) { clearTimeout(minuterie); setTimeout(fini, delai); return; }
+    // Robustesse (7 déc. 2026) : sans voix, on le dit (une fois par visite) au lieu de rester muet.
+    if (!p) {
+      avis("Cet appareil n'a pas de voix de synthèse : le texte est montré sans être dit.", { cle: 'sans-synthese' });
+      clearTimeout(minuterie); setTimeout(fini, delai); return;
+    }
     const u = new SpeechSynthesisUtterance(texte);
     u.lang = langue === 'ar' ? 'ar-SA' : 'fr-FR';
     const v = voixDe(langue);
     if (v) u.voice = v;
+    else if (p.getVoices().length) {
+      avis(`Aucune voix ${langue === 'ar' ? 'arabe' : 'française'} sur cet appareil : la lecture risque d'être muette ou mal prononcée. Ajoutez-en une dans les réglages de l'appareil (langue, synthèse vocale).`, { cle: `sans-voix-${langue}`, duree: 12000 });
+    }
     u.rate = vitesse;
     u.onend = terminer;
-    u.onerror = terminer;
+    u.onerror = (e) => {
+      // interrupted / canceled : lecture arrêtée ou remplacée, pas un échec.
+      if (!['interrupted', 'canceled'].includes(e?.error)) {
+        avis("La voix de l'appareil n'a pas pu parler. Vérifiez le volume ; si rien n'y fait, redémarrez l'appareil.", { cle: 'synthese-echec' });
+      }
+      terminer();
+    };
     if (suivi.surDebut) u.onstart = () => suivi.surDebut();
     if (suivi.surMot) u.onboundary = (e) => { if (e.name === 'word') suivi.surMot(e.charIndex); };
     p.speak(u);
@@ -165,7 +179,7 @@ function arreter() {
 async function direUnite(u, l) {
   const a = l.voix?.get(cleVoix(u.langue === 'ar' ? 'ar' : 'fr', u.dire))?.[0];
   if (a) { try { await jouer(a); return; } catch { /* fichier injoignable : synthèse */ } }
-  await direUnite(u, l);
+  await dire(u.dire, u.langue);
 }
 
 async function suivante(l) {
@@ -173,7 +187,7 @@ async function suivante(l) {
   if (l.i >= l.unites.length) { arreter(); return; }
   const u = l.unites[l.i++];
   surligner(u.debut, u.fin);
-  await dire(u.dire, u.langue);
+  await direUnite(u, l); // voix des membres si choisie (avant, jamais utilisée : 7 déc. 2026)
   suivante(l);
 }
 
@@ -212,7 +226,7 @@ export async function vueClavierParlant(contenu) {
   arreter();
   parlant = false;
   contenu.innerHTML = '<p class="message">Chargement…</p>';
-  index = await D.syllabes().catch(() => null);
+  index = await D.syllabes().catch(() => { avis('Exemples du Coran indisponibles pour l’instant (réseau ?) : les fiches s’affichent sans exemples.', { cle: 'syllabes-indisponibles' }); return null; });
   contenu.innerHTML = `
     <div class="titre"><h1>Clavier parlant</h1>${ampouleTitre('Clavier parlant', `<b>Muet</b> : saisie libre, avec la conversion arabe ⇄ latin. <b>Parlant</b> : une lettre (arabe, française, kabyle ou tifinagh) insère sa fiche sur une nouvelle ligne et dit son nom. <b>Lire</b> part du curseur et surligne chaque syllabe dite.`)}</div>
     <div class="cp-barre">

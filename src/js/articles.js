@@ -4,7 +4,7 @@
 //   #/articles/nouveau         éditeur d'un nouvel article (niveau ≥ 2)
 //   #/article/<id>/modifier    éditeur : brouillon privé, versions, publication, retrait
 // Modèle et règles : docs/MODELE-DONNEES.md, firestore.rules, storage.rules.
-import { firebase, avecDelai, stockage } from './firebase.js';
+import { firebase, avecDelai, stockage, lireDocs, lireDoc } from './firebase.js';
 import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
@@ -28,6 +28,8 @@ const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
 const redacteur = () => session.utilisateur && session.niveau >= 2;
 const proprio = (a) => redacteur() && (a.auteurUid === session.utilisateur.uid || session.niveau >= 3);
 const erreurHtml = (e) => `<p class="message erreur">${echapper(messageErreur(e))}</p>`;
+// Lecture hors connexion (robustesse, 7 déc. 2026) : la page le dit quand elle montre la copie de l'appareil.
+const bandeauHorsLigne = () => '<p class="message hors-ligne-copie"><span aria-hidden="true">📴</span> Hors connexion : copie gardée sur cet appareil (elle se met à jour au retour du réseau).</p>';
 const puceFamille = (f) => `<span class="famille f-${echapper(f)}">${echapper(FAMILLES[f] || f)}</span>`;
 const puceEtat = (a) => (a.statut === 'brouillon' ? '<span class="etat brouillon">brouillon</span>'
   : a.statut === 'retire' ? '<span class="etat retire">retiré</span>' : '');
@@ -53,7 +55,7 @@ async function vueListe(contenu, params) {
   const famille = FAMILLES[params.get('famille')] ? params.get('famille') : '';
   const libelle = params.get('libelle') || '';
   contenu.innerHTML = '<p class="message">Chargement…</p>';
-  let publies = []; let suite = null; let travail = [];
+  let publies = []; let suite = null; let travail = []; let horsLigne = false;
   const { db, F } = await firebase().catch((e) => { contenu.innerHTML = erreurHtml(e); throw e; });
   const requete = (apres) => {
     const c = [F.where('statut', '==', 'publie')];
@@ -65,7 +67,8 @@ async function vueListe(contenu, params) {
     return F.query(F.collection(db, 'articles'), ...c);
   };
   async function charger(apres) {
-    const snap = await avecDelai(F.getDocsFromServer(requete(apres)));
+    const snap = await lireDocs(requete(apres));
+    horsLigne = snap.horsLigne;
     publies = publies.concat(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     suite = snap.docs.length === PAR_PAGE ? snap.docs[snap.docs.length - 1] : null;
   }
@@ -73,7 +76,8 @@ async function vueListe(contenu, params) {
     await charger();
     if (redacteur()) {
       const q = F.query(F.collection(db, 'articles'), F.where('statut', 'in', ['brouillon', 'retire']), F.orderBy('modifieLe', 'desc'));
-      travail = (await avecDelai(F.getDocsFromServer(q))).docs.map((d) => ({ id: d.id, ...d.data() }));
+      // Hors connexion sans copie des brouillons : la liste des articles publiés reste lisible.
+      travail = await lireDocs(q).then((s) => s.docs.map((d) => ({ id: d.id, ...d.data() })), (e) => { if (e.code === 'hors-ligne') return []; throw e; });
     }
   } catch (e) { contenu.innerHTML = erreurHtml(e); return; }
 
@@ -116,6 +120,7 @@ async function vueListe(contenu, params) {
     const vus = publies.filter(garde);
     const libs = [...new Set([...LIBELLES_CONNUS, ...publies.flatMap((a) => a.libelles || [])])];
     contenu.innerHTML = `
+      ${horsLigne ? bandeauHorsLigne() : ''}
       <div class="titre"><h1>Articles</h1><span class="resume">${famille ? echapper(FAMILLES[famille]) : 'toutes les familles'}${libelle ? ` · « ${echapper(libelle)} »` : ''} · les plus récents d'abord</span></div>
       <div class="barre-outils">
         <div class="filtres">${[['', 'Toutes'], ...Object.entries(FAMILLES)].map(([k, t]) => `<a class="filtre${famille === k ? ' actif' : ''}" href="${lienFiltre(k, libelle)}">${echapper(t)}</a>`).join('')}</div>
@@ -144,12 +149,12 @@ async function trouverArticle(cle) {
   const { db, F } = await firebase();
   if (slugValide(cle)) {
     const q = F.query(F.collection(db, 'articles'), F.where('slug', '==', cle), F.where('statut', '==', 'publie'), F.limit(1));
-    const snap = await avecDelai(F.getDocsFromServer(q));
-    if (!snap.empty) return { id: snap.docs[0].id, ...snap.docs[0].data() };
+    const snap = await lireDocs(q).catch((e) => { if (e.code === 'hors-ligne') return null; throw e; });
+    if (snap && !snap.empty) return { id: snap.docs[0].id, ...snap.docs[0].data(), horsLigne: snap.horsLigne };
   }
   try {
-    const d = await avecDelai(F.getDocFromServer(F.doc(db, `articles/${cle}`)));
-    return d.exists() ? { id: d.id, ...d.data() } : null;
+    const d = await lireDoc(F.doc(db, `articles/${cle}`));
+    return d.exists() ? { id: d.id, ...d.data(), horsLigne: d.horsLigne } : null;
   } catch (e) { if (e.code === 'permission-denied') return null; throw e; }
 }
 
@@ -160,7 +165,7 @@ async function vueLecture(contenu, cle, q = '') {
   if (!a) { contenu.innerHTML = '<p class="message">Article introuvable. <a href="#/articles">Tous les articles</a></p>'; return; }
   document.title = `${a.titre || 'Article'} — Alfamous`;
   const sources = (a.sources || []).filter((s) => s && (s.titre || s.url));
-  contenu.innerHTML = `
+  contenu.innerHTML = `${a.horsLigne ? bandeauHorsLigne() : ''}
     <article class="art-page">
       <div class="art-meta">${puceFamille(a.famille)}${(a.libelles || []).map((l) => `<a class="libelle" href="#/articles?libelle=${encodeURIComponent(l)}">${echapper(l)}</a>`).join('')}
         <span>${signatureHtml(a.auteurNom, a.auteurUid)}${a.publieLe ? ` · publié le ${dateCourte(a.publieLe)}` : ''}${a.republieLe ? ` · mis à jour le ${dateCourte(a.republieLe)}` : ''}</span>${a.statut === 'publie' ? compteurHtml(`article:${a.id}`) : ''}${puceEtat(a)}</div>
@@ -527,6 +532,11 @@ async function vueEditeur(contenu, id) {
     const d = lire();
     if (d.corps.length > LIMITES.corps) throw new Error('Texte trop long (300 000 caractères au plus).');
     if (d.image && (d.image.length > 300 || !imageOk(d.image))) throw new Error('Image de couverture : adresse https://… de 300 caractères au plus.');
+    // Sans réseau : rien n'est envoyé (pas d'envoi en double au retour) ; la copie locale de l'éditeur garde tout.
+    if (navigator.onLine === false) {
+      ecrireLocal(a?.id, d);
+      throw Object.assign(new Error('Pas de connexion : rien n’est enregistré en ligne. Votre texte est gardé sur cet appareil (copie locale de l’éditeur) ; enregistrez une fois connecté.'), { code: 'hors-ligne-garde' });
+    }
     const { db, F } = await firebase();
     const ts = F.serverTimestamp();
     const atelier = { titre: d.titre, famille: d.famille, libelles: d.libelles, resume: d.resume, image: d.image, corps: d.corps, contexte: d.contexte, majLe: ts, majPar: session.utilisateur.uid };

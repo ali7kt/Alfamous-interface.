@@ -23,10 +23,14 @@ async function initialiser() {
   ]);
   const config = LOCAL
     ? { projectId: 'demo-alfamous1', apiKey: 'cle-demo', authDomain: 'localhost', storageBucket: 'demo-alfamous1.appspot.com' }
-    : await fetch('/__/firebase/init.json').then((r) => { if (!r.ok) throw new Error('configuration Firebase introuvable'); return r.json(); });
+    : await configurationEnLigne();
   const app = initializeApp(config);
   const auth = A.getAuth(app);
-  const db = F.getFirestore(app);
+  // Copie locale de Firestore (robustesse, 7 déc. 2026) : ce qui a été lu (articles, témoignages, notes…) reste
+  // lisible sans réseau (lireDocs, lireDoc ci-dessous) ; plusieurs onglets ouverts partagent la copie. Navigateur
+  // qui la refuse (navigation privée…) : Firestore sans copie, comme avant.
+  let db;
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); } catch { db = F.getFirestore(app); }
   const fonctions = Fn.getFunctions(app, REGION);
   if (LOCAL) {
     // Émulateurs joints par l'adresse de la page : scripts/servir.mjs relaie vers 9099 (Auth) et 8085 (Firestore).
@@ -35,6 +39,48 @@ async function initialiser() {
     Fn.connectFunctionsEmulator(fonctions, location.hostname, Number(location.port) || 80); // relais vers 5001
   }
   return { auth, db, A, F, fonctions, Fn };
+}
+
+// Configuration Web de Firebase (pas un secret) : servie par Hosting ; gardée sur l'appareil pour démarrer sans réseau.
+const CLE_CONFIG = 'alfamous-firebase-config';
+async function configurationEnLigne() {
+  try {
+    const r = await fetch('/__/firebase/init.json');
+    if (!r.ok) throw new Error('configuration Firebase introuvable');
+    const c = await r.json();
+    try { localStorage.setItem(CLE_CONFIG, JSON.stringify(c)); } catch { /* stockage indisponible : en ligne seulement */ }
+    return c;
+  } catch (e) {
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem(CLE_CONFIG) || 'null'); } catch { /* copie illisible */ }
+    if (c) return c;
+    throw e;
+  }
+}
+
+// ---------- Lire en ligne, sinon la copie de l'appareil (robustesse, 7 déc. 2026) ----------
+// Réseau absent ou injoignable (hors connexion, délai dépassé) : la copie locale ; le résultat porte horsLigne = true
+// (la page le dit). Rien de gardé pour cette lecture : erreur « hors-ligne » au message clair (messageErreur).
+const enPanne = (e) => ['unavailable', 'deadline-exceeded', 'hors-ligne'].includes(e?.code) || navigator.onLine === false;
+const HORS_LIGNE = "Pas de connexion, et cette page n'est pas encore gardée sur cet appareil. Ouvrez-la une fois en ligne, ou utilisez « Garder les articles et témoignages » (À propos).";
+// videPermis : une copie vide est une vraie réponse (ex. réponses d'un fil gardé, qui n'en a pas encore).
+export async function lireDocs(requete, ms = 8000, { videPermis = false } = {}) {
+  const { F } = await firebase();
+  if (navigator.onLine !== false) {
+    try { return Object.assign(await avecDelai(F.getDocsFromServer(requete), ms), { horsLigne: false }); } catch (e) { if (!enPanne(e)) throw e; }
+  }
+  const snap = await F.getDocsFromCache(requete).catch(() => null);
+  if (!snap || (snap.empty && !videPermis)) throw Object.assign(new Error(HORS_LIGNE), { code: 'hors-ligne' });
+  return Object.assign(snap, { horsLigne: true });
+}
+export async function lireDoc(ref, ms = 8000) {
+  const { F } = await firebase();
+  if (navigator.onLine !== false) {
+    try { return Object.assign(await avecDelai(F.getDocFromServer(ref), ms), { horsLigne: false }); } catch (e) { if (!enPanne(e)) throw e; }
+  }
+  const d = await F.getDocFromCache(ref).catch(() => null);
+  if (!d) throw Object.assign(new Error(HORS_LIGNE), { code: 'hors-ligne' });
+  return Object.assign(d, { horsLigne: true });
 }
 
 // Storage (images et fichiers des articles), chargé à part : seuls les rédacteurs en ont besoin.

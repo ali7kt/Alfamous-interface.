@@ -55,39 +55,74 @@ export async function departDepuisSaisie(saisie, { sourates, texte }) {
   return { erreur: AIDE_SAISIE };
 }
 
+// ---------- Messages d'échec (robustesse, 7 déc. 2026) : jamais de lecture muette ----------
+// Chaque échec dit ce qui se passe et quoi essayer ; la fenêtre propose « Réessayer » (etat.echec).
+export const DELAI_SILENCE = 10000; // ms sans aucun son après le lancement : on prévient
+export const MESSAGES_LECTURE = {
+  horsLigne: 'Pas de connexion : la récitation a besoin du réseau. Réessayez une fois connecté.',
+  refus: "L'appareil a refusé de lancer le son. Appuyez sur Réessayer.",
+  indisponible: (ref) => `Récitation indisponible pour ${ref} : vérifiez le réseau, puis réessayez.`,
+  silence: "Aucun son après 10 secondes. Vérifiez le réseau et le volume (sur iPhone, le bouton silencieux) ; si rien n'y fait, redémarrez l'appareil.",
+};
+
 // ---------- Moteur de lecture ----------
 // audio : objet qui se comporte comme HTMLAudioElement (src, playbackRate, play(), pause(),
 //         addEventListener('ended' | 'error')). precharge : idem, facultatif (préchargement du verset suivant).
 // surChangement(etat) : appelé à chaque changement (verset, lecture/pause, vitesse, message).
 // La lecture d'un verset est lancée dans le même appel que le geste de l'utilisateur (exigence de Safari).
-export function creerLecteur({ audio, precharge = null, nbVersets, url = urlAudio, surChangement = () => {} }) {
-  const etat = { s: null, v: null, enLecture: false, vitesse: 1, message: '', fin: false };
+// enLigne() : le réseau est-il là (navigator.onLine) ; minuterie : { poser, annuler } (setTimeout, clearTimeout ;
+// remplaçables dans les essais). Si rien ne joue DELAI_SILENCE ms après le lancement (ni « playing » ni progrès de
+// currentTime), message « silence » et etat.echec = true.
+export function creerLecteur({
+  audio, precharge = null, nbVersets, url = urlAudio, surChangement = () => {},
+  enLigne = () => true, minuterie = { poser: (f, ms) => setTimeout(f, ms), annuler: (id) => clearTimeout(id) },
+}) {
+  const etat = { s: null, v: null, enLecture: false, vitesse: 1, message: '', fin: false, echec: false };
   const signaler = () => surChangement({ ...etat });
+  let garde = null;
+  const finGarde = () => { if (garde != null) { minuterie.annuler(garde); garde = null; } };
+  const echouer = (message) => {
+    finGarde();
+    etat.enLecture = false; etat.echec = true; etat.message = message;
+    try { audio.pause(); } catch { /* rien */ }
+    signaler();
+  };
+  // Chien de garde : relancé à chaque lancement et quand la lecture se bloque (waiting, stalled).
+  const surveiller = () => {
+    finGarde();
+    garde = minuterie.poser(() => { garde = null; if (etat.enLecture) echouer(MESSAGES_LECTURE.silence); }, DELAI_SILENCE);
+  };
 
   function charger(s, v) {
-    etat.s = s; etat.v = v; etat.fin = false; etat.message = '';
+    etat.s = s; etat.v = v; etat.fin = false; etat.message = ''; etat.echec = false;
     audio.src = url(s, v);
     audio.playbackRate = etat.vitesse;
     const apres = versetVoisin(nbVersets, s, v, 1);
     if (precharge && apres) precharge.src = url(...apres);
   }
   function lancer() {
+    // Hors connexion : le dire avant même d'essayer.
+    if (!enLigne()) { echouer(MESSAGES_LECTURE.horsLigne); return; }
     etat.enLecture = true;
-    etat.message = '';
+    etat.message = ''; etat.echec = false;
+    surveiller();
     let p;
     try { p = audio.play(); } catch (e) { p = Promise.reject(e); }
     if (p && typeof p.catch === 'function') {
       p.catch((e) => {
         if (e?.name === 'AbortError') return; // remplacé par un autre verset : rien à signaler
-        etat.enLecture = false;
-        etat.message = e?.name === 'NotAllowedError' ? 'Appuyez sur lecture pour démarrer.' : 'Lecture impossible.';
-        signaler();
+        echouer(e?.name === 'NotAllowedError' ? MESSAGES_LECTURE.refus : MESSAGES_LECTURE.indisponible(`${etat.s}:${etat.v}`));
       });
     }
     signaler();
   }
 
+  // Le son joue : plus d'alerte. Il se bloque (réseau lent) : le chien de garde repart.
+  audio.addEventListener('playing', () => { finGarde(); if (etat.echec) { etat.echec = false; etat.message = ''; signaler(); } });
+  audio.addEventListener('timeupdate', () => { if ((audio.currentTime || 0) > 0) finGarde(); });
+  for (const ev of ['waiting', 'stalled']) audio.addEventListener(ev, () => { if (etat.enLecture && garde == null) surveiller(); });
   audio.addEventListener('ended', () => {
+    finGarde();
     if (!etat.enLecture) return;
     const apres = versetVoisin(nbVersets, etat.s, etat.v, 1);
     if (!apres) { etat.enLecture = false; etat.fin = true; etat.message = 'Fin du texte.'; signaler(); return; }
@@ -96,10 +131,7 @@ export function creerLecteur({ audio, precharge = null, nbVersets, url = urlAudi
   });
   audio.addEventListener('error', () => {
     if (etat.s == null) return;
-    etat.enLecture = false;
-    etat.message = `Récitation indisponible pour ${etat.s}:${etat.v} (réseau ou fichier).`;
-    try { audio.pause(); } catch { /* rien */ }
-    signaler();
+    echouer(enLigne() ? MESSAGES_LECTURE.indisponible(`${etat.s}:${etat.v}`) : MESSAGES_LECTURE.horsLigne);
   });
 
   return {
@@ -111,7 +143,9 @@ export function creerLecteur({ audio, precharge = null, nbVersets, url = urlAudi
       if (etat.fin) { charger(etat.s, etat.v); }
       lancer();
     },
-    pause() { etat.enLecture = false; try { audio.pause(); } catch { /* rien */ } signaler(); },
+    // Après un échec : recharger le verset et relancer (dans le geste du bouton Réessayer).
+    reessayer() { if (etat.s == null) return; charger(etat.s, etat.v); lancer(); },
+    pause() { finGarde(); etat.enLecture = false; try { audio.pause(); } catch { /* rien */ } signaler(); },
     basculer() { if (etat.enLecture) this.pause(); else this.lire(); },
     // Verset précédent ou suivant ; garde l'état lecture/pause.
     aller(sens) {
@@ -134,11 +168,12 @@ export function creerLecteur({ audio, precharge = null, nbVersets, url = urlAudi
     },
     // Fermer la fenêtre = arrêter la lecture.
     arreter() {
+      finGarde();
       etat.enLecture = false;
       try { audio.pause(); } catch { /* rien */ }
       audio.src = '';
       if (precharge) precharge.src = '';
-      etat.s = null; etat.v = null; etat.message = ''; etat.fin = false;
+      etat.s = null; etat.v = null; etat.message = ''; etat.fin = false; etat.echec = false;
       signaler();
     },
   };

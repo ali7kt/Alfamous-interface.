@@ -29,7 +29,7 @@ export async function afficherRacinesVerset(zone) {
   const [s, v] = zone.dataset.cle.split(':').map(Number);
   let racines; let defs;
   try {
-    const [t, m] = await Promise.all([D.texte(s), D.mots(s).catch(() => null)]);
+    const [t, m] = await Promise.all([D.texte(s), D.motsSiPossible(s)]);
     racines = racinesDuVerset(t.versets.find((x) => x.v === v)?.racines, m?.versets[v]);
   } catch (e) { zone.innerHTML = `<h2>Racines du verset</h2><p class="aide erreur">${echapper(messageErreur(e))}</p>`; return; }
   try { defs = await toutesLesDefinitions(); } catch (e) { defs = null; zone.dataset.erreur = messageErreur(e); }

@@ -5,7 +5,8 @@
 //   #/temoignage/<id>/modifier     modifier le sien (historique conservé)
 // Case « Masquer mon nom (publier en Anonyme) » : le document public ne porte alors ni le nom ni le compte ;
 // l'auteur réel est dans temoignages/<id>/prive/auteur (lu par lui seul et l'admin). Règles : firestore.rules.
-import { firebase, avecDelai } from './firebase.js';
+import { sansReseau, MESSAGE_GARDE, garderTexte, oublierTexte, retrouverTexte } from './texte-garde.js';
+import { firebase, avecDelai, lireDocs, lireDoc } from './firebase.js';
 import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
@@ -20,6 +21,8 @@ import { ampouleTitre } from './aides-outils.js';
 
 const PAR_PAGE = 50;
 const erreurHtml = (e) => `<p class="message erreur">${echapper(messageErreur(e))}</p>`;
+// Lecture hors connexion (robustesse, 7 déc. 2026) : la page le dit quand elle montre la copie de l'appareil.
+const bandeauHorsLigne = () => '<p class="message hors-ligne-copie"><span aria-hidden="true">📴</span> Hors connexion : copie gardée sur cet appareil (elle se met à jour au retour du réseau).</p>';
 const puceMasque = '<span class="etat retire">masqué</span>';
 // Filtre de la liste, gardé pendant la visite (retour à la liste) et passé au témoignage ouvert (?q=) pour y être surligné.
 let filtreListe = '';
@@ -39,13 +42,14 @@ export async function routeTemoignages(contenu) {
 // ---------- Liste ----------
 async function vueListe(contenu) {
   contenu.innerHTML = '<p class="message">Chargement…</p>';
-  let liste = []; let suite = null;
+  let liste = []; let suite = null; let horsLigne = false;
   const { db, F } = await firebase().catch((e) => { contenu.innerHTML = erreurHtml(e); throw e; });
   async function charger(apres) {
     const c = [F.orderBy('creeLe', 'desc')];
     if (apres) c.push(F.startAfter(apres));
     c.push(F.limit(PAR_PAGE));
-    const snap = await avecDelai(F.getDocsFromServer(F.query(F.collection(db, 'temoignages'), ...c)));
+    const snap = await lireDocs(F.query(F.collection(db, 'temoignages'), ...c));
+    horsLigne = snap.horsLigne;
     liste = liste.concat(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     suite = snap.docs.length === PAR_PAGE ? snap.docs[snap.docs.length - 1] : null;
   }
@@ -62,6 +66,7 @@ async function vueListe(contenu) {
     const f = filtreListe.trim().toLocaleLowerCase('fr');
     const vus = liste.filter((t) => !f || `${t.titre} ${t.texte} ${signature(t)}`.toLocaleLowerCase('fr').includes(f));
     contenu.innerHTML = `
+      ${horsLigne ? bandeauHorsLigne() : ''}
       <div class="titre"><h1>Témoignages</h1>${ampouleTitre('Témoignages', `Des parcours personnels, racontés par celles et ceux qui les ont vécus. Chacun peut signer de son nom ou publier en Anonyme.`)}<span class="resume">${liste.length}${suite ? '+' : ''} témoignage${liste.length > 1 ? 's' : ''} · les plus récents d'abord</span></div>
       <div class="barre-outils">
         <input class="art-recherche" type="search" data-aide="filtre-temoignages" placeholder="Filtrer les témoignages…" value="${echapper(filtreListe)}" aria-label="Filtrer">
@@ -86,12 +91,12 @@ async function vueListe(contenu) {
 // ---------- Lecture ----------
 async function lire(id) {
   const { db, F } = await firebase();
-  const d = await avecDelai(F.getDocFromServer(F.doc(db, `temoignages/${id}`)));
+  const d = await lireDoc(F.doc(db, `temoignages/${id}`));
   if (!d.exists()) return null;
-  const t = { id: d.id, ...d.data() };
+  const t = { id: d.id, ...d.data(), horsLigne: d.horsLigne };
   // Auteur réel (prive/auteur) : lisible seulement par l'auteur lui-même et l'admin ; refus = ni l'un ni l'autre.
   t.auteurReel = null;
-  if (session.utilisateur) {
+  if (session.utilisateur && !t.horsLigne) {
     try {
       const p = await F.getDocFromServer(F.doc(db, `temoignages/${id}/prive/auteur`));
       if (p.exists()) t.auteurReel = p.data();
@@ -119,7 +124,7 @@ async function vueLecture(contenu, id, q = '') {
   if (n >= 2) actions.push(`<button class="btn" type="button" data-tem="${t.masque ? 'demasquer' : 'masquer'}">${t.masque ? 'Démasquer' : 'Masquer'}</button>`);
   if (n >= 3) actions.push('<button class="btn danger" type="button" data-tem="supprimer">Supprimer définitivement</button>');
   else if (t.estAuteur && !t.masque) actions.push('<button class="btn danger" type="button" data-tem="retirer">Retirer mon témoignage</button>');
-  contenu.innerHTML = `
+  contenu.innerHTML = `${t.horsLigne ? bandeauHorsLigne() : ''}
     <article class="art-page">
       <div class="art-meta"><span>${signatureHtml(signature(t), t.anonyme ? null : t.auteurUid)} · ${dateCourte(t.creeLe)}${t.modifieLe ? ` · modifié le ${dateCourte(t.modifieLe)}` : ''}</span>
         ${t.masque ? puceMasque : compteurHtml(`temoignage:${t.id}`)}</div>
@@ -255,6 +260,10 @@ async function vueEditeur(contenu, id) {
       ? 'Signé « Anonyme » : ni votre nom ni votre compte n\'apparaissent sur la page. Vous seul (et l\'administrateur) savez que ce témoignage est le vôtre ; vous pourrez le modifier.'
       : `Signé « ${session.nom} ». ${id ? '' : 'Publié tout de suite, lisible par tous. '}Vous pourrez le modifier ou cocher « Masquer mon nom » plus tard.`;
   };
+  // Texte écrit sans connexion lors d'une visite précédente (texte-garde.js) : il revient ici.
+  const cleGarde = `temoignage:${id || 'nouveau'}`;
+  const retrouve = retrouverTexte(form, cleGarde);
+  if (retrouve) { msg.style.color = 'var(--discret)'; msg.textContent = retrouve; }
   form.anonyme.addEventListener('change', majSignature);
   majSignature();
   form.addEventListener('submit', async (e) => {
@@ -263,6 +272,8 @@ async function vueEditeur(contenu, id) {
     const d = { titre: form.titre.value.trim(), texte: form.texte.value.trim() };
     const err = verifierTemoignage(d);
     if (err) { msg.textContent = err; return; }
+    msg.style.color = '';
+    if (sansReseau()) { garderTexte(cleGarde, { ...d, anonyme: form.anonyme.checked }); msg.textContent = MESSAGE_GARDE; return; }
     const ident = identite(form.anonyme.checked, session.utilisateur.uid, session.nom);
     const bouton = form.querySelector('[type=submit]');
     bouton.disabled = true;
@@ -275,6 +286,7 @@ async function vueEditeur(contenu, id) {
         lot.set(F.doc(db, `temoignages/${ref.id}/prive/auteur`), { auteurUid: session.utilisateur.uid, auteurNom: session.nom });
         await ajouterLimite(lot, db, F, session);
         await avecDelai(lot.commit());
+        oublierTexte(cleGarde);
         location.hash = `#/temoignage/${ref.id}`;
         return;
       }
@@ -285,6 +297,7 @@ async function vueEditeur(contenu, id) {
       lot.update(F.doc(db, `temoignages/${id}`), { ...d, ...ident, modifieLe: F.serverTimestamp(), nbVersions: t.nbVersions + 1 });
       await avecDelai(lot.commit());
       compter(`temoignage:${id}`, { force: true }); // modification enregistrée : +1 (journal des clics)
+      oublierTexte(cleGarde);
       location.hash = `#/temoignage/${id}`;
     } catch (err2) { msg.textContent = messageErreur(err2); bouton.disabled = false; }
   });

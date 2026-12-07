@@ -23,6 +23,11 @@ function charger(chemin, type = 'json') {
 export const sourates = () => charger('sourates.json');
 export const texte = (s) => charger(`texte/${num(s)}.json`);
 export const mots = (s) => charger(`mots/${num(s)}.json`);
+// Mot à mot facultatif (le verset s'affiche sans) mais jamais en silence (robustesse, 7 déc. 2026) : un avis le dit.
+export const motsSiPossible = (s) => mots(s).catch(async () => {
+  try { (await import('./avis.js')).avis('Mot à mot indisponible pour l’instant (réseau ?) : versets affichés sans le mot à mot.', { cle: 'mots-indisponibles' }); } catch { /* hors page */ }
+  return null;
+});
 export const racines = () => charger('racines.json');
 export const syllabes = () => charger('syllabes.json'); // index des syllabes du Coran (onglet Sons)
 export const langues = () => charger('traductions/langues.json');

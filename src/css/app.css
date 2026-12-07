@@ -915,6 +915,10 @@ body.lecteur-ouvert.lecteur-reduit { padding-bottom: 80px; }
 }
 .lecteur-vitesse:hover, .lecteur-vitesse:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
 .lecteur-etat { font-size: 13px; color: var(--discret); text-align: center; margin: 0; padding: 0 14px; min-height: 18px; }
+/* Échec de lecture (robustesse, 7 déc. 2026) : message en évidence et bouton Réessayer. */
+.lecteur-etat.echec { color: #c62828; font-weight: 600; }
+:root[data-theme='sombre'] .lecteur-etat.echec { color: #ff8a80; }
+.lecteur-echec { text-align: center; margin: 6px 0 0; }
 .lecteur-reprendre { display: flex; gap: 6px; padding: 4px 14px 6px; align-items: center; }
 .lecteur-reprendre label { font-size: 14px; color: var(--discret); white-space: nowrap; }
 .lecteur-reprendre input {
@@ -1263,3 +1267,31 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .compte-moi svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .compte-moi.actif { background: var(--accent); border-color: var(--accent); color: #fff; }
 .compte-moi .onglet-nb { position: absolute; top: -5px; right: -5px; background: #c62828; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 16px; min-width: 16px; padding: 0 4px; }
+
+/* Avis discret en bas de l'écran (avis.js, robustesse, 7 déc. 2026) : échecs sans autre place pour s'afficher. */
+.avis { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60;
+  max-width: min(560px, calc(100vw - 24px)); display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px 10px 14px;
+  background: var(--surface); color: var(--texte); border: 1px solid var(--bordure); border-left: 4px solid #c62828;
+  border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); font-size: 14px; line-height: 1.4; }
+.avis[hidden] { display: none; }
+.avis-fermer { background: none; border: 0; color: var(--discret); font-size: 20px; line-height: 1; cursor: pointer; padding: 0 2px; }
+body.lecteur-ouvert .avis { bottom: calc(190px + env(safe-area-inset-bottom)); }
+body.lecteur-reduit .avis { bottom: calc(80px + env(safe-area-inset-bottom)); }
+/* Bandeau « Hors ligne » affiché : l’avis passe au-dessus (spécificité basse : le lecteur ouvert garde sa place). */
+body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-area-inset-bottom)); }
+
+/* File d'attente hors connexion (Notes et commentaires, robustesse 7 déc. 2026) : compteur ⏳ de l'en-tête, fenêtre. */
+.file-attente { border: 1px solid var(--bordure); background: var(--surface); color: var(--texte); border-radius: 999px;
+  font: inherit; font-size: 13px; padding: 3px 9px; cursor: pointer; white-space: nowrap; }
+.file-attente[hidden] { display: none; }
+.file-attente.refus { border-color: #c62828; color: #c62828; }
+.en-attente { font-size: 12px; color: var(--accent); white-space: nowrap; }
+.fa-entree { border: 1px solid var(--bordure); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.fa-entree.refuse { border-color: #c62828; }
+.fa-tete small { color: var(--discret); }
+.fa-etat { font-size: 13px; margin: 2px 0 6px; }
+.fa-entree.refuse .fa-etat { color: #c62828; }
+.fa-texte { margin: 0 0 6px; padding: 6px 8px; border-left: 3px solid var(--bordure); white-space: pre-wrap; max-height: 9em; overflow: auto; user-select: text; }
+.fa-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='clair']) :is(.file-attente.refus, .fa-entree.refuse .fa-etat) { color: #ff8a80; } }
+:root[data-theme='sombre'] :is(.file-attente.refus, .fa-entree.refuse .fa-etat) { color: #ff8a80; }
