@@ -32,3 +32,22 @@ test('données du dépôt : plus aucun qul sous قلل, texte et mot à mot d\'a
   const r = JSON.parse(readFileSync(new URL('../donnees/racines.json', import.meta.url), 'utf8'));
   assert.ok(r['قول'].includes('112:1:1') && !r['قلل'].includes('112:1:1'));
 });
+
+test('corrections de sens : seul le mot des versets listés, avec cette racine et ce sens exact', async () => {
+  const { corrigerSens } = await import('../scripts/lib/corrections-racines.mjs');
+  const table = { sens: [{ racine: 'أم', de: 'on fait confiance', vers: 'ou bien celui qui', versets: ['27:60'] }] };
+  const mots = { sourate: 27, versets: { 60: [['amman', 'أم', 'أَمَّنْ', 'on fait confiance'], ['x', 'أمن', 'أَمِنَ', 'on fait confiance']], 61: [['amman', 'أم', 'أَمَّن', 'on fait confiance']] } };
+  assert.equal(corrigerSens(table, mots), 1);
+  assert.equal(mots.versets[60][0][3], 'ou bien celui qui');
+  assert.equal(mots.versets[60][1][3], 'on fait confiance');
+  assert.equal(mots.versets[61][0][3], 'on fait confiance');
+  assert.equal(corrigerSens(table, { sourate: 10, versets: {} }), 0);
+});
+
+test('données du dépôt : أَمَّن (27:60-64) n\'est plus traduit « on fait confiance »', () => {
+  const m = JSON.parse(readFileSync('donnees/mots/027.json', 'utf8'));
+  for (const v of [60, 61, 62, 63, 64]) {
+    const w = m.versets[v].find((x) => x[1] === 'أم');
+    assert.equal(w[3], 'ou bien celui qui', `27:${v}`);
+  }
+});

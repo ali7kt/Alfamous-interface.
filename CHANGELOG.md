@@ -1,6 +1,12 @@
 # Journal des changements
 
 ## [Non publié]
+### Corrigé — sens de أَمَّن en 27:60-64 (même branche, 6 déc. 2026)
+- **أَمَّن** = **أَمْ** (« ou bien ») + **مَنْ** (« celui qui ») : le mot à mot de 27:60 à 27:64 le traduisait
+  « on fait confiance » (confusion avec أَمِنَ). Corrigé en « ou bien celui qui ». Il reste sous **أم**, comme les
+  autres mots soudés gardent la racine de leur premier élément (مِمَّا → من, عَمَّا → عن).
+- `donnees/corrections-racines.json` accepte désormais des **corrections de sens** (`sens` : racine, sens fautif,
+  sens juste, versets), appliquées par `npm run racines:corriger -- --ecrire`.
 ### Corrigé — racine de مِن et de مَن (même branche, 6 déc. 2026)
 - La préposition **مِن** (« de, issu de ») et le pronom **مَن** (« qui ») étaient rangés sous **أم** (centre, mère)
   quand ils n'avaient pas de préfixe (2 759 mots), sous **من** avec préfixe (وَمِنَ, مِنْهُم, وَمَن, لِمَن…). Décision de
