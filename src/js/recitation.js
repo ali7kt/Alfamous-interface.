@@ -83,16 +83,22 @@ function blocAppareil() {
     <p class="mc-limite">Un dossier, des fichiers ou un zip. Fonctionne aussi sans connexion. Vaut seulement sur cet appareil.</p>
     ${boutonsChoix()}${ligneAilleurs}`;
 }
+// Choix des fichiers. iPhone, iPad, Firefox, Safari : le bouton EST le champ de fichier (<label> qui l'entoure) :
+// Safari sur iPhone ignore parfois un clic « par programme » sur un champ caché (essai de l'auteur, 7 déc. 2026).
+// Chrome et Edge sur ordinateur : sélecteur du navigateur, lecture sur place (boutons).
+const champFichier = (texte, quoi, attributs, principal = false) => `<label class="btn${principal ? ' principal' : ''} rc-choisir" data-rc-choisir="${quoi}">${texte}<input type="file" class="rc-fichier" data-rc="input-${quoi}" ${attributs}></label>`;
 function boutonsChoix() {
-  return `<div class="rc-ligne">
-      <button type="button" class="btn principal" data-rc-action="zip">Choisir le zip…</button>
-      <button type="button" class="btn" data-rc-action="fichiers">Choisir des fichiers…</button>
-      ${peutChoisirDossier() ? '<button type="button" class="btn" data-rc-action="dossier">Choisir un dossier…</button>' : ''}
+  const zip = peutOuvrirZipSurPlace()
+    ? '<button type="button" class="btn principal" data-rc-action="zip">Choisir le zip…</button>'
+    // Pas de filtre « accept » : un zip venu de Google Drive peut être mal typé ; le contenu est vérifié ensuite.
+    : champFichier('Choisir le zip…', 'zip', '', true);
+  const dossier = peutLireSurPlace() ? '<button type="button" class="btn" data-rc-action="dossier">Choisir un dossier…</button>'
+    : peutChoisirDossier() ? champFichier('Choisir un dossier…', 'dossier', 'webkitdirectory multiple') : '';
+  return `<div class="rc-ligne">${zip}
+      ${champFichier('Choisir des fichiers…', 'fichiers', 'multiple accept=".mp3,.m4a,.aac,.ogg,.opus,.wav,.zip,.md5,audio/*,application/zip"')}
+      ${dossier}
     </div>
-    <label class="rc-case"><input type="checkbox" data-rc="md5"> Vérifier avec <code>000_checksum.md5</code> s'il est joint (plus lent)</label>
-    <input type="file" data-rc="input-fichiers" multiple accept=".mp3,.m4a,.aac,.ogg,.opus,.wav,.zip,.md5,audio/*,application/zip" hidden>
-    <input type="file" data-rc="input-zip" accept=".zip,application/zip" hidden>
-    <input type="file" data-rc="input-dossier" webkitdirectory multiple hidden>`;
+    <label class="rc-case"><input type="checkbox" data-rc="md5"> Vérifier avec <code>000_checksum.md5</code> s'il est joint (plus lent)</label>`;
 }
 
 function blocLien() {
@@ -134,8 +140,13 @@ let message = null; // { texte, ok } affiché sous la partie appareil
 export async function remplirRecitation(zone) {
   racine = zone.querySelector('[data-rc="racine"]');
   if (!racine) return;
-  await Promise.all([chargerAppareil(), chargerPerso()]);
-  dessiner();
+  try {
+    await Promise.all([chargerAppareil(), chargerPerso()]);
+    dessiner();
+  } catch (e) {
+    // Jamais une section vide et muette.
+    racine.querySelector('[data-rc="contenu"]').innerHTML = `<p class="form-msg" role="alert">Ma récitation n'a pas pu s'afficher : ${echapper(messageErreur(e))}</p>`;
+  }
 }
 function dessiner() {
   if (!racine?.isConnected) return;
@@ -156,6 +167,10 @@ async function regler(source, verifierMd5) {
   message = null;
   dessiner();
   const barre = () => racine.querySelector('[data-rc="progres"]');
+  const recu = source.fichiers?.find((f) => /\.zip$/i.test(f.name)) || source.fichiers?.[0];
+  if (recu && barre()) {
+    barre().innerHTML = `Fichier reçu : <b>${echapper(recu.name)}</b>${source.fichiers.length > 1 ? ` (+ ${source.fichiers.length - 1})` : ''} · ${octetsLisibles(recu.size)}. Lecture…<div class="rc-barre"><span style="width:0%"></span></div>Gardez l'application ouverte (quelques minutes).`;
+  }
   try {
     const r = await reglerAppareil(source, {
       nbVersets, verifierMd5, arret: () => copie?.annuler,
@@ -190,7 +205,6 @@ async function choisir(action) {
     dire(echapper(messageErreur(e)));
     return;
   }
-  racine.querySelector(`[data-rc="input-${action}"]`).click(); // suite : écouteur « change » (initRecitationCompte)
 }
 
 // Lecture d'essai : premier verset présent (1:1 en principe), dans le geste.
@@ -246,10 +260,15 @@ export function initRecitationCompte() {
       if (d) { d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden)); }
       return;
     }
+    const choix = e.target.closest('[data-rc-choisir]');
+    if (choix && racine?.contains(choix)) {
+      dire("Choisissez le fichier. S'il est dans Google Drive ou iCloud, l'appareil le télécharge d'abord (1,86 Go pour une récitation complète : plusieurs minutes, sans indicateur ici). Alfamous commence dès qu'il le reçoit.");
+      return;
+    }
     const a = e.target.closest('[data-rc-action]');
     if (!a || !racine?.contains(a)) return;
     const action = a.dataset.rcAction;
-    if (['zip', 'fichiers', 'dossier'].includes(action)) return choisir(action);
+    if (['zip', 'dossier'].includes(action)) return choisir(action);
     if (action === 'annuler') { if (copie) copie.annuler = true; return; }
     if (action === 'manquants') { racine.querySelector('[data-rc="manquants"]').hidden = false; a.remove(); return; }
     if (action === 'essai') return essaiAppareil();

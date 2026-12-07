@@ -18,6 +18,10 @@
   réseau, la source suivante prend le relais. Fichier par sourate accepté (sans suivi verset par verset). La fenêtre de
   lecture dit d'où vient le son. Même règle dans Apprendre › Lire un verset (avis avec bouton).
 - Aide (Écouter le Coran, sans réseau) et À propos (sources) à jour ; docs/LECTURE-AUDIO.md § 7, MODELE-DONNEES.md.
+- Essai de l'auteur sur iPhone (7 déc.) : « Choisir le zip… » ne réagissait pas. Sur iPhone, iPad, Firefox et Safari, les
+  boutons de choix sont désormais le champ de fichier lui-même (Safari ignore parfois un clic par programme sur un champ
+  caché), sans filtre de type pour le zip (zip de Google Drive mal typé) ; message dès le toucher (téléchargement
+  depuis Google Drive ou iCloud avant qu'Alfamous reçoive le fichier), puis « Fichier reçu : … » ; section jamais vide.
 - Tests : tests/recitation.test.mjs, tests/lecteur.test.mjs, tests/membres.test.mjs ; règles (recitations) ;
   e2e recitation (et scénarios du son connectés avec un compte autorisé).
 ### Modifié — robustesse : son jamais muet, lecture et écriture hors connexion (branche `robustesse/hors-ligne`, 7 déc. 2026)

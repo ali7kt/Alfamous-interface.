@@ -262,6 +262,9 @@ code { background: var(--accent-doux); padding: 0 4px; border-radius: 4px; }
 .rc-barre { height: 8px; border-radius: 4px; background: var(--bordure); overflow: hidden; margin: 6px 0; }
 .rc-barre span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
 .rc-ordre { font-size: 14px; margin: 4px 0; padding-left: 20px; }
+.rc-choisir { position: relative; overflow: hidden; cursor: pointer; }
+/* Champ de fichier invisible mais présent (pas display:none) : le toucher du bouton l'ouvre, même sur iPhone. */
+.rc-fichier { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
 .rc-case { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--discret); }
 .rc-partie { border-top: 1px dashed var(--bordure); margin-top: 8px; }
 .rc-form input { font-size: 16px; width: 100%; }

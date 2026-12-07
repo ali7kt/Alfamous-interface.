@@ -59,10 +59,16 @@ export default async function (n) {
   const m2 = await bloque();
   verifier('membre sans source : texte de base (Mon compte)', /si vous êtes membre, vous pouvez indiquer votre propre récitation/.test(m2), m2);
   await evaluer("document.querySelector('#lecteur [data-compte=\"recitation\"]').click(); return 1;");
-  await attendre("document.querySelector('#fenetre[open] details[open] [data-rc=\"racine\"] [data-rc-action=\"fichiers\"]')", 10000);
+  await attendre("document.querySelector('#fenetre[open] details[open] [data-rc=\"racine\"] [data-rc-choisir=\"fichiers\"]')", 10000);
   verifier('« Ouvrir Ma récitation » ouvre Mon compte › Ma récitation', true);
   verifier('fenêtre de lecture fermée', await evaluer("return document.querySelector('#lecteur').hidden;"));
   await capture('r2-ma-recitation');
+  // Bouton « Choisir des fichiers… » = champ de fichier lui-même (iPhone) : présent (pas display:none) et message dès le toucher.
+  await cmd('Page.setInterceptFileChooserDialog', { enabled: true });
+  verifier('champ de fichier touchable (pas caché)', await evaluer("const i = document.querySelector('[data-rc=\"input-fichiers\"]'); return getComputedStyle(i).display !== 'none' && i.getBoundingClientRect().width > 20;"));
+  await evaluer("document.querySelector('[data-rc-choisir=\"fichiers\"]').click(); return 1;");
+  verifier('message dès le choix (téléchargement Google Drive)', /Choisissez le fichier/.test(await texte('[data-rc="msg"]')), await texte('[data-rc="msg"]'));
+  await cmd('Page.setInterceptFileChooserDialog', { enabled: false });
 
   // 3. Zip sur l'appareil : 1:1 à 1:7 (sourate 1 complète), un SSS000 ignoré, md5 dont un faux.
   const s = son();
@@ -114,7 +120,7 @@ export default async function (n) {
   const caseMembre = "[...document.querySelectorAll('table.membres tr')].find((tr) => /membre@essai/.test(tr.textContent))?.querySelector('input[data-everyayah]')";
   verifier('membre : case décochée par défaut ; admin : cochée', await evaluer(`return ${caseMembre}.checked === false && [...document.querySelectorAll('table.membres tr')].find((tr) => /admin@essai/.test(tr.textContent)).querySelector('input[data-everyayah]').checked;`));
   await evaluer(`const c = ${caseMembre}; c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); return 1;`);
-  await attendre("/EveryAyah autorisé/.test(document.querySelector('.journal-niveaux').textContent)", 30000);
+  await attendre("/EveryAyah autorisé/.test(document.querySelector('.journal-niveaux')?.textContent)", 30000);
   verifier('case cochée enregistrée et inscrite au journal', await evaluer(`return ${caseMembre}.checked;`));
   await capture('r5-membres');
   await cmd('Fetch.disable');
