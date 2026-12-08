@@ -1,6 +1,25 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — Tafsir : pages Lexique et Versets standardisées (branche `tafsir/pages-standard`, 8 déc. 2026)
+- Demande B de la boîte de dépôt (8 déc.), maquette `docs/maquettes/tafsir-standard.html` ; décisions de l'auteur
+  (8 déc.) : une interprétation par membre et par entrée, fichier `clé|texte`, « Plus récentes » = dernière
+  publication ou modification.
+- **Lexique** aligné sur Versets : ampoule du titre, menu **Auteur** (« Mes entrées » par défaut pour un membre
+  connecté, tous les auteurs, ou un membre), ordre alphabétique ou **plus récentes**, noms des auteurs et date sur
+  chaque ligne, filtre aussi par nom d'auteur, « Afficher plus » (100 à la fois). Filtres Racines, Expressions,
+  À étudier, « + Nouvelle entrée », occurrences et consultations gardés.
+- **Exporter** les interprétations d'un membre (`Lexique-Nom.txt`, une ligne `clé|texte`, vide = « à étudier ») et
+  **Importer** les siennes (courriel vérifié) après un aperçu : nouvelles, remplacées (ancienne version dans
+  l'historique), identiques, masquées, lignes en erreur, doublons ; rien n'est écrit avant « Importer ».
+- **Une interprétation par membre et par entrée** : dans la fiche, « Modifier la vôtre » remplace le formulaire quand
+  vous en avez déjà une, et vos interprétations viennent en premier ; « + Nouvelle entrée » sur une clé déjà
+  interprétée renvoie à sa fiche. Les doubles qui existaient restent tels quels (l'import remplace la plus récente).
+  Aucune donnée modifiée, aucune règle changée.
+- Imports (lexique et versets) : délai de 30 s par lot au lieu de 8 s (un premier lot lent se disait interrompu à tort).
+- Aide (Tafsir) et ampoule de Versets à jour.
+- Tests : tests/lexique-standard.test.mjs, e2e lexique-standard ; e2e champs (fiche sur أرض).
+
 ### Ajouté — notifications : mentions, réponses, cloche (branche `notifications/mentions`, 8 déc. 2026)
 - Demande A de la boîte de dépôt (8 déc.), maquette validée par l'auteur (`docs/maquettes/notifications.html`).
 - **Cloche 🔔** dans l'en-tête (pastille des non lues) et page **Notifications** (`#/notifications`, aussi dans Moi) :
