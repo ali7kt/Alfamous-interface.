@@ -14,7 +14,7 @@ export default async function (n) {
   const listePrete = "document.querySelector('#tafsir-liste .lex-ligne, #tafsir-liste .vide, #tafsir-liste .erreur')";
 
   // Visiteur : tous les auteurs par défaut.
-  await aller('#/tafsir');
+  await aller('#/tafsir/versets');
   await attendre(listePrete, 15000);
   verifier('visiteur : « Tous les auteurs » par défaut', (await evaluer("return document.querySelector('#tafsir-filtre-auteur').value;")) === 'tous');
   const tous = await cles();
@@ -44,7 +44,7 @@ export default async function (n) {
   verifier('verset suivant : aucune interprétation de membre', /Aucune interprétation de membre/.test(await texteDe('.fiche-tafsir .interp')));
   await aller('#/tafsir/112:9');
   await attendre("/introuvable/.test(document.querySelector('#contenu').textContent)", 15000);
-  verifier('verset inexistant : message et lien vers la liste', !!(await evaluer("return document.querySelector('#contenu a[href=\"#/tafsir\"]') ? 1 : 0;")));
+  verifier('verset inexistant : message et lien vers la liste', !!(await evaluer("return document.querySelector('#contenu a[href=\"#/tafsir/versets\"]') ? 1 : 0;")));
 
   // Racines de 2:155 : بشر a 2 interprétations au lexique (Amha Nathali, Membre Essai).
   await aller('#/tafsir/2:155');
@@ -93,7 +93,7 @@ export default async function (n) {
 
   // Admin Essai : « Mes versets » par défaut.
   await connecter('admin@essai.local');
-  await aller('#/tafsir');
+  await aller('#/tafsir/versets');
   await attendre("document.querySelector('#tafsir-filtre-auteur option[value=\"moi\"]')", 15000);
   await attendre(listePrete, 15000);
   verifier('membre : « Mes versets » par défaut', (await evaluer("return document.querySelector('#tafsir-filtre-auteur').value;")) === 'moi');

@@ -1,7 +1,7 @@
 // Tests de la liste Tafsir et de l'adresse de la fiche du verset (chantier Tafsir 4) : npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleFiche, lienFiche, versetsInterpretes, filtrerVersetsTafsir } from '../src/js/interpretations-outils.js';
+import { cleFiche, lienFiche, LISTE_VERSETS, versetsInterpretes, filtrerVersetsTafsir } from '../src/js/interpretations-outils.js';
 import { plier } from '../src/js/surligner.js';
 
 const d = (cle, uid, nom, texte, cree, extra = {}) => ({ cle, auteurUid: uid, auteurNom: nom, texte, creeLe: new Date(cree), modifieLe: null, masque: null, ...extra });
@@ -18,6 +18,8 @@ test('fiche : adresse lue et construite', () => {
   assert.equal(cleFiche('#/tafsir/2.255'), '2:255');
   assert.equal(cleFiche('#/tafsir/002:007/'), '2:7');
   assert.equal(cleFiche('#/tafsir'), null);
+  assert.equal(cleFiche(LISTE_VERSETS), null); // la liste des versets n'est pas une fiche
+  assert.equal(LISTE_VERSETS, '#/tafsir/versets');
   assert.equal(cleFiche('#/tafsir/2'), null);
   assert.equal(cleFiche('#/tafsir/abc'), null);
   assert.equal(lienFiche('2:255'), '#/tafsir/2:255');

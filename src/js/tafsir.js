@@ -1,4 +1,5 @@
-// Page Tafsir (#/tafsir) : liste des versets interprétés (chantier Tafsir 4), import et export des interprétations au
+// Page Versets du groupe Tafsir (#/tafsir/versets ; l'ancienne #/tafsir y renvoie, 7 déc. 2026) : liste des versets
+// interprétés (chantier Tafsir 4), import et export des interprétations au
 // format tanzil (chantier Tafsir 3, 4 déc. 2026) ; fiche d'un verset (#/tafsir/2:255, chantier Tafsir 4).
 // - Liste : « Mes versets » par défaut pour un membre connecté (décision de l'auteur), sinon tous les auteurs ; filtre
 //   par auteur, filtre texte (sourate, verset, nom, mot), ordre du Coran ou plus récentes. Chaque ligne ouvre la fiche.
@@ -22,7 +23,7 @@ import { compteFiltre } from './aides.js';
 import { plier, extrait, surlignerDans } from './surligner.js';
 import {
   idInterpretation, lireFichierTanzil, planImport, fichierTanzil, nomFichierTanzil, enLots, uneLigne,
-  cleFiche, lienFiche, versetsInterpretes, filtrerVersetsTafsir,
+  cleFiche, lienFiche, LISTE_VERSETS, versetsInterpretes, filtrerVersetsTafsir,
 } from './interpretations-outils.js';
 import { ampouleTitre } from './aides-outils.js';
 
@@ -40,7 +41,7 @@ let choixAuteur = null;
 let saisie = '';
 let ordre = 'coran';
 
-const estListe = () => /^#\/tafsir\/?$/.test(location.hash);
+const estListe = () => /^#\/tafsir\/versets\/?$/.test(location.hash);
 const abrege = (t, n = 160) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 const nomSourate = (s) => NOMS_SOURATES[s - 1]?.[1] || '';
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -59,8 +60,10 @@ export async function routeTafsir(contenu) {
     document.addEventListener('click', surClic);
     document.addEventListener('change', surChangementFichier);
   }
-  if (/^#\/tafsir\/./.test(location.hash) && !estListe()) { await vueFiche(contenu, cleFiche(location.hash)); return; }
-  document.title = 'Tafsir — Alfamous';
+  // Ancienne adresse de la liste (avant le 7 déc. 2026) : renvoi, sans entrée de plus dans l'historique.
+  if (/^#\/tafsir\/?$/.test(location.hash)) { location.replace(LISTE_VERSETS); return; }
+  if (!estListe()) { await vueFiche(contenu, cleFiche(location.hash)); return; }
+  document.title = 'Versets — Tafsir — Alfamous';
   await dessiner(contenu);
 }
 
@@ -109,7 +112,7 @@ async function dessiner(contenu) {
           Les interprétations importées sont signées « ${echapper(session.nom)} ».</p>
         <p class="form-msg" id="tafsir-import-msg" role="alert"></p>`;
 
-  contenu.innerHTML = `<div class="titre"><h1>Tafsir</h1>${ampouleTitre('Tafsir', `Pour interpréter un verset : bouton <b>Interprétations</b> sous chaque verset (une interprétation par membre, elle couvre tout le verset). Cliquez sur un verset de la liste pour ouvrir sa fiche : ses interprétations, ses commentaires et ses racines avec leurs interprétations du lexique.`)}<span class="resume">interprétations de versets</span></div>
+  contenu.innerHTML = `<div class="titre"><h1>Versets</h1>${ampouleTitre('Versets', `Pour interpréter un verset : bouton <b>Interprétations</b> sous chaque verset (une interprétation par membre, elle couvre tout le verset). Cliquez sur un verset de la liste pour ouvrir sa fiche : ses interprétations, ses commentaires et ses racines avec leurs interprétations du lexique.`)}<span class="resume">interprétations de versets</span></div>
     ${blocListe(membres, uid)}
     <div class="bloc tafsir-bloc"><h2>Exporter <small>format tanzil : sourate|verset|texte</small></h2>${exporter}</div>
     <div class="bloc tafsir-bloc"><h2>Importer vos interprétations <small>même format</small></h2>${importer}</div>`;
@@ -208,14 +211,14 @@ async function vueFiche(contenu, cle) {
   const [s, v] = (cle || '').split(':').map(Number);
   if (!cle || !(v >= 1 && v <= (nb.get(s) || 0))) {
     document.title = 'Tafsir — Alfamous';
-    contenu.innerHTML = `<p class="message">Verset introuvable. <a href="#/tafsir">Liste Tafsir</a></p>`;
+    contenu.innerHTML = `<p class="message">Verset introuvable. <a href="${LISTE_VERSETS}">Liste des versets</a></p>`;
     return;
   }
   document.title = `Tafsir ${cle} — Alfamous`;
   const avant = v > 1 ? `${s}:${v - 1}` : s > 1 ? `${s - 1}:${nb.get(s - 1)}` : null;
   const apres = v < nb.get(s) ? `${s}:${v + 1}` : nb.has(s + 1) ? `${s + 1}:1` : null;
   const nav = `<nav class="nav tafsir-nav">${avant ? `<a href="${lienFiche(avant)}" title="Fiche du verset précédent">← ${avant}</a>` : '<span></span>'}
-    <a href="#/tafsir">Liste Tafsir</a><a href="#/q/${encodeURIComponent(`${s}:${v}`)}" title="Lire ce verset dans Lecture">Lecture</a>
+    <a href="${LISTE_VERSETS}">Liste des versets</a><a href="#/q/${encodeURIComponent(`${s}:${v}`)}" title="Lire ce verset dans Lecture">Lecture</a>
     ${apres ? `<a href="${lienFiche(apres)}" title="Fiche du verset suivant">${apres} →</a>` : '<span></span>'}</nav>`;
   const carte = await renduVerset(s, v);
   if (cleFiche(location.hash) !== cle) return; // page quittée pendant le chargement

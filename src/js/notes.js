@@ -46,13 +46,25 @@ export function pastilleContact(n) {
   menuNotes();
 }
 
-// Onglets regroupés (3 déc. 2026, puis 4 déc. 2026 : 6 onglets, demande de l'auteur) :
-// Lecture · 🎓 iqraʾ (iqraʾ, Sons, Clavier parlant, Enregistrer ma voix — 4 déc. 2026) · Lexique (Lexique, Tafsir) · Notes · Communauté (Articles, Biblio, Forum, Témoignages,
-// Contact, Membres pour l'admin ; deux bulles de dialogue dans le menu) · ? (Aide, À propos). L'onglet d'un groupe mène
-// à la dernière page ouverte du groupe (sa première page au départ) ; dans le groupe, un second bandeau (#sous-menu)
-// en montre les pages.
+// Onglets regroupés (3 déc. 2026 ; ordre et groupes revus le 7 déc. 2026, décision de l'auteur) :
+// Lecture (loupe) · Tafsir (Lexique, Versets) · Notes · Articles · 🎓 iqraʾ (iqraʾ, Sons, Clavier parlant, Enregistrer ma
+// voix) · Communauté (Biblio, Forum, Témoignages, Contact ; deux bulles de dialogue dans le menu) · ? (Aide, À propos).
+// L'onglet d'un groupe mène à la dernière page ouverte du groupe (sa première page au départ) ; dans le groupe, un second
+// bandeau (#sous-menu) en montre les pages. Un groupe « seul » (Articles) n'a qu'une page : pas de second bandeau.
 const ICONE_COMMUNAUTE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8A2.5 2.5 0 0 1 16 5.5v5a2.5 2.5 0 0 1-2.5 2.5H8l-3.5 3v-3.2A2.5 2.5 0 0 1 3 10.5z"/><path d="M19 8.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2v2.8L16 17.3h-4.5a2 2 0 0 1-2-1.8"/></svg>';
 const GROUPES = {
+  tafsir: {
+    titre: 'Tafsir', aide: 'Tafsir : interprétations des racines et expressions (Lexique) et des versets (Versets)',
+    pages: [
+      { href: '#/lexique', nom: 'Lexique', re: /^#\/lexique(\/|$)/ },
+      { href: '#/tafsir/versets', nom: 'Versets', re: /^#\/tafsir(\/|$)/ },
+    ],
+  },
+  notes: null, // place de l'onglet Notes (seul) entre Tafsir et Articles
+  articles: {
+    titre: 'Articles', aide: 'Articles : études et réflexions publiées par les membres', seul: true,
+    pages: [{ href: '#/articles', nom: 'Articles', re: /^#\/articles?(\/|$|\?)/ }],
+  },
   iqra: {
     titre: '<span class="emoji-sombre" aria-hidden="true">🎓</span> iqraʾ', aide: "iqraʾ (« lis ») : apprendre à lire l'arabe du Coran, de la lettre au verset ; les sons du Coran et des autres langues",
     pages: [
@@ -62,18 +74,9 @@ const GROUPES = {
       { href: '#/voix', nom: '🎙 Enregistrer ma voix', re: /^#\/voix$/ },
     ],
   },
-  lexique: {
-    titre: 'Lexique', aide: 'Lexique et Tafsir : interprétations des mots, des racines et des versets',
-    pages: [
-      { href: '#/lexique', nom: 'Lexique', re: /^#\/lexique(\/|$)/ },
-      { href: '#/tafsir', nom: 'Tafsir', re: /^#\/tafsir(\/|$)/ },
-    ],
-  },
-  notes: null, // place de l'onglet Notes (seul) entre Lexique et Communauté
   communaute: {
-    titre: 'Communauté', aide: 'Communauté : articles, biblio, forum, témoignages et messages', icone: ICONE_COMMUNAUTE,
+    titre: 'Communauté', aide: 'Communauté : biblio, forum, témoignages et messages', icone: ICONE_COMMUNAUTE,
     pages: [
-      { href: '#/articles', nom: 'Articles', re: /^#\/articles?(\/|$|\?)/ },
       { href: '#/biblio', nom: 'Biblio', re: /^#\/biblio(\/|$|\?)/ },
       { href: '#/forum', nom: 'Forum', re: /^#\/(forum|fil)(\/|$|\?)/ },
       { href: '#/temoignages', nom: 'Témoignages', re: /^#\/temoignages?(\/|$|\?)/ },
@@ -148,9 +151,10 @@ export function menuNotes() {
   // Second bandeau : les pages du groupe ouvert.
   const sous = document.querySelector('#sous-menu');
   if (sous) {
-    sous.hidden = !groupeOuvert;
-    sous.setAttribute('aria-label', groupeOuvert ? GROUPES[groupeOuvert].aide : '');
-    sous.innerHTML = groupeOuvert ? pagesVisibles(GROUPES[groupeOuvert]).map((p) => `<a href="${p.href}"${p.href === pageOuverte?.href ? ' class="actif" aria-current="page"' : ''}${p.href === '#/contact' ? titreNb() : ''}>${p.nom}${p.href === '#/contact' ? nbHtml() : ''}</a>`).join('') : '';
+    const bandeau = groupeOuvert && !GROUPES[groupeOuvert].seul;
+    sous.hidden = !bandeau;
+    sous.setAttribute('aria-label', bandeau ? GROUPES[groupeOuvert].aide : '');
+    sous.innerHTML = bandeau ? pagesVisibles(GROUPES[groupeOuvert]).map((p) => `<a href="${p.href}"${p.href === pageOuverte?.href ? ' class="actif" aria-current="page"' : ''}${p.href === '#/contact' ? titreNb() : ''}>${p.nom}${p.href === '#/contact' ? nbHtml() : ''}</a>`).join('') : '';
   }
   majDefilementMenu(true);
 }
