@@ -1,6 +1,26 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — notifications : mentions, réponses, cloche (branche `notifications/mentions`, 8 déc. 2026)
+- Demande A de la boîte de dépôt (8 déc.), maquette validée par l'auteur (`docs/maquettes/notifications.html`).
+- **Cloche 🔔** dans l'en-tête (pastille des non lues) et page **Notifications** (`#/notifications`, aussi dans Moi) :
+  Non lues / Toutes, Tout marquer comme lu ; un clic ouvre le contenu et marque lu.
+- **Déclencheurs** (Cloud Functions `functions/notifs.js`, région Montréal) : mention `@Nom` dans un commentaire, une
+  interprétation, une note publiée, une réponse, un message, un témoignage, un article ou un « Qui suis-je » ; réponse à
+  son fil ou à son message (regroupées : « 3 nouvelles réponses… ») ; commentaire sur son article ou sa racine ;
+  nouvelle interprétation (au choix, désactivé par défaut). Contenu supprimé : notification retirée. Effacement après
+  30 jours (`menageNotifs`).
+- **Garde-fous** : jamais pour soi-même, droits de lecture vérifiés (message à niveau restreint, anonymat du Contact),
+  10 mentions par texte, 30 notifications par heure et par auteur, aucun extrait de message privé sur l'appareil.
+- **Réglages** (Mon compte › Notifications) : types voulus, tout couper ; **notifications sur cet appareil** (Web Push,
+  service worker `push` / `notificationclick`, pastille de l'icône) ; sur iPhone, seulement dans l'application
+  installée (iOS 16.4+), avec explication sinon.
+- Données : `notifications/{uid}/recues`, `notifications/{uid}/appareils`, `reglagesNotifs`, `limitesNotifs` (voir
+  docs/MODELE-DONNEES.md) ; règles fermées sauf lecture/`lu`/suppression par le titulaire ; clé VAPID privée dans
+  Secret Manager (`VAPID`), publique dans `src/js/push-cles.js`.
+- Aide : sous-rubrique Notifications, Mentions (« la personne est prévenue »).
+- Tests : tests/notifications.test.mjs, tests/regles/notifications.test.mjs, e2e notifications.
+
 ### Modifié — menu sur une seule ligne au téléphone (branche `interface/menu-une-ligne`, 8 déc. 2026)
 - Demande de l'auteur : sur iPhone, les sept onglets tiennent sur une ligne (ils passaient sur deux à 390 px).
   Pastilles serrées (marges 7 px, texte 14 px, loupe 17 px) réparties sur toute la largeur ; deux lignes seulement

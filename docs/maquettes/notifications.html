@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Notifications (mentions, réponses)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<!-- Feuille de l'application, liée directement (ouvrir ce fichier depuis le dépôt : docs/maquettes/notifications.html). -->
+<link rel="stylesheet" href="../../src/css/app.css">
+<style>
+.maq-bandeau { max-width: 920px; margin: 16px auto; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 14px; color: var(--discret); }
+.maq-vues { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.maq-vues button { border: 1px solid var(--bordure); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; color: var(--texte); }
+.maq-vues button.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.vue[hidden] { display: none; }
+.maq-notes { max-width: 920px; margin: 24px auto; font-size: 14px; padding: 0 16px; }
+.maq-notes li { margin: 4px 0; }
+.maq-tel { max-width: 390px; margin: 16px auto; border: 1px solid var(--bordure); border-radius: 18px; overflow: hidden; background: var(--fond); }
+/* Cloche de l'en-tête (à gauche de 👤) */
+.cloche { position: relative; }
+.cloche svg, .compte-moi svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.maq-tel .compte { flex-wrap: nowrap; gap: 6px; }
+/* Même pastille rouge que celle du bouton 👤 (.compte-moi .onglet-nb) */
+.cloche { position: relative; display: inline-flex; align-items: center; justify-content: center; color: var(--texte); text-decoration: none; }
+.cloche .onglet-nb { position: absolute; top: -5px; right: -5px; margin: 0; background: #c62828; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 16px; min-width: 16px; padding: 0 4px; }
+.cloche.actif { color: var(--accent); }
+/* Page Notifications */
+.notif-liste { list-style: none; padding: 0; margin: 8px 0; }
+.notif { display: grid; grid-template-columns: 28px 1fr auto; gap: 4px 10px; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 10px; margin: 6px 0; background: var(--surface); text-decoration: none; color: var(--texte); }
+.notif.non-lue { border-left: 4px solid var(--accent); background: var(--accent-doux); }
+.notif .ic { font-size: 18px; line-height: 1.3; }
+.notif .quoi { font-size: 15px; }
+.notif .quoi b { font-weight: 600; }
+.notif .extrait { grid-column: 2 / 4; color: var(--discret); font-size: 14px; border-left: 2px solid var(--bordure); padding-left: 8px; }
+.notif .quand { color: var(--discret); font-size: 13px; white-space: nowrap; }
+.notif-outils { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+/* Réglages */
+.reg-types { display: grid; gap: 6px; margin: 8px 0; }
+.reg-types label { display: flex; gap: 10px; align-items: flex-start; }
+.reg-types small { display: block; color: var(--discret); font-size: 13px; }
+.reg-etat { font-size: 14px; border-left: 3px solid var(--accent); padding: 6px 10px; margin: 8px 0; background: var(--accent-doux); border-radius: 0 8px 8px 0; }
+.reg-etat.attention { border-left-color: #b26a00; }
+/* Notification du système (iPhone, écran verrouillé) */
+.ios-ecran { background: linear-gradient(160deg, #283a52, #1b2433); padding: 40px 14px 120px; color: #fff; font-family: -apple-system, system-ui, sans-serif; }
+.ios-heure { text-align: center; font-size: 64px; font-weight: 300; margin: 0; }
+.ios-date { text-align: center; font-size: 17px; margin: 0 0 24px; opacity: .85; }
+.ios-notif { background: rgba(255,255,255,.78); color: #111; border-radius: 18px; padding: 10px 12px; display: grid; grid-template-columns: 38px 1fr auto; gap: 2px 10px; margin: 8px 0; }
+.ios-notif img { width: 38px; height: 38px; border-radius: 9px; grid-row: 1 / 3; }
+.ios-notif b { font-size: 15px; }
+.ios-notif .t { font-size: 14px; grid-column: 2 / 4; }
+.ios-notif .h { font-size: 12px; color: #555; }
+</style>
+</head>
+<body>
+
+<div class="maq-bandeau"><b>Maquette — Notifications : mentions « @Nom », réponses, commentaires</b>
+  (rien n'est enregistré ; données fictives). Demande de l'auteur du 8 déc. 2026 (boîte de dépôt Notion, chantier A).
+  <div class="maq-vues">
+    <button class="actif" data-vue="entete">1. Cloche dans l'en-tête</button>
+    <button data-vue="liste">2. Page Notifications</button>
+    <button data-vue="reglages">3. Mon compte › Notifications</button>
+    <button data-vue="iphone-navigateur">4. iPhone, dans Safari ou Chrome</button>
+    <button data-vue="systeme">5. Notification sur l'iPhone</button>
+  </div>
+</div>
+
+<!-- 1. En-tête -->
+<section class="vue" data-vue="entete">
+  <div class="maq-tel">
+    <header class="entete">
+      <div class="entete-haut">
+        <a class="logo" href="#"><img class="logo-image" src="../../src/img/logo.png" alt="" width="40" height="40"><span>Alfamous</span></a>
+        <div class="entete-actions">
+          <span class="nav-hist"><button type="button">←</button><button type="button" disabled>→</button><button type="button">⟳</button></span>
+          <span class="compte">
+            <a href="#" class="bouton-icone cloche" title="3 notifications non lues" aria-label="Notifications : 3 non lues" data-aller="liste"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="onglet-nb">3</span></a>
+            <a href="#" class="bouton-icone compte-moi" title="Mon compte"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a>
+          </span>
+          <button class="bouton-icone" type="button">◐</button>
+        </div>
+      </div>
+    </header>
+    <p style="padding: 0 14px; font-size: 14px; color: var(--discret)">La cloche n'apparaît que pour un membre connecté, à gauche du bouton 👤.
+      La pastille compte les notifications <b>non lues</b> (« 9+ » au-delà de 9). Un toucher ouvre la page Notifications.</p>
+  </div>
+</section>
+
+<!-- 2. Liste -->
+<section class="vue" data-vue="liste" hidden>
+  <nav class="sous-menu" style="max-width: 920px"><a href="#">Mon compte</a><a href="#">Qui suis-je</a><a href="#" class="actif">Notifications <span class="onglet-nb">3</span></a></nav>
+  <main id="contenu">
+    <div class="titre"><h1>Notifications</h1><button type="button" class="bouton-aide ampoule ampoule-titre" title="À savoir sur cette page">💡</button><span class="resume">3 non lues · 30 derniers jours</span></div>
+    <div class="notif-outils">
+      <div class="filtres"><button class="actif">Non lues (3)</button><button>Toutes</button></div>
+      <button type="button" class="lien-bouton">Tout marquer comme lu</button>
+    </div>
+    <ul class="notif-liste">
+      <li><a class="notif non-lue" href="#"><span class="ic">@</span>
+        <span class="quoi"><b>Meryem B.</b> vous a mentionné dans un commentaire sur <b>2:255</b></span><span class="quand">il y a 12 min</span>
+        <span class="extrait">… comme le dit @Amha Nathali, le kursī n'est pas un siège mais un savoir qui embrasse…</span></a></li>
+      <li><a class="notif non-lue" href="#"><span class="ic">💬</span>
+        <span class="quoi"><b>Yanis</b> a répondu à votre fil « La racine شكر et le kofr »</span><span class="quand">il y a 2 h</span>
+        <span class="extrait">Merci pour ce rapprochement ; j'ajouterais 31:12, où…</span></a></li>
+      <li><a class="notif non-lue" href="#"><span class="ic">📰</span>
+        <span class="quoi"><b>Afrukh Ifereles</b> a commenté votre article « Kofr VS Chokr »</span><span class="quand">hier, 21 h 40</span>
+        <span class="extrait">Article très clair. Une question sur 14:7…</span></a></li>
+      <li><a class="notif" href="#"><span class="ic">✉️</span>
+        <span class="quoi"><b>Admin Alfamous</b> a répondu à votre message « Proposition de traduction »</span><span class="quand">5 déc.</span>
+        <span class="extrait">Bonne idée : je l'ajoute à la liste du lexique…</span></a></li>
+      <li><a class="notif" href="#"><span class="ic">📖</span>
+        <span class="quoi"><b>Meryem B.</b> a interprété un verset que vous avez aussi interprété : <b>112:1</b></span><span class="quand">3 déc.</span>
+        <span class="extrait">Dis : Il est Un, sans pareil…</span></a></li>
+    </ul>
+    <p class="aide">Un toucher ouvre l'endroit exact (le commentaire, la réponse) et marque la notification comme lue.
+      Un contenu masqué par un modérateur ou supprimé retire sa notification. Gardées 30 jours.</p>
+  </main>
+</section>
+
+<!-- 3. Réglages -->
+<section class="vue" data-vue="reglages" hidden>
+  <main id="contenu">
+    <div class="titre"><h1>Mon compte</h1></div>
+    <details class="mc-section" open style="border-top: 1px solid var(--bordure); padding-top: 10px">
+      <summary><b>🔔 Notifications</b></summary>
+      <p>Me prévenir quand :</p>
+      <div class="reg-types">
+        <label><input type="checkbox" checked><span>on me mentionne (@mon nom)<small>commentaire, interprétation, fil ou réponse du forum, message de Contact, témoignage, article, présentation « Qui suis-je »</small></span></label>
+        <label><input type="checkbox" checked><span>on répond à mon fil du forum ou à mon message de Contact</span></label>
+        <label><input type="checkbox" checked><span>on commente mon article, mon témoignage ou une entrée du lexique que j'ai interprétée</span></label>
+        <label><input type="checkbox"><span>on interprète un verset que j'ai aussi interprété</span></label>
+      </div>
+      <h3 style="font-size: 16px">Sur cet appareil</h3>
+      <div class="reg-etat">✅ Notifications activées sur cet appareil (iPhone, application installée).</div>
+      <p><button type="button" class="btn">Couper sur cet appareil</button> <button type="button" class="btn">Envoyer une notification d'essai</button></p>
+      <p class="aide">Les notifications de l'appareil suivent les cases ci-dessus. Chaque appareil s'active à part (iPhone, ordinateur…).
+        La page Notifications, elle, garde tout, même si l'appareil est coupé.</p>
+      <p><label><input type="checkbox"> <b>Tout couper</b> (aucune notification, ni dans l'application ni sur les appareils)</label></p>
+    </details>
+  </main>
+</section>
+
+<!-- 4. iPhone hors application installée -->
+<section class="vue" data-vue="iphone-navigateur" hidden>
+  <main id="contenu">
+    <div class="titre"><h1>Mon compte</h1></div>
+    <details class="mc-section" open style="border-top: 1px solid var(--bordure); padding-top: 10px">
+      <summary><b>🔔 Notifications</b></summary>
+      <h3 style="font-size: 16px">Sur cet appareil</h3>
+      <div class="reg-etat attention">Sur iPhone et iPad, les notifications ne marchent que dans <b>l'application installée</b>
+        (iOS 16.4 ou plus récent). Ici, dans le navigateur, seule la page Notifications (cloche) vous prévient.</div>
+      <p class="aide">Pour installer : bouton Partager, puis « Sur l'écran d'accueil » ; ouvrez Alfamous depuis son icône, puis revenez ici
+        et touchez « Activer les notifications ». L'iPhone demande alors votre accord.</p>
+      <div class="reg-etat">Ordinateur, Android : <button type="button" class="btn">Activer les notifications</button> — le navigateur demande votre accord.</div>
+    </details>
+  </main>
+</section>
+
+<!-- 5. Notification système -->
+<section class="vue" data-vue="systeme" hidden>
+  <div class="maq-tel">
+    <div class="ios-ecran">
+      <p class="ios-heure">9:41</p><p class="ios-date">mardi 8 décembre</p>
+      <div class="ios-notif"><img src="../../src/img/logo.png" alt=""><b>Alfamous</b><span class="h">maintenant</span>
+        <span class="t"><b>Meryem B.</b> vous a mentionné sur 2:255 : « … comme le dit @Amha Nathali, le kursī… »</span></div>
+      <div class="ios-notif"><img src="../../src/img/logo.png" alt=""><b>Alfamous</b><span class="h">il y a 2 h</span>
+        <span class="t"><b>Yanis</b> a répondu à votre fil « La racine شكر et le kofr »</span></div>
+    </div>
+  </div>
+  <p class="maq-notes">Toucher la notification ouvre Alfamous à l'endroit exact. Le texte montré reste court (environ 100 caractères).
+    Un message de Contact adressé aux modérateurs n'est jamais résumé sur l'écran verrouillé : « Nouveau message dans Contact ».</p>
+</section>
+
+<div class="maq-notes">
+  <h2>Ce qui déclenche une notification (proposition)</h2>
+  <ul>
+    <li><b>Mention</b> « @Nom » dans : commentaire (verset, lexique, article, son), interprétation d'un verset, fil ou réponse du forum,
+      message ou réponse de Contact, témoignage, article publié, présentation « Qui suis-je ». À la modification, seules les
+      <b>nouvelles</b> mentions préviennent.</li>
+    <li><b>Réponse</b> à votre fil du forum, ou à votre message de Contact (et aux messages auxquels vous avez déjà répondu).</li>
+    <li><b>Commentaire</b> sur votre article, votre témoignage, ou une entrée du lexique que vous avez interprétée.</li>
+    <li><i>Facultatif, décoché par défaut</i> : un autre membre interprète un verset que vous avez aussi interprété.</li>
+  </ul>
+  <h2>Garde-fous</h2>
+  <ul>
+    <li>Jamais de notification à soi-même ; personne ne reçoit ce qu'il n'a pas le droit de lire (message de Contact adressé aux
+      modérateurs, par exemple) ; un auteur anonyme reste anonyme (« Un membre »).</li>
+    <li>Anti-rafale : 10 personnes mentionnées au plus par texte ; 30 notifications envoyées par auteur et par heure ; plusieurs
+      réponses au même fil en peu de temps = une seule notification (« 3 nouvelles réponses »).</li>
+    <li>Contenu masqué par un modérateur ou supprimé : la notification disparaît.</li>
+    <li>Chacun ne lit que ses notifications (règles Firestore) ; seules les Cloud Functions les écrivent.</li>
+  </ul>
+  <h2>Limites d'iOS (iPhone, iPad)</h2>
+  <ul>
+    <li>Notifications de l'appareil : seulement dans <b>l'application installée</b> (écran d'accueil), <b>iOS 16.4 ou plus</b>, après un
+      toucher sur « Activer » et l'accord de l'utilisateur (Apple interdit de le demander d'office). Rien dans Safari ou Chrome.</li>
+    <li>Pastille sur l'icône de l'application (nombre de non lues) : possible dans l'application installée, une fois les notifications
+      acceptées.</li>
+    <li>Si l'utilisateur supprime l'application de l'écran d'accueil, ou si iOS efface ses données, il faut réactiver.</li>
+    <li>Mode Concentration / Ne pas déranger : réglé par l'iPhone, pas par Alfamous.</li>
+  </ul>
+  <h2>Coût</h2>
+  <ul>
+    <li>Aucun service payant de plus : Web Push passe par les serveurs d'Apple, de Google et de Mozilla, gratuitement.</li>
+    <li>Cloud Functions et Firestore (déjà sur le forfait Blaze) : quelques lectures et écritures de plus par texte publié ; pour le
+      volume d'Alfamous, cela reste dans la partie gratuite (2 millions d'appels de fonctions par mois, 50 000 lectures par jour).</li>
+    <li>Une clé d'envoi (VAPID) gardée dans Secret Manager, jamais dans Git ; Secret Manager : gratuit à ce volume (quelques centimes
+      au plus par mois).</li>
+  </ul>
+</div>
+
+<script>
+document.querySelectorAll('.maq-vues button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.maq-vues button').forEach((x) => x.classList.toggle('actif', x === b));
+  document.querySelectorAll('section.vue').forEach((v) => { v.hidden = v.dataset.vue !== b.dataset.vue; });
+}));
+document.querySelectorAll('[data-aller]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  document.querySelector(`.maq-vues button[data-vue="${a.dataset.aller}"]`).click();
+}));
+</script>
+</body>
+</html>

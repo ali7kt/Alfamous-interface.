@@ -36,6 +36,7 @@ async function lireJeton(u, forcer = false) {
 }
 
 // ---------- En-tête ----------
+const ICONE_CLOCHE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
 const ICONE_MOI = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
 function dessinerEntete() {
   const zone = $('#compte');
@@ -49,7 +50,11 @@ function dessinerEntete() {
   // courriel à vérifier. Actif sur les pages du groupe 👤 (notes.js, menuNotes).
   const alerte = !session.nom || !session.verifie;
   const titre = `Mon compte (${echapper(session.nom || session.utilisateur.email)})${alerte ? ' — à régler : nom ou courriel' : ''}`;
-  zone.innerHTML = `<a href="#/moi" class="bouton-icone compte-moi" title="${titre}" aria-label="${titre}">${ICONE_MOI}${alerte ? '<span class="onglet-nb">!</span>' : ''}</a>`;
+  // Cloche des notifications (8 déc. 2026, docs/maquettes/notifications.html), à gauche du 👤 ; nombre de non lues
+  // tenu par notifications.js (majCloche).
+  zone.innerHTML = `<a href="#/notifications" class="bouton-icone cloche" title="Notifications" aria-label="Notifications">${ICONE_CLOCHE}<span class="onglet-nb" hidden></span></a>
+    <a href="#/moi" class="bouton-icone compte-moi" title="${titre}" aria-label="${titre}">${ICONE_MOI}${alerte ? '<span class="onglet-nb">!</span>' : ''}</a>`;
+  import('./notifications.js').then((m) => m.majCloche()).catch(() => {});
 }
 
 // ---------- Fenêtre ----------
@@ -160,8 +165,10 @@ async function fenetreMonCompte(msg = null, ouverte = 'nom') {
         <label>Nouveau mot de passe (encore)<input name="nouveau2" type="password" required minlength="6" autocomplete="new-password"></label>
         ${m('mdp')}
         <div class="fenetre-bas"><button class="btn principal">Changer le mot de passe</button></div></form>`)}
-    ${sec('recitation', 'Ma récitation', echapper(resumeRecitation()), corpsRecitation())}`);
+    ${sec('recitation', 'Ma récitation', echapper(resumeRecitation()), corpsRecitation())}
+    ${sec('notifications', '🔔 Notifications', '', '<div class="notif-reglages"><p class="aide">Chargement…</p></div>')}`);
   remplirRecitation(fenetre()).catch(() => {});
+  import('./notifications.js').then((m) => m.remplirReglages(fenetre())).catch(() => {});
   // Focus dans la section ouverte seulement (pas dans un champ désactivé ou replié).
   const champ = fenetre().querySelector('details[open] input:not([disabled])');
   if (champ) champ.focus(); else document.activeElement?.blur?.();
@@ -210,6 +217,7 @@ async function action(nom) {
   if (nom === 'connexion' || nom === 'inscription') return formulaireConnexion(nom);
   if (nom === 'moncompte') return fenetreMonCompte();
   if (nom === 'recitation') return fenetreMonCompte(null, 'recitation');
+  if (nom === 'notifications') return fenetreMonCompte(null, 'notifications');
   if (nom === 'deconnexion') return A.signOut(auth);
   if (nom === 'verifier') return fenetreVerification();
   if (nom === 'renvoyer') {

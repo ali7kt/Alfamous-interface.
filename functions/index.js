@@ -221,3 +221,9 @@ export const palmares = onCall(enveloppe(async () => {
     }))).filter(Boolean).slice(0, 10),
   };
 }));
+
+// Notifications : mentions, réponses, commentaires (maquette docs/maquettes/notifications.html, 8 déc. 2026).
+export {
+  notifCommentaire, notifInterpretation, notifFil, notifReponseFil, notifMessage, notifReponseMessage,
+  notifTemoignage, notifArticle, notifProfil, menageNotifs,
+} from './notifs.js';

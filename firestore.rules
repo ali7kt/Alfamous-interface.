@@ -69,6 +69,37 @@ service cloud.firestore {
       allow create, update: if request.auth != null && uid == moi() && niveau() >= 1 && recitationValide(request.resource.data);
     }
 
+    // ---------- Notifications (maquette docs/maquettes/notifications.html, 8 déc. 2026) ----------
+    // notifications/{uid}/recues/{id} : écrites seulement par les Cloud Functions (functions/notifs.js) ; le membre
+    // les lit, les marque comme lues (champ « lu » seulement) et les efface. appareils/{id} : abonnements Web Push de
+    // ses appareils { endpoint, cles: { p256dh, auth }, nom, creeLe }, créés et effacés par lui seul.
+    // reglagesNotifs/{uid} : ses réglages (cases de Mon compte › Notifications), privés.
+    match /notifications/{uid} {
+      function titulaire() { return request.auth != null && uid == moi(); }
+      match /recues/{id} {
+        allow read, delete: if titulaire();
+        allow update: if titulaire() && changes(['lu']) && request.resource.data.lu is bool;
+      }
+      match /appareils/{id} {
+        allow read, delete: if titulaire();
+        allow create: if titulaire() && niveau() >= 1
+          && request.resource.data.keys().hasOnly(['endpoint', 'cles', 'nom', 'creeLe'])
+          && request.resource.data.endpoint is string && request.resource.data.endpoint.matches('^https://.+')
+          && request.resource.data.endpoint.size() <= 1000
+          && request.resource.data.cles is map && request.resource.data.cles.keys().hasOnly(['p256dh', 'auth'])
+          && request.resource.data.cles.p256dh is string && request.resource.data.cles.p256dh.size() <= 200
+          && request.resource.data.cles.auth is string && request.resource.data.cles.auth.size() <= 100
+          && request.resource.data.nom is string && request.resource.data.nom.size() <= 80
+          && request.resource.data.creeLe == request.time;
+      }
+    }
+    match /reglagesNotifs/{uid} {
+      allow read, delete: if request.auth != null && uid == moi();
+      allow create, update: if request.auth != null && uid == moi() && niveau() >= 1
+        && request.resource.data.keys().hasOnly(['mention', 'reponse', 'commentaire', 'interpretation', 'tout'])
+        && request.resource.data.values().toSet().difference([true, false].toSet()).size() == 0;
+    }
+
     // ---------- Profil public « Qui suis-je » (décision du 30 nov. 2026, docs/MODELE-DONNEES.md) ----------
     // profils/{uid} { nom, cle, inscritLe, presentation, majLe, efface } : lisible par TOUS (visiteurs compris) ;
     // jamais de courriel. nom, cle, inscritLe : écrits seulement par le serveur (changerNom, migrer-noms).

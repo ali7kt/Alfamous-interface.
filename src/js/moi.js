@@ -26,6 +26,7 @@ export function routeMoi(contenu) {
       <div class="moi-actions">
         <button type="button" class="btn" data-compte="moncompte">Nom, courriel, mot de passe</button>
         <button type="button" class="btn" data-compte="recitation">Ma récitation</button>
+        <button type="button" class="btn" data-compte="notifications">🔔 Notifications</button>
         <a class="btn" href="#/profil/${encodeURIComponent(u.uid)}">Qui suis-je (profil public)</a>
         ${n >= 3 ? '<a class="btn" href="#/membres">Membres</a>' : ''}
         <button type="button" class="btn" data-compte="deconnexion">Se déconnecter</button>
