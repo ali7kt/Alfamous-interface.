@@ -1146,6 +1146,14 @@ service cloud.firestore {
       return ['auteurUid', 'auteurNom', 'titre', 'texte', 'lien', 'publie', 'creeLe', 'modifieLe', 'publieLe',
               'activiteLe', 'nbReponses', 'nbReponsesAutrui', 'nbVersions', 'masque'];
     }
+    // Note riche (coller tout le presse-papiers, 8 déc. 2026) : html = texte mis en forme et assaini (texte = sa version
+    // sans balises, pour les filtres et les mentions) ; pieces = fichiers joints (Storage notes/{uid}/{id}/fichiers/).
+    // Champs facultatifs : les notes d'avant n'en ont pas.
+    function champsNoteRiche() { return champsNote().concat(['html', 'pieces']); }
+    function htmlNoteValide(d) { return !('html' in d) || (d.html is string && d.html.size() <= 300000); }
+    function piecesValides(d) {
+      return !('pieces' in d) || (d.pieces is list && d.pieces.size() <= 10);
+    }
     function champsReponse() {
       return ['auteurUid', 'auteurNom', 'texte', 'creeLe', 'modifieLe', 'nbVersions', 'masque'];
     }
@@ -1172,11 +1180,13 @@ service cloud.firestore {
       // Créer une note (privée ou publiée tout de suite).
       allow create: if niveau() >= 1
         && monNom().size() > 0
-        && request.resource.data.keys().hasOnly(champsNote())
+        && request.resource.data.keys().hasOnly(champsNoteRiche())
         && request.resource.data.keys().hasAll(champsNote())
         && request.resource.data.auteurUid == moi()
         && request.resource.data.auteurNom == monNom()
         && request.resource.data.publie is bool
+        && htmlNoteValide(request.resource.data)
+        && piecesValides(request.resource.data)
         && titreValide(request.resource.data.titre, request.resource.data.publie)
         && texteNoteValide(request.resource.data.texte)
         && lienValide(request.resource.data.lien)
@@ -1196,18 +1206,20 @@ service cloud.firestore {
       function contenuValide() {
         return titreValide(request.resource.data.titre, request.resource.data.publie == true)
           && texteNoteValide(request.resource.data.texte)
-          && lienValide(request.resource.data.lien);
+          && lienValide(request.resource.data.lien)
+          && htmlNoteValide(request.resource.data)
+          && piecesValides(request.resource.data);
       }
       // Note privée : modification libre, sans historique.
       function editionPrivee() {
         return parAuteur() && resource.data.publie == false && request.resource.data.publie == false
-          && changes(['titre', 'texte', 'lien', 'modifieLe'])
+          && changes(['titre', 'texte', 'lien', 'html', 'pieces', 'modifieLe'])
           && contenuValide() && request.resource.data.modifieLe == request.time;
       }
       // Publier : la note devient un fil (titre obligatoire).
       function publication() {
         return parAuteur() && resource.data.publie == false && request.resource.data.publie == true
-          && changes(['titre', 'texte', 'lien', 'modifieLe', 'publie', 'publieLe', 'activiteLe'])
+          && changes(['titre', 'texte', 'lien', 'html', 'pieces', 'modifieLe', 'publie', 'publieLe', 'activiteLe'])
           && contenuValide()
           && request.resource.data.modifieLe == request.time
           && request.resource.data.publieLe == request.time
@@ -1216,7 +1228,7 @@ service cloud.firestore {
       // Fil publié : modification avec historique (versions/{n} écrit dans le même lot).
       function editionPubliee() {
         return parAuteur() && resource.data.publie == true && request.resource.data.publie == true
-          && changes(['titre', 'texte', 'lien', 'modifieLe', 'nbVersions'])
+          && changes(['titre', 'texte', 'lien', 'html', 'pieces', 'modifieLe', 'nbVersions'])
           && contenuValide()
           && request.resource.data.modifieLe == request.time
           && request.resource.data.nbVersions == resource.data.nbVersions + 1
@@ -1239,20 +1251,28 @@ service cloud.firestore {
           && existsAfter(/databases/$(database)/documents/notes/$(id)/reponses/$(string(resource.data.nbReponses + 1)));
       }
       // Masquer un fil (niveau ≥ 2) : titre et texte mis à part dans prive/texte.
+      // Note riche : html et pièces jointes mis à part aussi (vides dans le fil masqué).
       function masquageNote() {
+        let apart = getAfter(/databases/$(database)/documents/notes/$(id)/prive/texte).data;
         return niveau() >= 2 && resource.data.publie == true && resource.data.masque == null
-          && changes(['masque', 'titre', 'texte'])
+          && changes(['masque', 'titre', 'texte', 'html', 'pieces'])
           && request.resource.data.titre == '' && request.resource.data.texte == ''
+          && request.resource.data.get('html', '') == '' && request.resource.data.get('pieces', []).size() == 0
           && masqueValide(request.resource.data.masque)
-          && getAfter(/databases/$(database)/documents/notes/$(id)/prive/texte).data.titre == resource.data.titre
-          && getAfter(/databases/$(database)/documents/notes/$(id)/prive/texte).data.texte == resource.data.texte;
+          && apart.titre == resource.data.titre
+          && apart.texte == resource.data.texte
+          && apart.get('html', '') == resource.data.get('html', '')
+          && apart.get('pieces', []) == resource.data.get('pieces', []);
       }
       function demasquageNote() {
+        let apart = get(/databases/$(database)/documents/notes/$(id)/prive/texte).data;
         return niveau() >= 2 && resource.data.masque != null
-          && changes(['masque', 'titre', 'texte'])
+          && changes(['masque', 'titre', 'texte', 'html', 'pieces'])
           && request.resource.data.masque == null
-          && request.resource.data.titre == get(/databases/$(database)/documents/notes/$(id)/prive/texte).data.titre
-          && request.resource.data.texte == get(/databases/$(database)/documents/notes/$(id)/prive/texte).data.texte
+          && request.resource.data.titre == apart.titre
+          && request.resource.data.texte == apart.texte
+          && request.resource.data.get('html', '') == apart.get('html', '')
+          && request.resource.data.get('pieces', []) == apart.get('pieces', [])
           && !existsAfter(/databases/$(database)/documents/notes/$(id)/prive/texte);
       }
 
@@ -1269,10 +1289,12 @@ service cloud.firestore {
           && note().auteurUid == moi() && note().publie == true && note().masque == null
           && n == string(note().nbVersions)
           && noteApres().nbVersions == note().nbVersions + 1
-          && request.resource.data.keys().hasOnly(['titre', 'texte', 'lien', 'le'])
+          && request.resource.data.keys().hasOnly(['titre', 'texte', 'lien', 'html', 'pieces', 'le'])
           && request.resource.data.titre == note().titre
           && request.resource.data.texte == note().texte
           && request.resource.data.lien == note().lien
+          && request.resource.data.get('html', '') == note().get('html', '')
+          && request.resource.data.get('pieces', []) == note().get('pieces', [])
           && request.resource.data.le == note().modifieLe;
         allow delete: if niveau() >= 3 || (estAuteurNote() && note().publie == false);
       }
@@ -1281,9 +1303,11 @@ service cloud.firestore {
         allow read: if niveau() >= 2;
         allow create: if niveau() >= 2 && doc == 'texte'
           && note().masque == null && noteApres().masque != null
-          && request.resource.data.keys().hasOnly(['titre', 'texte'])
+          && request.resource.data.keys().hasOnly(['titre', 'texte', 'html', 'pieces'])
           && request.resource.data.titre == note().titre
-          && request.resource.data.texte == note().texte;
+          && request.resource.data.texte == note().texte
+          && request.resource.data.get('html', '') == note().get('html', '')
+          && request.resource.data.get('pieces', []) == note().get('pieces', []);
         allow delete: if (niveau() >= 2 && doc == 'texte' && noteApres().masque == null) || niveau() >= 3;
       }
 

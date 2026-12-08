@@ -82,7 +82,7 @@ export default async function (n) {
   await capture('c3-ampoule-contact');
   await evaluer("document.body.click(); return 1;");
   await verifierPage('#/contact/nouveau', "document.querySelector('.form-message textarea')", 'Nouveau message');
-  await verifierPage('#/note/nouvelle', "document.querySelector('#contenu textarea')", 'Nouvelle note');
+  await verifierPage('#/note/nouvelle', "document.querySelector('#contenu .zone-note')", 'Nouvelle note');
   await verifierPage('#/temoignages/nouveau', "document.querySelector('#editeur-tem')", 'Témoigner');
   await verifierPage('#/biblio/proposer', "document.querySelector('#editeur-bib')", 'Proposer une ressource');
 

@@ -109,7 +109,9 @@ Une note est **privée** (`publie: false`, lue par son auteur seulement) ; « Pu
 | --- | --- | --- |
 | `auteurUid`, `auteurNom` | texte | Compte et signature de l'auteur |
 | `titre` | texte | ≤ 140 caractères ; obligatoire pour publier ; vide si le fil est masqué |
-| `texte` | texte | 1 à 20 000 caractères ; vide si le fil est masqué |
+| `texte` | texte | 1 à 20 000 caractères ; vide si le fil est masqué. Note riche : le texte sans balises de `html` (filtres, mentions, notifications) |
+| `html` | texte, facultatif | Note riche (8 déc. 2026) : texte mis en forme, assaini comme les articles, ≤ 300 000 caractères ; vide si masqué |
+| `pieces` | liste, facultative | Pièces jointes `{ nom, chemin, url, type, taille }`, 10 au plus ; vide si masqué |
 | `lien` | `{ type, cle }` \| null | `verset` (`112:1`), `racine` ou `lexique` (≤ 200 caractères), ou rien |
 | `publie` | booléen | Note privée ou fil publié |
 | `creeLe`, `modifieLe` | horodatage serveur | Création, dernière modification |
@@ -119,8 +121,13 @@ Une note est **privée** (`publie: false`, lue par son auteur seulement) ; « Pu
 | `nbVersions` | entier | Historique du fil publié |
 | `masque` | `{ par, parNom, le }` \| null | Masquage par un modérateur |
 
-Sous-collections : `versions/{n}` (fil publié : `{ titre, texte, lien, le }`), `prive/texte` (fil masqué :
-`{ titre, texte }`, niveaux 2–3), `signalements/{uid}`, et `reponses/{n}` (n = 1, 2, 3…).
+Sous-collections : `versions/{n}` (fil publié : `{ titre, texte, lien, le }`, plus `html` et `pieces` d'une note riche),
+`prive/texte` (fil masqué : `{ titre, texte }`, plus `html` et `pieces`, niveaux 2–3), `signalements/{uid}`, et
+`reponses/{n}` (n = 1, 2, 3…).
+
+Fichiers d'une note riche (Storage) : `notes/{uid}/{id}/images/` (png, jpeg, gif, webp ; réduites à 1600 px ; 5 Mo) et
+`notes/{uid}/{id}/fichiers/` (pièces jointes, 10 Mo, ni HTML ni SVG ni script). Lus par l'auteur, par tous si la note est
+publiée et non masquée, par les modérateurs ; effacés par l'auteur (retirés de la note, note supprimée) ou l'admin.
 
 ### `notes/{id}/reponses/{n}`
 `{ auteurUid, auteurNom, texte (≤ 4 000), creeLe, modifieLe, nbVersions, masque }`, avec `versions/`, `prive/texte`,

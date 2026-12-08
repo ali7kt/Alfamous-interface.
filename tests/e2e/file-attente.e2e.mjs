@@ -24,8 +24,8 @@ export default async function (n) {
   await avion(true);
   await pause(300);
   await naviguer('#/note/nouvelle');
-  await attendre("document.querySelector('#editeur textarea[name=texte]')", 10000);
-  await evaluer("const f = document.querySelector('#editeur'); f.titre.value = 'Note écrite en avion'; f.texte.value = 'Texte de la note hors connexion'; f.querySelector('[data-note=enregistrer]').click(); return 1;");
+  await attendre("document.querySelector('#editeur[data-pret] .zone-note')", 10000);
+  await evaluer("const f = document.querySelector('#editeur'); f.titre.value = 'Note écrite en avion'; f.querySelector('.zone-note').innerHTML = '<p>Texte de la note hors connexion</p>'; f.querySelector('[data-note=enregistrer]').click(); return 1;");
   await attendre("/^#\\/note\\/[A-Za-z0-9]+$/.test(location.hash) && document.querySelector('#editeur')", 15000);
   verifier('note en avion : enregistrée sur l’appareil, avis « envoi au retour du réseau »',
     await evaluer("const a = document.querySelector('.avis'); return !!a && !a.hidden && a.textContent.includes('retour du réseau');"),

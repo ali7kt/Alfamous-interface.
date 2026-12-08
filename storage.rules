@@ -53,6 +53,35 @@ service firebase.storage {
       allow delete: if niveau() >= 2 || (niveau() >= 1 && ficheAudio().auteurUid == request.auth.uid);
     }
 
+    // Images et pièces jointes des notes (coller tout le presse-papiers, 8 déc. 2026) : notes/{uid}/{note}/images|fichiers/.
+    // Lues par l'auteur, ou par tous quand la note est publiée au forum ; écrites et effacées par l'auteur seulement
+    // (la note peut ne pas encore exister : son identifiant est choisi à l'ouverture de l'éditeur) ; l'admin efface.
+    // Images : png, jpeg, gif, webp, 5 Mo au plus. Fichiers : 10 Mo au plus, ni HTML, ni SVG, ni JavaScript.
+    function noteDe(note) {
+      let fiche = firestore.get(/databases/(default)/documents/notes/$(note));
+      return fiche == null ? { 'publie': false, 'auteurUid': '', 'masque': null } : fiche.data;
+    }
+    function noteLisible(uid, note) {
+      let fiche = noteDe(note);
+      return (request.auth != null && request.auth.uid == uid)
+        || (fiche.publie == true && fiche.auteurUid == uid && fiche.masque == null)
+        || niveau() >= 2;
+    }
+    match /notes/{uid}/{note}/images/{fichier} {
+      allow read: if noteLisible(uid, note);
+      allow create: if niveau() >= 1 && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(png|jpeg|gif|webp)');
+      allow delete: if (request.auth != null && request.auth.uid == uid) || niveau() >= 3;
+    }
+    match /notes/{uid}/{note}/fichiers/{fichier} {
+      allow read: if noteLisible(uid, note);
+      allow create: if niveau() >= 1 && request.auth.uid == uid
+        && request.resource.size < 10 * 1024 * 1024
+        && !request.resource.contentType.matches('(text/html|application/xhtml.*|image/svg.*|.*javascript.*)');
+      allow delete: if (request.auth != null && request.auth.uid == uid) || niveau() >= 3;
+    }
+
     // Fichiers de travail du panneau Contexte (PDF, Word, captures…) : rédacteurs seulement, 25 Mo au plus.
     match /articles/{id}/fichiers/{fichier} {
       allow read: if niveau() >= 2;

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Notes : coller tout le contenu du presse-papiers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<!-- Feuille de l'application, liée directement (ouvrir ce fichier depuis le dépôt : docs/maquettes/notes-coller.html). -->
+<link rel="stylesheet" href="../../src/css/app.css">
+<style>
+.maq-bandeau { max-width: 920px; margin: 16px auto; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 14px; color: var(--discret); }
+.maq-vues { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.maq-vues button { border: 1px solid var(--bordure); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; color: var(--texte); }
+.maq-vues button.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.vue[hidden] { display: none; }
+.maq-page { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+.maq-tel { max-width: 390px; margin: 16px auto; border: 1px solid var(--bordure); border-radius: 18px; overflow: hidden; background: var(--fond); padding: 12px; }
+.maq-nouveau { outline: 2px dashed #2e7d32; outline-offset: 3px; border-radius: 6px; }
+.maq-legende { font-size: 13px; color: #2e7d32; margin: 4px 0 12px; }
+.maq-notes { max-width: 920px; margin: 24px auto; font-size: 14px; padding: 0 16px; }
+.maq-notes li { margin: 4px 0; }
+.maq-q { border-left: 3px solid var(--accent); background: var(--accent-doux); padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 10px 0; }
+.maq-q b { display: block; margin-bottom: 4px; }
+.maq-ok { color: #2e7d32; } .maq-non { color: #b26a00; }
+.zone-note { border: 1px solid var(--bordure); border-radius: 0 0 8px 8px; padding: 10px 12px; min-height: 220px; background: var(--surface); }
+.zone-note img { max-width: 100%; border-radius: 6px; display: block; margin: 8px 0; }
+.zone-note table { border-collapse: collapse; margin: 8px 0; }
+.zone-note th, .zone-note td { border: 1px solid var(--bordure); padding: 4px 8px; }
+.img-envoi { display: inline-block; font-size: 13px; color: var(--discret); border: 1px dashed var(--bordure); border-radius: 6px; padding: 30px 40px; margin: 8px 0; }
+.pieces { list-style: none; padding: 0; margin: 8px 0; }
+.pieces li { display: flex; gap: 8px; align-items: center; border: 1px solid var(--bordure); border-radius: 8px; padding: 6px 10px; margin: 4px 0; font-size: 14px; background: var(--surface); }
+.pieces li small { color: var(--discret); margin-left: auto; }
+.avis-col { border-left: 3px solid #b26a00; background: var(--accent-doux); padding: 6px 10px; border-radius: 0 8px 8px 0; font-size: 14px; margin: 8px 0; }
+.ex-img { width: 100%; height: 150px; background: linear-gradient(135deg, #3b4a63, #6b7f9e); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; margin: 8px 0; }
+</style>
+</head>
+<body>
+
+<div class="maq-bandeau"><b>Maquette — Notes : coller tout ce que contient le presse-papiers</b>
+  (rien n'est enregistré ; données fictives). Demande de l'auteur du 8 déc. 2026 (boîte de dépôt Notion, chantier C).
+  Les éléments <span style="outline:2px dashed #2e7d32;outline-offset:2px;border-radius:4px;padding:0 4px">encadrés en vert</span> sont nouveaux.
+  <div class="maq-vues">
+    <button class="actif" data-vue="editeur">1. Éditeur de note (ordinateur)</button>
+    <button data-vue="tel">2. iPhone</button>
+    <button data-vue="fil">3. Note publiée au forum</button>
+    <button data-vue="limites">4. Ce qui passe, ce qui ne passe pas</button>
+    <button data-vue="questions">5. Questions</button>
+  </div>
+</div>
+
+<!-- ================= 1. Éditeur ================= -->
+<section class="vue maq-page" data-vue="editeur">
+  <form class="editeur">
+    <div class="fil-meta"><span class="etat prive">privée</span><span>créée le 8 déc. 2026</span></div>
+    <label>Titre (facultatif tant que la note est privée)<input type="text" value="Le mot « aḥad » dans 112:1"></label>
+    <label>Texte</label>
+    <div class="barre-ed maq-nouveau" role="toolbar" aria-label="Mise en forme">
+      <button type="button" title="Gras"><b>G</b></button><button type="button" title="Italique"><i>I</i></button>
+      <button type="button" title="Liste">• Liste</button><button type="button" title="Liste numérotée">1. Liste</button>
+      <button type="button" title="Citation">❝</button><button type="button" title="Lien">🔗</button>
+      <button type="button" title="Paragraphe de droite à gauche (arabe)">⇐ RTL</button>
+      <span class="sep"></span>
+      <button type="button" title="Image de l'appareil">🖼 Image</button>
+      <button type="button" title="Joindre un fichier (PDF, Word…)">📎 Joindre</button>
+      <span class="sep"></span>
+      <button type="button" title="Effacer la mise en forme">⌫</button>
+    </div>
+    <div class="zone-note corps-art maq-nouveau" contenteditable="true">
+      <p>Ce que dit le dictionnaire, collé depuis une page web (gras et liste gardés, couleurs retirées) :</p>
+      <ul><li><b>aḥad</b> : un, unique, sans second ;</li><li>à distinguer de <b>wāḥid</b>.</li></ul>
+      <p>Capture d'écran collée :</p>
+      <div class="ex-img">capture-2026-12-08.png · réduite à 1600 px · 280 Ko</div>
+      <p>Tableau collé depuis Excel :</p>
+      <table><tr><th>Racine</th><th>Occurrences</th></tr><tr><td dir="rtl" lang="ar">أحد</td><td>85</td></tr><tr><td dir="rtl" lang="ar">وحد</td><td>68</td></tr></table>
+      <span class="img-envoi">Image en cours d'envoi… 60 %</span>
+    </div>
+    <p class="maq-legende">Le champ texte devient une zone de mise en forme (la même que pour les articles, en plus simple).</p>
+
+    <div class="maq-nouveau"><b style="font-size:14px">Pièces jointes</b>
+      <ul class="pieces">
+        <li>📄 Lisan-al-Arab-ahad.pdf <small>1,2 Mo · <a href="#">ouvrir</a> · <a href="#">retirer</a></small></li>
+        <li>📝 brouillon-ahad.docx <small>48 Ko · <a href="#">ouvrir</a> · <a href="#">retirer</a></small></li>
+      </ul>
+    </div>
+    <div class="avis-col maq-nouveau">Collé : 1 image, 1 tableau, 2 fichiers joints. Retirés : couleurs et polices de la page d'origine.</div>
+
+    <div class="editeur-bas">
+      <div class="gauche"><button type="button" class="btn">Supprimer</button></div>
+      <div class="droite"><button type="button" class="btn">Enregistrer</button><button type="button" class="btn principal">Publier au forum</button></div>
+    </div>
+    <p class="aide-pub">Publier : la note devient un fil du forum, lisible par tous, <b class="maq-nouveau">images et pièces jointes comprises</b>.</p>
+  </form>
+</section>
+
+<!-- ================= 2. iPhone ================= -->
+<section class="vue" data-vue="tel" hidden>
+  <div class="maq-tel">
+    <form class="editeur">
+      <label>Titre<input type="text" value="Capture du tafsir"></label>
+      <div class="barre-ed" role="toolbar"><button><b>G</b></button><button><i>I</i></button><button>• Liste</button><button>🔗</button><button>⇐</button><span class="sep"></span><button>🖼</button><button>📎</button></div>
+      <div class="zone-note corps-art" contenteditable="true">
+        <p>Collé depuis Photos (toucher long › Coller) :</p>
+        <div class="ex-img">IMG_4012.HEIC → JPEG · 1600 px · 310 Ko</div>
+        <p>Suite de ma note…</p>
+      </div>
+      <div class="avis-col">Un fichier PDF copié dans l'app Fichiers ne se colle pas sur iPhone : utilisez <b>📎 Joindre</b>.</div>
+      <div class="editeur-bas"><div class="droite"><button class="btn">Enregistrer</button></div></div>
+    </form>
+  </div>
+  <p class="maq-legende" style="text-align:center">Même éditeur, barre réduite aux icônes.</p>
+</section>
+
+<!-- ================= 3. Fil du forum ================= -->
+<section class="vue maq-page" data-vue="fil" hidden>
+  <div class="titre"><h1>Le mot « aḥad » dans 112:1</h1></div>
+  <div class="fil-meta"><span class="etat publie">fil du forum</span><span>Amha NathAli · 8 déc. 2026</span><span class="lien-cible">verset 112:1</span></div>
+  <div class="corps-art">
+    <p>Ce que dit le dictionnaire :</p>
+    <ul><li><b>aḥad</b> : un, unique, sans second ;</li><li>à distinguer de <b>wāḥid</b>.</li></ul>
+    <div class="ex-img">capture-2026-12-08.png</div>
+  </div>
+  <ul class="pieces"><li>📄 Lisan-al-Arab-ahad.pdf <small>1,2 Mo · <a href="#">ouvrir</a></small></li></ul>
+  <p class="maq-legende">Dans le fil publié, images et pièces jointes sont lisibles par tous ; tant que la note est privée, par vous seul.
+    Dépublier les rend de nouveau privées.</p>
+</section>
+
+<!-- ================= 4. Limites ================= -->
+<section class="vue maq-notes" data-vue="limites" hidden>
+  <h2>Ce qui passe</h2>
+  <ul>
+    <li class="maq-ok">Texte mis en forme (Word, page web, courriel) : gras, italique, titres, listes, citations, liens, droite à gauche.</li>
+    <li class="maq-ok">Tableaux (Excel, Word, Google Sheets, page web) : les valeurs, pas les formules.</li>
+    <li class="maq-ok">Images : capture d'écran, image copiée d'une page ou de Photos (HEIC de l'iPhone converti) ; réduites à
+      1600 px de large, puis rangées avec la note (5 Mo au plus après réduction).</li>
+    <li class="maq-ok">Fichiers copiés dans l'explorateur de l'ordinateur (PDF, Word, audio…) : joints à la note, 10 Mo au plus chacun.</li>
+    <li class="maq-ok">Vidéo YouTube : gardée comme lecteur intégré (comme dans les articles).</li>
+  </ul>
+  <h2>Ce qui ne passe pas, et pourquoi</h2>
+  <ul>
+    <li class="maq-non"><b>Couleurs, polices, fonds</b> : retirés, sinon illisibles en thème sombre (même règle que les articles).</li>
+    <li class="maq-non"><b>Scripts, formulaires, boutons</b> d'une page web : retirés par sécurité.</li>
+    <li class="maq-non"><b>Images d'un document Word copié</b> depuis Word sur ordinateur : Word ne les met pas dans le presse-papiers
+      sous une forme que le navigateur peut lire (seulement un chemin vers un fichier temporaire). Le texte passe ; un message dit
+      combien d'images manquent. Solution : joindre le fichier .docx, ou copier chaque image à part.</li>
+    <li class="maq-non"><b>Fichier copié dans l'app Fichiers de l'iPhone</b> : Safari ne transmet pas les fichiers au collage (seulement
+      les images). Solution : 📎 Joindre.</li>
+    <li class="maq-non"><b>Images d'une page qui interdit leur copie</b> : si le site refuse, l'image devient un lien vers son adresse.</li>
+    <li class="maq-non"><b>Hors connexion</b> : le texte se colle et part avec la note au retour du réseau ; une image ou un fichier
+      demande le réseau (message : « collez-la une fois connecté »).</li>
+    <li class="maq-non"><b>Au-delà des limites</b> : image de plus de 5 Mo après réduction, fichier de plus de 10 Mo, plus de 20 images
+      ou 10 pièces jointes par note : refusés avec un message.</li>
+  </ul>
+  <h2>Ce qui ne change pas</h2>
+  <ul>
+    <li>Les notes existantes restent telles quelles (texte simple affiché comme aujourd'hui) ; elles deviennent riches à la première modification.</li>
+    <li>Filtre de Mes Notes, filtre du forum, mentions @Nom et notifications : ils lisent le texte de la note, sans balises.</li>
+    <li>Historique des versions, masquage par un modérateur, réponses du forum (texte simple).</li>
+  </ul>
+</section>
+
+<!-- ================= 5. Questions ================= -->
+<section class="vue maq-notes" data-vue="questions" hidden>
+  <div class="maq-q"><b>1. Les fichiers qui ne sont pas des images (PDF, Word, audio…) : les joindre à la note, ou les refuser ?</b>
+    Recommandé : les joindre (10 Mo au plus chacun, 10 par note), privés comme la note, lisibles par tous si elle est publiée.
+    Coût : stockage Firebase, quelques centimes par Go et par mois.</div>
+  <div class="maq-q"><b>2. Les réponses du forum : même éditeur riche, ou texte simple comme aujourd'hui ?</b>
+    Recommandé : texte simple pour l'instant (chantier séparé si besoin) ; seules les notes (et donc les fils) deviennent riches.</div>
+  <div class="maq-q"><b>3. Une image retirée de la note (effacée du texte) : supprimer aussi le fichier ?</b>
+    Recommandé : oui, à l'enregistrement (les versions de l'historique gardent alors un emplacement vide pour cette image).</div>
+</section>
+
+<script>
+document.querySelectorAll('.maq-vues button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.maq-vues button').forEach((x) => x.classList.toggle('actif', x === b));
+  document.querySelectorAll('section.vue').forEach((v) => { v.hidden = v.dataset.vue !== b.dataset.vue; });
+}));
+</script>
+</body>
+</html>

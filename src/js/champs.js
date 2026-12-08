@@ -106,7 +106,8 @@ function decorer(racine) {
   if (racine.matches(CHAMPS)) equiperClavier(racine);
   racine.querySelectorAll(CHAMPS).forEach(equiperClavier);
   // Puis l'icône d'aide (dans l'enveloppe posée par le clavier).
-  const AIDES = 'input, textarea';
+  // Zone mise en forme avec data-aide (texte d'une note riche, 8 déc. 2026) : ampoule aussi.
+  const AIDES = 'input, textarea, [contenteditable="true"][data-aide]';
   if (racine.matches(AIDES)) equiperAide(racine);
   racine.querySelectorAll(AIDES).forEach(equiperAide);
 }

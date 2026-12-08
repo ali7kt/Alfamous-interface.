@@ -122,7 +122,10 @@ export const AIDES = {
   },
   note: {
     titre: 'Écrire une note',
-    html: `<p>La note reste <b>privée</b> (visible par vous seul) tant que vous ne la publiez pas au forum.</p>${RENVOIS}${MENTIONS}`,
+    html: `<p>La note reste <b>privée</b> (visible par vous seul) tant que vous ne la publiez pas au forum.</p>
+      <p><b>Collez tout</b> : texte mis en forme, tableaux, images (réduites, rangées avec la note) ; un fichier (PDF, Word…)
+      devient une pièce jointe. <b>📎 Joindre</b> sur iPhone pour un fichier de l'app Fichiers. Couleurs et polices ne sont pas
+      reprises.</p>${RENVOIS}${MENTIONS}`,
   },
   reponse: {
     titre: 'Répondre',
