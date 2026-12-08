@@ -587,6 +587,13 @@ function rubriquesAide() {
       ['Mes Notes', `<ul>
         <li>L'onglet <a href="#/notes">Notes</a> (connecté) garde vos notes <b>privées</b>, liées si vous voulez à un verset, une racine,
           une entrée du lexique ou un article.</li>
+        <li><b>Collez tout</b> dans une note : texte mis en forme (gras, listes, titres, liens), tableaux, images (réduites à 1600 px,
+          rangées avec la note), et fichiers (PDF, Word, audio…) qui deviennent des <b>pièces jointes</b> (10 Mo, 10 par note).
+          Barre d'outils : G, I, listes, citation, lien, ⇐ RTL, 🖼 Image, 📎 Joindre. Images et pièces restent privées comme la
+          note, et deviennent lisibles par tous quand vous la publiez au forum.</li>
+        <li>Ne passent pas : couleurs et polices (illisibles en thème sombre) ; les images d'un document copié depuis Word sur
+          ordinateur (Word ne les donne pas au navigateur : copiez chaque image, ou joignez le fichier) ; un fichier copié dans
+          l'app Fichiers de l'iPhone (utilisez 📎 Joindre) ; images et fichiers hors connexion (le texte, oui).</li>
       </ul>`],
       ['Forum', `<ul>
         <li>« Publier au forum » fait d'une note un <b>fil</b> lisible par tous, auquel les membres répondent. Vous pouvez dépublier

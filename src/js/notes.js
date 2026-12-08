@@ -12,6 +12,8 @@ import { ajouterLimite } from './limite.js';
 import { signatureHtml } from './profil-outils.js';
 import { compter, compteurHtml } from './clics.js';
 import { plages, surlignerDans, allerAuPassage, extrait, avecTerme } from './surligner.js';
+import { assainisseur } from './articles-assainir.js';
+import { barreNoteHtml, installerEditeurNote, htmlNote, piecesHtml, effacerFichiersNote } from './notes-riches.js';
 
 const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
 const NOTE_MAX = 20000;
@@ -23,6 +25,7 @@ const reponsesForum = new Map(); // id du fil → { nb, reps } : réponses lues 
 let filtreNotes = 'toutes';
 let filtreTexteNotes = ''; // filtre texte de Notes, gardé pendant la visite (retour à la liste depuis une note)
 let filCourant = null; // { note, reponses } du fil affiché
+let assainirNotes = null; // assainisseur du HTML des notes riches (chargé à l'ouverture d'un fil)
 
 // ---------- Outils ----------
 // cliquable = false dans les listes : chaque ligne est déjà un lien (pas de lien dans un lien).
@@ -288,6 +291,11 @@ async function vueEditeur(contenu, id, params) {
   }
   const l = n.lien || { type: 'aucun', cle: '' };
   const peutDepublier = n.publie && !n.nbReponsesAutrui;
+  // Identifiant choisi dès l'ouverture : les images et pièces jointes sont rangées sous notes/{uid}/{id} avant le
+  // premier enregistrement (notes riches, 8 déc. 2026).
+  const { db: db0, F: F0 } = await firebase();
+  const idNote = n.id || F0.doc(F0.collection(db0, 'notes')).id;
+  const cheminFichiers = `notes/${n.auteurUid || session.utilisateur.uid}/${idNote}`;
   contenu.innerHTML = `
     <form class="editeur" id="editeur">
       <div class="fil-meta"><span class="etat ${n.publie ? 'publie' : 'prive'}">${n.publie ? 'publiée au forum' : 'privée'}</span>
@@ -301,11 +309,17 @@ async function vueEditeur(contenu, id, params) {
           .map(([k, t]) => `<option value="${k}" ${l.type === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <input type="text" name="cle" value="${echapper(l.cle)}" placeholder="112:1 · أحد · expression du lexique" ${l.type === 'aucun' ? 'disabled' : ''} dir="auto">
       </div>
-      <label>Texte<textarea name="texte" maxlength="${NOTE_MAX}" required data-aide="note" placeholder="Votre note…">${echapper(n.texte)}</textarea></label>
+      <label id="note-texte-titre">Texte <small>(collez tout : texte mis en forme, images, tableaux, fichiers)</small></label>
+      ${barreNoteHtml()}
+      <div class="zone-ed zone-note corps-art" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true"
+        aria-labelledby="note-texte-titre" data-aide="note" data-placeholder="Votre note…"></div>
+      <div class="pieces-note"></div>
+      <input type="file" name="note-image" accept="image/*" multiple hidden>
+      <input type="file" name="note-joindre" multiple hidden>
       <div class="editeur-bas">
         <div class="gauche">
           ${!n.publie && n.id ? '<button type="button" class="btn" data-note="supprimer">Supprimer</button>' : ''}
-          ${n.publie ? `<button type="button" class="btn" data-note="depublier" ${peutDepublier ? '' : 'disabled title="Impossible : le fil a des réponses d\'autres membres"'}>Dépublier</button>` : ''}
+          ${n.publie ? `<button type="button" class="btn" data-note="depublier" ${peutDepublier ? '' : 'disabled data-desactive title="Impossible : le fil a des réponses d\'autres membres"'}>Dépublier</button>` : ''}
         </div>
         <div class="droite">
           <button type="submit" class="btn" data-note="enregistrer">Enregistrer</button>
@@ -321,14 +335,29 @@ async function vueEditeur(contenu, id, params) {
 
   const form = contenu.querySelector('#editeur');
   const msg = form.querySelector('.form-msg');
+  const dire = (texte, erreur = false) => { msg.style.color = erreur ? '' : 'var(--discret)'; msg.textContent = texte; };
+  // Boutons inactifs tant que l'éditeur riche n'est pas prêt (sinon un clic rapide enregistrerait une note vide).
+  const boutons = [...form.querySelectorAll('[data-note]')];
+  boutons.forEach((b) => { b.disabled = true; });
+  let editeur;
+  try { editeur = await installerEditeurNote(form, { n, chemin: cheminFichiers, dire }); } catch (e) { msg.textContent = messageErreur(e); return; }
+  if (!form.isConnected) return;
+  boutons.forEach((b) => { if (!b.hasAttribute('data-desactive')) b.disabled = false; });
+  form.dataset.pret = '1';
   form.type.addEventListener('change', () => { form.cle.disabled = form.type.value === 'aucun'; if (!form.cle.disabled) form.cle.focus(); });
   const lire = () => {
     const type = form.type.value;
     const cle = form.cle.value.trim();
-    return { titre: form.titre.value.trim(), texte: form.texte.value.trim(), lien: type === 'aucun' ? null : { type, cle } };
+    const riche = editeur.lire();
+    // Note faite seulement d'une image ou d'une pièce : un mot pour les listes et les filtres (texte requis par les règles).
+    const texte = riche.texte || (/<img\b/i.test(riche.html) ? '[image]' : riche.pieces.length ? '[pièce jointe]' : '');
+    return { titre: form.titre.value.trim(), texte, html: riche.html, pieces: riche.pieces, lien: type === 'aucun' ? null : { type, cle } };
   };
   const verifier = (d, publier) => {
+    if (editeur.contientEnvoi()) return 'Envoi d\'une image ou d\'un fichier en cours : attendez la fin, puis enregistrez.';
     if (!d.texte) return 'Le texte est vide.';
+    if (d.texte.length > NOTE_MAX) return `Texte trop long : ${d.texte.length.toLocaleString('fr-CA')} caractères (${NOTE_MAX.toLocaleString('fr-CA')} au plus).`;
+    if (d.html.length > 300000) return 'Mise en forme trop lourde : retirez une partie du texte collé.';
     if (publier && !d.titre) return 'Un titre est nécessaire pour publier au forum.';
     if (d.lien?.type === 'verset' && !/^\d{1,3}:\d{1,3}$/.test(d.lien.cle)) return 'Verset attendu sous la forme 112:1.';
     if (d.lien && !d.lien.cle) return 'Indiquez ce sur quoi porte la note, ou choisissez « Rien ».';
@@ -348,7 +377,7 @@ async function vueEditeur(contenu, id, params) {
         const err = verifier(d, publier);
         if (err) { msg.textContent = err; return; }
         if (!n.id) {
-          const ref = F.doc(F.collection(db, 'notes'));
+          const ref = F.doc(db, `notes/${idNote}`);
           const lot = F.writeBatch(db);
           lot.set(ref, {
             auteurUid: session.utilisateur.uid, auteurNom: session.nom, ...d, publie: publier,
@@ -357,6 +386,7 @@ async function vueEditeur(contenu, id, params) {
           });
           await ajouterLimite(lot, db, F, session);
           const r = await envoyer(lot, quoi(ref.id, d, publier ? 'Publication au forum' : 'Nouvelle note'));
+          if (!r.enAttente) await editeur.apresEnregistrement(d);
           location.hash = publier ? `#/fil/${ref.id}` : `#/note/${ref.id}`;
           if (r.enAttente) avis(MESSAGE_EN_ATTENTE);
           return;
@@ -365,6 +395,7 @@ async function vueEditeur(contenu, id, params) {
           const lot = F.writeBatch(db);
           lot.update(F.doc(db, `notes/${n.id}`), { ...d, publie: true, publieLe: ts, activiteLe: ts, modifieLe: ts });
           const r = await envoyer(lot, quoi(n.id, d, 'Publication au forum'));
+          if (!r.enAttente) await editeur.apresEnregistrement(d);
           location.hash = `#/fil/${n.id}`;
           if (r.enAttente) avis(MESSAGE_EN_ATTENTE);
           return;
@@ -374,12 +405,18 @@ async function vueEditeur(contenu, id, params) {
           const lot = F.writeBatch(db);
           lot.update(F.doc(db, `notes/${n.id}`), { ...d, modifieLe: ts });
           enAttente = (await envoyer(lot, quoi(n.id, d, 'Note modifiée'))).enAttente;
+          if (!enAttente) await editeur.apresEnregistrement(d);
         } else {
-          if (d.titre === n.titre && d.texte === n.texte && JSON.stringify(d.lien) === JSON.stringify(n.lien)) { msg.textContent = 'Aucun changement.'; return; }
+          if (d.titre === n.titre && d.texte === n.texte && d.html === (n.html ?? '') && JSON.stringify(d.pieces) === JSON.stringify(n.pieces ?? [])
+            && JSON.stringify(d.lien) === JSON.stringify(n.lien)) { msg.textContent = 'Aucun changement.'; return; }
           const lot = F.writeBatch(db);
-          lot.set(F.doc(db, `notes/${n.id}/versions/${n.nbVersions}`), { titre: n.titre, texte: n.texte, lien: n.lien, le: n.modifieLe });
+          lot.set(F.doc(db, `notes/${n.id}/versions/${n.nbVersions}`), {
+            titre: n.titre, texte: n.texte, lien: n.lien, le: n.modifieLe,
+            ...(n.html !== undefined ? { html: n.html } : {}), ...(n.pieces !== undefined ? { pieces: n.pieces } : {}),
+          });
           lot.update(F.doc(db, `notes/${n.id}`), { ...d, modifieLe: ts, nbVersions: n.nbVersions + 1 });
           enAttente = (await envoyer(lot, quoi(n.id, d, 'Fil modifié'))).enAttente;
+          if (!enAttente) await editeur.apresEnregistrement(d);
           if (!enAttente) compter(`fil:${n.id}`, { force: true }); // fil modifié : +1 (journal des clics)
         }
         await vueEditeur(contenu, n.id, params);
@@ -411,6 +448,7 @@ async function vueEditeur(contenu, id, params) {
 // Suppression d'une note et de tout ce qu'elle contient (réponses et historiques).
 async function supprimerNote(id) {
   const { db, F } = await firebase();
+  const auteurUid = (await F.getDoc(F.doc(db, `notes/${id}`)).catch(() => null))?.data()?.auteurUid;
   const lot = F.writeBatch(db);
   const reponses = await F.getDocs(F.collection(db, `notes/${id}/reponses`));
   for (const r of reponses.docs) {
@@ -424,6 +462,7 @@ async function supprimerNote(id) {
   }
   lot.delete(F.doc(db, `notes/${id}`));
   await avecDelai(lot.commit());
+  if (auteurUid) await effacerFichiersNote(`notes/${auteurUid}/${id}`); // images et pièces jointes (notes riches)
 }
 
 // ---------- Forum ----------
@@ -548,7 +587,7 @@ function blocMessage(m, { tete, note }) {
   if (m.masque && n < 2) corps = `<p class="com-texte placeholder">${tete ? 'Fil masqué par un modérateur.' : 'Message masqué par un modérateur.'}</p>`;
   else if (m.masque) corps = `<p class="com-texte barre">${enrichir(m.prive?.texte ?? '', lienRequete)}</p>
       <span class="bandeau-masque">Masqué par ${echapper(m.masque.parNom)} le ${dateCourte(m.masque.le)}</span>`;
-  else corps = `<p class="com-texte">${enrichir(m.texte, lienRequete)}</p>`;
+  else corps = tete ? `${htmlNote(assainirNotes, m)}${piecesHtml(m.pieces)}` : `<p class="com-texte">${enrichir(m.texte, lienRequete)}</p>`;
   return `<div class="message-fil${m.masque ? ' masque' : ''}" data-msg="${tete ? 'note' : m.id}">
     <div class="avatar" aria-hidden="true">${echapper(initiale(m.auteurNom))}</div>
     <div class="com-corps"><div class="com-meta">${signatureHtml(m.auteurNom, m.auteurUid, 'auteur')}${mien ? '<span class="toi">vous</span>' : ''}
@@ -558,6 +597,7 @@ function blocMessage(m, { tete, note }) {
 
 async function vueFil(contenu, id, q = '') {
   contenu.innerHTML = '<p class="message">Chargement du fil…</p>';
+  assainirNotes ||= await assainisseur().catch(() => null); // notes riches ; à défaut, le texte simple
   let donnees;
   try { donnees = await chargerFil(id); } catch (e) {
     contenu.innerHTML = e?.code === 'permission-denied' ? '<p class="message">Fil introuvable (supprimé, ou redevenu une note privée). <a href="#/forum">Forum</a></p>' : erreurHtml(e);
@@ -657,9 +697,10 @@ async function actionFil(contenu, b) {
     case 'historique': {
       const snap = await avecDelai(F.getDocs(F.collection(db, `${base}/versions`)));
       const anciennes = snap.docs.map((d) => ({ n: Number(d.id), ...d.data() })).sort((a, c) => c.n - a.n);
-      const actuelle = { n: m.nbVersions, titre: m.masque ? m.prive?.titre : m.titre, texte: m.masque ? m.prive?.texte ?? '' : m.texte, le: tete ? m.modifieLe : m.modifieLe ?? m.creeLe };
+      const actuelle = { n: m.nbVersions, titre: m.masque ? m.prive?.titre : m.titre, texte: m.masque ? m.prive?.texte ?? '' : m.texte,
+        html: m.masque ? m.prive?.html : m.html, le: tete ? m.modifieLe : m.modifieLe ?? m.creeLe };
       ouvrirFenetre(`<h2>Historique</h2>${[actuelle, ...anciennes].map((v, i) => `<div class="version${i === 0 ? ' actuelle' : ''}">
-        <small>Version ${v.n} · ${dateCourte(v.le)}${i === 0 ? ' · affichée' : ''}</small>${v.titre !== undefined && tete ? `<b>${echapper(v.titre)}</b><br>` : ''}${enrichir(v.texte, lienRequete)}</div>`).join('')}
+        <small>Version ${v.n} · ${dateCourte(v.le)}${i === 0 ? ' · affichée' : ''}</small>${v.titre !== undefined && tete ? `<b>${echapper(v.titre)}</b><br>` : ''}${tete && v.html ? htmlNote(assainirNotes, v) : enrichir(v.texte, lienRequete)}</div>`).join('')}
         <div class="fenetre-bas"><button type="button" class="btn" data-fermer>Fermer</button></div>`);
       return;
     }
@@ -698,8 +739,9 @@ async function actionFil(contenu, b) {
     case 'masquer': {
       const lot = F.writeBatch(db);
       if (tete) {
-        lot.set(F.doc(db, `${base}/prive/texte`), { titre: m.titre, texte: m.texte });
-        lot.update(F.doc(db, base), { titre: '', texte: '', masque: signature });
+        // Note riche : le HTML et les pièces jointes sont mis à part aussi (firestore.rules).
+        lot.set(F.doc(db, `${base}/prive/texte`), { titre: m.titre, texte: m.texte, ...(m.html !== undefined ? { html: m.html } : {}), ...(m.pieces !== undefined ? { pieces: m.pieces } : {}) });
+        lot.update(F.doc(db, base), { titre: '', texte: '', masque: signature, ...(m.html !== undefined ? { html: '' } : {}), ...(m.pieces !== undefined ? { pieces: [] } : {}) });
       } else {
         lot.set(F.doc(db, `${base}/prive/texte`), { texte: m.texte });
         lot.update(F.doc(db, base), { texte: '', masque: signature });
@@ -710,7 +752,11 @@ async function actionFil(contenu, b) {
     case 'demasquer': {
       const lot = F.writeBatch(db);
       lot.delete(F.doc(db, `${base}/prive/texte`));
-      lot.update(F.doc(db, base), tete ? { titre: m.prive?.titre ?? '', texte: m.prive?.texte ?? '', masque: null } : { texte: m.prive?.texte ?? '', masque: null });
+      lot.update(F.doc(db, base), tete ? {
+        titre: m.prive?.titre ?? '', texte: m.prive?.texte ?? '', masque: null,
+        ...(m.prive?.html !== undefined || m.html !== undefined ? { html: m.prive?.html ?? '' } : {}),
+        ...(m.prive?.pieces !== undefined || m.pieces !== undefined ? { pieces: m.prive?.pieces ?? [] } : {}),
+      } : { texte: m.prive?.texte ?? '', masque: null });
       await avecDelai(lot.commit());
       return vueFil(contenu, filCourant.note.id);
     }

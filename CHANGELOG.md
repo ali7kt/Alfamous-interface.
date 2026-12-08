@@ -1,6 +1,23 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — Notes : coller tout le presse-papiers (branche `notes/coller-tout`, 8 déc. 2026)
+- Demande C de la boîte de dépôt (8 déc.), maquette `docs/maquettes/notes-coller.html` ; décisions de l'auteur : fichiers
+  joints (pas refusés), réponses du forum en texte simple, fichier retiré = effacé.
+- **Éditeur riche** des notes (zone mise en forme, barre G, I, listes, citation, lien, ⇐ RTL, 🖼 Image, 📎 Joindre) ;
+  HTML collé assaini comme les articles (couleurs, polices, scripts retirés) ; renvois (2:255, r:…) en liens dans le fil.
+- **Images** collées, déposées ou choisies : réduites à 1600 px (HEIC converti), rangées dans Storage
+  `notes/{uid}/{id}/images/` ; images d'une page web recopiées si le site le permet, sinon un lien.
+- **Pièces jointes** (PDF, Word, audio…) : `notes/{uid}/{id}/fichiers/`, 10 Mo, 10 par note ; HTML, SVG et scripts refusés.
+- Privées comme la note, lisibles par tous quand elle est publiée (storage.rules) ; un fichier retiré est effacé à
+  l'enregistrement ; note supprimée : ses fichiers aussi.
+- Messages clairs pour ce qui ne passe pas (images de Word, fichier de l'app Fichiers sur iPhone, hors connexion,
+  limites). Notes existantes inchangées (texte simple) ; filtres, mentions et notifications lisent le texte sans balises.
+- Données : champs `html` et `pieces` des notes (aussi dans `versions/` et `prive/texte`) ; règles Firestore et Storage.
+- Aide (Mes Notes, ampoule de la note) à jour. Boutons de l'éditeur inactifs tant qu'il n'est pas prêt.
+- Tests : tests/notes-riches.test.mjs, tests/regles/notes-riches.test.mjs, e2e notes-coller ; e2e champs, champs-sens,
+  file-attente adaptés.
+
 ### Corrigé — filtre du Lexique et des Versets pleine largeur (branche `tafsir/filtre-lexique`, 8 déc. 2026)
 - Signalé par l'auteur : le filtre était limité à 520 px, et le clavier, l'ampoule et le compteur restaient hors du
   champ, au bout de la ligne. Il prend maintenant toute la largeur, comme les autres filtres.

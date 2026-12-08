@@ -106,8 +106,10 @@ export default async function (n) {
   await taper('form[data-com-form] textarea', '');
 
   // Nouvelle note : ampoule.
-  await aller('#/note/nouvelle', 'textarea[name="texte"]');
-  verifier('note : ampoule et texte court', await evaluer(`const t = document.querySelector('textarea[name="texte"]'); return t.placeholder === 'Votre note…' && !!t.parentElement.querySelector('.bouton-aide.ampoule');`));
+  // Note riche (8 déc. 2026) : zone mise en forme, avec ampoule et clavier arabe.
+  await aller('#/note/nouvelle', '.zone-note');
+  await pause(300);
+  verifier('note : ampoule et texte court', await evaluer(`const t = document.querySelector('.zone-note'); return t.dataset.placeholder === 'Votre note…' && !!t.parentElement.querySelector('.bouton-aide.ampoule') && !!t.parentElement.querySelector('.bouton-clavier');`));
 
   // Téléphone : largeur 390 px, infobulle dans l'écran.
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 2, mobile: true });

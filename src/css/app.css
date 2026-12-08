@@ -1353,3 +1353,20 @@ body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-a
 .notif-sous-titre { font-size: 16px; margin: 12px 0 4px; }
 .reg-etat { font-size: 14px; border-left: 3px solid var(--accent); padding: 6px 10px; margin: 8px 0; background: var(--accent-doux); border-radius: 0 8px 8px 0; }
 .reg-etat.attention { border-left-color: #b26a00; }
+
+/* Notes riches : coller tout le presse-papiers (8 déc. 2026, docs/maquettes/notes-coller.html) */
+.zone-note { display: block; width: 100%; min-height: 220px; max-height: 70vh; overflow-y: auto; border: 1px solid var(--bordure); border-radius: 0 0 8px 8px; padding: 10px 12px; background: var(--surface); color: var(--texte); font-size: 16px; line-height: 1.6; outline: none; }
+.zone-note:focus { border-color: var(--accent); }
+.zone-note:empty::before { content: attr(data-placeholder); color: var(--discret); }
+.zone-note img, .note-riche img { max-width: 100%; height: auto; border-radius: 6px; }
+.barre-note { margin-top: 4px; }
+.avec-clavier.zone > .zone-note { padding-right: 74px; } /* ampoule et clavier en haut à droite */
+.img-envoi { display: inline-block; font-size: 13px; color: var(--discret); border: 1px dashed var(--bordure); border-radius: 6px; padding: 18px 28px; margin: 6px 0; }
+.pieces-titre { display: block; font-size: 14px; margin-top: 10px; }
+.pieces { list-style: none; padding: 0; margin: 6px 0; }
+.pieces li { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; border: 1px solid var(--bordure); border-radius: 8px; padding: 6px 10px; margin: 4px 0; font-size: 14px; background: var(--surface); }
+.pieces li a { overflow-wrap: anywhere; }
+.pieces li small { color: var(--discret); margin-left: auto; }
+.note-riche { font-size: 16px; }
+.note-riche > :first-child { margin-top: 0; }
+@media (max-width: 520px) { .barre-note .long { display: none; } .barre-note button { padding: 2px 6px; } .barre-note .sep { margin: 0 1px; } }
