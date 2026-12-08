@@ -12,7 +12,7 @@ import { compteFiltre } from './aides.js';
 import { signatureHtml } from './profil-outils.js';
 import { afficherCommentaires } from './commentaires.js';
 import {
-  FAMILLES, LIMITES, slugifier, slugValide, nettoyerLibelles, champsCites, texteDuCorps, chapeauUtile,
+  FAMILLES, LIMITES, slugifier, slugValide, nettoyerLibelles, champsCites, texteDuCorps, chapeauUtile, signeListe,
 } from './articles-outils.js';
 import { assainisseur, texteBrut } from './articles-assainir.js';
 import { versDocx, markdownVersHtml, texteVersHtml } from './articles-import.js';
@@ -104,12 +104,12 @@ async function vueListe(contenu, params) {
   };
   const ligne = (a) => {
     const image = imageOk(a.image) ? `<img src="${echapper(a.image)}" alt="" loading="lazy">` : '';
-    return `<a class="art-ligne" href="${avecTerme(adresse(a), filtre())}">
+    return `<a class="art-ligne art-signee" href="${avecTerme(adresse(a), filtre())}">
       <span class="vignette">${image || echapper((String(a.titre || '').match(/\p{L}/u) || ['?'])[0])}</span>
       <span class="art-centre"><span class="art-titre">${echapper(a.titre || 'Sans titre')}</span>
         ${resumeLigne(a)}
-        <span class="art-meta">${puceFamille(a.famille)}${(a.libelles || []).map((l) => `<span class="libelle">${echapper(l)}</span>`).join('')}${puceEtat(a)}${a.statut === 'publie' ? compteurHtml(`article:${a.id}`) : ''}</span></span>
-      <span class="art-droite">${a.statut === 'publie' ? dateCourte(a.publieLe) : `modifié le ${dateCourte(a.modifieLe)}`}</span>
+        <span class="art-meta">${puceFamille(a.famille)}${(a.libelles || []).map((l) => `<span class="libelle">${echapper(l)}</span>`).join('')}${puceEtat(a)}${a.statut === 'publie' ? compteurHtml(`article:${a.id}`) : ''}</span>
+        ${signeListe(a)}</span>
     </a>`;
   };
   const dessiner = () => {
@@ -199,8 +199,8 @@ async function articlesLies(zone, ids) {
     const { db, F } = await firebase();
     const docs = await Promise.all(ids.map((id) => F.getDoc(F.doc(db, `articles/${id}`)).catch(() => null)));
     const liste = docs.filter((d) => d?.exists() && d.data().statut === 'publie').map((d) => ({ id: d.id, ...d.data() }));
-    zone.innerHTML = liste.map((x) => `<a class="art-ligne" href="${adresse(x)}"><span class="vignette">${echapper((String(x.titre).match(/\p{L}/u) || ['?'])[0])}</span>
-      <span class="art-centre"><span class="art-titre">${echapper(x.titre)}</span><span class="art-meta">${puceFamille(x.famille)}</span></span><span class="art-droite">${dateCourte(x.publieLe)}</span></a>`).join('');
+    zone.innerHTML = liste.map((x) => `<a class="art-ligne art-signee" href="${adresse(x)}"><span class="vignette">${echapper((String(x.titre).match(/\p{L}/u) || ['?'])[0])}</span>
+      <span class="art-centre"><span class="art-titre">${echapper(x.titre)}</span><span class="art-meta">${puceFamille(x.famille)}</span>${signeListe(x)}</span></a>`).join('');
     if (!liste.length) zone.closest('.articles-lies').remove();
   } catch { zone.closest('.articles-lies')?.remove(); }
 }

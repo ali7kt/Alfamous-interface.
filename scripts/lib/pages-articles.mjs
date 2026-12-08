@@ -31,6 +31,9 @@ export function enDate(v) {
 }
 const iso = (v) => enDate(v)?.toISOString() ?? '';
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+// Date courte (liste des articles, 8 déc. 2026) : « 8 déc. 2026 », comme dans l'atelier.
+const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juill.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+export const dateCourte = (v) => { const d = enDate(v); return d ? `${d.getUTCDate()} ${MOIS_COURTS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : ''; };
 export const dateLongue = (v) => { const d = enDate(v); return d ? `${d.getUTCDate()} ${MOIS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : ''; };
 
 // Date de publication affichée (la date Blogger pour un article importé) et date de dernière modification.
@@ -161,7 +164,7 @@ ${sources.length ? `      <section class="pub-sources"><h2>Sources</h2><ul>${sou
 // Blogger) : la liste est alors filtrée sur ce libellé.
 export function pageListe(articles, site) {
   const libelles = [...new Set(articles.flatMap((a) => a.libelles || []))].sort((x, y) => x.localeCompare(y, 'fr'));
-  const ligne = (a) => `<li class="pub-ligne" data-libelles="${echapper(JSON.stringify(a.libelles || []))}"><a href="${cheminArticle(a)}"><span class="art-titre">${echapper(a.titre)}</span><span class="art-resume">${echapper(description(a))}</span></a><span class="art-droite">${dateLongue(datePublication(a))}</span></li>`;
+  const ligne = (a) => `<li class="pub-ligne" data-libelles="${echapper(JSON.stringify(a.libelles || []))}"><a href="${cheminArticle(a)}"><span class="art-titre">${echapper(a.titre)}</span><span class="art-resume">${echapper(description(a))}</span><span class="art-signe">${echapper(a.auteurNom || 'Amha Nathali')}${datePublication(a) ? ` · ${dateCourte(datePublication(a))}` : ''}</span></a></li>`;
   const sections = ORDRE_FAMILLES.map((f) => {
     const l = articles.filter((a) => a.famille === f);
     return l.length ? `    <section class="pub-famille" id="${f}"><h2>${echapper(FAMILLES[f])} <span class="pub-nb">${l.length}</span></h2><ul class="pub-liste">${l.map(ligne).join('')}</ul></section>` : '';

@@ -5,7 +5,7 @@
 import { firebase, avecDelai } from './firebase.js';
 import { session, surChangement, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, dateCourte, messageErreur } from './commentaires-format.js';
-import { FAMILLES } from './articles-outils.js';
+import { FAMILLES, signeListe } from './articles-outils.js';
 
 const adresse = (a) => `#/article/${encodeURIComponent(a.slug || a.id)}`;
 const parSourate = new Map(); // sourate → Promise<[articles publiés qui citent un verset de cette sourate]>
@@ -64,9 +64,8 @@ export async function blocArticlesLexique(zone, cle, racine = false) {
     for (const d of [...a.docs, ...b.docs]) vus.set(d.id, { id: d.id, ...d.data() });
     const liste = [...vus.values()];
     zone.innerHTML = `<h2>Articles <small>qui étudient ou citent cette entrée</small></h2>
-      ${liste.length ? `<div class="liste-fils">${liste.map((x) => `<a class="art-ligne" href="${adresse(x)}"><span class="vignette">${echapper((String(x.titre).match(/\p{L}/u) || ['?'])[0])}</span>
-        <span class="art-centre"><span class="art-titre">${echapper(x.titre)}</span><span class="art-meta"><span class="famille f-${echapper(x.famille)}">${echapper(FAMILLES[x.famille] || '')}</span></span></span>
-        <span class="art-droite">${dateCourte(x.publieLe)}</span></a>`).join('')}</div>` : '<p class="aide">Aucun article publié ne cite cette entrée.</p>'}
+      ${liste.length ? `<div class="liste-fils">${liste.map((x) => `<a class="art-ligne art-signee" href="${adresse(x)}"><span class="vignette">${echapper((String(x.titre).match(/\p{L}/u) || ['?'])[0])}</span>
+        <span class="art-centre"><span class="art-titre">${echapper(x.titre)}</span><span class="art-meta"><span class="famille f-${echapper(x.famille)}">${echapper(FAMILLES[x.famille] || '')}</span></span>${signeListe(x)}</span></a>`).join('')}</div>` : '<p class="aide">Aucun article publié ne cite cette entrée.</p>'}
       ${session.niveau >= 2 ? `<p><button type="button" class="btn" data-contexte-entree="${echapper(cle)}" data-racine="${racine ? 1 : 0}">Ajouter au contexte d'un article…</button></p>` : ''}`;
   } catch { zone.innerHTML = ''; }
 }

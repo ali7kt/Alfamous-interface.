@@ -3,12 +3,26 @@
 export const titre = 'Articles : filtre dans le texte complet, résumé jamais en double';
 
 export default async function (n) {
-  const { evaluer, attendre, capture, pause, verifier, aller } = n;
+  const { evaluer, attendre, capture, pause, verifier, aller, cmd } = n;
   const lignes = () => evaluer("return [...document.querySelectorAll('.liste-fils .art-ligne .art-titre')].map((e) => e.textContent.trim()).join(' | ');");
 
   await aller('#/articles');
   await attendre("document.querySelectorAll('.art-ligne').length >= 2 && document.querySelector('.art-recherche')", 15000);
   const tous = await lignes();
+
+  // Demande E (8 déc. 2026) : plus de colonne Date ; chaque article se termine par « Auteur · 8 déc. 2026 ».
+  const signe = `return [...document.querySelectorAll('.liste-fils .art-ligne')].map((l) => {
+      const c = l.querySelector('.art-centre'), s = c?.lastElementChild, r = l.getBoundingClientRect(), rs = s?.getBoundingClientRect();
+      return !l.querySelector('.art-droite') && s?.classList.contains('art-signe') && /^\\S.* · \\d{1,2} \\S+ \\d{4}$/.test(s.textContent.trim()) && rs.right <= r.right + 1;
+    });`;
+  const ok = await evaluer(signe);
+  verifier('liste : pas de colonne Date, ligne « Auteur · date » à la fin de chaque article', ok.length >= 2 && ok.every(Boolean), JSON.stringify(ok));
+  await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 2, mobile: true });
+  await pause(300);
+  const tel = await evaluer(signe);
+  verifier("iPhone 390 px : même ligne auteur · date, dans l'écran", tel.length >= 2 && tel.every(Boolean) && await evaluer('return document.documentElement.scrollWidth <= 391;'), JSON.stringify(tel));
+  await capture('a0-liste-auteur-date-390');
+  await cmd('Emulation.clearDeviceMetricsOverride', {});
 
   // « analyse » n'est que dans le texte (ni titre ni résumé) : les deux articles publiés restent, avec un extrait.
   await evaluer("const c = document.querySelector('.art-recherche'); c.value = 'ANALYSE'; c.dispatchEvent(new Event('input', { bubbles: true })); return 1;");
