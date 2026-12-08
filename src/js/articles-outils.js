@@ -1,4 +1,5 @@
 // Articles : fonctions pures (testées par npm test, tests/articles.test.mjs). Modèle : docs/ARTICLES.md.
+import { echapper, dateCourte } from './commentaires-format.js';
 
 export const FAMILLES = {
   racines: 'Analyses de racines',
@@ -123,3 +124,7 @@ export function imagesDesArticles(articles) {
   }
   return [...vues];
 }
+
+// Liste des articles (8 déc. 2026, demande E) : plus de colonne Date ; chaque article se termine par une ligne
+// discrète « Auteur · 8 déc. 2026 » (brouillon ou retiré : « Auteur · modifié le … »).
+export const signeListe = (a) => `<span class="art-signe">${a.auteurNom ? `${echapper(a.auteurNom)} · ` : ''}${a.statut && a.statut !== 'publie' ? `modifié le ${dateCourte(a.modifieLe)}` : dateCourte(a.publieLe)}</span>`;

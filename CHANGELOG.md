@@ -1,6 +1,14 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — Articles : liste sans colonne Date (branche `articles/ligne-auteur-date`, 8 déc. 2026)
+- Demande E de la boîte de dépôt (8 déc.), présentation tranchée par l'auteur : plus de colonne Date à droite ; chaque
+  article de la liste se termine par une ligne discrète « Auteur · 8 déc. 2026 » (brouillon ou retiré :
+  « Auteur · modifié le … »), sur ordinateur comme sur iPhone (390 px).
+- Même ligne dans les articles liés d'un article, la liste « Articles qui citent cette entrée » (Lexique) et la liste
+  publique `/articles/` (date courte française). Tri par date et filtre inchangés.
+- Tests : `tests/articles-liste.test.mjs` ; e2e `articles-recherche` (ordinateur et 390 px).
+
 ### Ajouté — Notes : coller tout le presse-papiers (branche `notes/coller-tout`, 8 déc. 2026)
 - Demande C de la boîte de dépôt (8 déc.), maquette `docs/maquettes/notes-coller.html` ; décisions de l'auteur : fichiers
   joints (pas refusés), réponses du forum en texte simple, fichier retiré = effacé.
