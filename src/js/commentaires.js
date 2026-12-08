@@ -121,6 +121,11 @@ function dessiner(zone, liste) {
   const n = session.niveau;
   const uid = session.utilisateur?.uid;
   const lexique = type === 'lexique';
+  // Lexique : vos interprétations d'abord, puis les plus récentes (page standardisée, 8 déc. 2026).
+  if (lexique && uid) liste = liste.slice().sort((a, b) => (b.auteurUid === uid) - (a.auteurUid === uid));
+  // Une interprétation par membre et par entrée (décision de l'auteur, 8 déc. 2026) : la vôtre se modifie.
+  const vienne = lexique && uid ? liste.find((c) => c.auteurUid === uid && !c.masque) : null;
+  const masqueeMienne = lexique && uid && !vienne ? liste.find((c) => c.auteurUid === uid && c.masque) : null;
   const cible = lexique ? `« ${cle} »` : type === 'article' ? 'cet article' : type === 'son' ? `le son « ${cle} »` : cle;
   const nbMasques = liste.filter((c) => c.masque).length;
 
@@ -157,6 +162,11 @@ function dessiner(zone, liste) {
         <button type="button" class="btn" data-compte="inscription">Créer un compte</button></div>`
     : n < 1
       ? '<div class="ecrire connexion">Vérifiez votre courriel pour pouvoir écrire. <button type="button" class="lien-bouton" data-compte="verifier">Que faire ?</button></div>'
+      : vienne
+        ? `<div class="ecrire connexion">Vous avez déjà interprété ${echapper(cible)} : une interprétation par membre et par entrée.
+            <button type="button" class="btn principal" data-com-act="modifier" data-id="${vienne.id}">Modifier la vôtre</button></div>`
+      : masqueeMienne
+        ? '<div class="ecrire connexion">Votre interprétation de cette entrée a été masquée par un modérateur.</div>'
       : `<form class="ecrire" data-com-form>
           <textarea name="texte" maxlength="${TEXTE_MAX}" required data-aide="${lexique ? 'interpretation' : 'commentaire'}" placeholder="${lexique ? 'Votre interprétation de' : 'Votre commentaire sur'} ${echapper(cible)}…">${echapper(brouillons.get(k) || '')}</textarea>
           <div class="ecrire-bas"><span>${lexique ? 'Signée' : 'Signé'} « ${echapper(session.nom)} »</span>
@@ -167,7 +177,7 @@ function dessiner(zone, liste) {
 
   const fem = lexique ? 'e' : '';
   zone.innerHTML = `<div class="com-entete"><h3>${lexique ? 'Interprétations' : 'Commentaires Alfamous'} · ${liste.length}</h3>
-      <span class="discret">${liste.length > 1 ? `les plus récent${fem}s en premier` : ''}${nbMasques ? ` · dont ${nbMasques} masqué${fem}${nbMasques > 1 ? 's' : ''}` : ''}</span></div>
+      <span class="discret">${liste.length > 1 ? (lexique && uid ? 'les vôtres d’abord, puis les plus récentes' : `les plus récent${fem}s en premier`) : ''}${nbMasques ? ` · dont ${nbMasques} masqué${fem}${nbMasques > 1 ? 's' : ''}` : ''}</span></div>
     ${liste.length ? `<div class="com-liste">${items}</div>` : `<p class="aide">${lexique ? 'Aucune interprétation pour l\'instant.' : 'Aucun commentaire pour l\'instant.'}</p>`}
     ${ecrire}
     ${zone.dataset.forum !== 'non' ? '<div class="forum-verset"></div>' : ''}`;

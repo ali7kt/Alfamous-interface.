@@ -31,6 +31,8 @@ import { ampouleTitre } from './aides-outils.js';
 // Firestore en accepte 20 par requête. Les créations n'en lisent que 2 en tout (limite, interprète).
 const LOT_CREATIONS = 20;
 const LOT_MODIFICATIONS = 5;
+// Un lot peut dépasser les 8 s habituels (réseau lent, premier envoi) : sinon l'import se dirait interrompu à tort.
+const DELAI_LOT = 30000;
 
 const PAR_PAGE = 100; // lignes de la liste affichées d'un coup (« Afficher plus »)
 
@@ -112,7 +114,7 @@ async function dessiner(contenu) {
           Les interprétations importées sont signées « ${echapper(session.nom)} ».</p>
         <p class="form-msg" id="tafsir-import-msg" role="alert"></p>`;
 
-  contenu.innerHTML = `<div class="titre"><h1>Versets</h1>${ampouleTitre('Versets', `Pour interpréter un verset : bouton <b>Interprétations</b> sous chaque verset (une interprétation par membre, elle couvre tout le verset). Cliquez sur un verset de la liste pour ouvrir sa fiche : ses interprétations, ses commentaires et ses racines avec leurs interprétations du lexique.`)}<span class="resume">interprétations de versets</span></div>
+  contenu.innerHTML = `<div class="titre"><h1>Versets</h1>${ampouleTitre('Versets', `Pour interpréter un verset : bouton <b>Interprétations</b> sous chaque verset. Une interprétation par membre et par verset, elle couvre tout le verset : si vous en avez déjà une, vous la modifiez (l'ancienne version reste dans l'historique). Cliquez sur un verset de la liste pour ouvrir sa fiche : ses interprétations, ses commentaires et ses racines avec leurs interprétations du lexique.`)}<span class="resume">interprétations de versets</span></div>
     ${blocListe(membres, uid)}
     <div class="bloc tafsir-bloc"><h2>Exporter <small>format tanzil : sourate|verset|texte</small></h2>${exporter}</div>
     <div class="bloc tafsir-bloc"><h2>Importer vos interprétations <small>même format</small></h2>${importer}</div>`;
@@ -338,7 +340,7 @@ async function importer(bouton) {
       }
       b.set(F.doc(db, `interpretes/${uid}`), { nom: session.nom, dernier: idInterpretation(lot.at(-1).cle, uid), majLe: F.serverTimestamp() });
       await ajouterLimite(b, db, F, session);
-      await avecDelai(b.commit());
+      await avecDelai(b.commit(), DELAI_LOT);
       faites += lot.length; creees += lot.length; avancer();
     }
     for (const lot of enLots(p.remplacees, LOT_MODIFICATIONS)) {
@@ -348,7 +350,7 @@ async function importer(bouton) {
         b.set(F.doc(db, `interpretations/${c.id}/versions/${c.nbVersions}`), { texte: c.texte, le: c.modifieLe ?? c.creeLe });
         b.update(F.doc(db, `interpretations/${c.id}`), { texte: e.texte, modifieLe: F.serverTimestamp(), nbVersions: c.nbVersions + 1 });
       }
-      await avecDelai(b.commit());
+      await avecDelai(b.commit(), DELAI_LOT);
       faites += lot.length; remplacees += lot.length; avancer();
     }
     document.dispatchEvent(new CustomEvent('interpretation-publiee', { detail: { cle: null, uid } }));

@@ -563,7 +563,12 @@ function rubriquesAide() {
       ['Les entrées du Lexique', `<ul>
         <li>La page <a href="#/lexique">Lexique</a> (onglet Tafsir) réunit les <b>interprétations</b> des membres pour un mot, une racine ou une expression.
           Le sens d'un mot se déduit de ses occurrences dans le Coran : les interprétations restent celles de leurs auteurs.</li>
-        <li>Le filtre cherche dans les clés et le texte ; les boutons « Racines du Coran » et « Expressions et autres » trient la liste.</li>
+        <li>Même présentation que la page Versets : menu <b>Auteur</b> (« Mes entrées » d'abord quand vous êtes connecté, ou tous les
+          auteurs, ou un membre), ordre alphabétique ou <b>plus récentes</b>, filtre (clé, auteur, texte) avec son compteur. Les boutons
+          « Racines du Coran », « Expressions et autres » et « À étudier » trient la liste.</li>
+        <li><b>Exporter</b> : les interprétations d'un membre dans un fichier texte, une ligne par entrée : <code>clé|texte</code>
+          (texte vide = « à étudier »). <b>Importer</b> (courriel vérifié) : vos interprétations depuis un tel fichier, après un aperçu ;
+          une interprétation déjà publiée est remplacée par une nouvelle version (l'ancienne reste dans l'historique).</li>
         <li>La fiche d'une racine donne ses occurrences, versets et sourates, et ses <b>racines proches</b> (au moins deux lettres
           qui se suivent, en sens direct ou inverse) : rapprochement par les lettres, pas par le sens.</li>
       </ul>`],
@@ -574,6 +579,8 @@ function rubriquesAide() {
       ['Écrire une interprétation', `<ul>
         <li>Connecté (courriel vérifié) : « + Nouvelle entrée », ou écrire sous une entrée existante. Publié tout de suite, signé de
           votre nom ; modifiable (historique conservé). Les modérateurs peuvent masquer.</li>
+        <li><b>Une interprétation par membre et par entrée</b>, comme pour les versets : si vous en avez déjà une, « Modifier la vôtre ».
+          Dans la fiche, vos interprétations viennent en premier.</li>
       </ul>`],
     ] },
     { id: 'notes', icone: '🗒️', titre: 'Notes et Forum', sous: [

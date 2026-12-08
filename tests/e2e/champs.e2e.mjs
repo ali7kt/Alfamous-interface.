@@ -77,7 +77,8 @@ export default async function (n) {
   // 5. Connecté (membre) : ampoule dans l'écriture d'un commentaire et d'une interprétation.
   await evaluer(`const m = await import('/js/firebase.js'); const { auth, A } = await m.firebase(); await A.signInWithEmailAndPassword(auth, 'membre@essai.local', 'essai123'); return true;`);
   await pause(1500);
-  await aller('#/lexique/' + encodeURIComponent('بشر'), 'form[data-com-form] textarea');
+  // أرض : le membre n'y a pas d'interprétation (une par membre et par entrée, 8 déc. 2026), le formulaire est donc là.
+  await aller('#/lexique/' + encodeURIComponent('أرض'), 'form[data-com-form] textarea');
   await pause(500);
   verifier('fiche lexique : « Interprétations · 2 »', /^Interprétations · \d+/.test(await texte('.com-entete h3') || ''), await texte('.com-entete h3'));
   verifier('fiche lexique : « Votre interprétation de … »', /^Votre interprétation de/.test(await evaluer(`return document.querySelector('form[data-com-form] textarea').placeholder;`)));
