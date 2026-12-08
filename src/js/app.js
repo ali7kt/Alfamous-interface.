@@ -899,7 +899,7 @@ function formReglage() {
     <label>Copie locale ${choix('cache', [['onglets', 'partagée entre onglets (par défaut)'], ['un', 'un seul onglet'], ['aucune', 'aucune']])}</label>
     <label>Canal ${choix('canal', [['continu', 'continu (par défaut)'], ['interrogation', 'interrogations successives']])}</label>
     <label>Session ${choix('session', [['indexeddb', 'IndexedDB (par défaut)'], ['local', 'stockage local']])}</label>
-    <p><button type="submit" class="btn">Appliquer et recharger</button>${modifie ? ' <button type="submit" class="lien-bouton" data-defaut>Par défaut</button>' : ''}</p>
+    <p><button type="button" class="btn" data-appliquer>Appliquer et recharger</button>${modifie ? ' <button type="button" class="lien-bouton" data-defaut>Par défaut</button>' : ''} <span class="discret" data-reglage-msg role="status"></span></p>
   </form>`;
 }
 function zoneMesure() {
@@ -928,17 +928,25 @@ function zoneMesure() {
     contenu.querySelector('#mesure-vitesse')?.scrollIntoView({ block: 'center' });
   });
   // Réglage de connexion : gardé sur l'appareil, appliqué au rechargement (Firebase ne se règle qu'au démarrage).
-  zone.querySelector('[data-reglage]')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const r = { cache: f.get('cache'), canal: f.get('canal'), session: f.get('session') };
+  // Boutons simples (pas d'envoi de formulaire : sur l'iPhone, le choix n'était pas enregistré) ; le réglage enregistré
+  // est relu et affiché avant le rechargement.
+  const form = zone.querySelector('[data-reglage]');
+  form?.addEventListener('submit', (e) => e.preventDefault());
+  const appliquer = (defaut) => {
+    const val = (nom) => form.querySelector(`select[name="${nom}"]`).value;
+    const r = defaut ? { ...REGLAGE_DEFAUT } : { cache: val('cache'), canal: val('canal'), session: val('session') };
+    const msg = form.querySelector('[data-reglage-msg]');
     try {
-      if (e.submitter?.dataset.defaut != null || Object.keys(REGLAGE_DEFAUT).every((k) => r[k] === REGLAGE_DEFAUT[k])) localStorage.removeItem(CLE_REGLAGE);
+      if (Object.keys(REGLAGE_DEFAUT).every((k) => r[k] === REGLAGE_DEFAUT[k])) localStorage.removeItem(CLE_REGLAGE);
       else localStorage.setItem(CLE_REGLAGE, JSON.stringify(r));
-    } catch { /* stockage indisponible */ }
+    } catch (err) { msg.textContent = `Réglage non enregistré : ${err.message}`; return; }
+    const lu = reglageConnexion();
+    msg.textContent = `Enregistré : copie ${lu.cache} · canal ${lu.canal} · session ${lu.session}. Rechargement…`;
     try { sessionStorage.removeItem(CLE_MESURE); } catch { /* rien */ }
-    location.reload();
-  });
+    setTimeout(() => location.reload(), 800);
+  };
+  form?.querySelector('[data-appliquer]')?.addEventListener('click', () => appliquer(false));
+  form?.querySelector('[data-defaut]')?.addEventListener('click', () => appliquer(true));
   zone.querySelector('[data-mesure-copier]')?.addEventListener('click', async () => {
     const msg = zone.querySelector('[data-mesure-msg]');
     try { await navigator.clipboard.writeText(dernier); msg.textContent = 'Copié.'; } catch { msg.textContent = 'Copie impossible : sélectionnez le texte ci-dessus.'; }

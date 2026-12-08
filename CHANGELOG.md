@@ -25,8 +25,15 @@
 - **Réglage de connexion** (À propos, sous la mesure ; gardé sur l'appareil, appliqué au rechargement) : copie locale
   Firestore partagée entre onglets, réservée à un onglet ou aucune ; canal continu ou interrogations successives
   (« long polling ») ; session dans IndexedDB ou le stockage local. Par défaut : le fonctionnement habituel.
+- Mesures suivantes (8 déc., 15 h 30) : lecture directe 40-70 ms, lecture par le SDK tantôt 58 ms, tantôt > 8 s, avec
+  les mêmes réglages : le **canal de Firestore reste coincé** par moments (connexion continue morte pendant la mise en
+  veille d'iOS) jusqu'au prochain démarrage à neuf. Remède : **relance du canal** (disableNetwork / enableNetwork) quand
+  une lecture serveur (lireDocs, lireDoc) dépasse 6 s alors que l'appareil est en ligne, puis second essai ; et
+  d'office au retour dans l'application après plus de 20 s en arrière-plan ; Lexique et Versets lisent avec relance (avecRelance). Le diagnostic mesure aussi la lecture
+  « après relance ». Jamais de relance sur une écriture en attente (avecDelai sert aussi aux écritures : e2e file-attente).
+- Réglage de connexion : boutons simples avec confirmation (sur l'iPhone, le choix n'était pas enregistré).
 - Sommaire d'À propos : la rubrique visée est recalée en fin de défilement si la page s'est allongée entre-temps.
-- Tests : e2e mesure-vitesse (diagnostic, réglage appliqué puis effacé), apropos-sommaire, navigation-lente (article retardé puis Lexique : échoue sur l'ancien routeur, passe avec
+- Tests : e2e canal-coince (canal sans réponse simulé : échoue sans la relance, passe avec), mesure-vitesse (diagnostic, réglage appliqué puis effacé), apropos-sommaire, navigation-lente (article retardé puis Lexique : échoue sur l'ancien routeur, passe avec
   la garde) ; hors-ligne, hors-ligne-communaute, recitation verts.
 
 ### Modifié — Articles : liste sans colonne Date (branche `articles/ligne-auteur-date`, 8 déc. 2026)

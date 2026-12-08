@@ -86,7 +86,7 @@ const HORS_LIGNE = "Pas de connexion, et cette page n'est pas encore gardée sur
 export async function lireDocs(requete, ms = 8000, { videPermis = false } = {}) {
   const { F } = await firebase();
   if (navigator.onLine !== false) {
-    try { return Object.assign(await avecDelai(F.getDocsFromServer(requete), ms), { horsLigne: false }); } catch (e) { if (!enPanne(e)) throw e; }
+    try { return Object.assign(await avecRelance(() => F.getDocsFromServer(requete), ms), { horsLigne: false }); } catch (e) { if (!enPanne(e)) throw e; }
   }
   const snap = await F.getDocsFromCache(requete).catch(() => null);
   if (!snap || (snap.empty && !videPermis)) throw Object.assign(new Error(HORS_LIGNE), { code: 'hors-ligne' });
@@ -95,7 +95,7 @@ export async function lireDocs(requete, ms = 8000, { videPermis = false } = {}) 
 export async function lireDoc(ref, ms = 8000) {
   const { F } = await firebase();
   if (navigator.onLine !== false) {
-    try { return Object.assign(await avecDelai(F.getDocFromServer(ref), ms), { horsLigne: false }); } catch (e) { if (!enPanne(e)) throw e; }
+    try { return Object.assign(await avecRelance(() => F.getDocFromServer(ref), ms), { horsLigne: false }); } catch (e) { if (!enPanne(e)) throw e; }
   }
   const d = await F.getDocFromCache(ref).catch(() => null);
   if (!d) throw Object.assign(new Error(HORS_LIGNE), { code: 'hors-ligne' });
@@ -115,7 +115,42 @@ export function stockage() {
   return pretStockage;
 }
 
-// Promesse limitée dans le temps (émulateurs éteints : Firestore réessaie longtemps sans répondre).
+// Promesse limitée dans le temps (émulateurs éteints : Firestore réessaie longtemps sans répondre). Pas de relance du
+// canal ici : avecDelai sert aussi aux écritures, et relancer pendant qu'elles attendent les ferait refuser (e2e
+// file-attente) ; la relance est réservée aux lectures (avecRelance, retour dans l'application, diagnostic).
 export function avecDelai(promesse, ms = 8000) {
   return Promise.race([promesse, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('délai dépassé'), { code: 'unavailable' })), ms))]);
 }
+
+// ---------- Canal de Firestore coincé (chantier D, 8 déc. 2026) ----------
+// Mesures de l'auteur dans l'application installée sur iPhone : la lecture directe de Firestore (REST) répond en
+// 50 ms, mais le SDK reste sans réponse, par moments, jusqu'au prochain démarrage à neuf. iOS met l'application en
+// veille quand on la quitte : la connexion continue de Firestore meurt sans prévenir et le SDK l'attend. Remède :
+// couper puis rétablir le réseau du SDK (disableNetwork / enableNetwork), qui rouvre le canal ; les lectures en attente
+// échouent aussitôt (puis copie locale ou nouvel essai) et les écoutes reprennent d'elles-mêmes.
+let relance = null;
+export function relancerReseau() {
+  if (!pret || relance) return relance || Promise.resolve();
+  relance = pret.then(async ({ db, F }) => {
+    const borne = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 4000))]);
+    await borne(F.disableNetwork(db));
+    await borne(F.enableNetwork(db));
+  }).catch(() => {}).finally(() => { setTimeout(() => { relance = null; }, 2000); });
+  return relance;
+}
+// Lecture serveur (lectures seulement, jamais d'écriture) : un premier essai court ; s'il dépasse le délai alors que l'appareil est en ligne, relance du canal
+// puis second essai.
+export async function avecRelance(lire, ms = 8000) {
+  try { return await avecDelai(lire(), Math.min(ms, 6000)); } catch (e) {
+    if (e?.code !== 'unavailable' || navigator.onLine === false) throw e;
+    await relancerReseau();
+    return avecDelai(lire(), ms);
+  }
+}
+// Retour dans l'application après une mise en veille (iPhone : application quittée puis rouverte) : canal relancé
+// d'office, avant même la première lecture.
+let cacheLe = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { cacheLe = Date.now(); return; }
+  if (cacheLe && Date.now() - cacheLe > 20e3 && navigator.onLine !== false) relancerReseau();
+});

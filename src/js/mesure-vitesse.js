@@ -3,7 +3,7 @@
 // note le contexte (application installée ou navigateur, service worker, Coran gardé ou en téléchargement, espace
 // utilisé). L'auteur lance la mesure dans l'application installée puis dans Chrome, et colle les deux résultats.
 import { estInstallee, fichiersCoranGardes, telechargementEnCours } from './hors-ligne.js';
-import { firebase, reglageConnexion, LOCAL } from './firebase.js';
+import { firebase, reglageConnexion, relancerReseau, LOCAL } from './firebase.js';
 
 const PAGES = [
   ['#/q/2', '.verset-entete', 'Sourate 2'],
@@ -73,7 +73,11 @@ async function diagnostic() {
   if (demarrage.v) {
     const { auth, db, F, projectId } = demarrage.v;
     parts.push(`session ${dire(await course(auth.authStateReady()))}`);
-    parts.push(`lecture SDK ${dire(await course(F.getDocsFromServer(F.query(F.collection(db, 'interpretes'), F.limit(1)))))}`);
+    const lire = () => F.getDocsFromServer(F.query(F.collection(db, 'interpretes'), F.limit(1)));
+    const sdk = await course(lire());
+    parts.push(`lecture SDK ${dire(sdk)}`);
+    // Canal coincé : relancé, puis la même lecture (c'est ce que fait désormais l'application d'elle-même).
+    if (sdk.erreur) { await relancerReseau(); parts.push(`après relance ${dire(await course(lire()))}`); }
     if (!LOCAL && projectId) {
       const rest = await course(fetch(`https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/interpretes?pageSize=1`, { cache: 'no-store' }));
       parts.push(`lecture directe ${rest.v ? `${rest.ms} ms (${rest.v.status})` : rest.erreur}`);

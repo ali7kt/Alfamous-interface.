@@ -22,18 +22,22 @@ export default async function (n) {
   // Réglage de connexion (diagnostic iPhone) : sans copie, interrogations successives, session en stockage local ;
   // après rechargement, Firestore répond (Lexique) et le diagnostic l'indique ; « Par défaut » efface le réglage.
   await evaluer(`const f = document.querySelector('[data-reglage]'); f.cache.value = 'aucune'; f.canal.value = 'interrogation'; f.session.value = 'local';
-    f.requestSubmit(f.querySelector('button[type=submit]:not([data-defaut])')); return 1;`);
+    f.querySelector('[data-appliquer]').click(); return 1;`);
   await attendre("document.querySelector('[data-reglage] .etat') && JSON.parse(localStorage.getItem('alfamous-reglage-connexion') || '{}').canal === 'interrogation'", 20000);
   verifier("réglage : gardé sur l'appareil, marqué « modifié »", true);
   const diag = await evaluer(`const { firebase } = await import('./js/firebase.js'); const { db, F, auth } = await firebase(); await auth.authStateReady();
     const t0 = performance.now(); await F.getDocsFromServer(F.query(F.collection(db, 'interpretes'), F.limit(1))); return Math.round(performance.now() - t0);`);
+  // Canal relancé (remède du canal coincé sur iPhone) : la lecture suivante répond.
+  const apresRelance = await evaluer(`const { firebase, relancerReseau } = await import('./js/firebase.js'); const { db, F } = await firebase(); await relancerReseau();
+    const t0 = performance.now(); await F.getDocsFromServer(F.query(F.collection(db, 'interpretes'), F.limit(1))); return Math.round(performance.now() - t0);`);
+  verifier('relance du canal : la lecture suivante répond', typeof apresRelance === 'number', String(apresRelance));
   verifier('réglage appliqué : Firestore répond (sans copie, interrogations, stockage local)', typeof diag === 'number', String(diag));
   await aller('#/lexique');
   await attendre("document.querySelector('#filtre-lexique')", 20000);
   verifier("réglage appliqué : le Lexique s'affiche", true);
   await aller('#/apropos');
   await attendre("document.querySelector('[data-reglage] [data-defaut]')", 20000);
-  await evaluer("const f = document.querySelector('[data-reglage]'); f.requestSubmit(f.querySelector('[data-defaut]')); return 1;");
+  await evaluer("document.querySelector('[data-reglage] [data-defaut]').click(); return 1;");
   await attendre("document.querySelector('[data-reglage]') && !document.querySelector('[data-reglage] .etat')", 20000);
   verifier('« Par défaut » : réglage effacé', await evaluer("return localStorage.getItem('alfamous-reglage-connexion') === null;"));
 
