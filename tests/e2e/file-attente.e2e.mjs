@@ -8,7 +8,10 @@ export default async function (n) {
   const avion = (oui) => cmd('Network.emulateNetworkConditions', { offline: oui, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   const naviguer = async (hash) => { await evaluer(`location.hash = ${JSON.stringify(hash)}; return 1;`); await pause(600); };
   const compteur = () => evaluer("const b = document.querySelector('#file-attente'); return b && !b.hidden ? b.textContent.trim() : '';");
-  const RACINE = encodeURIComponent('كتب'); // racine que les autres scénarios ne comptent pas (émulateurs partagés)
+  // Racines que les autres scénarios ne comptent pas (émulateurs partagés). Une interprétation par membre et par entrée :
+  // au 2e essai du lanceur, celle du 1er essai occupe la première racine libre ; on prend alors la suivante.
+  const RACINES = ['كتب', 'سمع', 'بصر', 'نور'];
+  let RACINE = encodeURIComponent(RACINES[0]);
   await cmd('Network.enable');
 
   // En ligne : connexion, Mes Notes et la fiche du lexique lues une fois (copie de l'appareil).
@@ -17,8 +20,14 @@ export default async function (n) {
   await connecter('membre@essai.local');
   await naviguer('#/forum'); await naviguer('#/notes');
   await attendre("document.querySelector('.liste-fils') || document.querySelector('#contenu .erreur')", 20000);
-  await aller(`#/lexique/${RACINE}`, 'form[data-com-form] textarea');
-  await attendre("document.querySelector('form[data-com-form] textarea')", 20000);
+  for (const r of RACINES) {
+    RACINE = encodeURIComponent(r);
+    await aller(`#/lexique/${RACINE}`, 'form[data-com-form] textarea');
+    // Formulaire « nouvelle interprétation » ou « Modifier la vôtre » (racine déjà prise par ce membre) : la suivante.
+    await attendre("document.querySelector('form[data-com-form] textarea') || [...document.querySelectorAll('.commentaires button, .commentaires a')].some((b) => /Modifier la vôtre/.test(b.textContent))", 20000);
+    if (await evaluer("return !!document.querySelector('form[data-com-form] textarea');")) break;
+  }
+  await attendre("document.querySelector('form[data-com-form] textarea')", 5000);
 
   // Mode avion : nouvelle note.
   await avion(true);
@@ -27,8 +36,9 @@ export default async function (n) {
   await attendre("document.querySelector('#editeur[data-pret] .zone-note')", 10000);
   await evaluer("const f = document.querySelector('#editeur'); f.titre.value = 'Note écrite en avion'; f.querySelector('.zone-note').innerHTML = '<p>Texte de la note hors connexion</p>'; f.querySelector('[data-note=enregistrer]').click(); return 1;");
   await attendre("/^#\\/note\\/[A-Za-z0-9]+$/.test(location.hash) && document.querySelector('#editeur')", 15000);
-  verifier('note en avion : enregistrée sur l’appareil, avis « envoi au retour du réseau »',
-    await evaluer("const a = document.querySelector('.avis'); return !!a && !a.hidden && a.textContent.includes('retour du réseau');"),
+  // L'avis arrive juste après l'enregistrement : l'attendre (machine lente de GitHub) plutôt que de le lire aussitôt.
+  const avisVu = await attendre("(() => { const a = document.querySelector('.avis'); return !!a && !a.hidden && a.textContent.includes('retour du réseau'); })()", 8000).catch(() => false);
+  verifier('note en avion : enregistrée sur l’appareil, avis « envoi au retour du réseau »', avisVu,
     await evaluer("return document.querySelector('.avis')?.textContent || '(pas d’avis)';"));
   verifier('compteur ⏳ 1 dans l’en-tête', (await compteur()) === '⏳ 1', await compteur());
   await naviguer('#/notes');

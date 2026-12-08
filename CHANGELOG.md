@@ -1,6 +1,13 @@
 # Journal des changements
 
 ## [Non publié]
+### Corrigé — test e2e file-attente stable (branche `tests/file-attente-stable`, 8 déc. 2026)
+- Sur GitHub (machine plus lente), l'avis « envoi au retour du réseau » était lu une fraction de seconde trop tôt :
+  il est maintenant attendu (8 s au plus).
+- Au 2e essai du lanceur, l'interprétation du 1er essai occupait la racine كتب (une par membre et par entrée) et le
+  scénario échouait toujours : il prend désormais la première racine libre (كتب, سمع, بصر, نور).
+- Aucun changement de l'application.
+
 ### Modifié — lenteur de l'application installée sur iPhone, chantier D (branche `perf/app-installee-iphone`, 8 déc. 2026)
 - Constat de l'auteur : pages lentes dans l'application installée, instantanées dans Chrome sur iPhone (où il n'y a pas
   de service worker). Mesures sur ordinateur (Chrome, processeur ralenti ×4, version construite) : ni le service worker
