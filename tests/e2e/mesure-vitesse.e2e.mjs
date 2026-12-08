@@ -15,13 +15,13 @@ export default async function (n) {
   const r = await evaluer("return document.querySelector('.mesure-resultat').textContent;");
   verifier('rapport : contexte (navigateur, service worker actif, Coran)', /Mode : navigateur · service worker : actif/.test(r) && /Coran : \d+ \/ 229/.test(r), r.split('\n').slice(1, 3).join(' | '));
   verifier('rapport : deux passages, huit pages chacun, aucune au-delà de 15 s', /^Passage 1 : total/m.test(r) && /^Passage 2 : total/m.test(r) && !/> 15 s/.test(r) && r.split('\n').filter((l) => l.startsWith('Passage')).join(' ').match(/ ms/g)?.length === 16, r.split('\n').filter((l) => l.startsWith('Passage')).join(' | '));
-  verifier('rapport : diagnostic de la connexion (réglage, IndexedDB, session, lecture SDK)', /^Réglage de connexion : copie onglets · canal continu · session indexeddb$/m.test(r) && /^Connexion : IndexedDB \d+ ms · démarrage \d+ ms · session \d+ ms · lecture SDK \d+ ms$/m.test(r), r.split('\n').filter((l) => /^(Réglage|Connexion)/.test(l)).join(' | '));
+  verifier('rapport : diagnostic de la connexion (réglage, IndexedDB, session, lecture SDK)', /^Réglage de connexion : copie onglets · canal continu · session indexeddb$/m.test(r) && /^Connexion : IndexedDB \d+ ms · démarrage \d+ ms · session \d+ ms · lecture SDK \d+ ms · sans copie \d+ ms · sans copie \+ interrogations \d+ ms$/m.test(r), r.split('\n').filter((l) => /^(Réglage|Connexion)/.test(l)).join(' | '));
   verifier('rapport : bouton Copier', await evaluer("return !!document.querySelector('[data-mesure-copier]');"));
   await capture('m1-rapport');
 
-  // Réglage de connexion (diagnostic iPhone) : sans copie, interrogations successives, session en stockage local ;
+  // Réglage de connexion (diagnostic iPhone) : copie à un onglet (défaut de l'application installée), interrogations, session en stockage local ;
   // après rechargement, Firestore répond (Lexique) et le diagnostic l'indique ; « Par défaut » efface le réglage.
-  await evaluer(`const f = document.querySelector('[data-reglage]'); f.cache.value = 'aucune'; f.canal.value = 'interrogation'; f.session.value = 'local';
+  await evaluer(`const f = document.querySelector('[data-reglage]'); f.cache.value = 'un'; f.canal.value = 'interrogation'; f.session.value = 'local';
     f.querySelector('[data-appliquer]').click(); return 1;`);
   await attendre("document.querySelector('[data-reglage] .etat') && JSON.parse(localStorage.getItem('alfamous-reglage-connexion') || '{}').canal === 'interrogation'", 20000);
   verifier("réglage : gardé sur l'appareil, marqué « modifié »", true);
@@ -31,7 +31,7 @@ export default async function (n) {
   const apresRelance = await evaluer(`const { firebase, relancerReseau } = await import('./js/firebase.js'); const { db, F } = await firebase(); await relancerReseau();
     const t0 = performance.now(); await F.getDocsFromServer(F.query(F.collection(db, 'interpretes'), F.limit(1))); return Math.round(performance.now() - t0);`);
   verifier('relance du canal : la lecture suivante répond', typeof apresRelance === 'number', String(apresRelance));
-  verifier('réglage appliqué : Firestore répond (sans copie, interrogations, stockage local)', typeof diag === 'number', String(diag));
+  verifier('réglage appliqué : Firestore répond (copie à un onglet qui en prend la propriété, interrogations, stockage local)', typeof diag === 'number', String(diag));
   await aller('#/lexique');
   await attendre("document.querySelector('#filtre-lexique')", 20000);
   verifier("réglage appliqué : le Lexique s'affiche", true);

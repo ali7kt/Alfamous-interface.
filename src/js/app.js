@@ -892,13 +892,13 @@ const CLE_MESURE = 'alfamous-mesure-vitesse';
 // Réglage de connexion (diagnostic iPhone du chantier D) : trois choix, puis « Appliquer et recharger ».
 function formReglage() {
   const r = reglageConnexion();
-  const choix = (nom, options) => `<select name="${nom}">${options.map(([v, t]) => `<option value="${v}"${r[nom] === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  const choix = (nom, options) => `<select name="${nom}">${options.map(([v, t]) => `<option value="${v}"${r[nom] === v ? ' selected' : ''}>${t}${REGLAGE_DEFAUT[nom] === v ? ' (par défaut)' : ''}</option>`).join('')}</select>`;
   const modifie = Object.keys(REGLAGE_DEFAUT).some((k) => r[k] !== REGLAGE_DEFAUT[k]);
   return `<form class="reglage-connexion" data-reglage>
     <p><b>Réglage de connexion</b>${modifie ? ' <span class="etat brouillon">modifié</span>' : ''} ${ampouleTitre('Réglage de connexion', `Pour trouver pourquoi Firestore ne répond pas dans l'application installée sur iPhone. Changez un seul choix, touchez « Appliquer et recharger », puis relancez la mesure : la ligne « Connexion » du résultat dit si la lecture répond. Copie locale : ce qui a été lu reste lisible sans réseau (« aucune » : plus de lecture hors connexion tant que ce choix reste). Canal : connexion continue, ou interrogations successives (plus lent, mais passe partout). Session : où votre connexion au compte est gardée. Le réglage ne vaut que pour cet appareil ; « Par défaut » revient au fonctionnement habituel.`)}</p>
-    <label>Copie locale ${choix('cache', [['onglets', 'partagée entre onglets (par défaut)'], ['un', 'un seul onglet'], ['aucune', 'aucune']])}</label>
-    <label>Canal ${choix('canal', [['continu', 'continu (par défaut)'], ['interrogation', 'interrogations successives']])}</label>
-    <label>Session ${choix('session', [['indexeddb', 'IndexedDB (par défaut)'], ['local', 'stockage local']])}</label>
+    <label>Copie locale ${choix('cache', [['onglets', 'partagée entre onglets'], ['un', 'un seul onglet'], ['aucune', 'aucune']])}</label>
+    <label>Canal ${choix('canal', [['continu', 'continu'], ['interrogation', 'interrogations successives']])}</label>
+    <label>Session ${choix('session', [['indexeddb', 'IndexedDB'], ['local', 'stockage local']])}</label>
     <p><button type="button" class="btn" data-appliquer>Appliquer et recharger</button>${modifie ? ' <button type="button" class="lien-bouton" data-defaut>Par défaut</button>' : ''} <span class="discret" data-reglage-msg role="status"></span></p>
   </form>`;
 }

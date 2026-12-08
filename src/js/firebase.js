@@ -17,7 +17,12 @@ let pret = null;
 // (aucune) ; canal : connexion continue (continu) ou par interrogations successives (interrogation, « long polling ») ;
 // session : session de connexion gardée dans IndexedDB (indexeddb) ou dans le stockage local (local).
 export const CLE_REGLAGE = 'alfamous-reglage-connexion';
-export const REGLAGE_DEFAUT = { cache: 'onglets', canal: 'continu', session: 'indexeddb' };
+// Application installée (une seule fenêtre) : copie réservée à un onglet, dont l'instance qui démarre prend la
+// propriété. Mesures de l'auteur sur iPhone (8 déc. 2026, 16 h 27) : après désinstallation et réinstallation, tout
+// répond ; avant, la copie « partagée entre onglets » restait bloquée (une instance mise en veille par iOS gardait le
+// rôle principal et la nouvelle attendait derrière elle), même après une relance du canal.
+const INSTALLEE = typeof matchMedia === 'function' && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
+export const REGLAGE_DEFAUT = { cache: INSTALLEE ? 'un' : 'onglets', canal: 'continu', session: 'indexeddb' };
 export function reglageConnexion() {
   try { return { ...REGLAGE_DEFAUT, ...JSON.parse(localStorage.getItem(CLE_REGLAGE) || '{}') }; } catch { return { ...REGLAGE_DEFAUT }; }
 }
@@ -45,7 +50,7 @@ async function initialiser() {
   // qui la refuse (navigation privée…) : Firestore sans copie, comme avant.
   const options = {
     localCache: r.cache === 'aucune' ? F.memoryLocalCache()
-      : F.persistentLocalCache({ tabManager: r.cache === 'un' ? F.persistentSingleTabManager() : F.persistentMultipleTabManager() }),
+      : F.persistentLocalCache({ tabManager: r.cache === 'un' ? F.persistentSingleTabManager({ forceOwnership: true }) : F.persistentMultipleTabManager() }),
   };
   if (r.canal === 'interrogation') options.experimentalForceLongPolling = true;
   let db;
@@ -57,7 +62,7 @@ async function initialiser() {
     F.connectFirestoreEmulator(db, location.hostname, Number(location.port) || 80);
     Fn.connectFunctionsEmulator(fonctions, location.hostname, Number(location.port) || 80); // relais vers 5001
   }
-  return { auth, db, A, F, fonctions, Fn, projectId: config.projectId };
+  return { auth, db, A, F, fonctions, Fn, projectId: config.projectId, config };
 }
 
 // Configuration Web de Firebase (pas un secret) : servie par Hosting ; gardée sur l'appareil pour démarrer sans réseau.
@@ -154,3 +159,23 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { cacheLe = Date.now(); return; }
   if (cacheLe && Date.now() - cacheLe > 20e3 && navigator.onLine !== false) relancerReseau();
 });
+
+// Diagnostic (À propos › Mesurer la vitesse) : une lecture publique faite par une instance de Firebase à part, sans
+// copie locale (et, au choix, par interrogations successives), à côté de l'instance normale. Départage sur l'appareil
+// même, sans recharger : si la variante répond quand l'instance normale reste muette, c'est la copie locale (IndexedDB)
+// qui bloque. L'instance est supprimée après la lecture.
+let nVariante = 0;
+export async function essaiVariante({ interrogation = false } = {}, ms = 8000) {
+  const { config, F } = await firebase();
+  const { initializeApp, deleteApp } = await import(`${SDK}/firebase-app.js`);
+  const app = initializeApp(config, `diagnostic-${++nVariante}`);
+  const t0 = performance.now();
+  try {
+    const db = F.initializeFirestore(app, { localCache: F.memoryLocalCache(), ...(interrogation ? { experimentalForceLongPolling: true } : {}) });
+    if (LOCAL) F.connectFirestoreEmulator(db, location.hostname, Number(location.port) || 80);
+    await avecDelai(F.getDocsFromServer(F.query(F.collection(db, 'interpretes'), F.limit(1))), ms);
+    return `${Math.round(performance.now() - t0)} ms`;
+  } catch (e) {
+    return e?.code === 'unavailable' && performance.now() - t0 >= ms - 50 ? `> ${ms / 1000} s` : (e?.code || e?.message || 'erreur');
+  } finally { deleteApp(app).catch(() => {}); }
+}

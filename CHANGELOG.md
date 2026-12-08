@@ -31,6 +31,14 @@
   une lecture serveur (lireDocs, lireDoc) dépasse 6 s alors que l'appareil est en ligne, puis second essai ; et
   d'office au retour dans l'application après plus de 20 s en arrière-plan ; Lexique et Versets lisent avec relance (avecRelance). Le diagnostic mesure aussi la lecture
   « après relance ». Jamais de relance sur une écriture en attente (avecDelai sert aussi aux écritures : e2e file-attente).
+- Mesure suivante (8 déc., 16 h 17) : lecture SDK et lecture après relance toutes deux > 8 s, lecture directe 412 ms :
+  la relance ne suffit pas. Le diagnostic essaie désormais, dans la même mesure, deux instances de Firebase à part
+  **sans copie locale** (canal continu, puis interrogations successives) pour départager la copie IndexedDB et le canal.
+- Essai de l'auteur (16 h 27) : application désinstallée puis réinstallée (stockage effacé) → tout répond (lecture
+  SDK 87 ms, pages 50-550 ms). Cause : la **copie locale « partagée entre onglets »** de l'ancienne installation restait
+  bloquée (instance mise en veille par iOS gardant le rôle principal). **Application installée : copie réservée à un
+  seul onglet, qui en prend la propriété au démarrage** (persistentSingleTabManager({ forceOwnership: true })) ; la
+  lecture hors connexion reste. Navigateur : inchangé (plusieurs onglets).
 - Réglage de connexion : boutons simples avec confirmation (sur l'iPhone, le choix n'était pas enregistré).
 - Sommaire d'À propos : la rubrique visée est recalée en fin de défilement si la page s'est allongée entre-temps.
 - Tests : e2e canal-coince (canal sans réponse simulé : échoue sans la relance, passe avec), mesure-vitesse (diagnostic, réglage appliqué puis effacé), apropos-sommaire, navigation-lente (article retardé puis Lexique : échoue sur l'ancien routeur, passe avec
