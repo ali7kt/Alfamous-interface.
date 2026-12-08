@@ -63,8 +63,8 @@ export default async function (n) {
   await capture('c2-ampoule-sons');
   await evaluer("document.body.click(); return 1;");
   await verifierPage('#/lexique', "document.querySelector('#filtre-lexique')", 'Lexique');
-  await verifierPage('#/tafsir', "document.querySelector('#contenu h1')?.textContent === 'Tafsir'", 'Tafsir');
-  verifier('Tafsir : ampoule au titre, plus d\'introduction', await evaluer("return !!document.querySelector('.titre .ampoule-titre') && !document.querySelector('.tafsir-intro');"));
+  await verifierPage('#/tafsir/versets', "document.querySelector('#contenu h1')?.textContent === 'Versets'", 'Versets');
+  verifier('Versets : ampoule au titre, plus d\'introduction', await evaluer("return !!document.querySelector('.titre .ampoule-titre') && !document.querySelector('.tafsir-intro');"));
   await verifierPage('#/biblio', "document.querySelector('.filtre-biblio')", 'Biblio');
   await verifierPage('#/temoignages', "document.querySelector('#contenu h1')", 'Témoignages');
   await verifierPage('#/apprendre', "document.querySelector('.app-cartes')", 'iqraʾ');

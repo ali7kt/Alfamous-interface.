@@ -113,7 +113,7 @@ export function fichierTanzil(docs, { nom, date }) {
     .map((d) => `${d.cle.replace(':', '|')}|${uneLigne(d.texte)}`);
   return [
     `# Interprétations de ${uneLigne(nom)} (Alfamous) — format tanzil : sourate|verset|texte, une ligne par verset.`,
-    `# Exporté le ${date} : ${lignes.length} verset${lignes.length > 1 ? 's' : ''}. Réimportable dans la page Tafsir d'Alfamous.`,
+    `# Exporté le ${date} : ${lignes.length} verset${lignes.length > 1 ? 's' : ''}. Réimportable dans la page Versets (onglet Tafsir) d'Alfamous.`,
     ...lignes, '',
   ].join('\n');
 }
@@ -137,6 +137,8 @@ export function cleFiche(hash) {
   return m ? `${Number(m[1])}:${Number(m[2])}` : null;
 }
 export const lienFiche = (cle) => `#/tafsir/${cle}`;
+// Liste des versets interprétés (page Versets du groupe Tafsir, 7 déc. 2026) ; l'ancienne adresse #/tafsir y renvoie.
+export const LISTE_VERSETS = '#/tafsir/versets';
 
 const ms = (d) => (d?.toMillis ? d.toMillis() : d instanceof Date ? d.getTime() : typeof d === 'number' ? d : 0);
 

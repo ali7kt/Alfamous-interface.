@@ -1,6 +1,18 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — menu principal : Tafsir et Articles (branche `app/menu-tafsir-articles`, 7 déc. 2026)
+- Décision de l'auteur (7 déc., 22 h 46, boîte de dépôt) : le menu devient Loupe (Lecture) · **Tafsir** · Notes ·
+  **Articles** · 🎓 iqraʾ · Communauté · ?.
+- L'onglet « Lexique » devient **Tafsir**, avec deux pages : **Lexique** (racines et expressions, `#/lexique` inchangé)
+  et **Versets** (l'ancienne page Tafsir, liste des versets interprétés). Nouvelle adresse `#/tafsir/versets` ;
+  l'ancienne `#/tafsir` y renvoie (sans entrée de plus dans l'historique) ; la fiche d'un verset garde `#/tafsir/2:255`.
+- **Articles** quitte Communauté pour un onglet à lui, sans second bandeau. Communauté garde Biblio, Forum,
+  Témoignages et Contact (et ouvre Biblio au départ).
+- Aide : rubriques dans l'ordre du nouveau menu, phrase du menu (sept onglets), rubrique « Tafsir (Lexique et Versets) »
+  avec une sous-rubrique Versets, liens vers `#/tafsir/versets`.
+- Tests : tests/tafsir-liste.test.mjs ; e2e menu, tafsir-liste, tafsir-import, champs-sens.
+
 ### Modifié — récitation : EveryAyah sur permission, « Ma récitation » (branche `recitation/source-personnelle`, 7 déc. 2026)
 - **Qui écoute** (décision de l'auteur, maquette `docs/maquettes/recitation.html`) : la récitation d'EveryAyah n'est plus
   lue que pour les membres qu'un admin a autorisés (**case EveryAyah** de l'onglet Membres, décochée pour tous au départ,

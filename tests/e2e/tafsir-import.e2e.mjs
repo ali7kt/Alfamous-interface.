@@ -17,7 +17,7 @@ export default async function (n) {
   const texteDe = (sel) => evaluer(`return document.querySelector(${JSON.stringify(sel)})?.textContent || '';`);
 
   // Visiteur : export ouvert à tous, import réservé aux membres.
-  await aller('#/tafsir');
+  await aller('#/tafsir/versets');
   await attendre("document.querySelector('#tafsir-auteur option')", 15000);
   verifier('export : Admin Essai dans la liste des interprètes', /Admin Essai/.test(await texteDe('#tafsir-auteur')));
   verifier('page ouverte en premier : flèches de l’en-tête présentes, plus de « ← Retour »', await evaluer("return !!document.querySelector('.nav-hist [data-nav=\"precedent\"]') && !document.querySelector('#contenu a.retour');"));
@@ -30,7 +30,7 @@ export default async function (n) {
 
   // Membre : aperçu, Annuler, puis import.
   await connecter('membre@essai.local');
-  await aller('#/tafsir');
+  await aller('#/tafsir/versets');
   await attendre("document.querySelector('#tafsir-fichier')", 15000);
   const FICHIER = [`# essai`, `${S}|1|[Essai] Dis : je cherche refuge auprès du Seigneur de l'aube.`,
     `${S}|2|[Essai] Contre le mal de ce qu'Il a créé.`, `${S}|9|verset inexistant`, `${S}|3|[Essai] Premier jet.`,
@@ -61,7 +61,7 @@ export default async function (n) {
   verifier('sous le verset : interprétation importée, à son nom', /obscurité quand elle s'étend/.test(await texteDe(`.verset[data-cle="${S}:3"] .interp-item.ouvert`)));
 
   // Second import : verset 1 modifié → remplacé (nouvelle version), les autres identiques.
-  await aller('#/tafsir');
+  await aller('#/tafsir/versets');
   await attendre("document.querySelector('#tafsir-fichier')", 15000);
   await choisir('v2.txt', FICHIER.replace('auprès du Seigneur de l\'aube', 'auprès du Seigneur du point du jour'));
   await attendre("document.querySelector('[data-tafsir=\"importer\"]')", 15000);

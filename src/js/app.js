@@ -498,9 +498,9 @@ function rubriquesAide() {
   return [
     { id: 'lecture', icone: '🔍', titre: 'Lecture et recherche', sous: [
       ['Rechercher', `<p>Le champ de recherche est dans l'onglet <b>Lecture</b> (la loupe du menu) ; les autres onglets ont leur propre filtre.
-        Le menu a six onglets : Lecture, <b>🎓 iqraʾ</b> (iqraʾ et Sons), <b>Lexique</b> (Lexique et Tafsir), Notes,
-        <b>Communauté</b> (l'icône aux deux bulles : Articles, Biblio, Forum, Témoignages et Contact) et <b>?</b> (Aide et À propos) ;
-        dans un groupe, un second bandeau montre ses pages.
+        Le menu a sept onglets : Lecture (la loupe), <b>Tafsir</b> (Lexique et Versets), Notes, Articles, <b>🎓 iqraʾ</b>
+        (iqraʾ, Sons, Clavier parlant, Enregistrer ma voix), <b>Communauté</b> (l'icône aux deux bulles : Biblio, Forum,
+        Témoignages et Contact) et <b>?</b> (Aide et À propos) ; dans un groupe, un second bandeau montre ses pages.
         Cherchez un verset (${ex('2:255')}), une sourate (${ex('19')}), une page (${ex('p 50')}),
         un ou plusieurs mots en arabe ou en lettres latines, ou une ou plusieurs racines.</p>
       <ul>
@@ -530,7 +530,7 @@ function rubriquesAide() {
           un commentaire peut ne porter que sur une partie du verset, et on peut en écrire plusieurs.</li>
         <li>Connecté avec un courriel vérifié : écrivez la vôtre, puis modifiez-la quand vous voulez (les versions précédentes restent
           dans l'historique). Dès votre première interprétation, votre nom s'ajoute au menu de l'en-tête (groupe Alfamous).</li>
-        <li>Page <a href="#/tafsir">Tafsir</a> (onglet Lexique) : la liste des versets interprétés, <b>vos versets</b> d'abord
+        <li>Page <a href="#/tafsir/versets">Versets</a> (onglet Tafsir) : la liste des versets interprétés, <b>vos versets</b> d'abord
           (menu <b>Auteur</b> pour voir ceux d'un autre membre ou de tous), à filtrer par sourate (<code>2</code>), verset
           (<code>2:255</code>), nom ou mot. Un clic ouvre la <b>fiche du verset</b> (aussi par le lien « Fiche du verset » sous
           chaque verset) : ses interprétations (celles des membres dépliées, celles de Tanzil d'un clic), ses commentaires et
@@ -558,6 +558,40 @@ function rubriquesAide() {
           du site (visiteurs et auteurs compris) ; chaque modification enregistrée compte en plus. Le nombre exact s'affiche au survol.</li>
       </ul>`],
     ] },
+    { id: 'lexique', icone: '📚', titre: 'Tafsir (Lexique et Versets)', sous: [
+      ['Les entrées du Lexique', `<ul>
+        <li>La page <a href="#/lexique">Lexique</a> (onglet Tafsir) réunit les <b>interprétations</b> des membres pour un mot, une racine ou une expression.
+          Le sens d'un mot se déduit de ses occurrences dans le Coran : les interprétations restent celles de leurs auteurs.</li>
+        <li>Le filtre cherche dans les clés et le texte ; les boutons « Racines du Coran » et « Expressions et autres » trient la liste.</li>
+        <li>La fiche d'une racine donne ses occurrences, versets et sourates, et ses <b>racines proches</b> (au moins deux lettres
+          qui se suivent, en sens direct ou inverse) : rapprochement par les lettres, pas par le sens.</li>
+      </ul>`],
+      ['Versets', `<ul>
+        <li>La page <a href="#/tafsir/versets">Versets</a> (onglet Tafsir) réunit les <b>interprétations des versets</b> : la liste
+          des versets interprétés et la fiche de chaque verset (voir « Interpréter un verset » dans Lecture et recherche).</li>
+      </ul>`],
+      ['Écrire une interprétation', `<ul>
+        <li>Connecté (courriel vérifié) : « + Nouvelle entrée », ou écrire sous une entrée existante. Publié tout de suite, signé de
+          votre nom ; modifiable (historique conservé). Les modérateurs peuvent masquer.</li>
+      </ul>`],
+    ] },
+    { id: 'notes', icone: '🗒️', titre: 'Notes et Forum', sous: [
+      ['Mes Notes', `<ul>
+        <li>L'onglet <a href="#/notes">Notes</a> (connecté) garde vos notes <b>privées</b>, liées si vous voulez à un verset, une racine,
+          une entrée du lexique ou un article.</li>
+      </ul>`],
+      ['Forum', `<ul>
+        <li>« Publier au forum » fait d'une note un <b>fil</b> lisible par tous, auquel les membres répondent. Vous pouvez dépublier
+          votre fil tant qu'il n'a pas de réponse d'un autre membre.</li>
+      </ul>`],
+    ] },
+    { id: 'articles', icone: '📰', titre: 'Articles', sous: [
+      ['Lire et commenter', `<ul>
+        <li>La page <a href="#/articles">Articles</a> (onglet du menu) présente les articles publiés : filtre par texte, famille et libellé ;
+          « Articles plus anciens » complète la liste. Les membres connectés commentent un article comme un verset.</li>
+        <li>Les rédacteurs (modérateurs) écrivent, publient et retirent leurs articles ; l'administrateur peut tout modifier.</li>
+      </ul>`],
+    ] },
     { id: 'apprendre', icone: '🎓', titre: 'iqraʾ (Apprendre)', sous: [
       ['Le parcours', `<ul>
         <li>L'onglet <a href="#/apprendre">iqraʾ</a> (« lis », en arabe) s'adresse à tous, enfants compris : quatre étapes pour lire l'arabe du Coran,
@@ -571,19 +605,6 @@ function rubriquesAide() {
         <li><b>Étoiles</b> : une par étape ouverte, jusqu'à trois pour « Écouter et choisir » selon le meilleur score (7 sur 10 : deux,
           10 sur 10 : trois). L'avancement est gardé dans le navigateur, sans compte.</li>
         <li>Pour aller plus loin : les fiches des <a href="#/sons">🎵 Sons</a> et le <a href="#/clavier">clavier parlant</a> (bandeau de 🎓 iqraʾ).</li>
-      </ul>`],
-    ] },
-    { id: 'lexique', icone: '📚', titre: 'Lexique', sous: [
-      ['Les entrées', `<ul>
-        <li>L'onglet <a href="#/lexique">Lexique</a> réunit les <b>interprétations</b> des membres pour un mot, une racine ou une expression.
-          Le sens d'un mot se déduit de ses occurrences dans le Coran : les interprétations restent celles de leurs auteurs.</li>
-        <li>Le filtre cherche dans les clés et le texte ; les boutons « Racines du Coran » et « Expressions et autres » trient la liste.</li>
-        <li>La fiche d'une racine donne ses occurrences, versets et sourates, et ses <b>racines proches</b> (au moins deux lettres
-          qui se suivent, en sens direct ou inverse) : rapprochement par les lettres, pas par le sens.</li>
-      </ul>`],
-      ['Écrire une interprétation', `<ul>
-        <li>Connecté (courriel vérifié) : « + Nouvelle entrée », ou écrire sous une entrée existante. Publié tout de suite, signé de
-          votre nom ; modifiable (historique conservé). Les modérateurs peuvent masquer.</li>
       </ul>`],
     ] },
     { id: 'sons', icone: '🎵', titre: 'Sons', sous: [
@@ -638,23 +659,6 @@ function rubriquesAide() {
           📋 Copier.</li>
         <li><b>Un long passage</b> (plus de 40 caractères, jusqu'à 500, un verset entier par exemple) : 🔊 Écouter, 🔍 Rechercher ces
           mots, 📋 Copier (l'enregistrement est limité à 40 caractères). Au-delà de 500 caractères, pas de menu.</li>
-      </ul>`],
-    ] },
-    { id: 'articles', icone: '📰', titre: 'Articles', sous: [
-      ['Lire et commenter', `<ul>
-        <li>La page <a href="#/articles">Articles</a> (dans <b>Communauté</b>) présente les articles publiés : filtre par texte, famille et libellé ;
-          « Articles plus anciens » complète la liste. Les membres connectés commentent un article comme un verset.</li>
-        <li>Les rédacteurs (modérateurs) écrivent, publient et retirent leurs articles ; l'administrateur peut tout modifier.</li>
-      </ul>`],
-    ] },
-    { id: 'notes', icone: '🗒️', titre: 'Notes et Forum', sous: [
-      ['Mes Notes', `<ul>
-        <li>L'onglet <a href="#/notes">Notes</a> (connecté) garde vos notes <b>privées</b>, liées si vous voulez à un verset, une racine,
-          une entrée du lexique ou un article.</li>
-      </ul>`],
-      ['Forum', `<ul>
-        <li>« Publier au forum » fait d'une note un <b>fil</b> lisible par tous, auquel les membres répondent. Vous pouvez dépublier
-          votre fil tant qu'il n'a pas de réponse d'un autre membre.</li>
       </ul>`],
     ] },
     { id: 'biblio', icone: '📖', titre: 'Biblio', sous: [

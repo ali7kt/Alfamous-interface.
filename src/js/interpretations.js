@@ -198,7 +198,7 @@ async function dessiner(zone, liste, erreur = null) {
   // Ouvert avant ce nouveau dessin : il le reste (et se recharge).
   const racinesOuvert = !!zone.querySelector(':scope > details.racines-verset[open]');
   zone.innerHTML = `<div class="com-entete"><h3>Interprétations</h3>
-      <span class="discret">chacune couvre tout le verset${tout ? '' : ` · cliquez sur un nom pour la lire · <a href="${lienFiche(cle)}" class="interp-fiche" title="Page Tafsir : toutes les interprétations et les commentaires du verset">Fiche du verset</a>`}</span></div>
+      <span class="discret">chacune couvre tout le verset${tout ? '' : ` · cliquez sur un nom pour la lire · <a href="${lienFiche(cle)}" class="interp-fiche" title="Onglet Tafsir : toutes les interprétations et les commentaires du verset">Fiche du verset</a>`}</span></div>
     ${tanzil}
     <div class="interp-cat"><h4>Alfamous <span class="discret">· membres${liste ? ` · ${liste.length}` : ''}</span></h4>${alfamous}${ecrire}</div>
     ${tout ? '' : blocRacinesReplie(cle, racinesOuvert)}`;

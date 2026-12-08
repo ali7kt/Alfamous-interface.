@@ -1,7 +1,7 @@
-// Essai de bout en bout : menu à 6 onglets (4 déc. 2026) : 🎓 iqraʾ (iqraʾ, Sons), Lexique (Lexique, Tafsir), Communauté
-// (Articles, Biblio, Forum, Témoignages, Contact), « ? » (Aide, À propos) ; second bandeau du groupe ouvert ;
-// sur téléphone, rien de caché, pas de flèches.
-export const titre = 'Menu à 6 onglets, second bandeau, tout visible sur téléphone';
+// Essai de bout en bout : menu (7 déc. 2026, décision de l'auteur) : Loupe · Tafsir (Lexique, Versets) · Notes · Articles
+// · 🎓 iqraʾ (iqraʾ, Sons…) · Communauté (Biblio, Forum, Témoignages, Contact) · « ? » (Aide, À propos) ; second bandeau du
+// groupe ouvert (pas pour Articles, seul) ; ancienne adresse #/tafsir → #/tafsir/versets ; sur téléphone, rien de caché.
+export const titre = 'Menu à 7 onglets, second bandeau, tout visible sur téléphone';
 
 export default async function (n) {
   const { cmd, evaluer, attendre, capture, pause, verifier, aller, clic } = n;
@@ -15,9 +15,9 @@ export default async function (n) {
   await attendre("document.querySelector('#menu a[data-groupe=\"aide\"]')", 15000);
   await pause(300);
   const onglets = await evaluer("return [...document.querySelectorAll('#menu a')].map((a) => a.textContent.trim() || a.getAttribute('aria-label')).join(' | ');");
-  verifier('menu : 6 onglets, Lecture · 🎓 iqraʾ · Lexique · Notes · Communauté (icône) · ?', onglets === 'Lecture et recherche | 🎓 iqraʾ | Lexique | Notes | Communauté : articles, biblio, forum, témoignages et messages | ?'
+  verifier('menu : 7 onglets, Loupe · Tafsir · Notes · Articles · 🎓 iqraʾ · Communauté (icône) · ?', onglets === 'Lecture et recherche | Tafsir | Notes | Articles | 🎓 iqraʾ | Communauté : biblio, forum, témoignages et messages | ?'
     && await evaluer("return !!document.querySelector('#menu a[data-groupe=\"communaute\"] svg');"), onglets);
-  verifier('menu : plus de Sons, Articles, Biblio, Forum, Témoignages, Contact, Aide, À propos à part', !(await evaluer("return ['#/sons', '#/articles', '#/biblio', '#/forum', '#/temoignages', '#/contact', '#/apropos'].some((h) => document.querySelector(`#menu a:not([data-groupe])[href=\"${h}\"]`));")));
+  verifier('menu : plus de Sons, Tafsir, Biblio, Forum, Témoignages, Contact, Aide, À propos à part', !(await evaluer("return ['#/sons', '#/tafsir', '#/biblio', '#/forum', '#/temoignages', '#/contact', '#/apropos'].some((h) => document.querySelector(`#menu a:not([data-groupe])[href=\"${h}\"]`));")));
   verifier('accueil : pas de second bandeau', (await sous()) === '');
   let e = JSON.parse(await etat());
   verifier('420 px : tout le menu visible, sans flèches', !e.d && !e.g && e.w <= e.cw + 2
@@ -44,29 +44,40 @@ export default async function (n) {
   verifier('Sons : onglet 🎓 iqraʾ actif, Sons actif dans le bandeau', (await sous()) === '🎓 iqraʾ | *🎵 Sons | ⌨️ Clavier parlant | 🎙 Enregistrer ma voix'
     && await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'iqra';"), await sous());
 
-  // Lexique : Lexique et Tafsir (page d'attente, avec la flèche ←)
-  await clic('#menu a[data-groupe="lexique"]');
+  // Tafsir : Lexique et Versets
+  await clic('#menu a[data-groupe="tafsir"]');
   await attendre("location.hash === '#/lexique' && !document.querySelector('#sous-menu').hidden", 10000);
-  verifier('Lexique → Lexique, second bandeau Lexique · Tafsir', (await sous()) === '*Lexique | Tafsir', await sous());
-  await clic('#sous-menu a[href="#/tafsir"]');
-  await attendre("location.hash === '#/tafsir' && document.querySelector('#contenu h1')?.textContent === 'Tafsir'", 10000);
-  verifier('Tafsir : page d\'attente avec la flèche ←, champ de recherche caché', (await sous()) === 'Lexique | *Tafsir'
-    && await evaluer("return !!document.querySelector('.nav-hist [data-nav=\"precedent\"]:not(:disabled)') && !document.querySelector('#contenu a.retour') && document.documentElement.dataset.vue === 'autre';"), await sous());
+  verifier('Tafsir → Lexique, second bandeau Lexique · Versets', (await sous()) === '*Lexique | Versets', await sous());
+  await clic('#sous-menu a[href="#/tafsir/versets"]');
+  await attendre("location.hash === '#/tafsir/versets' && document.querySelector('#contenu h1')?.textContent === 'Versets'", 10000);
+  verifier('Versets : onglet Tafsir actif, flèche ←, champ de recherche caché', (await sous()) === 'Lexique | *Versets'
+    && await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'tafsir' && !!document.querySelector('.nav-hist [data-nav=\"precedent\"]:not(:disabled)') && !document.querySelector('#contenu a.retour') && document.documentElement.dataset.vue === 'autre';"), await sous());
   await capture('menu2-tafsir');
+  await aller('#/tafsir');
+  await attendre("location.hash === '#/tafsir/versets' && document.querySelector('#contenu h1')?.textContent === 'Versets'", 10000);
+  verifier('ancienne adresse #/tafsir → #/tafsir/versets', true);
+  await aller('#/tafsir/112:1');
+  await attendre("document.querySelector('#contenu h1')?.textContent === 'Tafsir 112:1'", 15000);
+  verifier('fiche du verset : Versets actif dans le bandeau', (await sous()) === 'Lexique | *Versets', await sous());
 
-  // Communauté : Articles, Biblio, Forum, Témoignages, Contact (Membres : admin seulement)
+  // Articles : onglet seul, sans second bandeau
+  await clic('#menu a[data-groupe="articles"]');
+  await attendre("location.hash === '#/articles' && document.querySelector('#menu a.actif[data-groupe=\"articles\"]')", 10000);
+  verifier('Articles : onglet actif, pas de second bandeau', (await sous()) === '', await sous());
+
+  // Communauté : Biblio, Forum, Témoignages, Contact (Membres : admin seulement)
   await clic('#menu a[data-groupe="communaute"]');
-  await attendre("location.hash === '#/articles' && !document.querySelector('#sous-menu').hidden", 10000);
-  verifier('Communauté → Articles, second bandeau Articles · Biblio · Forum · Témoignages · Contact', (await sous()) === '*Articles | Biblio | Forum | Témoignages | Contact', await sous());
+  await attendre("location.hash === '#/biblio' && !document.querySelector('#sous-menu').hidden", 10000);
+  verifier('Communauté → Biblio, second bandeau Biblio · Forum · Témoignages · Contact', (await sous()) === '*Biblio | Forum | Témoignages | Contact', await sous());
   verifier('Communauté actif et visible', await evaluer("return document.querySelector('#menu a.actif')?.dataset.groupe === 'communaute';") && await actifVisible());
   await capture('menu3-communaute');
   await clic('#sous-menu a[href="#/contact"]');
   await attendre("location.hash === '#/contact' && document.querySelector('#sous-menu a.actif[href=\"#/contact\"]')", 10000);
-  verifier('Contact : actif dans le second bandeau', (await sous()) === 'Articles | Biblio | Forum | Témoignages | *Contact', await sous());
+  verifier('Contact : actif dans le second bandeau', (await sous()) === 'Biblio | Forum | Témoignages | *Contact', await sous());
   await aller('#/');
   await attendre("document.querySelector('#sous-menu').hidden", 10000);
-  verifier('retour à l\'accueil : Communauté mène à Contact, 🎓 iqraʾ à Sons, Lexique à Tafsir (dernières pages ouvertes)',
-    (await hrefGroupe('communaute')) === '#/contact' && (await hrefGroupe('iqra')) === '#/sons' && (await hrefGroupe('lexique')) === '#/tafsir');
+  verifier("retour à l'accueil : Communauté mène à Contact, 🎓 iqraʾ à Sons, Tafsir à Versets (dernières pages ouvertes)",
+    (await hrefGroupe('communaute')) === '#/contact' && (await hrefGroupe('iqra')) === '#/sons' && (await hrefGroupe('tafsir')) === '#/tafsir/versets');
 
   await aller('#/apropos');
   await attendre("document.querySelector('#menu a.actif[data-groupe=\"aide\"]')", 10000);
@@ -74,6 +85,15 @@ export default async function (n) {
   verifier('#/apropos : « ? » actif et visible', await actifVisible(), await etat());
   verifier('#/apropos : second bandeau Aide · À propos', (await sous()) === 'Aide | *À propos', await sous());
   await capture('menu3-apropos');
+
+  // iPhone (390 px) : le menu à 7 onglets tient-il sans défiler ? (sinon flèches ‹ › : acceptable, mais on le note)
+  await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await aller('#/');
+  await attendre("document.querySelector('#menu a[data-groupe=\"aide\"]')", 15000);
+  await pause(500);
+  e = JSON.parse(await etat());
+  verifier('390 px : tout le menu visible, sans flèches', !e.d && !e.g && e.w <= e.cw + 2, JSON.stringify(e));
+  await capture('menu4-iphone');
 
   await cmd('Emulation.setDeviceMetricsOverride', { width: 1000, height: 800, deviceScaleFactor: 1, mobile: false });
   await aller('#/');
