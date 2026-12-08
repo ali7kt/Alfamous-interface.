@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — Tafsir : pages Lexique et Versets standardisées</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+<!-- Feuille de l'application, liée directement (ouvrir ce fichier depuis le dépôt : docs/maquettes/tafsir-standard.html). -->
+<link rel="stylesheet" href="../../src/css/app.css">
+<style>
+.maq-bandeau { max-width: 920px; margin: 16px auto; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 14px; color: var(--discret); }
+.maq-vues { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.maq-vues button { border: 1px solid var(--bordure); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; color: var(--texte); }
+.maq-vues button.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.vue[hidden] { display: none; }
+.maq-page { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+.maq-tel { max-width: 390px; margin: 16px auto; border: 1px solid var(--bordure); border-radius: 18px; overflow: hidden; background: var(--fond); padding: 12px; }
+.maq-nouveau { outline: 2px dashed #2e7d32; outline-offset: 3px; border-radius: 6px; }
+.maq-legende { font-size: 13px; color: #2e7d32; margin: 4px 0 12px; }
+.maq-notes { max-width: 920px; margin: 24px auto; font-size: 14px; padding: 0 16px; }
+.maq-notes li { margin: 4px 0; }
+.maq-ecarts { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+.maq-ecarts th, .maq-ecarts td { border: 1px solid var(--bordure); padding: 6px 8px; vertical-align: top; text-align: left; }
+.maq-ecarts th { background: var(--accent-doux); }
+.maq-ecarts .ok { color: #2e7d32; }
+.maq-ecarts .manque { color: #b26a00; }
+.maq-q { border-left: 3px solid var(--accent); background: var(--accent-doux); padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 10px 0; }
+.maq-q b { display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<div class="maq-bandeau"><b>Maquette — Tafsir : Lexique et Versets, une seule présentation</b>
+  (rien n'est enregistré ; données fictives). Demande de l'auteur du 8 déc. 2026 (boîte de dépôt Notion, chantier B).
+  Les éléments <span style="outline:2px dashed #2e7d32;outline-offset:2px;border-radius:4px;padding:0 4px">encadrés en vert</span> sont nouveaux sur la page.
+  <div class="maq-vues">
+    <button class="actif" data-vue="lexique">1. Lexique (ordinateur)</button>
+    <button data-vue="versets">2. Versets (ordinateur)</button>
+    <button data-vue="tel">3. Lexique (iPhone 390 px)</button>
+    <button data-vue="apercu">4. Import du lexique : aperçu</button>
+    <button data-vue="ecarts">5. Écarts et questions</button>
+  </div>
+</div>
+
+<!-- ================= 1. Lexique ================= -->
+<section class="vue maq-page" data-vue="lexique">
+  <div class="titre"><h1>Lexique</h1><button type="button" class="bouton-aide ampoule ampoule-titre maq-nouveau" title="À savoir sur cette page">💡</button><span class="resume">362 entrées · 418 interprétations · interprétations de racines et d'expressions</span></div>
+
+  <div class="bloc tafsir-bloc tafsir-liste-bloc"><h2>Entrées interprétées <small>12 entrées · 14 interprétations</small></h2>
+    <div class="tafsir-ligne">
+      <label class="maq-nouveau">Auteur <select><option selected>Mes entrées</option><option>Tous les auteurs</option>
+        <optgroup label="Alfamous"><option>Afrukh Ifereles</option><option>Meryem</option></optgroup></select></label>
+      <span class="filtres tafsir-ordre maq-nouveau"><button type="button" class="actif">Ordre alphabétique</button><button type="button">Plus récentes</button></span>
+      <button type="button" class="btn principal">+ Nouvelle entrée</button>
+    </div>
+    <div class="tafsir-ligne"><div class="filtres"><button class="actif">Toutes</button><button>Racines du Coran</button><button>Expressions et autres</button><button>À étudier</button></div></div>
+    <div class="tafsir-ligne"><input class="filtre-lexique" type="search" placeholder="Filtrer : racine, mot, auteur, texte…" aria-label="Filtrer le lexique"></div>
+    <div class="liste-lex tafsir-liste">
+      <a class="lex-ligne" href="#"><span class="lex-cle"><span class="ar" lang="ar">بشر</span></span>
+        <span class="lex-droite"><b>2</b> interprétations<br>123 occurrences<br><span class="maq-nouveau">4 déc. 2026</span></span>
+        <span class="lex-extrait" dir="auto"><span class="maq-nouveau">Amha NathAli</span> — Mettre à nu, rendre visible la peau : annoncer ce qui se lit sur le visage…</span></a>
+      <a class="lex-ligne" href="#"><span class="lex-cle"><span class="ar" lang="ar">شكر</span></span>
+        <span class="lex-droite"><b>1</b> interprétation<br>75 occurrences<br><span class="maq-nouveau">2 déc. 2026</span></span>
+        <span class="lex-extrait" dir="auto">Rendre visible le bien reçu, répandre la vérité ; contraire constant : كفر…</span></a>
+      <a class="lex-ligne" href="#"><span class="lex-cle"><span class="ar" lang="ar">أهل الكتب</span><span class="etiquette">expression</span></span>
+        <span class="lex-droite"><b>1</b> interprétation<br><span class="maq-nouveau">29 nov. 2026</span></span>
+        <span class="lex-extrait" dir="auto">Ceux qui ont reçu une écriture…</span></a>
+      <a class="lex-ligne" href="#"><span class="lex-cle"><span class="ar" lang="ar">كفر</span><span class="etiquette a-etudier">à étudier</span></span>
+        <span class="lex-droite"><b>1</b> interprétation<br>525 occurrences<br><span class="maq-nouveau">4 déc. 2026</span></span>
+        <span class="lex-extrait" dir="auto"></span></a>
+    </div>
+    <button type="button" class="plus maq-nouveau">Afficher 100 entrées de plus (262 restantes)</button>
+  </div>
+  <p class="maq-legende">Avec « Tous les auteurs », chaque ligne montre les noms puis l'extrait (comme Versets) ; avec un seul auteur, l'extrait seul.</p>
+
+  <div class="bloc tafsir-bloc maq-nouveau"><h2>Exporter <small>format : clé|texte</small></h2>
+    <div class="tafsir-ligne"><label>Interprétations de <select><option>Amha NathAli (vous)</option><option>Meryem</option></select></label>
+      <button type="button" class="btn principal">Télécharger le fichier</button></div>
+    <p class="aide">Fichier « Lexique-Amha-NathAli.txt » : une ligne par entrée, par exemple <code>شكر|Rendre visible le bien reçu…</code>.
+      Une entrée « à étudier » s'écrit sans texte : <code>كفر|</code>.</p>
+  </div>
+
+  <div class="bloc tafsir-bloc maq-nouveau"><h2>Importer vos interprétations <small>même format</small></h2>
+    <p>Choisissez un fichier texte (.txt) : une ligne par entrée, <code>clé|texte</code>. Les lignes vides et celles qui commencent
+      par <code>#</code> sont ignorées. Les voyelles de la clé sont retirées (comme à la saisie).</p>
+    <div class="tafsir-ligne"><input type="file" accept=".txt,text/plain"></div>
+    <p class="aide">Vous verrez d'abord un aperçu : rien n'est publié avant « Importer ». Une interprétation que vous avez déjà
+      publiée sur la même clé est remplacée par une nouvelle version ; l'ancienne reste dans son historique.</p>
+  </div>
+</section>
+
+<!-- ================= 2. Versets ================= -->
+<section class="vue maq-page" data-vue="versets" hidden>
+  <div class="titre"><h1>Versets</h1><button type="button" class="bouton-aide ampoule ampoule-titre" title="À savoir sur cette page">💡</button><span class="resume">interprétations de versets</span></div>
+  <div class="bloc tafsir-bloc tafsir-liste-bloc"><h2>Versets interprétés <small>3 versets · 4 interprétations</small></h2>
+    <div class="tafsir-ligne">
+      <label>Auteur <select><option selected>Mes versets</option><option>Tous les auteurs</option></select></label>
+      <span class="filtres tafsir-ordre"><button type="button" class="actif">Ordre du Coran</button><button type="button">Plus récentes</button></span>
+    </div>
+    <div class="tafsir-ligne"><input class="filtre-lexique" type="search" placeholder="Filtrer : 2, 2:255, sourate, auteur, mot…"></div>
+    <div class="liste-lex tafsir-liste">
+      <a class="lex-ligne" href="#"><span class="lex-cle">2:152 <span class="discret tafsir-sourate">Al-Baqara</span></span>
+        <span class="lex-droite">4 déc. 2026</span>
+        <span class="lex-extrait">Souvenez-vous de Moi, Je Me souviendrai de vous ; manifestez pour Moi…</span></a>
+      <a class="lex-ligne" href="#"><span class="lex-cle">14:7 <span class="discret tafsir-sourate">Ibrahim</span></span>
+        <span class="lex-droite">4 déc. 2026</span>
+        <span class="lex-extrait">Si vous manifestez, Je vous donnerai davantage…</span></a>
+    </div>
+  </div>
+  <div class="bloc tafsir-bloc"><h2>Exporter <small>format tanzil : sourate|verset|texte</small></h2><p class="aide">Inchangé.</p></div>
+  <div class="bloc tafsir-bloc"><h2>Importer vos interprétations <small>même format</small></h2><p class="aide">Inchangé.</p></div>
+  <p class="maq-legende">Versets ne change presque pas : c'est le modèle. Seuls changements : le titre des blocs et l'ordre des lignes d'outils
+    sont repris tels quels par Lexique ; le texte de l'ampoule est réécrit sur le même plan que celui du Lexique.</p>
+</section>
+
+<!-- ================= 3. iPhone ================= -->
+<section class="vue" data-vue="tel" hidden>
+  <div class="maq-tel">
+    <div class="titre"><h1>Lexique</h1><button type="button" class="bouton-aide ampoule ampoule-titre">💡</button><span class="resume">362 entrées · 418 interprétations</span></div>
+    <div class="bloc tafsir-bloc tafsir-liste-bloc"><h2>Entrées interprétées <small>12 · 14</small></h2>
+      <div class="tafsir-ligne"><label>Auteur <select><option>Mes entrées</option></select></label>
+        <button type="button" class="btn principal">+ Nouvelle</button></div>
+      <div class="tafsir-ligne"><span class="filtres"><button class="actif">Alphabétique</button><button>Récentes</button></span></div>
+      <div class="tafsir-ligne"><div class="filtres"><button class="actif">Toutes</button><button>Racines</button><button>Expressions</button><button>À étudier</button></div></div>
+      <div class="tafsir-ligne"><input class="filtre-lexique" type="search" placeholder="Filtrer…"></div>
+      <div class="liste-lex tafsir-liste">
+        <a class="lex-ligne" href="#"><span class="lex-cle"><span class="ar" lang="ar">بشر</span></span>
+          <span class="lex-droite"><b>2</b> interpr.<br>4 déc.</span>
+          <span class="lex-extrait">Mettre à nu, rendre visible la peau…</span></a>
+        <a class="lex-ligne" href="#"><span class="lex-cle"><span class="ar" lang="ar">شكر</span></span>
+          <span class="lex-droite"><b>1</b> interpr.<br>2 déc.</span>
+          <span class="lex-extrait">Rendre visible le bien reçu…</span></a>
+      </div>
+    </div>
+    <div class="bloc tafsir-bloc"><h2>Exporter</h2><p class="aide">…</p></div>
+    <div class="bloc tafsir-bloc"><h2>Importer vos interprétations</h2><p class="aide">…</p></div>
+  </div>
+</section>
+
+<!-- ================= 4. Aperçu d'import ================= -->
+<section class="vue maq-page" data-vue="apercu" hidden>
+  <div class="titre"><h1>Lexique</h1><span class="resume">aperçu de l'import</span></div>
+  <div class="bloc tafsir-bloc">
+    <h2>Aperçu : Lexique-Amha-NathAli.txt <small>rien n'est encore publié</small></h2>
+    <div class="chiffres"><span><b>41</b> nouvelles</span><span><b>3</b> remplacées</span><span><b>318</b> identiques (ignorées)</span>
+      <span class="erreur"><b>2</b> lignes en erreur</span></div>
+    <p class="aide">Une interprétation remplacée garde son ancienne version dans son historique.</p>
+    <details class="tafsir-details" open><summary>Lignes en erreur (ignorées) (2)</summary><ul>
+      <li>Ligne 12 : format attendu : clé|texte — <span class="discret">بشر Mettre à nu</span></li>
+      <li>Ligne 87 : clé de plus de 200 caractères — <span class="discret">…</span></li></ul></details>
+    <details class="tafsir-details" open><summary>Remplacées (3)</summary><ul>
+      <li><span class="ar" lang="ar">شكر</span><div class="tafsir-avant"><span class="discret">Avant :</span> Remercier…</div>
+        <div class="tafsir-apres"><span class="discret">Après :</span> Rendre visible le bien reçu…</div></li></ul></details>
+    <details class="tafsir-details"><summary>Nouvelles (41)</summary></details>
+    <details class="tafsir-details"><summary>Identiques (ignorées) (318)</summary></details>
+    <div class="fenetre-bas"><button type="button" class="btn">Annuler</button><button type="button" class="btn principal">Importer 44 interprétations</button></div>
+  </div>
+  <p class="maq-legende">Même aperçu, mêmes catégories et même bouton Annuler que l'import des versets.</p>
+</section>
+
+<!-- ================= 5. Écarts et questions ================= -->
+<section class="vue maq-notes" data-vue="ecarts" hidden>
+  <h2>Écarts relevés (main 9956c4a)</h2>
+  <table class="maq-ecarts">
+    <tr><th>Outil</th><th>Versets</th><th>Lexique aujourd'hui</th><th>Lexique après</th></tr>
+    <tr><td>Ampoule du titre</td><td class="ok">oui</td><td class="manque">non</td><td>oui</td></tr>
+    <tr><td>Compteur (filtre)</td><td class="ok">oui</td><td class="ok">oui</td><td>inchangé</td></tr>
+    <tr><td>Menu Auteur (« Mes … » d'abord)</td><td class="ok">oui</td><td class="manque">non</td><td>« Mes entrées » par défaut si connecté, sinon tous</td></tr>
+    <tr><td>Ordre</td><td class="ok">Coran · Plus récentes</td><td class="manque">alphabétique seul</td><td>Alphabétique · Plus récentes</td></tr>
+    <tr><td>Nom de l'auteur et date sur chaque ligne</td><td class="ok">oui</td><td class="manque">non</td><td>oui</td></tr>
+    <tr><td>« Afficher plus » (100 à la fois)</td><td class="ok">oui</td><td class="manque">tout d'un coup</td><td>oui</td></tr>
+    <tr><td>Exporter</td><td class="ok">sourate|verset|texte</td><td class="manque">non</td><td>clé|texte</td></tr>
+    <tr><td>Importer avec aperçu</td><td class="ok">oui</td><td class="manque">non</td><td>oui (courriel vérifié)</td></tr>
+    <tr><td>Filtres par type (Racines, Expressions, À étudier)</td><td>sans objet</td><td class="ok">oui</td><td>gardés</td></tr>
+    <tr><td>+ Nouvelle entrée, occurrences, compteur de consultations</td><td>sans objet</td><td class="ok">oui</td><td>gardés</td></tr>
+    <tr><td>Fiche : vos interprétations en premier</td><td class="ok">oui</td><td class="manque">plus récente d'abord</td><td>les vôtres d'abord, puis les plus récentes</td></tr>
+    <tr><td>Une interprétation par membre et par clé</td><td class="ok">oui (imposé par les règles)</td><td class="manque">plusieurs permises</td><td>voir question 1</td></tr>
+  </table>
+  <p>Rien ne change dans le contenu existant : les interprétations du lexique restent où elles sont (mêmes documents, mêmes liens,
+    même historique, même modération).</p>
+
+  <h2>Questions</h2>
+  <div class="maq-q"><b>1. Une seule interprétation par membre et par entrée du lexique, comme pour les versets ?</b>
+    Recommandé : oui. Si vous avez déjà une interprétation d'une entrée, le formulaire devient « Modifier la vôtre » (l'ancienne
+    version reste dans l'historique) ; l'import remplace la vôtre au lieu d'en ajouter une. Les doubles qui existent déjà sont
+    gardés tels quels (rien n'est supprimé) ; l'import remplace alors la plus récente.</div>
+  <div class="maq-q"><b>2. Format du fichier : <code>clé|texte</code>, une ligne par entrée ?</b>
+    Recommandé : oui (même esprit que tanzil). Un texte sur plusieurs lignes est mis sur une seule (comme l'export des versets).
+    Une ligne sans texte (<code>كفر|</code>) = entrée « à étudier ».</div>
+  <div class="maq-q"><b>3. Ordre « Plus récentes » du Lexique : par date de la dernière interprétation publiée ou modifiée ?</b>
+    Recommandé : oui, comme Versets.</div>
+</section>
+
+<script>
+document.querySelectorAll('.maq-vues button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.maq-vues button').forEach((x) => x.classList.toggle('actif', x === b));
+  document.querySelectorAll('section.vue').forEach((v) => { v.hidden = v.dataset.vue !== b.dataset.vue; });
+}));
+</script>
+</body>
+</html>
