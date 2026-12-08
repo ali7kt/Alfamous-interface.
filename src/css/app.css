@@ -1375,3 +1375,6 @@ body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-a
 /* À propos › Mesurer la vitesse (8 déc. 2026) */
 .mesure-vitesse .ampoule-titre { vertical-align: middle; }
 .mesure-resultat { white-space: pre-wrap; word-break: break-word; font-size: 12px; background: var(--surface); border: 1px solid var(--bordure); border-radius: 8px; padding: 8px 10px; user-select: text; -webkit-user-select: text; }
+
+/* Garde de navigation (8 déc. 2026) : zone propre à chaque onglet, transparente pour la mise en page */
+.vue-page { display: contents; }

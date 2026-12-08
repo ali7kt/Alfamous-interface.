@@ -56,10 +56,12 @@ export async function ouvrirNavigateur({ largeur = 420, hauteur = 900, micro = f
 
   let k = 0;
   const attente = new Map();
+  const auditeurs = []; // ecouter(fn) : événements CDP reçus (ex. Fetch.requestPaused), pour un scénario
   const erreurs = []; // erreurs JS de la page (exceptions et console.error) : un scénario sans erreur doit la laisser vide
   ws.addEventListener('message', (e) => {
     const m = JSON.parse(e.data);
     if (m.id && attente.has(m.id)) { attente.get(m.id)(m); attente.delete(m.id); }
+    if (m.method) for (const f of auditeurs) f(m);
     if (m.method === 'Runtime.exceptionThrown') erreurs.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') erreurs.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
   });
@@ -82,7 +84,7 @@ export async function ouvrirNavigateur({ largeur = 420, hauteur = 900, micro = f
   };
   const res = [];
   const n = {
-    cmd, evaluer, attendre, capture, pause, erreurs, res, BASE, RACINE, SORTIE: sortie,
+    cmd, ecouter: (f) => auditeurs.push(f), evaluer, attendre, capture, pause, erreurs, res, BASE, RACINE, SORTIE: sortie,
     verifier: (nom, ok, detail = '') => { res.push({ nom, ok: !!ok, detail: String(detail ?? '') }); },
     aller: async (url) => { await cmd('Page.navigate', { url: `${base}${url}` }); await pause(900); },
     clic: (sel) => evaluer(`document.querySelector(${JSON.stringify(sel)}).click(); return 1;`),

@@ -1048,7 +1048,23 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
 function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|moi$|notifications$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|tafsir(\/|$)|sons(\/|$)|clavier$|voix$|profil\/|aide$|apropos$)/.test(h) ? 'autre' : 'lecture'; }
+// Garde de navigation (8 déc. 2026, retour de l'auteur, chantier D) : une page lente (ex. un article) qui finit de
+// charger après un changement d'onglet écrivait encore dans #contenu, par-dessus la page demandée, puis son erreur
+// (« Service injoignable ») et son retour en haut. Chaque onglet reçoit désormais sa propre zone (.vue-page) : quand on
+// change d'onglet, l'ancienne zone est retirée de la page et ce qu'une requête en retard y écrit ne se voit plus ;
+// l'erreur et le défilement d'une navigation dépassée sont ignorés. Les requêtes Firestore en cours ne s'annulent pas
+// (le SDK ne le permet pas), mais leur résultat ne s'affiche plus.
+let navigation = 0;
+function nouvellePage() {
+  const page = document.createElement('div');
+  page.className = 'vue-page';
+  page.innerHTML = '<p class="message chargement">Chargement…</p>';
+  contenu.replaceChildren(page);
+  return page;
+}
 async function router() {
+  const nav = ++navigation;
+  const actuelle = () => nav === navigation;
   fiche.hidden = true;
   // Champ principal et réglages visibles seulement dans Lecture (même calcul que dans index.html).
   document.documentElement.dataset.vue = vueDuLien(location.hash);
@@ -1056,7 +1072,7 @@ async function router() {
   // Mes Notes et forum (#/notes, #/note/…, #/forum, #/fil/…)
   if (/^#\/(notes|note\/|forum|fil\/)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeNotes(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeNotes(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // 👤 Mon compte (#/moi) : nom, statut, Mon compte, Qui suis-je, Membres (admin), Se déconnecter (moi.js)
@@ -1068,79 +1084,79 @@ async function router() {
   // Notifications (#/notifications, bandeau du 👤 ; notifications.js, 8 déc. 2026)
   if (location.hash === '#/notifications') {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeNotifications(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeNotifications(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Membres (#/membres, admins seulement)
   if (location.hash === '#/membres') {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeMembres(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeMembres(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Articles (#/articles, #/article/<adresse>, #/articles/nouveau, #/article/<id>/modifier)
   if (/^#\/articles?(\/|$|\?)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeArticles(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeArticles(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Témoignages (#/temoignages, #/temoignage/<id>, #/temoignages/nouveau, #/temoignage/<id>/modifier)
   if (/^#\/temoignages?(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeTemoignages(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeTemoignages(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Biblio (#/biblio, #/biblio/<id>, #/biblio/proposer, #/biblio/valider, #/biblio/<id>/modifier)
   if (/^#\/biblio(\/|$|\?)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeBiblio(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeBiblio(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Contact (#/contact, #/contact/nouveau, #/contact/message/<id>, #/contact/modifier/<id>)
   if (/^#\/contact(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeContact(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeContact(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Profil public « Qui suis-je » (#/profil/<uid>), ouvert par une mention « @Nom » ou une signature
   if (estRouteProfil(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeProfil(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeProfil(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Apprendre (#/apprendre, #/apprendre/<n>) : onglet pour un large public, enfants compris
   if (/^#\/apprendre(\/|$|\?)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeApprendre(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeApprendre(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Clavier parlant et « Enregistrer ma voix » : pages du bandeau d'iqraʾ (4 déc. 2026).
   if (location.hash === '#/clavier') {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await vueClavierParlant(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await vueClavierParlant(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   if (location.hash === '#/voix') { $('#requete').value = ''; $('#effacer').hidden = true; vueVoix(); window.scrollTo(0, 0); return; }
   // Sons (#/sons, #/sons/<son>)
   if (/^#\/sons(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeSons(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeSons(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Lexique (#/lexique, #/lexique/<clé>)
   if (/^#\/lexique(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeLexique(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeLexique(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Tafsir (#/tafsir) : liste des versets interprétés, import et export au format tanzil ; fiche du verset (#/tafsir/2:255).
   if (/^#\/tafsir(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeTafsir(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeTafsir(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   if (location.hash === '#/apropos') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'À propos — Alfamous'; vueAPropos(); window.scrollTo(0, 0); return; }
   if (location.hash === '#/aide') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Aide — Alfamous'; vueAide(); window.scrollTo(0, 0); return; }
-  if (location.hash === '#/stats') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Statistiques — Alfamous'; return vueStats().catch(erreur); }
+  if (location.hash === '#/stats') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Statistiques — Alfamous'; return vueStats().catch((e) => { if (actuelle()) erreur(e); }); }
   // « ?v=2:255 » : verset cible (clic sur un mot d'exemple) : la liste des résultats défile jusqu'à lui.
   const m = location.hash.match(/^#\/q\/([^?]*)(?:\?v=(\d{1,3}:\d{1,3}))?$/);
   const q = m ? decodeURIComponent(m[1]).trim() : '';
@@ -1157,7 +1173,7 @@ async function router() {
     if (r.type === 'page') return await vuePage(r.page);
     if (r.type === 'racines') return await vueRacines(r.termes);
     if (r.type === 'mots') return await vueMots(r.termes, r.langue);
-  } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); if (versetCible) allerAuVerset(versetCible); }
+  } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) { window.scrollTo(0, 0); if (versetCible) allerAuVerset(versetCible); } }
 }
 
 // Fait défiler les résultats jusqu'au verset cible (en chargeant les versets suivants s'il le faut) et l'encadre.

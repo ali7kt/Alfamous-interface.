@@ -11,7 +11,13 @@
   caches, images des articles comprises : coûteux avec WebKit).
 - Coran gardé d'office (application installée) : 20 s après l'ouverture, au premier moment libre, 2 fichiers à la fois
   (au lieu de 8), sans repasser par les fichiers déjà gardés.
-- Tests : e2e mesure-vitesse ; hors-ligne, hors-ligne-communaute, recitation verts.
+- **Garde de navigation** (retour de l'auteur sur iPhone, 8 déc.) : un article lent, puis l'onglet Lexique ; l'article
+  finissait par s'afficher dans le Lexique (copie « Hors connexion » après 8 s), puis « Lexique indisponible : Service
+  injoignable ». Chaque onglet a maintenant sa propre zone (`.vue-page`) : au changement d'onglet, l'ancienne page
+  disparaît aussitôt (« Chargement… ») et ce qu'une requête en retard écrit ne se voit plus ; son erreur et son retour
+  en haut de page sont ignorés. Les requêtes Firestore déjà parties ne s'annulent pas (le SDK ne le permet pas).
+- Tests : e2e mesure-vitesse, navigation-lente (article retardé puis Lexique : échoue sur l'ancien routeur, passe avec
+  la garde) ; hors-ligne, hors-ligne-communaute, recitation verts.
 
 ### Modifié — Articles : liste sans colonne Date (branche `articles/ligne-auteur-date`, 8 déc. 2026)
 - Demande E de la boîte de dépôt (8 déc.), présentation tranchée par l'auteur : plus de colonne Date à droite ; chaque
