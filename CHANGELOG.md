@@ -16,7 +16,17 @@
   injoignable ». Chaque onglet a maintenant sa propre zone (`.vue-page`) : au changement d'onglet, l'ancienne page
   disparaît aussitôt (« Chargement… ») et ce qu'une requête en retard écrit ne se voit plus ; son erreur et son retour
   en haut de page sont ignorés. Les requêtes Firestore déjà parties ne s'annulent pas (le SDK ne le permet pas).
-- Tests : e2e mesure-vitesse, navigation-lente (article retardé puis Lexique : échoue sur l'ancien routeur, passe avec
+- Mesures de l'auteur (8 déc., 14 h 30) : dans l'application installée sur iPhone, les pages locales (Coran, racines,
+  iqraʾ) s'ouvrent en 50 à 100 ms, mais Lexique, Versets et Articles dépassent 15 s ; Chrome sur le même iPhone et
+  l'ordinateur (navigateur et application installée) restent rapides. Cause : le client Firestore ne répond pas dans
+  l'application installée sur iPhone.
+- **Diagnostic de la connexion** dans le rapport de mesure : ouverture d'IndexedDB, démarrage de Firebase, session prête,
+  lecture Firestore par le SDK et la même lecture directe (REST), chacune chronométrée (8 s au plus).
+- **Réglage de connexion** (À propos, sous la mesure ; gardé sur l'appareil, appliqué au rechargement) : copie locale
+  Firestore partagée entre onglets, réservée à un onglet ou aucune ; canal continu ou interrogations successives
+  (« long polling ») ; session dans IndexedDB ou le stockage local. Par défaut : le fonctionnement habituel.
+- Sommaire d'À propos : la rubrique visée est recalée en fin de défilement si la page s'est allongée entre-temps.
+- Tests : e2e mesure-vitesse (diagnostic, réglage appliqué puis effacé), apropos-sommaire, navigation-lente (article retardé puis Lexique : échoue sur l'ancien routeur, passe avec
   la garde) ; hors-ligne, hors-ligne-communaute, recitation verts.
 
 ### Modifié — Articles : liste sans colonne Date (branche `articles/ligne-auteur-date`, 8 déc. 2026)

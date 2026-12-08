@@ -12,7 +12,7 @@ import { initNotes, routeNotes, menuNotes } from './notes.js';
 import { initCommentaires, boutonCommentaires, textesCommentairesVersets } from './commentaires.js';
 import { initInterpretations, boutonInterpretations, definirSourcesInterpretations, redessinerInterpretations } from './interpretations.js';
 import { optionsMenu, sourceDe, carteInterpretations, CATEGORIES } from './interpretations-outils.js';
-import { firebase, avecDelai, lireDocs } from './firebase.js';
+import { firebase, avecDelai, lireDocs, reglageConnexion, CLE_REGLAGE, REGLAGE_DEFAUT } from './firebase.js';
 import { avis } from './avis.js';
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
 import { routeTafsir, definirRenduVerset } from './tafsir.js';
@@ -889,6 +889,19 @@ function vueAPropos() {
 // À propos › « Mesurer la vitesse » (lenteur de l'application installée sur iPhone, 8 déc. 2026). La mesure parcourt
 // plusieurs pages puis revient ici : le dernier résultat est gardé pour la visite (sessionStorage) et réaffiché.
 const CLE_MESURE = 'alfamous-mesure-vitesse';
+// Réglage de connexion (diagnostic iPhone du chantier D) : trois choix, puis « Appliquer et recharger ».
+function formReglage() {
+  const r = reglageConnexion();
+  const choix = (nom, options) => `<select name="${nom}">${options.map(([v, t]) => `<option value="${v}"${r[nom] === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+  const modifie = Object.keys(REGLAGE_DEFAUT).some((k) => r[k] !== REGLAGE_DEFAUT[k]);
+  return `<form class="reglage-connexion" data-reglage>
+    <p><b>Réglage de connexion</b>${modifie ? ' <span class="etat brouillon">modifié</span>' : ''} ${ampouleTitre('Réglage de connexion', `Pour trouver pourquoi Firestore ne répond pas dans l'application installée sur iPhone. Changez un seul choix, touchez « Appliquer et recharger », puis relancez la mesure : la ligne « Connexion » du résultat dit si la lecture répond. Copie locale : ce qui a été lu reste lisible sans réseau (« aucune » : plus de lecture hors connexion tant que ce choix reste). Canal : connexion continue, ou interrogations successives (plus lent, mais passe partout). Session : où votre connexion au compte est gardée. Le réglage ne vaut que pour cet appareil ; « Par défaut » revient au fonctionnement habituel.`)}</p>
+    <label>Copie locale ${choix('cache', [['onglets', 'partagée entre onglets (par défaut)'], ['un', 'un seul onglet'], ['aucune', 'aucune']])}</label>
+    <label>Canal ${choix('canal', [['continu', 'continu (par défaut)'], ['interrogation', 'interrogations successives']])}</label>
+    <label>Session ${choix('session', [['indexeddb', 'IndexedDB (par défaut)'], ['local', 'stockage local']])}</label>
+    <p><button type="submit" class="btn">Appliquer et recharger</button>${modifie ? ' <button type="submit" class="lien-bouton" data-defaut>Par défaut</button>' : ''}</p>
+  </form>`;
+}
 function zoneMesure() {
   const zone = contenu.querySelector('#mesure-vitesse');
   if (!zone) return;
@@ -896,7 +909,8 @@ function zoneMesure() {
   try { dernier = sessionStorage.getItem(CLE_MESURE) || ''; } catch { /* rien */ }
   zone.innerHTML = `<p><button type="button" class="btn" data-mesurer><span aria-hidden="true">⏱</span> Mesurer la vitesse</button>
     ${ampouleTitre('Mesurer la vitesse', `Ouvre huit pages deux fois (Coran, recherche, Lexique, Versets, Articles, iqraʾ) et chronomètre chacune (environ 30 s). Lancez la mesure dans l'application installée, puis dans le navigateur, et envoyez les deux résultats (bouton Copier).`)}</p>
-    ${dernier ? `<pre class="mesure-resultat">${echapper(dernier)}</pre><p><button type="button" class="btn" data-mesure-copier>Copier le résultat</button> <span class="discret" data-mesure-msg role="status"></span></p>` : ''}`;
+    ${dernier ? `<pre class="mesure-resultat">${echapper(dernier)}</pre><p><button type="button" class="btn" data-mesure-copier>Copier le résultat</button> <span class="discret" data-mesure-msg role="status"></span></p>` : ''}
+    ${formReglage()}`;
   zone.querySelector('[data-mesurer]').addEventListener('click', async (e) => {
     e.currentTarget.disabled = true;
     const { mesurerVitesse } = await import('./mesure-vitesse.js');
@@ -912,6 +926,18 @@ function zoneMesure() {
     location.hash = '#/apropos';
     for (let i = 0; i < 100 && !contenu.querySelector('.mesure-resultat'); i++) await new Promise((r) => setTimeout(r, 30));
     contenu.querySelector('#mesure-vitesse')?.scrollIntoView({ block: 'center' });
+  });
+  // Réglage de connexion : gardé sur l'appareil, appliqué au rechargement (Firebase ne se règle qu'au démarrage).
+  zone.querySelector('[data-reglage]')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const r = { cache: f.get('cache'), canal: f.get('canal'), session: f.get('session') };
+    try {
+      if (e.submitter?.dataset.defaut != null || Object.keys(REGLAGE_DEFAUT).every((k) => r[k] === REGLAGE_DEFAUT[k])) localStorage.removeItem(CLE_REGLAGE);
+      else localStorage.setItem(CLE_REGLAGE, JSON.stringify(r));
+    } catch { /* stockage indisponible */ }
+    try { sessionStorage.removeItem(CLE_MESURE); } catch { /* rien */ }
+    location.reload();
   });
   zone.querySelector('[data-mesure-copier]')?.addEventListener('click', async () => {
     const msg = zone.querySelector('[data-mesure-msg]');
@@ -955,7 +981,14 @@ function sommaireAPropos() {
   contenu.querySelectorAll('[data-apropos-vers]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
     const v = a.dataset.aproposVers;
-    contenu.querySelector(v === 'haut' ? '.aide-sommaire' : `#${v}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const cible = contenu.querySelector(v === 'haut' ? '.aide-sommaire' : `#${v}`);
+    if (!cible) return;
+    cible.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    // Une zone remplie après coup (Garder le Coran, mesure…) peut allonger la page pendant le défilement : à la fin,
+    // la rubrique est recalée (sans animation) si elle n'est plus à sa place.
+    const haut = cible.getBoundingClientRect().top + scrollY;
+    const recaler = () => { if (Math.abs(cible.getBoundingClientRect().top + scrollY - haut) > 8) cible.scrollIntoView({ block: 'start' }); };
+    if ('onscrollend' in window) window.addEventListener('scrollend', recaler, { once: true }); else setTimeout(recaler, 1200);
   }));
 }
 

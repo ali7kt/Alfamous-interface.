@@ -3,6 +3,7 @@
 // note le contexte (application installée ou navigateur, service worker, Coran gardé ou en téléchargement, espace
 // utilisé). L'auteur lance la mesure dans l'application installée puis dans Chrome, et colle les deux résultats.
 import { estInstallee, fichiersCoranGardes, telechargementEnCours } from './hors-ligne.js';
+import { firebase, reglageConnexion, LOCAL } from './firebase.js';
 
 const PAGES = [
   ['#/q/2', '.verset-entete', 'Sourate 2'],
@@ -46,10 +47,48 @@ async function contexte() {
   return lignes;
 }
 
+// Diagnostic de la connexion (iPhone, application installée : Firestore sans réponse). Chaque étape est chronométrée
+// séparément, avec un délai de 8 s : IndexedDB (copie locale et session), démarrage du SDK, session prête, une lecture
+// Firestore par le SDK, puis la même lecture directe (REST, sans le SDK). Si la lecture directe répond et pas le SDK,
+// le réseau n'y est pour rien : c'est la copie locale, le canal ou la session (réglage ci-dessous dans À propos).
+const course = async (promesse, ms = 8000) => {
+  const t0 = performance.now();
+  try {
+    const v = await Promise.race([promesse, attendre(ms).then(() => { throw Object.assign(new Error('délai'), { delai: true }); })]);
+    return { ms: Math.round(performance.now() - t0), v };
+  } catch (e) { return { ms: Math.round(performance.now() - t0), erreur: e.delai ? `> ${ms / 1000} s` : (e.code || e.message || 'erreur') }; }
+};
+const dire = (x) => (x.erreur ? x.erreur : `${x.ms} ms`);
+async function diagnostic() {
+  const r = reglageConnexion();
+  const lignes = [`Réglage de connexion : copie ${r.cache} · canal ${r.canal} · session ${r.session}`];
+  const idb = await course(new Promise((ok, ko) => {
+    const q = indexedDB.open('alfamous-essai-idb', 1);
+    q.onsuccess = () => { q.result.close(); ok(); };
+    q.onerror = () => ko(q.error || new Error('IndexedDB refusé'));
+    q.onblocked = () => ko(new Error('IndexedDB bloqué'));
+  }), 5000);
+  const demarrage = await course(firebase());
+  const parts = [`IndexedDB ${dire(idb)}`, `démarrage ${dire(demarrage)}`];
+  if (demarrage.v) {
+    const { auth, db, F, projectId } = demarrage.v;
+    parts.push(`session ${dire(await course(auth.authStateReady()))}`);
+    parts.push(`lecture SDK ${dire(await course(F.getDocsFromServer(F.query(F.collection(db, 'interpretes'), F.limit(1)))))}`);
+    if (!LOCAL && projectId) {
+      const rest = await course(fetch(`https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/interpretes?pageSize=1`, { cache: 'no-store' }));
+      parts.push(`lecture directe ${rest.v ? `${rest.ms} ms (${rest.v.status})` : rest.erreur}`);
+    }
+  }
+  lignes.push(`Connexion : ${parts.join(' · ')}`);
+  return lignes;
+}
+
 // progres(texte) : avancement ; rend le rapport (texte à copier). La page d'arrivée est l'accueil : l'appelant revient
 // où il veut.
 export async function mesurerVitesse(progres = () => {}) {
   const debut = await contexte();
+  progres('diagnostic de la connexion');
+  debut.push(...await diagnostic());
   const tours = [];
   for (let t = 1; t <= 2; t++) {
     const res = [];

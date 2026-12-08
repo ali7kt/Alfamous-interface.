@@ -1378,3 +1378,6 @@ body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-a
 
 /* Garde de navigation (8 déc. 2026) : zone propre à chaque onglet, transparente pour la mise en page */
 .vue-page { display: contents; }
+.reglage-connexion { border: 1px solid var(--bordure); border-radius: 8px; padding: 6px 12px; margin: 8px 0; }
+.reglage-connexion label { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 6px 0; font-size: 15px; }
+.reglage-connexion select { font-size: 16px; max-width: 100%; }

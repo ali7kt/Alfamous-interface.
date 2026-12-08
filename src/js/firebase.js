@@ -11,6 +11,17 @@ const SDK = '../vendor/firebase';
 const REGION = 'northamerica-northeast1'; // Cloud Functions (functions/index.js)
 let pret = null;
 
+// Réglage de connexion (diagnostic du chantier D, 8 déc. 2026 : dans l'application installée sur iPhone, Firestore ne
+// répondait plus). Gardé sur l'appareil, choisi dans À propos › Mesurer la vitesse ; par défaut, le fonctionnement
+// habituel. cache : copie locale de Firestore partagée entre onglets (onglets), réservée à un onglet (un) ou aucune
+// (aucune) ; canal : connexion continue (continu) ou par interrogations successives (interrogation, « long polling ») ;
+// session : session de connexion gardée dans IndexedDB (indexeddb) ou dans le stockage local (local).
+export const CLE_REGLAGE = 'alfamous-reglage-connexion';
+export const REGLAGE_DEFAUT = { cache: 'onglets', canal: 'continu', session: 'indexeddb' };
+export function reglageConnexion() {
+  try { return { ...REGLAGE_DEFAUT, ...JSON.parse(localStorage.getItem(CLE_REGLAGE) || '{}') }; } catch { return { ...REGLAGE_DEFAUT }; }
+}
+
 export function firebase() {
   if (!pret) pret = initialiser().catch((e) => { pret = null; throw e; });
   return pret;
@@ -25,12 +36,20 @@ async function initialiser() {
     ? { projectId: 'demo-alfamous1', apiKey: 'cle-demo', authDomain: 'localhost', storageBucket: 'demo-alfamous1.appspot.com' }
     : await configurationEnLigne();
   const app = initializeApp(config);
-  const auth = A.getAuth(app);
+  const r = reglageConnexion();
+  const auth = r.session === 'local'
+    ? A.initializeAuth(app, { persistence: [A.browserLocalPersistence], popupRedirectResolver: A.browserPopupRedirectResolver })
+    : A.getAuth(app);
   // Copie locale de Firestore (robustesse, 7 déc. 2026) : ce qui a été lu (articles, témoignages, notes…) reste
   // lisible sans réseau (lireDocs, lireDoc ci-dessous) ; plusieurs onglets ouverts partagent la copie. Navigateur
   // qui la refuse (navigation privée…) : Firestore sans copie, comme avant.
+  const options = {
+    localCache: r.cache === 'aucune' ? F.memoryLocalCache()
+      : F.persistentLocalCache({ tabManager: r.cache === 'un' ? F.persistentSingleTabManager() : F.persistentMultipleTabManager() }),
+  };
+  if (r.canal === 'interrogation') options.experimentalForceLongPolling = true;
   let db;
-  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); } catch { db = F.getFirestore(app); }
+  try { db = F.initializeFirestore(app, options); } catch { db = F.getFirestore(app); }
   const fonctions = Fn.getFunctions(app, REGION);
   if (LOCAL) {
     // Émulateurs joints par l'adresse de la page : scripts/servir.mjs relaie vers 9099 (Auth) et 8085 (Firestore).
@@ -38,7 +57,7 @@ async function initialiser() {
     F.connectFirestoreEmulator(db, location.hostname, Number(location.port) || 80);
     Fn.connectFunctionsEmulator(fonctions, location.hostname, Number(location.port) || 80); // relais vers 5001
   }
-  return { auth, db, A, F, fonctions, Fn };
+  return { auth, db, A, F, fonctions, Fn, projectId: config.projectId };
 }
 
 // Configuration Web de Firebase (pas un secret) : servie par Hosting ; gardée sur l'appareil pour démarrer sans réseau.
