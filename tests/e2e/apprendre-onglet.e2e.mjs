@@ -7,7 +7,7 @@ export default async function (n) {
 
   await aller('#/');
   await attendre("document.querySelector('#menu a[href=\"#/apprendre\"]')", 15000);
-  verifier('menu : onglet 🎓 Apprendre après la loupe', await evaluer("const a = [...document.querySelectorAll('#menu a')]; return a[1]?.getAttribute('href') === '#/apprendre' && a[1].textContent.includes('🎓');"));
+  verifier('menu : onglet 🎓 Apprendre après Articles', await evaluer("const a = [...document.querySelectorAll('#menu a')]; const i = a.findIndex((x) => x.getAttribute('href') === '#/apprendre'); return i > 0 && a[i - 1].getAttribute('href') === '#/articles' && a[i].textContent.includes('🎓');"));
   await clic('#menu a[href="#/apprendre"]');
   await attendre("document.querySelectorAll('.app-accueil .app-carte').length === 4", 10000);
   verifier('onglet actif, loupe inactive', await evaluer("return document.querySelector('#menu a[href=\"#/apprendre\"]').classList.contains('actif') && !document.querySelector('#menu a[href=\"#/\"]').classList.contains('actif');"));

@@ -26,6 +26,7 @@ import { initSelection, caseChoisir } from './selection.js';
 import { routeMembres, initMembres } from './membres.js';
 import { routeProfil, estRouteProfil } from './profil.js';
 import { routeMoi, estRouteMoi } from './moi.js';
+import { initNotifications, routeNotifications } from './notifications.js';
 import { initNavigation } from './navigation.js';
 import { initMentions } from './mentions.js';
 import { routeArticles } from './articles.js';
@@ -720,7 +721,18 @@ function rubriquesAide() {
       </ul>`],
       ['Mentions', `<ul>
         <li>Dans un commentaire, une note, une réponse, un message ou un témoignage, tapez <b>@</b> puis le début d'un nom ; choisissez
-          dans la liste (↑ ↓, Entrée ou Tab ; Échap pour fermer). La mention devient un lien vers le profil. La personne n'est pas prévenue.</li>
+          dans la liste (↑ ↓, Entrée ou Tab ; Échap pour fermer). La mention devient un lien vers le profil, et la personne est
+          prévenue (cloche 🔔). Dix mentions au plus par texte.</li>
+      </ul>`],
+      ['Notifications', `<ul>
+        <li>La <b>cloche 🔔</b>, en haut à droite, montre le nombre de notifications non lues ; elle ouvre la page Notifications
+          (aussi dans Moi). On y est prévenu d'une mention, d'une réponse à son fil ou à son message, d'un commentaire sur son
+          article ou sa racine, et, si on le veut, d'une nouvelle interprétation. Un clic ouvre le contenu et marque la
+          notification comme lue ; « Tout marquer comme lu » vide la cloche. Les notifications de plus de 30 jours s'effacent.</li>
+        <li><b>Réglages</b> (Mon compte › Notifications) : choisir les types voulus ou tout couper, et activer les notifications
+          <b>sur cet appareil</b>, même application fermée. Sur iPhone et iPad (iOS 16.4 ou plus récent), il faut d'abord
+          installer l'application sur l'écran d'accueil (Partager › Sur l'écran d'accueil) et l'ouvrir de là.</li>
+        <li>Un message privé ne montre jamais son texte dans la notification de l'appareil.</li>
       </ul>`],
     ] },
     { id: 'outils', icone: '⌨️', titre: 'Outils communs : clavier, aides, filtres', sous: [
@@ -986,7 +998,7 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
-function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|moi$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|tafsir(\/|$)|sons(\/|$)|clavier$|voix$|profil\/|aide$|apropos$)/.test(h) ? 'autre' : 'lecture'; }
+function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|moi$|notifications$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|tafsir(\/|$)|sons(\/|$)|clavier$|voix$|profil\/|aide$|apropos$)/.test(h) ? 'autre' : 'lecture'; }
 async function router() {
   fiche.hidden = true;
   // Champ principal et réglages visibles seulement dans Lecture (même calcul que dans index.html).
@@ -1002,6 +1014,12 @@ async function router() {
   if (estRouteMoi(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
     routeMoi(contenu); window.scrollTo(0, 0);
+    return;
+  }
+  // Notifications (#/notifications, bandeau du 👤 ; notifications.js, 8 déc. 2026)
+  if (location.hash === '#/notifications') {
+    $('#requete').value = ''; $('#effacer').hidden = true;
+    try { await routeNotifications(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
     return;
   }
   // Membres (#/membres, admins seulement)
@@ -1236,6 +1254,7 @@ initHistorique({ lexique: clesLexique });
 initSelection({ traduction: () => traductionActive });
 initArticlesLiens(contenu);
 initCompte();
+initNotifications();
 initRecitation();
 initRecitationCompte();
 initLecteur({ contenu, naviguer: (hash) => { if (location.hash === hash) return; sansHistorique = true; location.hash = hash; } })

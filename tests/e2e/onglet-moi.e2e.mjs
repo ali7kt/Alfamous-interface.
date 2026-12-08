@@ -19,7 +19,7 @@ export default async function (n) {
   await connecter('membre@essai.local');
   await attendre(`document.querySelector('${bouton}[href="#/moi"] svg')`, 15000);
   verifier('membre : 👤 à la place de « Se connecter »', !(await evaluer("return !!document.querySelector('#compte [data-compte=\"connexion\"]');")));
-  verifier('membre : en-tête sans nom, statut ni « Se déconnecter »', await evaluer("return document.querySelector('#compte').textContent.trim() === '' && !document.querySelector('.entete [data-compte=\"deconnexion\"]');"));
+  verifier('membre : en-tête sans nom, statut ni « Se déconnecter »', await evaluer("const c = document.querySelector('#compte').cloneNode(true); c.querySelectorAll('.onglet-nb').forEach((e) => e.remove()); return c.textContent.trim() === '' && !document.querySelector('.entete [data-compte=\"deconnexion\"]');"));
   verifier('membre : pas de « ! » (nom choisi, courriel vérifié)', !(await evaluer(`return !!document.querySelector('${bouton} .onglet-nb');`)));
   const nb = await evaluer("return document.querySelectorAll('#menu > a').length;");
   verifier('menu inchangé (pas d\'onglet 👤)', nb === ongletsVisiteur && !(await evaluer("return !!document.querySelector('#menu a[data-groupe=\"moi\"]');")), `${ongletsVisiteur} → ${nb}`);
@@ -29,7 +29,7 @@ export default async function (n) {
 
   await clic(bouton);
   await attendre("location.hash === '#/moi' && document.querySelector('.moi-carte')", 10000);
-  verifier('👤 → Mon compte : second bandeau Mon compte · Qui suis-je', (await sous()) === '*Mon compte | Qui suis-je', await sous());
+  verifier('👤 → Mon compte : second bandeau Mon compte · Qui suis-je · Notifications', (await sous()) === '*Mon compte | Qui suis-je | Notifications', await sous());
   const carte = await evaluer("return document.querySelector('.moi-carte').innerText;");
   verifier('Mon compte : nom, statut « membre », courriel', /membre/.test(carte) && /membre@essai\.local/.test(carte), carte);
   verifier('Mon compte : Nom/courriel/mot de passe, Qui suis-je, Se déconnecter (pas Membres)', await evaluer(`const c = document.querySelector('.moi-carte');
@@ -42,7 +42,7 @@ export default async function (n) {
   await evaluer("document.querySelector('#fenetre [data-fermer]').click(); return 1;");
   await clic('#sous-menu a:nth-child(2)');
   await attendre("location.hash.startsWith('#/profil/') && document.querySelector('#sous-menu a.actif')", 10000);
-  verifier('Qui suis-je : son profil, actif dans le second bandeau, 👤 actif', (await sous()) === 'Mon compte | *Qui suis-je'
+  verifier('Qui suis-je : son profil, actif dans le second bandeau, 👤 actif', (await sous()) === 'Mon compte | *Qui suis-je | Notifications'
     && await evaluer(`return document.querySelector('${bouton}').classList.contains('actif');`), await sous());
   await aller('#/');
   await pause(500);
@@ -60,7 +60,7 @@ export default async function (n) {
   // Admin : Membres dans le second bandeau de 👤 ; statut « admin ».
   await connecter('admin@essai.local');
   await attendre("document.querySelector('.moi-carte') && document.querySelector('#sous-menu a[href=\"#/membres\"]')", 15000);
-  verifier('admin : Mon compte · Qui suis-je · Membres', (await sous()) === '*Mon compte | Qui suis-je | Membres', await sous());
+  verifier('admin : Mon compte · Qui suis-je · Notifications · Membres', (await sous()) === '*Mon compte | Qui suis-je | Notifications | Membres', await sous());
   verifier('admin : statut « admin » et bouton Membres', await evaluer("return /admin/.test(document.querySelector('.moi-carte .badge-niveau').textContent) && !!document.querySelector('.moi-carte a[href=\"#/membres\"]');"));
   await clic('#sous-menu a[href="#/membres"]');
   await attendre("location.hash === '#/membres' && document.querySelector('#sous-menu a.actif[href=\"#/membres\"]')", 10000);

@@ -1329,3 +1329,26 @@ body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-a
 .fa-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='clair']) :is(.file-attente.refus, .fa-entree.refuse .fa-etat) { color: #ff8a80; } }
 :root[data-theme='sombre'] :is(.file-attente.refus, .fa-entree.refuse .fa-etat) { color: #ff8a80; }
+
+/* Notifications (docs/maquettes/notifications.html, 8 déc. 2026) : cloche de l'en-tête, page, réglages */
+.cloche { position: relative; display: inline-flex; align-items: center; justify-content: center; color: var(--texte); text-decoration: none; }
+.cloche svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cloche.actif { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cloche .onglet-nb { position: absolute; top: -5px; right: -5px; margin: 0; background: #c62828; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 16px; min-width: 16px; padding: 0 4px; }
+.cloche .onglet-nb[hidden] { display: none; }
+.notif-outils { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.notif-liste { list-style: none; padding: 0; margin: 8px 0; }
+.notif { display: grid; grid-template-columns: 28px 1fr auto; gap: 4px 10px; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 10px; margin: 6px 0; background: var(--surface); text-decoration: none; color: var(--texte); }
+.notif:hover { border-color: var(--accent); }
+.notif.non-lue { border-left: 4px solid var(--accent); background: var(--accent-doux); }
+.notif .ic { font-size: 18px; line-height: 1.3; text-align: center; }
+.notif .quoi { font-size: 15px; }
+.notif .quoi b { font-weight: 600; }
+.notif .extrait { grid-column: 2 / 4; color: var(--discret); font-size: 14px; border-left: 2px solid var(--bordure); padding-left: 8px; overflow-wrap: anywhere; }
+.notif .quand { color: var(--discret); font-size: 13px; white-space: nowrap; }
+.notif-reglages .reg-types { display: grid; gap: 6px; margin: 8px 0; }
+.notif-reglages .reg-types label { display: flex; gap: 10px; align-items: flex-start; }
+.notif-reglages .reg-types small { display: block; color: var(--discret); font-size: 13px; }
+.notif-sous-titre { font-size: 16px; margin: 12px 0 4px; }
+.reg-etat { font-size: 14px; border-left: 3px solid var(--accent); padding: 6px 10px; margin: 8px 0; background: var(--accent-doux); border-radius: 0 8px 8px 0; }
+.reg-etat.attention { border-left-color: #b26a00; }

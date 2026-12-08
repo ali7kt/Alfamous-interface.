@@ -239,6 +239,37 @@ Chaque publication d'un membre (commentaire, note, réponse, signalement) écrit
 `n + 1` dans la fenêtre (20 au plus), ou nouvelle fenêtre (`n = 1`) une heure après `debut`. Lu par son seul titulaire.
 Modérateurs et admin exemptés.
 
+## Notifications (cloche, page `#/notifications`, 8 déc. 2026)
+Maquette validée : `docs/maquettes/notifications.html`. Écrites par les Cloud Functions de `functions/notifs.js`
+(déclencheurs Firestore sur commentaires, interprétations, notes et réponses, messages et réponses, témoignages,
+articles, profils), jamais par une page.
+
+`notifications/{uid}/recues/{id}` — une notification. Id `type~source` (`/` remplacé par `~`), ou `reponse~<fil>` pour
+regrouper les réponses d'un même fil (« 3 nouvelles réponses… »).
+
+| Champ | Type | Contenu |
+| --- | --- | --- |
+| `type` | texte | `mention`, `reponse`, `commentaire`, `interpretation` |
+| `deUid`, `deNom` | texte | Auteur de l'action (« Un membre » pour un message anonyme) |
+| `phrase`, `extrait` | texte | Phrase affichée ; extrait sans balises, 140 caractères au plus |
+| `lien` | texte | Adresse dans l'application (`#/tafsir/2:255`, `#/notes/…`) |
+| `source` | texte | Chemin du document à l'origine (pour retirer la notification s'il est supprimé) |
+| `prive` | booléen | Message privé : aucun extrait envoyé à l'appareil |
+| `nb` | nombre | Réponses regroupées |
+| `lu` | booléen | Seul champ que le titulaire peut changer |
+| `creeLe` | horodatage | Effacée après 30 jours (`menageNotifs`, chaque jour à 4 h) |
+
+`notifications/{uid}/appareils/{id}` — abonnement Web Push d'un appareil (`endpoint` https, `cles {p256dh, auth}`,
+`nom`, `creeLe`) ; id = empreinte SHA-256 de l'endpoint. Créé et supprimé par le titulaire (niveau ≥ 1) ; supprimé par
+le serveur quand le service de push répond 404 ou 410. Clés VAPID : publique dans `src/js/push-cles.js`, privée dans
+Secret Manager (secret `VAPID`, JSON `{publique, privee}`), jamais dans Git.
+
+`reglagesNotifs/{uid}` — `{ mention, reponse, commentaire, interpretation, tout }` (booléens ; par défaut tout vrai
+sauf `interpretation`, `tout` = tout couper). Lu et écrit par le titulaire seul.
+
+`limitesNotifs/{uid}` — serveur seul : 10 mentions au plus par texte, 30 notifications par heure et par auteur.
+Tests : `tests/notifications.test.mjs`, `tests/regles/notifications.test.mjs`.
+
 ## Commentaires importés (phase 4)
 Écrits par `npm run importer` (script admin, hors règles) dans `commentaires/`, avec la même forme que ceux du site,
 plus un champ `import` : `{ source: 'Lexique-Coran', origine, ordre, dateBrute, dateEstimee, le }` (`origine` = verset

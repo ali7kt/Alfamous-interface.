@@ -101,6 +101,7 @@ const GROUPES = {
       return [
         { href: '#/moi', nom: 'Mon compte', re: /^#\/moi$/ },
         { href: profil, nom: 'Qui suis-je', re: { test: (h) => h.split('?')[0] === profil } },
+        { href: '#/notifications', nom: 'Notifications', re: /^#\/notifications$/ },
         { href: '#/membres', nom: 'Membres', re: /^#\/membres/, admin: true },
       ];
     },
@@ -147,7 +148,8 @@ export function menuNotes() {
   zone.innerHTML = `<a href="#/" class="onglet-icone${lecture ? ' actif' : ''}" title="Lecture et recherche" aria-label="Lecture et recherche"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></a>
     ${groupesVisibles().filter(([, g]) => !g?.horsMenu).map(([cle]) => onglet(cle)).join('')}`;
   // Bouton 👤 de l'en-tête (compte.js) : actif sur Mon compte, Qui suis-je et Membres.
-  document.querySelector('#compte .compte-moi')?.classList.toggle('actif', groupeOuvert === 'moi');
+  // (Notifications : c'est la cloche qui s'allume, notifications.js.)
+  document.querySelector('#compte .compte-moi')?.classList.toggle('actif', groupeOuvert === 'moi' && h !== '#/notifications');
   // Second bandeau : les pages du groupe ouvert.
   const sous = document.querySelector('#sous-menu');
   if (sous) {

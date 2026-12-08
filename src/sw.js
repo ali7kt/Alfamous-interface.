@@ -82,3 +82,27 @@ self.addEventListener('fetch', (e) => {
   // Pages des articles, sitemap… : réseau, sinon la dernière copie lue.
   e.respondWith(reseauDAbord(e.request, AUTRES));
 });
+
+// ---------- Notifications de l'appareil (Web Push, 8 déc. 2026 ; functions/notifs.js) ----------
+// Charge : { titre, corps, lien (« #/… »), tag, nb (non lues : pastille de l'icône) }.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data?.json() || {}; } catch { d = { corps: e.data?.text() || '' }; }
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.titre || 'Alfamous', { body: d.corps || '', tag: d.tag, icon: 'img/icone-192.png', badge: 'img/icone-192.png', data: { lien: d.lien || '#/notifications' } }),
+    Number.isInteger(d.nb) && self.navigator.setAppBadge ? self.navigator.setAppBadge(d.nb).catch(() => {}) : null,
+  ]));
+});
+
+// Toucher la notification : Alfamous s'ouvre (ou revient au premier plan) à l'endroit exact.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const lien = e.notification.data?.lien || '#/notifications';
+  const url = new URL(`./${lien}`, self.registration.scope).href;
+  e.waitUntil((async () => {
+    const fenetres = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const f = fenetres[0];
+    if (f) { await f.focus(); return f.navigate(url).catch(() => f.postMessage({ aller: lien })); }
+    return self.clients.openWindow(url);
+  })());
+});

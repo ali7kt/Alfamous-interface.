@@ -98,6 +98,8 @@ export function initHorsLigne() {
   majHorsLigne();
   if (!('serviceWorker' in navigator)) return;
   const dejaControlee = !!navigator.serviceWorker.controller;
+  // Notification touchée alors qu'Alfamous était ouvert (sw.js, notificationclick) : aller à l'endroit indiqué.
+  navigator.serviceWorker.addEventListener('message', (e) => { if (typeof e.data?.aller === 'string' && e.data.aller.startsWith('#/')) location.hash = e.data.aller; });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     // Première installation : rien à dire. Nouvelle version : proposer de recharger (sans couper une saisie en cours).
     if (!dejaControlee) return;
