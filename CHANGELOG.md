@@ -1,6 +1,49 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — lenteur de l'application installée sur iPhone, chantier D (branche `perf/app-installee-iphone`, 8 déc. 2026)
+- Constat de l'auteur : pages lentes dans l'application installée, instantanées dans Chrome sur iPhone (où il n'y a pas
+  de service worker). Mesures sur ordinateur (Chrome, processeur ralenti ×4, version construite) : ni le service worker
+  ni le téléchargement du Coran ne ralentissent les pages ; la cause est propre à WebKit (iPhone), à mesurer sur l'appareil.
+- **À propos › Mesurer la vitesse** : huit pages ouvertes deux fois et chronométrées, avec le contexte (application
+  installée ou navigateur, service worker, Coran gardé ou en téléchargement, espace utilisé) ; bouton Copier.
+- Service worker : données et polices cherchées dans leur seul cache (caches.match() sans cacheName parcourait tous les
+  caches, images des articles comprises : coûteux avec WebKit).
+- Coran gardé d'office (application installée) : 20 s après l'ouverture, au premier moment libre, 2 fichiers à la fois
+  (au lieu de 8), sans repasser par les fichiers déjà gardés.
+- **Garde de navigation** (retour de l'auteur sur iPhone, 8 déc.) : un article lent, puis l'onglet Lexique ; l'article
+  finissait par s'afficher dans le Lexique (copie « Hors connexion » après 8 s), puis « Lexique indisponible : Service
+  injoignable ». Chaque onglet a maintenant sa propre zone (`.vue-page`) : au changement d'onglet, l'ancienne page
+  disparaît aussitôt (« Chargement… ») et ce qu'une requête en retard écrit ne se voit plus ; son erreur et son retour
+  en haut de page sont ignorés. Les requêtes Firestore déjà parties ne s'annulent pas (le SDK ne le permet pas).
+- Mesures de l'auteur (8 déc., 14 h 30) : dans l'application installée sur iPhone, les pages locales (Coran, racines,
+  iqraʾ) s'ouvrent en 50 à 100 ms, mais Lexique, Versets et Articles dépassent 15 s ; Chrome sur le même iPhone et
+  l'ordinateur (navigateur et application installée) restent rapides. Cause : le client Firestore ne répond pas dans
+  l'application installée sur iPhone.
+- **Diagnostic de la connexion** dans le rapport de mesure : ouverture d'IndexedDB, démarrage de Firebase, session prête,
+  lecture Firestore par le SDK et la même lecture directe (REST), chacune chronométrée (8 s au plus).
+- **Réglage de connexion** (À propos, sous la mesure ; gardé sur l'appareil, appliqué au rechargement) : copie locale
+  Firestore partagée entre onglets, réservée à un onglet ou aucune ; canal continu ou interrogations successives
+  (« long polling ») ; session dans IndexedDB ou le stockage local. Par défaut : le fonctionnement habituel.
+- Mesures suivantes (8 déc., 15 h 30) : lecture directe 40-70 ms, lecture par le SDK tantôt 58 ms, tantôt > 8 s, avec
+  les mêmes réglages : le **canal de Firestore reste coincé** par moments (connexion continue morte pendant la mise en
+  veille d'iOS) jusqu'au prochain démarrage à neuf. Remède : **relance du canal** (disableNetwork / enableNetwork) quand
+  une lecture serveur (lireDocs, lireDoc) dépasse 6 s alors que l'appareil est en ligne, puis second essai ; et
+  d'office au retour dans l'application après plus de 20 s en arrière-plan ; Lexique et Versets lisent avec relance (avecRelance). Le diagnostic mesure aussi la lecture
+  « après relance ». Jamais de relance sur une écriture en attente (avecDelai sert aussi aux écritures : e2e file-attente).
+- Mesure suivante (8 déc., 16 h 17) : lecture SDK et lecture après relance toutes deux > 8 s, lecture directe 412 ms :
+  la relance ne suffit pas. Le diagnostic essaie désormais, dans la même mesure, deux instances de Firebase à part
+  **sans copie locale** (canal continu, puis interrogations successives) pour départager la copie IndexedDB et le canal.
+- Essai de l'auteur (16 h 27) : application désinstallée puis réinstallée (stockage effacé) → tout répond (lecture
+  SDK 87 ms, pages 50-550 ms). Cause : la **copie locale « partagée entre onglets »** de l'ancienne installation restait
+  bloquée (instance mise en veille par iOS gardant le rôle principal). **Application installée : copie réservée à un
+  seul onglet, qui en prend la propriété au démarrage** (persistentSingleTabManager({ forceOwnership: true })) ; la
+  lecture hors connexion reste. Navigateur : inchangé (plusieurs onglets).
+- Réglage de connexion : boutons simples avec confirmation (sur l'iPhone, le choix n'était pas enregistré).
+- Sommaire d'À propos : la rubrique visée est recalée en fin de défilement si la page s'est allongée entre-temps.
+- Tests : e2e canal-coince (canal sans réponse simulé : échoue sans la relance, passe avec), mesure-vitesse (diagnostic, réglage appliqué puis effacé), apropos-sommaire, navigation-lente (article retardé puis Lexique : échoue sur l'ancien routeur, passe avec
+  la garde) ; hors-ligne, hors-ligne-communaute, recitation verts.
+
 ### Modifié — Articles : liste sans colonne Date (branche `articles/ligne-auteur-date`, 8 déc. 2026)
 - Demande E de la boîte de dépôt (8 déc.), présentation tranchée par l'auteur : plus de colonne Date à droite ; chaque
   article de la liste se termine par une ligne discrète « Auteur · 8 déc. 2026 » (brouillon ou retiré :

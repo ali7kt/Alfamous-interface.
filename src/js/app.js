@@ -12,7 +12,7 @@ import { initNotes, routeNotes, menuNotes } from './notes.js';
 import { initCommentaires, boutonCommentaires, textesCommentairesVersets } from './commentaires.js';
 import { initInterpretations, boutonInterpretations, definirSourcesInterpretations, redessinerInterpretations } from './interpretations.js';
 import { optionsMenu, sourceDe, carteInterpretations, CATEGORIES } from './interpretations-outils.js';
-import { firebase, avecDelai, lireDocs } from './firebase.js';
+import { firebase, avecDelai, lireDocs, reglageConnexion, CLE_REGLAGE, REGLAGE_DEFAUT } from './firebase.js';
 import { avis } from './avis.js';
 import { routeLexique, initLexique, encadreLexique, clesLexique } from './lexique.js';
 import { routeTafsir, definirRenduVerset } from './tafsir.js';
@@ -852,6 +852,7 @@ function vueAPropos() {
         d'un ordinateur. Le <b>Coran</b> (texte, mot à mot, racines, recherche) et <b>iqraʾ</b> marchent alors <b>sans connexion</b> :
         pratique pour les enfants, en voyage ou là où le réseau manque.</p>
       <div id="hors-ligne" class="hors-ligne-zone"></div>
+      <div id="mesure-vitesse" class="mesure-vitesse"></div>
       <ul><li><b>iPhone, iPad</b> (Safari) : bouton Partager, puis « Sur l'écran d'accueil ».</li>
         <li><b>Android, ordinateur</b> (Chrome, Edge) : bouton « Installer » ci-dessus, ou menu du navigateur, « Installer l'application ».</li>
         <li>Sans réseau, les articles, témoignages, notes, fils du forum et commentaires <b>déjà lus</b> (ou gardés ci-dessus) restent
@@ -882,6 +883,74 @@ function vueAPropos() {
   sommaireAPropos();
   remercierVoix();
   zoneHorsLigne();
+  zoneMesure();
+}
+
+// À propos › « Mesurer la vitesse » (lenteur de l'application installée sur iPhone, 8 déc. 2026). La mesure parcourt
+// plusieurs pages puis revient ici : le dernier résultat est gardé pour la visite (sessionStorage) et réaffiché.
+const CLE_MESURE = 'alfamous-mesure-vitesse';
+// Réglage de connexion (diagnostic iPhone du chantier D) : trois choix, puis « Appliquer et recharger ».
+function formReglage() {
+  const r = reglageConnexion();
+  const choix = (nom, options) => `<select name="${nom}">${options.map(([v, t]) => `<option value="${v}"${r[nom] === v ? ' selected' : ''}>${t}${REGLAGE_DEFAUT[nom] === v ? ' (par défaut)' : ''}</option>`).join('')}</select>`;
+  const modifie = Object.keys(REGLAGE_DEFAUT).some((k) => r[k] !== REGLAGE_DEFAUT[k]);
+  return `<form class="reglage-connexion" data-reglage>
+    <p><b>Réglage de connexion</b>${modifie ? ' <span class="etat brouillon">modifié</span>' : ''} ${ampouleTitre('Réglage de connexion', `Pour trouver pourquoi Firestore ne répond pas dans l'application installée sur iPhone. Changez un seul choix, touchez « Appliquer et recharger », puis relancez la mesure : la ligne « Connexion » du résultat dit si la lecture répond. Copie locale : ce qui a été lu reste lisible sans réseau (« aucune » : plus de lecture hors connexion tant que ce choix reste). Canal : connexion continue, ou interrogations successives (plus lent, mais passe partout). Session : où votre connexion au compte est gardée. Le réglage ne vaut que pour cet appareil ; « Par défaut » revient au fonctionnement habituel.`)}</p>
+    <label>Copie locale ${choix('cache', [['onglets', 'partagée entre onglets'], ['un', 'un seul onglet'], ['aucune', 'aucune']])}</label>
+    <label>Canal ${choix('canal', [['continu', 'continu'], ['interrogation', 'interrogations successives']])}</label>
+    <label>Session ${choix('session', [['indexeddb', 'IndexedDB'], ['local', 'stockage local']])}</label>
+    <p><button type="button" class="btn" data-appliquer>Appliquer et recharger</button>${modifie ? ' <button type="button" class="lien-bouton" data-defaut>Par défaut</button>' : ''} <span class="discret" data-reglage-msg role="status"></span></p>
+  </form>`;
+}
+function zoneMesure() {
+  const zone = contenu.querySelector('#mesure-vitesse');
+  if (!zone) return;
+  let dernier = '';
+  try { dernier = sessionStorage.getItem(CLE_MESURE) || ''; } catch { /* rien */ }
+  zone.innerHTML = `<p><button type="button" class="btn" data-mesurer><span aria-hidden="true">⏱</span> Mesurer la vitesse</button>
+    ${ampouleTitre('Mesurer la vitesse', `Ouvre huit pages deux fois (Coran, recherche, Lexique, Versets, Articles, iqraʾ) et chronomètre chacune (environ 30 s). Lancez la mesure dans l'application installée, puis dans le navigateur, et envoyez les deux résultats (bouton Copier).`)}</p>
+    ${dernier ? `<pre class="mesure-resultat">${echapper(dernier)}</pre><p><button type="button" class="btn" data-mesure-copier>Copier le résultat</button> <span class="discret" data-mesure-msg role="status"></span></p>` : ''}
+    ${formReglage()}`;
+  zone.querySelector('[data-mesurer]').addEventListener('click', async (e) => {
+    e.currentTarget.disabled = true;
+    const { mesurerVitesse } = await import('./mesure-vitesse.js');
+    const etat = document.createElement('div');
+    etat.className = 'bandeau-app mesure-en-cours';
+    etat.setAttribute('role', 'status');
+    document.body.append(etat);
+    try {
+      const rapport = await mesurerVitesse((t) => { etat.textContent = `⏱ Mesure en cours : ${t}`; });
+      try { sessionStorage.setItem(CLE_MESURE, rapport); } catch { /* rien */ }
+    } finally { etat.remove(); }
+    // Retour à l'À propos, qui réaffiche le résultat gardé.
+    location.hash = '#/apropos';
+    for (let i = 0; i < 100 && !contenu.querySelector('.mesure-resultat'); i++) await new Promise((r) => setTimeout(r, 30));
+    contenu.querySelector('#mesure-vitesse')?.scrollIntoView({ block: 'center' });
+  });
+  // Réglage de connexion : gardé sur l'appareil, appliqué au rechargement (Firebase ne se règle qu'au démarrage).
+  // Boutons simples (pas d'envoi de formulaire : sur l'iPhone, le choix n'était pas enregistré) ; le réglage enregistré
+  // est relu et affiché avant le rechargement.
+  const form = zone.querySelector('[data-reglage]');
+  form?.addEventListener('submit', (e) => e.preventDefault());
+  const appliquer = (defaut) => {
+    const val = (nom) => form.querySelector(`select[name="${nom}"]`).value;
+    const r = defaut ? { ...REGLAGE_DEFAUT } : { cache: val('cache'), canal: val('canal'), session: val('session') };
+    const msg = form.querySelector('[data-reglage-msg]');
+    try {
+      if (Object.keys(REGLAGE_DEFAUT).every((k) => r[k] === REGLAGE_DEFAUT[k])) localStorage.removeItem(CLE_REGLAGE);
+      else localStorage.setItem(CLE_REGLAGE, JSON.stringify(r));
+    } catch (err) { msg.textContent = `Réglage non enregistré : ${err.message}`; return; }
+    const lu = reglageConnexion();
+    msg.textContent = `Enregistré : copie ${lu.cache} · canal ${lu.canal} · session ${lu.session}. Rechargement…`;
+    try { sessionStorage.removeItem(CLE_MESURE); } catch { /* rien */ }
+    setTimeout(() => location.reload(), 800);
+  };
+  form?.querySelector('[data-appliquer]')?.addEventListener('click', () => appliquer(false));
+  form?.querySelector('[data-defaut]')?.addEventListener('click', () => appliquer(true));
+  zone.querySelector('[data-mesure-copier]')?.addEventListener('click', async () => {
+    const msg = zone.querySelector('[data-mesure-msg]');
+    try { await navigator.clipboard.writeText(dernier); msg.textContent = 'Copié.'; } catch { msg.textContent = 'Copie impossible : sélectionnez le texte ci-dessus.'; }
+  });
 }
 
 // Sommaire en tête de l'À propos, comme pour l'Aide (demande de l'auteur, 3 déc. 2026). Il est tiré de la page : chaque
@@ -920,7 +989,14 @@ function sommaireAPropos() {
   contenu.querySelectorAll('[data-apropos-vers]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
     const v = a.dataset.aproposVers;
-    contenu.querySelector(v === 'haut' ? '.aide-sommaire' : `#${v}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const cible = contenu.querySelector(v === 'haut' ? '.aide-sommaire' : `#${v}`);
+    if (!cible) return;
+    cible.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    // Une zone remplie après coup (Garder le Coran, mesure…) peut allonger la page pendant le défilement : à la fin,
+    // la rubrique est recalée (sans animation) si elle n'est plus à sa place.
+    const haut = cible.getBoundingClientRect().top + scrollY;
+    const recaler = () => { if (Math.abs(cible.getBoundingClientRect().top + scrollY - haut) > 8) cible.scrollIntoView({ block: 'start' }); };
+    if ('onscrollend' in window) window.addEventListener('scrollend', recaler, { once: true }); else setTimeout(recaler, 1200);
   }));
 }
 
@@ -1013,7 +1089,23 @@ function message(html) { contenu.innerHTML = `<p class="message">${html}</p>`; }
 // ---------- Routage (#/q/…, #/stats) ----------
 // « lecture » : accueil, recherches (#/q/…) et statistiques ; « autre » : onglets qui ont leur propre filtre.
 function vueDuLien(h) { return /^#\/(notes|note\/|forum|fil\/|membres|moi$|notifications$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|lexique(\/|$)|tafsir(\/|$)|sons(\/|$)|clavier$|voix$|profil\/|aide$|apropos$)/.test(h) ? 'autre' : 'lecture'; }
+// Garde de navigation (8 déc. 2026, retour de l'auteur, chantier D) : une page lente (ex. un article) qui finit de
+// charger après un changement d'onglet écrivait encore dans #contenu, par-dessus la page demandée, puis son erreur
+// (« Service injoignable ») et son retour en haut. Chaque onglet reçoit désormais sa propre zone (.vue-page) : quand on
+// change d'onglet, l'ancienne zone est retirée de la page et ce qu'une requête en retard y écrit ne se voit plus ;
+// l'erreur et le défilement d'une navigation dépassée sont ignorés. Les requêtes Firestore en cours ne s'annulent pas
+// (le SDK ne le permet pas), mais leur résultat ne s'affiche plus.
+let navigation = 0;
+function nouvellePage() {
+  const page = document.createElement('div');
+  page.className = 'vue-page';
+  page.innerHTML = '<p class="message chargement">Chargement…</p>';
+  contenu.replaceChildren(page);
+  return page;
+}
 async function router() {
+  const nav = ++navigation;
+  const actuelle = () => nav === navigation;
   fiche.hidden = true;
   // Champ principal et réglages visibles seulement dans Lecture (même calcul que dans index.html).
   document.documentElement.dataset.vue = vueDuLien(location.hash);
@@ -1021,7 +1113,7 @@ async function router() {
   // Mes Notes et forum (#/notes, #/note/…, #/forum, #/fil/…)
   if (/^#\/(notes|note\/|forum|fil\/)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeNotes(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeNotes(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // 👤 Mon compte (#/moi) : nom, statut, Mon compte, Qui suis-je, Membres (admin), Se déconnecter (moi.js)
@@ -1033,79 +1125,79 @@ async function router() {
   // Notifications (#/notifications, bandeau du 👤 ; notifications.js, 8 déc. 2026)
   if (location.hash === '#/notifications') {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeNotifications(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeNotifications(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Membres (#/membres, admins seulement)
   if (location.hash === '#/membres') {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeMembres(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeMembres(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Articles (#/articles, #/article/<adresse>, #/articles/nouveau, #/article/<id>/modifier)
   if (/^#\/articles?(\/|$|\?)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeArticles(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeArticles(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Témoignages (#/temoignages, #/temoignage/<id>, #/temoignages/nouveau, #/temoignage/<id>/modifier)
   if (/^#\/temoignages?(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeTemoignages(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeTemoignages(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Biblio (#/biblio, #/biblio/<id>, #/biblio/proposer, #/biblio/valider, #/biblio/<id>/modifier)
   if (/^#\/biblio(\/|$|\?)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeBiblio(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeBiblio(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Contact (#/contact, #/contact/nouveau, #/contact/message/<id>, #/contact/modifier/<id>)
   if (/^#\/contact(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeContact(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeContact(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Profil public « Qui suis-je » (#/profil/<uid>), ouvert par une mention « @Nom » ou une signature
   if (estRouteProfil(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeProfil(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeProfil(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Apprendre (#/apprendre, #/apprendre/<n>) : onglet pour un large public, enfants compris
   if (/^#\/apprendre(\/|$|\?)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeApprendre(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeApprendre(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Clavier parlant et « Enregistrer ma voix » : pages du bandeau d'iqraʾ (4 déc. 2026).
   if (location.hash === '#/clavier') {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await vueClavierParlant(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await vueClavierParlant(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   if (location.hash === '#/voix') { $('#requete').value = ''; $('#effacer').hidden = true; vueVoix(); window.scrollTo(0, 0); return; }
   // Sons (#/sons, #/sons/<son>)
   if (/^#\/sons(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeSons(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeSons(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Lexique (#/lexique, #/lexique/<clé>)
   if (/^#\/lexique(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeLexique(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeLexique(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   // Tafsir (#/tafsir) : liste des versets interprétés, import et export au format tanzil ; fiche du verset (#/tafsir/2:255).
   if (/^#\/tafsir(\/|$)/.test(location.hash)) {
     $('#requete').value = ''; $('#effacer').hidden = true;
-    try { await routeTafsir(contenu); } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); }
+    try { await routeTafsir(nouvellePage()); } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) window.scrollTo(0, 0); }
     return;
   }
   if (location.hash === '#/apropos') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'À propos — Alfamous'; vueAPropos(); window.scrollTo(0, 0); return; }
   if (location.hash === '#/aide') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Aide — Alfamous'; vueAide(); window.scrollTo(0, 0); return; }
-  if (location.hash === '#/stats') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Statistiques — Alfamous'; return vueStats().catch(erreur); }
+  if (location.hash === '#/stats') { $('#requete').value = ''; $('#effacer').hidden = true; document.title = 'Statistiques — Alfamous'; return vueStats().catch((e) => { if (actuelle()) erreur(e); }); }
   // « ?v=2:255 » : verset cible (clic sur un mot d'exemple) : la liste des résultats défile jusqu'à lui.
   const m = location.hash.match(/^#\/q\/([^?]*)(?:\?v=(\d{1,3}:\d{1,3}))?$/);
   const q = m ? decodeURIComponent(m[1]).trim() : '';
@@ -1122,7 +1214,7 @@ async function router() {
     if (r.type === 'page') return await vuePage(r.page);
     if (r.type === 'racines') return await vueRacines(r.termes);
     if (r.type === 'mots') return await vueMots(r.termes, r.langue);
-  } catch (e) { erreur(e); } finally { window.scrollTo(0, 0); if (versetCible) allerAuVerset(versetCible); }
+  } catch (e) { if (actuelle()) erreur(e); } finally { if (actuelle()) { window.scrollTo(0, 0); if (versetCible) allerAuVerset(versetCible); } }
 }
 
 // Fait défiler les résultats jusqu'au verset cible (en chargeant les versets suivants s'il le faut) et l'encadre.

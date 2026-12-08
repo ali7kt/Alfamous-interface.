@@ -6,7 +6,7 @@
 // de toutes les définitions, lues une fois par visite (environ 360 documents ; à revoir au-delà de
 // quelques milliers). Publier, modifier, signaler, masquer : même code que les commentaires de versets.
 import * as D from './donnees.js';
-import { firebase, avecDelai } from './firebase.js';
+import { firebase, avecDelai, avecRelance } from './firebase.js';
 import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
 import { echapper, messageErreur, dateCourte, TEXTE_MAX } from './commentaires-format.js';
@@ -37,7 +37,7 @@ export function toutesLesDefinitions() {
     definitions = (async () => {
       const { db, F } = await firebase();
       const q = F.query(F.collection(db, 'commentaires'), F.where('type', '==', 'lexique'));
-      const snap = await avecDelai(F.getDocsFromServer(q), 15000);
+      const snap = await avecRelance(() => F.getDocsFromServer(q), 15000);
       return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     })().catch((e) => { definitions = null; throw e; });
   }

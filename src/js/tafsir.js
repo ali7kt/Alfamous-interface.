@@ -12,7 +12,7 @@
 //   aperçu montre d'abord les nouvelles, les remplacées (nouvelle version, l'ancienne reste dans l'historique), les
 //   identiques et les lignes en erreur ; rien n'est écrit avant « Importer ».
 // Règles : firestore.rules (interpretations, interpretes, limites) ; fonctions pures : interpretations-outils.js.
-import { firebase, avecDelai } from './firebase.js';
+import { firebase, avecDelai, avecRelance } from './firebase.js';
 import { session, surChangement } from './compte.js';
 import { echapper, messageErreur, dateCourte } from './commentaires-format.js';
 import { ajouterLimite } from './limite.js';
@@ -71,13 +71,13 @@ export async function routeTafsir(contenu) {
 
 async function interpretes() {
   const { db, F } = await firebase();
-  const snap = await avecDelai(F.getDocsFromServer(F.collection(db, 'interpretes')));
+  const snap = await avecRelance(() => F.getDocsFromServer(F.collection(db, 'interpretes')));
   return snap.docs.map((d) => ({ uid: d.id, nom: d.data().nom })).filter((m) => m.nom);
 }
 
 async function interpretationsDe(uid) {
   const { db, F } = await firebase();
-  const snap = await avecDelai(F.getDocsFromServer(F.query(F.collection(db, 'interpretations'), F.where('auteurUid', '==', uid))));
+  const snap = await avecRelance(() => F.getDocsFromServer(F.query(F.collection(db, 'interpretations'), F.where('auteurUid', '==', uid))));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
@@ -149,7 +149,7 @@ async function chargerListe(choix, uid) {
   const { db, F } = await firebase();
   const col = F.collection(db, 'interpretations');
   const auteur = choix === 'moi' ? uid : choix === 'tous' ? null : choix;
-  const snap = await avecDelai(F.getDocsFromServer(auteur ? F.query(col, F.where('auteurUid', '==', auteur)) : col));
+  const snap = await avecRelance(() => F.getDocsFromServer(auteur ? F.query(col, F.where('auteurUid', '==', auteur)) : col));
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 

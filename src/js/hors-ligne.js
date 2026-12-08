@@ -39,7 +39,9 @@ export async function fichiersCoranGardes() {
 
 export async function coranGarde() { return (await fichiersCoranGardes()) >= NB_FICHIERS_CORAN; }
 
-// Télécharge tout le Coran (8 fichiers à la fois) ; progres(fait, total). Le service worker garde chaque réponse.
+// Télécharge tout le Coran ; progres(fait, total). Le service worker garde chaque réponse. « Garder » (bouton) : 8
+// fichiers à la fois. D'office (application installée) : 2 à la fois, sans repasser par les fichiers déjà gardés, pour
+// ne pas ralentir les pages (lenteur sur iPhone, 8 déc. 2026).
 // Requêtes directes (pas la mémoire de session de donnees.js : un fichier lu avant que le service worker prenne la
 // main n'est pas gardé).
 const num = (s) => String(s).padStart(3, '0');
@@ -50,22 +52,40 @@ async function serviceWorkerAuxCommandes() {
   if (!navigator.serviceWorker.controller) await new Promise((ok) => navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true }));
 }
 let enCours = null;
-export function garderLeCoran(progres = () => {}) {
+const cleUrl = (u) => { const x = new URL(u, location.href); return x.pathname + x.search; };
+// Fichiers du Coran déjà gardés pour la version actuelle des données (lecture directe du cache, sans requête).
+async function dejaGardes() {
+  const gardes = new Set();
+  if (!('caches' in window)) return gardes;
+  for (const nom of await caches.keys()) {
+    if (!nom.startsWith('alfamous-donnees-')) continue;
+    for (const r of await (await caches.open(nom)).keys()) gardes.add(cleUrl(r.url));
+  }
+  return gardes;
+}
+const cheminsCoran = () => ['racines.json', ...Array.from({ length: 114 }, (_, i) => [`texte/${num(i + 1)}.json`, `mots/${num(i + 1)}.json`]).flat()];
+export function garderLeCoran(progres = () => {}, { enDouceur = false } = {}) {
   if (enCours) return enCours;
-  const taches = [() => lire('racines.json')];
-  for (let s = 1; s <= 114; s++) taches.push(() => lire(`texte/${num(s)}.json`), () => lire(`mots/${num(s)}.json`));
   let fait = 0;
   enCours = (async () => {
     await serviceWorkerAuxCommandes();
-    const file = [...taches];
+    let chemins = cheminsCoran();
+    const total = chemins.length;
+    if (enDouceur) {
+      const gardes = await dejaGardes();
+      chemins = chemins.filter((c) => !gardes.has(cleUrl(D.adresseDonnees(c))));
+      fait = total - chemins.length;
+    }
+    const taches = chemins.map((c) => () => lire(c));
     const ouvrier = async () => {
       while (file.length) {
         await file.shift()();
         fait++;
-        progres(fait, taches.length);
+        progres(fait, total);
       }
     };
-    await Promise.all(Array.from({ length: 8 }, ouvrier));
+    const file = [...taches];
+    await Promise.all(Array.from({ length: enDouceur ? 2 : 8 }, ouvrier));
     try { localStorage.setItem('alfamous-coran-garde', D.VERSION_DONNEES); } catch { /* stockage indisponible */ }
   })().finally(() => { enCours = null; avertir(); });
   return enCours;
@@ -118,6 +138,14 @@ export function initHorsLigne() {
     // Application installée : le Coran entier est gardé d'office (une fois par version des données).
     let garde = null;
     try { garde = localStorage.getItem('alfamous-coran-garde'); } catch { /* rien */ }
-    if (estInstallee() && garde !== D.VERSION_DONNEES && navigator.onLine) garderLeCoran().catch(() => {});
+    // En douceur, et seulement quand l'application est au repos (20 s après l'ouverture, puis au premier moment libre) :
+    // le téléchargement ne doit pas disputer le réseau et le service worker aux pages que l'on ouvre.
+    if (estInstallee() && garde !== D.VERSION_DONNEES) {
+      const lancer = () => { if (navigator.onLine) garderLeCoran(() => {}, { enDouceur: true }).catch(() => {}); };
+      setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(lancer, { timeout: 10e3 }) : lancer()), 20e3);
+    }
   }).catch(() => { /* navigateur sans service worker utilisable : l'application marche en ligne */ });
 }
+
+// Téléchargement du Coran en cours (mesure de la vitesse, À propos).
+export const telechargementEnCours = () => !!enCours;

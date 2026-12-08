@@ -1372,3 +1372,12 @@ body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-a
 .note-riche { font-size: 16px; }
 .note-riche > :first-child { margin-top: 0; }
 @media (max-width: 520px) { .barre-note .long { display: none; } .barre-note button { padding: 2px 6px; } .barre-note .sep { margin: 0 1px; } }
+/* À propos › Mesurer la vitesse (8 déc. 2026) */
+.mesure-vitesse .ampoule-titre { vertical-align: middle; }
+.mesure-resultat { white-space: pre-wrap; word-break: break-word; font-size: 12px; background: var(--surface); border: 1px solid var(--bordure); border-radius: 8px; padding: 8px 10px; user-select: text; -webkit-user-select: text; }
+
+/* Garde de navigation (8 déc. 2026) : zone propre à chaque onglet, transparente pour la mise en page */
+.vue-page { display: contents; }
+.reglage-connexion { border: 1px solid var(--bordure); border-radius: 8px; padding: 6px 12px; margin: 8px 0; }
+.reglage-connexion label { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 6px 0; font-size: 15px; }
+.reglage-connexion select { font-size: 16px; max-width: 100%; }
