@@ -1,6 +1,18 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — lenteur de l'application installée sur iPhone, chantier D (branche `perf/app-installee-iphone`, 8 déc. 2026)
+- Constat de l'auteur : pages lentes dans l'application installée, instantanées dans Chrome sur iPhone (où il n'y a pas
+  de service worker). Mesures sur ordinateur (Chrome, processeur ralenti ×4, version construite) : ni le service worker
+  ni le téléchargement du Coran ne ralentissent les pages ; la cause est propre à WebKit (iPhone), à mesurer sur l'appareil.
+- **À propos › Mesurer la vitesse** : huit pages ouvertes deux fois et chronométrées, avec le contexte (application
+  installée ou navigateur, service worker, Coran gardé ou en téléchargement, espace utilisé) ; bouton Copier.
+- Service worker : données et polices cherchées dans leur seul cache (caches.match() sans cacheName parcourait tous les
+  caches, images des articles comprises : coûteux avec WebKit).
+- Coran gardé d'office (application installée) : 20 s après l'ouverture, au premier moment libre, 2 fichiers à la fois
+  (au lieu de 8), sans repasser par les fichiers déjà gardés.
+- Tests : e2e mesure-vitesse ; hors-ligne, hors-ligne-communaute, recitation verts.
+
 ### Modifié — Articles : liste sans colonne Date (branche `articles/ligne-auteur-date`, 8 déc. 2026)
 - Demande E de la boîte de dépôt (8 déc.), présentation tranchée par l'auteur : plus de colonne Date à droite ; chaque
   article de la liste se termine par une ligne discrète « Auteur · 8 déc. 2026 » (brouillon ou retiré :

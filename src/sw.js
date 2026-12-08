@@ -31,9 +31,11 @@ self.addEventListener('activate', (e) => {
     .then(() => self.clients.claim()));
 });
 
-// Réponse d'un cache (adresse exacte, ?d=… compris), sinon du réseau, gardée au passage dans le cache « nom ».
+// Réponse du cache « nom » (adresse exacte, ?d=… compris), sinon du réseau, gardée au passage dans ce cache.
+// Recherche dans ce seul cache (lenteur sur iPhone, 8 déc. 2026) : caches.match() sans cacheName parcourt tous les
+// caches (application, Coran, pages, images des articles), ce qui coûte cher avec WebKit dans l'application installée.
 async function cacheDAbord(requete, nom) {
-  const trouve = await caches.match(requete);
+  const trouve = await caches.match(requete, { cacheName: nom });
   if (trouve) return trouve;
   const r = await fetch(requete);
   if (r.ok || r.type === 'opaque') (await caches.open(nom)).put(requete, r.clone());

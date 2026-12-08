@@ -852,6 +852,7 @@ function vueAPropos() {
         d'un ordinateur. Le <b>Coran</b> (texte, mot à mot, racines, recherche) et <b>iqraʾ</b> marchent alors <b>sans connexion</b> :
         pratique pour les enfants, en voyage ou là où le réseau manque.</p>
       <div id="hors-ligne" class="hors-ligne-zone"></div>
+      <div id="mesure-vitesse" class="mesure-vitesse"></div>
       <ul><li><b>iPhone, iPad</b> (Safari) : bouton Partager, puis « Sur l'écran d'accueil ».</li>
         <li><b>Android, ordinateur</b> (Chrome, Edge) : bouton « Installer » ci-dessus, ou menu du navigateur, « Installer l'application ».</li>
         <li>Sans réseau, les articles, témoignages, notes, fils du forum et commentaires <b>déjà lus</b> (ou gardés ci-dessus) restent
@@ -882,6 +883,40 @@ function vueAPropos() {
   sommaireAPropos();
   remercierVoix();
   zoneHorsLigne();
+  zoneMesure();
+}
+
+// À propos › « Mesurer la vitesse » (lenteur de l'application installée sur iPhone, 8 déc. 2026). La mesure parcourt
+// plusieurs pages puis revient ici : le dernier résultat est gardé pour la visite (sessionStorage) et réaffiché.
+const CLE_MESURE = 'alfamous-mesure-vitesse';
+function zoneMesure() {
+  const zone = contenu.querySelector('#mesure-vitesse');
+  if (!zone) return;
+  let dernier = '';
+  try { dernier = sessionStorage.getItem(CLE_MESURE) || ''; } catch { /* rien */ }
+  zone.innerHTML = `<p><button type="button" class="btn" data-mesurer><span aria-hidden="true">⏱</span> Mesurer la vitesse</button>
+    ${ampouleTitre('Mesurer la vitesse', `Ouvre huit pages deux fois (Coran, recherche, Lexique, Versets, Articles, iqraʾ) et chronomètre chacune (environ 30 s). Lancez la mesure dans l'application installée, puis dans le navigateur, et envoyez les deux résultats (bouton Copier).`)}</p>
+    ${dernier ? `<pre class="mesure-resultat">${echapper(dernier)}</pre><p><button type="button" class="btn" data-mesure-copier>Copier le résultat</button> <span class="discret" data-mesure-msg role="status"></span></p>` : ''}`;
+  zone.querySelector('[data-mesurer]').addEventListener('click', async (e) => {
+    e.currentTarget.disabled = true;
+    const { mesurerVitesse } = await import('./mesure-vitesse.js');
+    const etat = document.createElement('div');
+    etat.className = 'bandeau-app mesure-en-cours';
+    etat.setAttribute('role', 'status');
+    document.body.append(etat);
+    try {
+      const rapport = await mesurerVitesse((t) => { etat.textContent = `⏱ Mesure en cours : ${t}`; });
+      try { sessionStorage.setItem(CLE_MESURE, rapport); } catch { /* rien */ }
+    } finally { etat.remove(); }
+    // Retour à l'À propos, qui réaffiche le résultat gardé.
+    location.hash = '#/apropos';
+    for (let i = 0; i < 100 && !contenu.querySelector('.mesure-resultat'); i++) await new Promise((r) => setTimeout(r, 30));
+    contenu.querySelector('#mesure-vitesse')?.scrollIntoView({ block: 'center' });
+  });
+  zone.querySelector('[data-mesure-copier]')?.addEventListener('click', async () => {
+    const msg = zone.querySelector('[data-mesure-msg]');
+    try { await navigator.clipboard.writeText(dernier); msg.textContent = 'Copié.'; } catch { msg.textContent = 'Copie impossible : sélectionnez le texte ci-dessus.'; }
+  });
 }
 
 // Sommaire en tête de l'À propos, comme pour l'Aide (demande de l'auteur, 3 déc. 2026). Il est tiré de la page : chaque
