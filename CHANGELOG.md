@@ -1,6 +1,11 @@
 # Journal des changements
 
 ## [Non publié]
+### Corrigé — filtre du Lexique et des Versets pleine largeur (branche `tafsir/filtre-lexique`, 8 déc. 2026)
+- Signalé par l'auteur : le filtre était limité à 520 px, et le clavier, l'ampoule et le compteur restaient hors du
+  champ, au bout de la ligne. Il prend maintenant toute la largeur, comme les autres filtres.
+- Tests : e2e lexique-standard (clavier, ampoule et compteur dans le champ, Lexique et Versets).
+
 ### Modifié — Tafsir : pages Lexique et Versets standardisées (branche `tafsir/pages-standard`, 8 déc. 2026)
 - Demande B de la boîte de dépôt (8 déc.), maquette `docs/maquettes/tafsir-standard.html` ; décisions de l'auteur
   (8 déc.) : une interprétation par membre et par entrée, fichier `clé|texte`, « Plus récentes » = dernière
