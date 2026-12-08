@@ -407,10 +407,15 @@ a.lien-profil:hover, a.lien-profil:focus-visible { color: var(--accent); text-de
 .sous-menu a:hover { color: var(--texte); border-color: var(--accent); }
 .sous-menu a.actif { color: var(--surface); background: var(--accent); border-color: var(--accent); font-weight: 600; }
 .sous-menu a.actif .onglet-nb { background: var(--surface); color: var(--accent); }
-/* Téléphone : les onglets passent sur deux lignes plutôt que de défiler (rien de caché, pas de flèches). */
+/* Téléphone : les sept onglets tiennent sur une seule ligne (demande de l'auteur, 8 déc. 2026) : pastilles serrées,
+   réparties sur toute la largeur ; rien de caché, pas de flèches. Écran très étroit (< 360 px) : deux lignes. */
 @media (max-width: 520px) {
-  .menu { flex-wrap: wrap; overflow-x: visible; gap: 4px; }
-  .menu a { padding: 3px 10px; }
+  .menu { flex-wrap: nowrap; overflow-x: visible; gap: 3px; justify-content: space-between; }
+  .menu a { padding: 3px 7px; font-size: 14px; gap: 2px; }
+  .menu a.onglet-icone svg { width: 17px; height: 17px; }
+}
+@media (max-width: 359px) {
+  .menu { flex-wrap: wrap; justify-content: flex-start; }
 }
 
 /* ---------- Mes Notes et forum ---------- */

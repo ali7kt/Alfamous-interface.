@@ -1,6 +1,12 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — menu sur une seule ligne au téléphone (branche `interface/menu-une-ligne`, 8 déc. 2026)
+- Demande de l'auteur : sur iPhone, les sept onglets tiennent sur une ligne (ils passaient sur deux à 390 px).
+  Pastilles serrées (marges 7 px, texte 14 px, loupe 17 px) réparties sur toute la largeur ; deux lignes seulement
+  sous 360 px. Vérifié à 390 et 375 px, avec une marge d'au moins 30 px pour la pastille des non lus.
+- Tests : e2e menu.
+
 ### Modifié — menu principal : Tafsir et Articles (branche `app/menu-tafsir-articles`, 7 déc. 2026)
 - Décision de l'auteur (7 déc., 22 h 46, boîte de dépôt) : le menu devient Loupe (Lecture) · **Tafsir** · Notes ·
   **Articles** · 🎓 iqraʾ · Communauté · ?.
