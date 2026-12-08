@@ -1,7 +1,7 @@
 // Essai de bout en bout : menu (7 déc. 2026, décision de l'auteur) : Loupe · Tafsir (Lexique, Versets) · Notes · Articles
 // · 🎓 iqraʾ (iqraʾ, Sons…) · Communauté (Biblio, Forum, Témoignages, Contact) · « ? » (Aide, À propos) ; second bandeau du
 // groupe ouvert (pas pour Articles, seul) ; ancienne adresse #/tafsir → #/tafsir/versets ; sur téléphone, rien de caché.
-export const titre = 'Menu à 7 onglets, second bandeau, tout visible sur téléphone';
+export const titre = 'Menu à 7 onglets, second bandeau, une seule ligne sur téléphone';
 
 export default async function (n) {
   const { cmd, evaluer, attendre, capture, pause, verifier, aller, clic } = n;
@@ -92,8 +92,18 @@ export default async function (n) {
   await attendre("document.querySelector('#menu a[data-groupe=\"aide\"]')", 15000);
   await pause(500);
   e = JSON.parse(await etat());
-  verifier('390 px : tout le menu visible, sans flèches', !e.d && !e.g && e.w <= e.cw + 2, JSON.stringify(e));
+  const uneLigne = () => evaluer("const t = [...document.querySelectorAll('#menu a')].map((a) => Math.round(a.getBoundingClientRect().top)); return Math.max(...t) - Math.min(...t) < 4;");
+  verifier('390 px : tout le menu visible, sans flèches, sur une seule ligne', !e.d && !e.g && e.w <= e.cw + 2 && await uneLigne(), JSON.stringify(e));
   await capture('menu4-iphone');
+  // iPhone SE et mini (375 px), connecté ou non, avec la pastille de Contact : une seule ligne aussi.
+  await cmd('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 1, mobile: true });
+  await pause(400);
+  e = JSON.parse(await etat());
+  verifier('375 px : une seule ligne, sans flèches', !e.d && !e.g && e.w <= e.cw + 2 && await uneLigne(), JSON.stringify(e));
+  await capture('menu4-iphone-375');
+  // Marge pour la pastille des non lus (Communauté, « 99 ») : somme des largeurs naturelles + espaces < largeur.
+  const marge = await evaluer("const m = document.querySelector('#menu'); const as = [...m.querySelectorAll('a')]; return Math.round(m.clientWidth - as.reduce((t, a) => t + a.scrollWidth, 0) - 3 * (as.length - 1));");
+  verifier("375 px : marge d'au moins 30 px (pastille des non lus)", marge >= 30, `${marge} px`);
 
   await cmd('Emulation.setDeviceMetricsOverride', { width: 1000, height: 800, deviceScaleFactor: 1, mobile: false });
   await aller('#/');
