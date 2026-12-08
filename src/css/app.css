@@ -1248,7 +1248,8 @@ mark.surligne-filtre { background: var(--surligne); color: inherit; border-radiu
 .com-source { font-size: 13px; color: var(--discret); margin: 4px 0 0; }
 
 /* Tafsir : liste des versets interprétés et fiche du verset (chantier Tafsir 4) */
-.tafsir-liste-bloc .filtre-lexique { width: 100%; max-width: 520px; }
+/* Pleine largeur, comme les autres filtres : le clavier, l ampoule et le compteur restent dans le champ (8 déc. 2026). */
+.tafsir-liste-bloc .filtre-lexique { width: 100%; }
 .tafsir-liste { margin-top: 8px; }
 .tafsir-liste .lex-cle { font-variant-numeric: tabular-nums; }
 .tafsir-sourate { font-weight: 400; font-size: 14px; margin-left: 6px; }

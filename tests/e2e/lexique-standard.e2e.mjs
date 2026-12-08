@@ -21,6 +21,18 @@ export default async function (n) {
   await aller('#/lexique');
   await attendre("document.querySelector('#liste-lex .lex-ligne')", 15000);
   verifier('visiteur : « Tous les auteurs » (pas de « Mes entrées »)', await evaluer("const s = document.querySelector('#lex-filtre-auteur'); return s.value === 'tous' && !s.querySelector('option[value=\"moi\"]');"));
+  // Filtre pleine largeur : clavier, ampoule et compteur à l'intérieur du champ (comme les autres filtres), Lexique et Versets.
+  const dedans = (id) => evaluer(`const f = document.querySelector('#${id}'); const c = f.getBoundingClientRect();
+    return ['.bouton-clavier', '.bouton-aide', '.compteur-filtre'].map((s) => { const e = f.parentElement.querySelector(s);
+      if (!e) return s + ' absent'; const r = e.getBoundingClientRect(); return r.left >= c.left && r.right <= c.right + 1 ? 'ok' : s + ' hors du champ'; }).join(', ');`);
+  const lex = await dedans('filtre-lexique');
+  verifier('Lexique : clavier, ampoule et compteur dans le filtre', /^ok, ok, ok$/.test(lex), lex);
+  await aller('#/tafsir/versets');
+  await attendre("document.querySelector('#filtre-tafsir')?.dataset.compte && document.querySelector('#filtre-tafsir').parentElement.querySelector('.compteur-filtre')", 15000);
+  const ver = await dedans('filtre-tafsir');
+  verifier('Versets : clavier, ampoule et compteur dans le filtre', /^ok, ok, ok$/.test(ver), ver);
+  await aller('#/lexique');
+  await attendre("document.querySelector('#liste-lex .lex-ligne')", 15000);
   verifier('ampoule du titre', await evaluer("return !!document.querySelector('.titre .ampoule-titre');"));
   verifier('ligne de بشر : les deux auteurs nommés', /Membre Essai, Amha Nathali/.test(await evaluer("return [...document.querySelectorAll('#liste-lex .lex-ligne')].find((a) => /بشر/.test(a.textContent))?.textContent || '';")));
   const alpha = await cles();
