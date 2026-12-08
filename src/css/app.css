@@ -1352,6 +1352,10 @@ body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-a
 .notif-reglages .reg-types { display: grid; gap: 6px; margin: 8px 0; }
 .notif-reglages .reg-types label { display: flex; gap: 10px; align-items: flex-start; }
 .notif-reglages .reg-types small { display: block; color: var(--discret); font-size: 13px; }
+.notif-reglages input[type=checkbox] { display: inline-block; flex: 0 0 auto; width: 20px; height: 20px; margin: 2px 0 0; padding: 0; accent-color: var(--accent); }
+.notif-reglages .reg-types label { margin: 4px 0; font-size: 15px; color: var(--texte); }
+.notif-reglages .reg-types label > span { flex: 1; min-width: 0; }
+.notif-reglages p > label { display: flex; gap: 10px; align-items: flex-start; }
 .notif-sous-titre { font-size: 16px; margin: 12px 0 4px; }
 .reg-etat { font-size: 14px; border-left: 3px solid var(--accent); padding: 6px 10px; margin: 8px 0; background: var(--accent-doux); border-radius: 0 8px 8px 0; }
 .reg-etat.attention { border-left-color: #b26a00; }

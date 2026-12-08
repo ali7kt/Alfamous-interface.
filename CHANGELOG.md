@@ -1,6 +1,11 @@
 # Journal des changements
 
 ## [Non publié]
+### Corrigé — cases à cocher des réglages de notifications (branche `correctif/notif-cases`, 8 déc. 2026)
+- Dans Mon compte › 🔔 Notifications, chaque case à cocher prenait toute la largeur (règle générale
+  `.fenetre input { width: 100% }`) et le texte était écrasé dans une colonne étroite à droite.
+- Les cases gardent maintenant 20 px, le texte occupe le reste de la ligne ; même chose pour « Tout couper ».
+
 ### Corrigé — test e2e file-attente stable (branche `tests/file-attente-stable`, 8 déc. 2026)
 - Sur GitHub (machine plus lente), l'avis « envoi au retour du réseau » était lu une fraction de seconde trop tôt :
   il est maintenant attendu (8 s au plus).
