@@ -1025,6 +1025,22 @@ button.avec-icone { display: inline-flex; align-items: center; gap: 5px; }
 .outils-champ .icone-bouton { width: 14px; height: 14px; }
 .outils-etat { color: var(--discret); }
 
+/* ---------- Éditeur commun, réglage Simple (editeur.js, 9 déc. 2026) : barre au-dessus du champ ---------- */
+.ed-simple { margin: 6px 0 4px; font-size: 14px; color: var(--texte); }
+.ed-barre-simple { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.ed-barre-simple button {
+  min-width: 36px; height: 34px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; background: none;
+  color: var(--texte); cursor: pointer; font-size: 16px; line-height: 1;
+}
+.ed-barre-simple button[data-ed="verset"] { font-size: 14px; }
+.ed-barre-simple button:hover:not(:disabled), .ed-barre-simple button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.ed-barre-simple button:disabled { opacity: .35; cursor: default; }
+.ed-barre-simple button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.ed-barre-simple .sep { width: 1px; height: 20px; background: var(--bordure); margin: 0 4px; }
+.ed-barre-simple .ed-etat { color: var(--discret); font-size: 13px; margin-left: 6px; }
+.ed-simple .ed-verset { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 2px; }
+.ed-simple .ed-verset input { display: inline-block; width: 11em; margin: 0; padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; background: var(--fond); color: var(--texte); }
+
 /* ---------- Clavier arabe à l'écran (clavier.js) ---------- */
 /* Icône collée au champ : dans le champ, à droite (le texte ne passe pas dessous). */
 .avec-clavier { position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; }

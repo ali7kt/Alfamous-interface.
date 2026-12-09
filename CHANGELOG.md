@@ -1,6 +1,20 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — éditeur commun, réglage Simple (branche `editeur/sens-par-ligne`, 9 déc. 2026)
+- Maquette `docs/maquettes/editeur-unique.html`, validée par l'auteur le 9 déc. : un seul éditeur de base (réglages
+  Simple, Note, Article) ; texte simple dans les champs courts ; bouton ⇐ RTL retiré.
+- `src/js/editeur.js` : barre au-dessus de chaque champ de contribution (commentaires, réponses, forum, interprétations
+  du Lexique, des Versets et des racines, témoignages, Biblio, Contact, Profil) : ↶ annuler, ↷ rétablir (Ctrl+Z,
+  Ctrl+Y, Ctrl+Maj+Z, ⌘Z, ⇧⌘Z), @ mention, + Verset (référence vérifiée : 2:255, 2:255-257), 🗑 tout effacer
+  (annulable), 📋 copier. Remplace la barre Copier / Effacer de ces champs ; les motifs, le dossier pour Claude et le
+  tableau du clavier parlant la gardent. Données, formulaires et règles inchangés.
+- `src/js/historique-saisie.js` (fonctions pures, `tests/historique-saisie.test.mjs`) : frappe continue regroupée,
+  collage et insertions en étapes à part, curseur rendu, point de départ remis si le texte change hors de l'éditeur.
+- Un champ placé dans un `<label>` reste la cible du libellé (la barre est posée avant lui).
+- Notes et Articles : bouton ⇐ RTL retiré (le sens ligne par ligne le remplace) ; Aide : rubrique « Écrire (barre des
+  textes) ». Essai de bout en bout : `tests/e2e/editeur-simple.e2e.mjs`.
+
 ### Corrigé — sens d'écriture ligne par ligne dans les éditeurs (branche `editeur/sens-par-ligne`, 9 déc. 2026)
 - Dans les éditeurs mis en forme (Notes, Articles), tout le texte suivait la première lettre du texte entier : la
   règle `unicode-bidi: plaintext` ne valait que pour la zone, pas pour ses paragraphes (elle ne s'hérite pas).

@@ -589,7 +589,7 @@ function rubriquesAide() {
           une entrée du lexique ou un article.</li>
         <li><b>Collez tout</b> dans une note : texte mis en forme (gras, listes, titres, liens), tableaux, images (réduites à 1600 px,
           rangées avec la note), et fichiers (PDF, Word, audio…) qui deviennent des <b>pièces jointes</b> (10 Mo, 10 par note).
-          Barre d'outils : G, I, listes, citation, lien, ⇐ RTL, 🖼 Image, 📎 Joindre. Images et pièces restent privées comme la
+          Barre d'outils : G, I, listes, citation, lien, 🖼 Image, 📎 Joindre ; chaque ligne prend le sens de sa première lettre. Images et pièces restent privées comme la
           note, et deviennent lisibles par tous quand vous la publiez au forum.</li>
         <li>Ne passent pas : couleurs et polices (illisibles en thème sombre) ; les images d'un document copié depuis Word sur
           ordinateur (Word ne les donne pas au navigateur : copiez chaque image, ou joignez le fichier) ; un fichier copié dans
@@ -763,6 +763,15 @@ function rubriquesAide() {
           ddh ض, tt ط, zz ظ. Autres formes : e ع, ç ص, à أ, â آ, ã ٱ, i إ, ô ؤ, î ئ, ā ى, ẗ ة, ʾ ء, # shadda.</li>
         <li>Le clavier <b>suit la langue du mot où se trouve le curseur</b>. <b>Conversion</b> (<b>ع→a</b> ou <b>a→ع</b>) : sur la
           sélection, sinon sur le seul mot où se trouve le curseur, jamais sur tout le champ.</li>
+      </ul>`],
+      ['Écrire (barre des textes)', `<ul>
+        <li>Partout où vous écrivez une contribution (commentaire, réponse, interprétation du Lexique ou des Versets, témoignage,
+          Biblio, message, présentation), la même barre se place au-dessus du texte : <b>↶</b> annuler et <b>↷</b> rétablir
+          (Ctrl+Z et Ctrl+Y ; ⌘Z et ⇧⌘Z sur Mac et iPhone avec clavier), <b>@</b> mentionner un membre (il est prévenu),
+          <b>+ Verset</b> insérer une référence (2:255 ou 2:255-257), <b>🗑</b> tout effacer (↶ remet le texte), <b>📋</b> copier.</li>
+        <li><b>Chaque ligne prend le sens de sa première lettre</b> : arabe à droite, français à gauche, même dans un seul texte ;
+          une ligne qui mêle les deux suit sa première lettre. Même règle dans les Notes et les Articles.</li>
+        <li>Les renvois 3:14, r:3.14, r:رحم, p50, m:… deviennent des liens à l'affichage. ⌨ ouvre le clavier arabe, 💡 l'aide du champ.</li>
       </ul>`],
       ['Aides des champs et filtres', `<ul>
         <li>L'<b>ampoule</b> d'un champ et le <b>?</b> du champ de recherche ouvrent une courte aide (exemples, renvois, règles) ; elle

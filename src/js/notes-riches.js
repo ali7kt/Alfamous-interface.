@@ -53,7 +53,6 @@ export function barreNoteHtml() {
     <button type="button" data-ncmd="insertOrderedList" title="Liste numérotée">1. <span class="long">Liste</span></button>
     <button type="button" data-ncmd="formatBlock" data-val="blockquote" title="Citation">❝</button>
     <button type="button" data-naction="lien" title="Lien">🔗</button>
-    <button type="button" data-naction="rtl" title="Paragraphe de droite à gauche (arabe)">⇐ <span class="long">RTL</span></button>
     <span class="sep"></span>
     <button type="button" data-naction="image" title="Image de l'appareil">🖼 <span class="long">Image</span></button>
     <button type="button" data-naction="joindre" title="Joindre un fichier (PDF, Word, audio…)">📎 <span class="long">Joindre</span></button>
@@ -259,13 +258,6 @@ export async function installerEditeurNote(form, { n, chemin, dire }) {
     lien: () => {
       const url = prompt('Adresse du lien (https://…)');
       if (url && /^https?:\/\//.test(url)) { rendreCurseur(); document.execCommand('createLink', false, url); memoriser(); }
-    },
-    rtl: () => {
-      rendreCurseur();
-      let x = getSelection().anchorNode;
-      while (x && x !== zone && !(x.nodeType === 1 && /^(P|LI|BLOCKQUOTE|DIV|H[1-6])$/.test(x.tagName))) x = x.parentNode;
-      if (!x || x === zone) { document.execCommand('formatBlock', false, '<p>'); x = getSelection().anchorNode; while (x && x !== zone && !(x.nodeType === 1 && x.tagName === 'P')) x = x.parentNode; }
-      if (x && x !== zone) { if (x.getAttribute('dir') === 'rtl') { x.removeAttribute('dir'); x.removeAttribute('lang'); } else { x.setAttribute('dir', 'rtl'); x.setAttribute('lang', 'ar'); } }
     },
     image: () => { memoriser(); fichierImage.click(); },
     joindre: () => { memoriser(); fichierJoint.click(); },

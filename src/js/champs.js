@@ -1,12 +1,15 @@
 // Aides communes à tous les écrans (commentaires, lexique, notes, forum, articles, membres) :
 //  - une icône devant les boutons « Modifier », « Supprimer… » et « Enregistrer… » ;
-//  - sous chaque champ d'édition (textarea) : « Copier » et « Effacer » (avec « Annuler » pendant quelques secondes).
+//  - au-dessus des champs où l'on écrit une contribution (commentaire, réponse, interprétation…) : l'éditeur commun,
+//    réglage Simple (editeur.js : annuler, rétablir, mention, verset, tout effacer, copier) ;
+//  - sous les autres champs d'édition (motifs, dossier…) : « Copier » et « Effacer » (avec « Annuler » quelques secondes).
 //  - une icône de clavier arabe collée à chaque champ de saisie de texte (clavier.js) ;
 //  - à côté, une ampoule ou un « ? » qui ouvre l'infobulle d'aide du champ (aides.js).
 // Les écrans sont dessinés par plusieurs modules : un MutationObserver décore ce qui apparaît, sans toucher à leur code.
 
 import { equiperClavier, initClavier } from './clavier.js';
 import { equiperAide, initAides } from './aides.js';
+import { CHAMPS_SIMPLES, equiperSimple, copier } from './editeur.js';
 
 const svg = (d) => `<svg class="icone-bouton" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 export const ICONES = {
@@ -38,19 +41,9 @@ function decorerBouton(b) {
   b.classList.add('avec-icone');
 }
 
-async function copier(texte) {
-  try { await navigator.clipboard.writeText(texte); return true; } catch { /* repli ci-dessous */ }
-  const t = document.createElement('textarea');
-  t.value = texte; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-  document.body.append(t); t.select();
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch { ok = false; }
-  t.remove();
-  return ok;
-}
-
 function outillerChamp(champ) {
   if (champ.dataset.outils || champ.closest('.lecteur') || champ.hasAttribute('data-sans-outils')) return;
+  if (champ.matches(CHAMPS_SIMPLES) && !champ.readOnly) { equiperSimple(champ); return; }
   champ.dataset.outils = '1';
   const barre = document.createElement('div');
   barre.className = 'outils-champ';
