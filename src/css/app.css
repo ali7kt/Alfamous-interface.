@@ -56,6 +56,11 @@ input, select, textarea { font-size: max(16px, 1em); }
    plaintext : une ligne qui commence par une lettre arabe va à droite, les autres à gauche. Les icônes (clavier,
    ampoule, ×, compteur) sont à droite, dans la marge intérieure du champ : le texte ne passe jamais dessous. */
 input:not([type]), input[type='text'], input[type='search'], textarea, [contenteditable='true'] { unicode-bidi: plaintext; text-align: start; }
+/* Éditeurs mis en forme (Notes, Articles) et notes affichées (9 déc. 2026) : unicode-bidi ne s'hérite pas, la règle
+   ci-dessus ne valait que pour la zone entière (tout suivait la première lettre du texte). Chaque bloc suit maintenant
+   sa propre première lettre ; un bloc au sens fixé (dir="rtl", ex. verset) garde son sens. */
+[contenteditable='true'] :is(p, div, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, pre):not([dir]),
+.note-riche :is(p, div, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, pre):not([dir]) { unicode-bidi: plaintext; text-align: start; }
 select { background: var(--surface); border: 1px solid var(--bordure); border-radius: 8px; padding: 4px 8px; }
 /* Page précédente, suivante, actualiser (src/js/navigation.js) : un seul bloc, pour laisser la place au compte. */
 .nav-hist { display: inline-flex; border: 1px solid var(--bordure); border-radius: 18px; overflow: hidden; flex: none; }

@@ -1,6 +1,14 @@
 # Journal des changements
 
 ## [Non publié]
+### Corrigé — sens d'écriture ligne par ligne dans les éditeurs (branche `editeur/sens-par-ligne`, 9 déc. 2026)
+- Dans les éditeurs mis en forme (Notes, Articles), tout le texte suivait la première lettre du texte entier : la
+  règle `unicode-bidi: plaintext` ne valait que pour la zone, pas pour ses paragraphes (elle ne s'hérite pas).
+- Chaque paragraphe, élément de liste, titre, citation ou case de tableau suit maintenant sa propre première lettre
+  (arabe à droite, latin à gauche), comme dans les champs depuis le 6 déc. ; une ligne mixte suit sa première lettre.
+  Même règle pour les notes affichées. Un bloc au sens fixé (bouton ⇐, verset inséré) garde son sens.
+- Essai de bout en bout : `tests/e2e/editeur-sens.e2e.mjs` (Notes, Articles, note affichée).
+- Première étape du chantier « Éditeur unique » (boîte de dépôt, 9 déc.) ; l'affichage des articles publiés est inchangé.
 ### Corrigé — cases à cocher des réglages de notifications (branche `correctif/notif-cases`, 8 déc. 2026)
 - Dans Mon compte › 🔔 Notifications, chaque case à cocher prenait toute la largeur (règle générale
   `.fenetre input { width: 100% }`) et le texte était écrasé dans une colonne étroite à droite.
