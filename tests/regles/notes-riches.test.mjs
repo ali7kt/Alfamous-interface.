@@ -135,3 +135,27 @@ test('Storage : effacer, par l\'auteur ou l\'admin seulement', async () => {
   await assertSucceeds(deleteObject(ref(st('membre'), 'notes/membre/n1/images/a.png')));
   await assertSucceeds(deleteObject(ref(st('admin'), 'notes/membre/n1/images/b.png')));
 });
+
+// ---------- Contexte d'une note (éditeur unique, 9 déc. 2026) ----------
+test('contexte d\'une note : privé à son auteur, même publiée ; écrit avec la note ; supprimé avec elle', async () => {
+  const contexte = () => ({ contexte: { versets: [{ ref: '112:1', cite: false, note: '' }] }, majLe: serverTimestamp() });
+  const C = 'notes/n1/atelier/contexte';
+  let d = db('membre');
+  await assertSucceeds(lotAvecLimite(d, 'membre', (b) => { b.set(doc(d, 'notes/n1'), nouvelle()); b.set(doc(d, C), contexte()); }));
+  await assertFails(setDoc(doc(db('membre'), 'notes/absente/atelier/contexte'), contexte()), 'note absente');
+  await assertFails(setDoc(doc(db('membre'), 'notes/n1/atelier/autre'), contexte()), 'autre document');
+  await assertFails(setDoc(doc(db('membre'), C), { ...contexte(), x: 1 }), 'champ en trop');
+  await assertFails(setDoc(doc(db('membre'), C), { contexte: 'x', majLe: serverTimestamp() }), 'pas une liste de champs');
+  await assertSucceeds(setDoc(doc(db('membre'), C), contexte()));
+  await semer('notes/n1', existante({ publie: true, publieLe: T0 }));
+  await assertSucceeds(getDoc(doc(db('membre'), C)));
+  for (const p of [null, 'autre', 'modo', 'admin']) {
+    await assertFails(getDoc(doc(db(p), C)), `${p} : lecture`);
+    await assertFails(setDoc(doc(db(p), C), contexte()), `${p} : écriture`);
+  }
+  await semer('notes/n1', existante());
+  d = db('membre');
+  const b = writeBatch(d);
+  b.delete(doc(d, C)); b.delete(doc(d, 'notes/n1'));
+  await assertSucceeds(b.commit());
+});

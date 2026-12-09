@@ -1,7 +1,7 @@
 // Mentions « @Nom » (maquette docs/maquettes/mon-compte.html, vue 7, validée le 29 nov. 2026) :
 //  - pendant la frappe dans un texte publié (textarea name="texte" : commentaires, lexique, forum, Contact,
 //    témoignages, présentation du profil), « @ » + une lettre propose les noms inscrits ; ↑ ↓ pour choisir,
-//    Entrée ou Tab pour insérer, Échap pour fermer ;
+//    (aussi dans les éditeurs des Notes et des Articles) ; Entrée ou Tab pour insérer, Échap pour fermer ;
 //  - à l'affichage, « @Nom » d'un membre inscrit devient un lien vers son profil public « Qui suis-je »
 //    (#/profil/<uid>, chantier du 30 nov. 2026), pour tous les lecteurs, visiteurs compris.
 // Annuaire : profils/{uid} (nom ; lisible par tous). Aucune notification à la personne mentionnée.
@@ -43,7 +43,8 @@ function dessiner() {
   const { ul, choix, i } = liste;
   ul.innerHTML = choix.map((n, k) => `<li role="option"${k === i ? ' class="choisi" aria-selected="true"' : ''} data-k="${k}"></li>`).join('');
   ul.querySelectorAll('li').forEach((li, k) => { li.textContent = choix[k]; });
-  const r = liste.champ.getBoundingClientRect();
+  // Éditeur mis en forme (haut) : sous le curseur ; champ : sous le champ.
+  const r = (liste.noeud?.isConnected && getSelection().rangeCount ? getSelection().getRangeAt(0).getClientRects()[0] : null) || liste.champ.getBoundingClientRect();
   ul.style.left = `${Math.max(8, r.left)}px`;
   ul.style.top = `${r.bottom + 2}px`;
   ul.style.maxWidth = `${Math.min(320, window.innerWidth - 16)}px`;
@@ -51,6 +52,17 @@ function dessiner() {
 
 function inserer(k) {
   const { champ, debut, curseur, choix } = liste;
+  if (liste.noeud) {
+    // Éditeur mis en forme : dans le nœud de texte du curseur.
+    const { noeud } = liste;
+    const m = insererMention(noeud.data, debut, curseur, choix[k]);
+    fermer();
+    if (!noeud.isConnected) return;
+    noeud.data = m.texte;
+    getSelection().collapse(noeud, m.curseur);
+    champ.dispatchEvent(new Event('input', { bubbles: true }));
+    return;
+  }
   const r = insererMention(champ.value, debut, curseur, choix[k]);
   champ.value = r.texte;
   champ.setSelectionRange(r.curseur, r.curseur);
@@ -60,8 +72,17 @@ function inserer(k) {
 }
 
 async function surFrappe(champ) {
-  const q = requeteMention(champ.value, champ.selectionStart);
-  if (!q || champ.selectionStart !== champ.selectionEnd) return fermer();
+  let texte; let pos; let noeud = null;
+  if (champ.isContentEditable) {
+    const s = getSelection();
+    if (!s.isCollapsed || s.anchorNode?.nodeType !== 3 || !champ.contains(s.anchorNode)) return fermer();
+    noeud = s.anchorNode; texte = noeud.data; pos = s.anchorOffset;
+  } else {
+    if (champ.selectionStart !== champ.selectionEnd) return fermer();
+    texte = champ.value; pos = champ.selectionStart;
+  }
+  const q = requeteMention(texte, pos);
+  if (!q) return fermer();
   if (session.niveau < 1) return fermer(); // seuls les membres écrivent
   const choix = suggestions((await chargerNoms()).filter((n) => n !== session.nom), q.requete);
   if (!choix.length || document.activeElement !== champ) return fermer();
@@ -77,11 +98,11 @@ async function surFrappe(champ) {
     premierPlan(ul, champ);
     liste = { ul, champ };
   }
-  Object.assign(liste, { debut: q.debut, curseur: champ.selectionStart, choix, i: 0 });
+  Object.assign(liste, { debut: q.debut, curseur: pos, noeud, choix, i: 0 });
   dessiner();
 }
 
-const estChamp = (el) => el instanceof HTMLTextAreaElement && el.name === 'texte';
+const estChamp = (el) => (el instanceof HTMLTextAreaElement && el.name === 'texte') || !!el?.matches?.('.zone-ed[contenteditable]');
 
 // ---------- Lien vers le profil à l'affichage ----------
 const ZONES = '.com-texte, .bulle p, .corps-art';

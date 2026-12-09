@@ -831,7 +831,7 @@ body:has(.barre-copie:not([hidden])) .pied { padding-bottom: 90px; }
 /* Éditeur */
 main:has(.atelier) { max-width: 1180px; }
 .atelier { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
-@media (max-width: 900px) { .atelier { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .atelier { grid-template-columns: minmax(0, 1fr); } }
 .ed-champs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .ed-champs .plein { grid-column: 1 / -1; }
 .ed-champs small { font-size: 12px; }
@@ -1461,3 +1461,17 @@ textarea.tableau-champ:not(#_) { background-color: transparent; border-radius: 1
 :is(input, textarea):not(#_)::placeholder { color: var(--discret); opacity: 1; }
 /* Champ verrouillé : bord en pointillé. */
 :is(input, textarea, select):not(#_):disabled { border-style: dashed; }
+
+/* ---------- Éditeur commun, réglages Note et Article (editeur-riche.js, 9 déc. 2026) ---------- */
+/* Ampoule et clavier : sur leur propre ligne, entre la barre et le texte, jamais par-dessus le texte. */
+.avec-clavier.zone:has(> .zone-ed[contenteditable]:not([hidden])) { padding-top: 36px; background: var(--fond); border: 1px solid var(--bordure); border-width: 0 1px; }
+.avec-clavier.zone:has(> .zone-ed[contenteditable]) > :is(.bouton-clavier, .bouton-aide) { top: 4px; }
+.avec-clavier.zone > .zone-ed[contenteditable] { padding: 10px 14px; margin: 0 -1px; width: calc(100% + 2px); }
+.zone-ed > :first-child { margin-top: 0; }
+/* Téléphone : barre sur une ligne qui défile. */
+@media (max-width: 520px) {
+  .barre-ed { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .barre-ed > * { flex: none; }
+  .barre-ed .long { display: none; }
+  .barre-ed button { min-width: 36px; min-height: 36px; }
+}

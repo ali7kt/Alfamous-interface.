@@ -1299,6 +1299,18 @@ service cloud.firestore {
         allow delete: if niveau() >= 3 || (estAuteurNote() && note().publie == false);
       }
 
+      // Panneau Contexte de la note (éditeur unique, 9 déc. 2026) : atelier/contexte, privé même si la note est publiée
+      // (ni les visiteurs, ni les modérateurs) ; écrit par l'auteur, dans le même lot que la note si elle est nouvelle.
+      match /atelier/{doc} {
+        allow read: if estAuteurNote();
+        allow create, update: if doc == 'contexte' && niveau() >= 1
+          && noteApres().auteurUid == moi()
+          && request.resource.data.keys().toSet() == ['contexte', 'majLe'].toSet()
+          && request.resource.data.contexte is map && request.resource.data.contexte.size() <= 20
+          && request.resource.data.majLe == request.time;
+        allow delete: if estAuteurNote() || niveau() >= 3;
+      }
+
       match /prive/{doc} {
         allow read: if niveau() >= 2;
         allow create: if niveau() >= 2 && doc == 'texte'

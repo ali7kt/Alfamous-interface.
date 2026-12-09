@@ -42,7 +42,9 @@ export async function verset(ref) {
 }
 
 // ---------- Panneau ----------
-// options : { panneau, ctx: () => contexte, article: () => { id } | null, sauver, inserer, blocVerset, msg }
+// options : { panneau, ctx: () => contexte, article: () => { id } | null, sauver, inserer, blocVerset, msg,
+//   note (vrai : réglage Note, sections SECTIONS_NOTE, sans « cité » ni « publiée en bas de l'article ») }
+export const SECTIONS_NOTE = ['versets', 'racines', 'lexique', 'sources', 'verification', 'recherches'];
 export function creerPanneau(o) {
   const { panneau } = o;
   const c = () => o.ctx();
@@ -61,8 +63,8 @@ export function creerPanneau(o) {
     } catch { /* forum indisponible */ }
   }
 
-  const section = (cle, titre, n, corps, ouvert = false) => `<details class="ctx" data-sec="${cle}" ${ouvert || etatOuvert.has(cle) ? 'open' : ''}>
-    <summary>${titre}<span class="n">${n}</span></summary><div class="ctx-corps">${corps}</div></details>`;
+  const section = (cle, titre, n, corps, ouvert = false) => (o.note && !SECTIONS_NOTE.includes(cle) ? '' : `<details class="ctx" data-sec="${cle}" ${ouvert || etatOuvert.has(cle) ? 'open' : ''}>
+    <summary>${titre}<span class="n">${n}</span></summary><div class="ctx-corps">${corps}</div></details>`);
   const etatOuvert = new Set(['versets']);
   const vide = (t) => `<p class="aide">${t}</p>`;
   const retirer = (liste, i) => `<button type="button" data-retirer="${liste}" data-i="${i}">retirer</button>`;
@@ -75,9 +77,9 @@ export function creerPanneau(o) {
     panneau.innerHTML = `<h2>Contexte <small>privé · sert à écrire</small></h2>
       ${section('versets', 'Versets', x.versets.length, `
         ${x.versets.map((v, i) => `<div class="ctx-item"><div><a class="ref" href="${lienRequete(v.ref)}" target="_blank">${echapper(v.ref)}</a>
-          <label class="cite"><input type="checkbox" data-cite="${i}" ${v.cite ? 'checked' : ''}> cité (affiché sous le verset)</label>
+          ${o.note ? '' : `<label class="cite"><input type="checkbox" data-cite="${i}" ${v.cite ? 'checked' : ''}> cité (affiché sous le verset)</label>`}
           <input class="note-ctx" type="text" data-note-v="${i}" value="${echapper(v.note || '')}" placeholder="note"></div>
-          <div class="actions"><button type="button" data-inserer-v="${i}">insérer</button>${retirer('versets', i)}</div></div>`).join('') || vide('Aucun verset. « + Verset », la sélection de la lecture (« Ajouter au contexte… ») ou :')}
+          <div class="actions"><button type="button" data-inserer-v="${i}">insérer</button>${retirer('versets', i)}</div></div>`).join('') || vide(o.note ? 'Aucun verset.' : 'Aucun verset. « + Verset », la sélection de la lecture (« Ajouter au contexte… ») ou :')}
         <div class="ctx-ajout"><input type="text" data-ajout="versets" placeholder="2:183 ou 2:183-187"><button type="button" class="btn" data-ajout-ok="versets">Ajouter</button></div>`)}
       ${section('racines', 'Racines', x.racines.length, `
         ${x.racines.map((r, i) => `<div class="ctx-item"><div><a class="ar" lang="ar" href="${lienRequete(`r:${r}`)}" target="_blank">${echapper(r)}</a> <span class="petit">${occ(r)}</span></div><div class="actions">${retirer('racines', i)}</div></div>`).join('') || vide('Aucune racine.')}
@@ -88,7 +90,7 @@ export function creerPanneau(o) {
       ${section('sources', 'Sources et liens', x.sources.length, `
         ${x.sources.map((s, i) => `<div class="ctx-item"><div>${s.url ? `<a href="${echapper(s.url)}" target="_blank" rel="noopener noreferrer">${echapper(s.titre || s.url)}</a>` : echapper(s.titre)}
           ${s.biblio ? ` <a class="petit" href="#/biblio/${encodeURIComponent(s.biblio)}" target="_blank">fiche Biblio</a>` : ''}
-          ${s.note ? `<div class="petit">${echapper(s.note)}</div>` : ''}<label class="cite"><input type="checkbox" data-pub-s="${i}" ${s.publique ? 'checked' : ''}> publiée en bas de l'article</label></div>
+          ${s.note ? `<div class="petit">${echapper(s.note)}</div>` : ''}${o.note ? '' : `<label class="cite"><input type="checkbox" data-pub-s="${i}" ${s.publique ? 'checked' : ''}> publiée en bas de l'article</label>`}</div>
           <div class="actions">${retirer('sources', i)}</div></div>`).join('') || vide('Aucune source.')}
         <div class="ctx-ajout ctx-source"><input type="text" data-s-titre placeholder="Titre"><input type="text" data-s-url placeholder="https://… (facultatif)"><input type="text" data-s-note placeholder="Note (facultative)"><button type="button" class="btn" data-ajout-ok="sources">Ajouter</button></div>
         <p><button type="button" class="btn" data-choisir="biblio">+ Depuis Biblio…</button> <span class="petit">ressources publiées ; leur résumé passe dans le Dossier pour Claude</span></p>`)}
@@ -123,7 +125,7 @@ export function creerPanneau(o) {
     if (liste === 'versets') {
       const refs = await developperRefs(val);
       if (!refs.length) return refuser('Référence attendue : 2:183 ou 2:183-187');
-      for (const r of refs) if (!x.versets.some((v) => v.ref === r)) x.versets.push({ ref: r, cite: true, note: '' });
+      for (const r of refs) if (!x.versets.some((v) => v.ref === r)) x.versets.push({ ref: r, cite: !o.note, note: '' });
     } else if (liste === 'racines' || liste === 'lexique') {
       const k = normaliserCle(val).slice(0, 200);
       if (!k) return;
@@ -279,25 +281,35 @@ const CONSIGNES = {
   reflexions: ['Sources citées ; données scientifiques avérées seulement.'],
 };
 
+// Contexte d'une note : ce sur quoi elle porte (verset, racine, entrée du lexique) y entre aussi.
+export function contexteDeNote(contexte, lien) {
+  const c = normaliserContexte(structuredClone(contexte || {}));
+  if (lien?.type === 'verset' && !c.versets.some((v) => v.ref === lien.cle)) c.versets.unshift({ ref: lien.cle, cite: false, note: '' });
+  if (lien?.type === 'racine' && !c.racines.includes(lien.cle)) c.racines.unshift(lien.cle);
+  if (lien?.type === 'lexique' && !c.lexique.includes(lien.cle)) c.lexique.unshift(lien.cle);
+  return c;
+}
+
+// d : { titre, corps, contexte, famille, libelles, resume } ; d.note (vrai) : dossier d'une note, sans famille.
 export async function construireDossier(d, article) {
   const x = normaliserContexte(d.contexte);
   const L = [];
   const coran = d.famille === 'racines' || x.versets.length || x.racines.length || x.lexique.length;
   L.push(`# Dossier pour Claude — « ${d.titre || 'Sans titre'} »`);
-  L.push(`Préparé le ${new Date().toLocaleString('fr-CA')} dans l'atelier Alfamous1 (onglet Articles)${article?.id ? `, article ${article.id}${article.slug ? ` (adresse ${article.slug})` : ''}` : ''}.`);
-  L.push(`Famille : ${FAMILLES[d.famille] || d.famille} · Libellés : ${d.libelles.join(', ') || '—'} · Conversation à ouvrir : « [Blog] … » dans le projet Gestion des projets Amha.`);
+  L.push(d.note ? `Préparé le ${new Date().toLocaleString('fr-CA')} dans l'atelier Alfamous1 (onglet Notes).` : `Préparé le ${new Date().toLocaleString('fr-CA')} dans l'atelier Alfamous1 (onglet Articles)${article?.id ? `, article ${article.id}${article.slug ? ` (adresse ${article.slug})` : ''}` : ''}.`);
+  if (!d.note) L.push(`Famille : ${FAMILLES[d.famille] || d.famille} · Libellés : ${d.libelles.join(', ') || '—'} · Conversation à ouvrir : « [Blog] … » dans le projet Gestion des projets Amha.`);
   if (d.resume) L.push(`Résumé actuel : ${d.resume}`);
   L.push('', '## Consignes');
-  for (const t of [...(coran ? CONSIGNES.coran : []), ...(CONSIGNES[d.famille] || []), ...CONSIGNES.commun]) L.push(`- ${t}`);
+  for (const t of [...(coran ? CONSIGNES.coran : []), ...(CONSIGNES[d.famille] || []), ...CONSIGNES.commun.slice(0, d.note ? -1 : undefined)]) L.push(`- ${t}`);
 
-  L.push('', '## Brouillon actuel (HTML)', '```html', d.corps || '(vide)', '```');
+  L.push('', d.note ? '## Note actuelle (HTML)' : '## Brouillon actuel (HTML)', '```html', d.corps || '(vide)', '```');
 
   if (x.versets.length) {
     L.push('', '## Versets du contexte — copiés de donnees/texte (Alfamous1)');
     for (const v of x.versets) {
       try {
         const t = await verset(v.ref);
-        L.push('', `### ${v.ref}${v.cite ? ' (cité dans l\'article)' : ''}${v.note ? ` — note : ${v.note}` : ''}`, t.ar, t.tr);
+        L.push('', `### ${v.ref}${v.cite && !d.note ? ' (cité dans l\'article)' : ''}${v.note ? ` — note : ${v.note}` : ''}`, t.ar, t.tr);
       } catch { L.push('', `### ${v.ref} — introuvable dans les données`); }
     }
   }
@@ -336,7 +348,7 @@ export async function construireDossier(d, article) {
   if (x.sources.length) {
     L.push('', '## Sources');
     for (const s of x.sources) {
-      L.push(`- ${s.titre || s.url}${s.url ? ` <${s.url}>` : ''}${s.note ? ` — ${s.note}` : ''}${s.publique ? '' : ' (non publiée)'}${s.biblio ? ' [Biblio]' : ''}`);
+      L.push(`- ${s.titre || s.url}${s.url ? ` <${s.url}>` : ''}${s.note ? ` — ${s.note}` : ''}${s.publique || d.note ? '' : ' (non publiée)'}${s.biblio ? ' [Biblio]' : ''}`);
       if (s.resume) L.push(`  Résumé (Biblio) : ${s.resume.replace(/\s+/g, ' ')}`);
     }
   }
@@ -359,7 +371,7 @@ export async function construireDossier(d, article) {
       }
     }
   }
-  L.push('', '## Demande', 'Relis le brouillon et propose une version révisée au format HTML du blog, en respectant les consignes ci-dessus ; liste à part les points à vérifier et les écarts avec le lexique.');
+  L.push('', '## Demande', d.note ? 'Relis cette note et propose une version révisée (texte mis en forme, prêt à coller), en respectant les consignes ci-dessus ; liste à part les points à vérifier et les écarts avec le lexique.' : 'Relis le brouillon et propose une version révisée au format HTML du blog, en respectant les consignes ci-dessus ; liste à part les points à vérifier et les écarts avec le lexique.');
   return L.join('\n');
 }
 
@@ -368,7 +380,7 @@ export async function fenetreDossier(d, article) {
   let texte;
   try { texte = await construireDossier(d, article); } catch (e) { ouvrirFenetre(`<h2>Dossier pour Claude</h2><p class="erreur">${echapper(messageErreur(e))}</p>`); return; }
   ouvrirFenetre(`<h2>Dossier pour Claude</h2>
-    <p class="aide">Texte à coller dans une conversation « [Blog] … ». Versets et chiffres copiés des fichiers de l'application au moment du clic ; rien n'est tapé de mémoire. Modifiable ici avant de copier. Recollez ensuite le HTML obtenu dans le mode HTML de l'éditeur.</p>
+    <p class="aide">Texte à coller dans une conversation « [Blog] … ». Versets et chiffres copiés des fichiers de l'application au moment du clic ; rien n'est tapé de mémoire. Modifiable ici avant de copier. ${d.note ? 'Recollez ensuite le texte obtenu dans la note.' : 'Recollez ensuite le HTML obtenu dans le mode HTML de l\'éditeur.'}</p>
     <textarea class="dossier" spellcheck="false" aria-label="Dossier pour Claude">${echapper(texte)}</textarea>
     <p class="form-msg" role="status"></p>
     <div class="fenetre-bas"><button type="button" class="btn" data-fermer>Fermer</button><button type="button" class="btn" data-dossier="telecharger">Télécharger (.md)</button><button type="button" class="btn principal" data-dossier="copier">Copier</button></div>`);
@@ -382,7 +394,7 @@ export async function fenetreDossier(d, article) {
   f.querySelector('[data-dossier="telecharger"]').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([zone.value], { type: 'text/markdown;charset=utf-8' }));
-    a.download = `dossier-${article?.slug || article?.id || 'article'}.md`;
+    a.download = `dossier-${article?.slug || article?.id || (d.note ? 'note' : 'article')}.md`;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 }

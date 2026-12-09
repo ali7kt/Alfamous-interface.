@@ -594,6 +594,11 @@ function rubriquesAide() {
           rangées avec la note), et fichiers (PDF, Word, audio…) qui deviennent des <b>pièces jointes</b> (10 Mo, 10 par note).
           Barre d'outils : G, I, listes, citation, lien, 🖼 Image, 📎 Joindre ; chaque ligne prend le sens de sa première lettre. Images et pièces restent privées comme la
           note, et deviennent lisibles par tous quand vous la publiez au forum.</li>
+        <li>Barre : <b>↶ ↷</b> annuler et rétablir, <b>@</b> mentionner un membre, <b>⌫</b> effacer la mise en forme, <b>🗑</b> tout effacer
+          (↶ remet le texte), <b>📋</b> copier. Une copie de secours est gardée sur l'appareil pendant l'écriture.</li>
+        <li><b>Contexte</b> (privé, même si la note est publiée) : versets, racines, entrées du lexique, sources (Biblio comprise), points
+          à vérifier, recherches. « Enregistrer » le garde avec la note. <b>Dossier pour Claude</b> réunit la note et son contexte
+          en un texte à copier ; <b>Transformer en article</b> (modérateurs) en fait un brouillon d'article, la note reste intacte.</li>
         <li>Ne passent pas : couleurs et polices (illisibles en thème sombre) ; les images d'un document copié depuis Word sur
           ordinateur (Word ne les donne pas au navigateur : copiez chaque image, ou joignez le fichier) ; un fichier copié dans
           l'app Fichiers de l'iPhone (utilisez 📎 Joindre) ; images et fichiers hors connexion (le texte, oui).</li>
