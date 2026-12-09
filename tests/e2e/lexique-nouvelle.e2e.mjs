@@ -14,7 +14,7 @@ export default async function (n) {
   // Change la clé puis attend la fiche (formulaire pour écrire, ou « Modifier la vôtre »).
   const cle = async (v) => {
     await evaluer(`const c = document.querySelector('#lex-cle'); c.value = ${JSON.stringify(v)}; c.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
-    if (v.trim()) await attendre(`document.querySelector('${FICHE} [data-com-form] textarea, ${FICHE} [data-com-act="modifier"]')`, 15000);
+    if (v.trim()) await attendre(`!document.querySelector('${FICHE}').inert && document.querySelector('${FICHE} [data-com-form] textarea, ${FICHE} [data-com-act="modifier"]')`, 15000);
     else await pause(700);
   };
   const champTexte = `${FICHE} [data-com-form] textarea`;
@@ -26,13 +26,13 @@ export default async function (n) {
   await evaluer(`document.querySelector('[data-lex="nouvelle"]').click(); return 1;`);
   await attendre(`location.hash === '#/lexique/?saisir' && document.querySelector('#lex-cle')`, 10000);
   await pause(300);
-  verifier('+ Nouvelle entrée : une page (fiche avec la clé à saisir), pas de fenêtre', !(await existe('#fenetre[open]')) && /Nouvelle entrée/.test(await texteDe('#contenu h1')));
+  verifier('+ Nouvelle entrée : la fiche avec la clé à saisir, pas de fenêtre', !(await existe('#fenetre[open]')) && (await existe('#lex-cle')));
   verifier('sans clé : rien à écrire', !(await existe(champTexte)) && /clé/.test(await texteDe('[data-cle-etat]')));
 
   // Clé nouvelle : fiche vide d'interprétations, champ pour écrire ; adresse à jour.
   await cle('نور');
-  verifier('clé nouvelle : champ pour écrire, « nouvelle entrée », adresse #/lexique/<clé>?saisir', (await existe(champTexte))
-    && /nouvelle entrée/.test(await texteDe('[data-cle-etat]')) && (await evaluer(`return decodeURIComponent(location.hash);`)) === '#/lexique/نور?saisir');
+  verifier('clé nouvelle : champ pour écrire, « nouvelle entrée », adresse de la fiche #/lexique/<clé>', (await existe(champTexte))
+    && /nouvelle entrée/.test(await texteDe('[data-cle-etat]')) && (await evaluer(`return decodeURIComponent(location.hash);`)) === '#/lexique/نور');
   await evaluer(`const t = document.querySelector('${champTexte}'); t.value = 'Brouillon pour nour'; t.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
 
   // Clé déjà interprétée par le membre (voyelles retirées) : les autres auteurs et la sienne, « Modifier la vôtre ».
@@ -53,13 +53,26 @@ export default async function (n) {
   await cle('');
   verifier('clé vidée : rien à écrire', !(await existe(champTexte)) && !(await existe(`${FICHE} .commentaires`)));
 
+  // Suggestions sous le champ (clés de tous les auteurs) : « أ » propose أرض (Admin Essai) ; un clic ouvre sa fiche.
+  await evaluer(`const c = document.querySelector('#lex-cle'); c.focus(); c.value = 'أ'; c.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
+  await attendre(`document.querySelector('#lex-suggestions:not([hidden]) a')`, 10000);
+  verifier('suggestions : أرض, avec son auteur', /أرض/.test(await texteDe('#lex-suggestions')) && /Admin Essai/.test(await texteDe('#lex-suggestions')));
+  await capture('ln1c-suggestions');
+  await evaluer(`[...document.querySelectorAll('#lex-suggestions a')].find((a) => /أرض/.test(a.textContent)).click(); return 1;`);
+  await attendre(`document.querySelector('#lex-suggestions').hidden && /Interprétation d'une autre racine/.test(document.querySelector('${FICHE}').textContent)`, 15000);
+  verifier('suggestion choisie : clé remplie, fiche de أرض', (await evaluer(`return document.querySelector('#lex-cle').value;`)) === 'أرض' && (await evaluer(`return decodeURIComponent(location.hash);`)) === '#/lexique/أرض');
+  // Fiche ouverte depuis un lien (adresse simple) : la clé reste modifiable pour un membre.
+  await aller('#/lexique/' + encodeURIComponent('بشر'));
+  await attendre(`document.querySelector('#lex-cle') && document.querySelector('${FICHE} [data-com-act="modifier"]')`, 15000);
+  verifier('fiche par lien : clé modifiable (page unique)', (await evaluer(`return document.querySelector('#lex-cle').value;`)) === 'بشر');
+
   // Filtre de la liste : clé absente → « + Nouvelle entrée » ; clé existante → pas de proposition.
   await aller('#/lexique');
   await attendre(`document.querySelector('#filtre-lexique')`, 15000);
   const filtrer = (v) => evaluer(`const c = document.querySelector('#filtre-lexique'); c.value = ${JSON.stringify(v)}; c.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
   await filtrer('نور');
   await pause(200);
-  verifier('filtre « نور » : + Nouvelle entrée vers la fiche à saisir', await evaluer(`const a = document.querySelector('#liste-lex .lex-proposer'); return !!a && decodeURIComponent(a.getAttribute('href')) === '#/lexique/نور?saisir';`));
+  verifier('filtre « نور » : + Nouvelle entrée vers la fiche', await evaluer(`const a = document.querySelector('#liste-lex .lex-proposer'); return !!a && decodeURIComponent(a.getAttribute('href')) === '#/lexique/نور';`));
   await capture('ln2-filtre');
   await filtrer('بشر');
   await pause(200);
@@ -68,6 +81,6 @@ export default async function (n) {
   await filtrer('أرض');
   await pause(200);
   verifier('filtre « أرض » (entrée d\'un autre) : lien pour comparer et écrire la sienne', await evaluer(`const a = document.querySelector('#liste-lex .lex-proposer');
-    return !!a && /autres auteurs/.test(a.textContent) && decodeURIComponent(a.getAttribute('href')) === '#/lexique/أرض?saisir';`));
+    return !!a && /autres auteurs/.test(a.textContent) && decodeURIComponent(a.getAttribute('href')) === '#/lexique/أرض';`));
   await filtrer('');
 }

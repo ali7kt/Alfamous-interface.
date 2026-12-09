@@ -577,8 +577,9 @@ function rubriquesAide() {
           des versets interprétés et la fiche de chaque verset (voir « Interpréter un verset » dans Lecture et recherche).</li>
       </ul>`],
       ['Écrire une interprétation', `<ul>
-        <li>Connecté (courriel vérifié) : « + Nouvelle entrée » ouvre la fiche avec la <b>clé à saisir</b> : à chaque changement de clé,
-          la fiche de cette entrée s'affiche dessous (interprétations de tous les auteurs, pour comparer), avec le champ pour écrire
+        <li>Connecté (courriel vérifié) : la fiche d'une entrée et la nouvelle entrée sont <b>une seule page</b> : la clé y est un champ
+          (« + Nouvelle entrée » l'ouvre vide). À chaque changement de clé, avec des <b>suggestions</b> (entrées de tous les auteurs),
+          la fiche de cette entrée s'affiche dessous : interprétations de tous les auteurs, pour comparer, et le champ pour écrire
           la vôtre ; sans clé, rien ne s'écrit. Le filtre de la liste propose aussi « + Nouvelle entrée » pour une clé absente.
           Publié tout de suite, signé de votre nom ; modifiable (historique conservé). Les modérateurs peuvent masquer.</li>
         <li><b>Une interprétation par membre et par entrée</b>, comme pour les versets : si vous en avez déjà une, « Modifier la vôtre ».
@@ -1380,7 +1381,7 @@ initLecteur({ contenu, naviguer: (hash) => { if (location.hash === hash) return;
 surChangement(() => {
   menuNotes();
   remplirMenu(); // « (vous) » à côté de son nom dans la catégorie Alfamous
-  if (/^#\/(notes|note\/|forum|fil\/|lexique$|sons\/|membres$|moi$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|profil\/|voix$)/.test(location.hash)) router();
+  if (/^#\/(notes|note\/|forum|fil\/|lexique(\/|$)|sons\/|membres$|moi$|articles?(\/|$|\?)|temoignages?(\/|$)|biblio(\/|$|\?)|contact(\/|$)|profil\/|voix$)/.test(location.hash)) router();
   // Messages non lus de Contact (pastille de l'onglet) ; la page Contact les compte elle-même.
   if (!/^#\/contact(\/|$)/.test(location.hash)) compterNonLus();
 });

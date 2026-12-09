@@ -1423,3 +1423,10 @@ textarea:disabled { opacity: .6; cursor: not-allowed; }
 .lex-cle-etat { margin: 4px 0 8px; font-size: 14px; }
 .lex-ligne.lex-proposer { border-style: dashed; }
 .lex-ligne.lex-proposer .lex-cle { color: var(--accent); }
+/* Fiche = page unique : clé saisissable et suggestions sous le champ (9 déc. 2026). */
+.lex-titre { flex: 1; min-width: 0; position: relative; }
+.lex-cle-saisie .ampoule-titre { vertical-align: middle; }
+.lex-suggestions { position: absolute; left: 0; right: 0; z-index: 30; }
+.lex-fiche-saisie.en-attente { opacity: .45; transition: opacity .15s; }
+.entree-haut:has(.lex-cle-saisie) { flex-wrap: wrap; }
+.entree-haut .lex-titre { flex: 1 1 260px; }

@@ -17,11 +17,11 @@ import { compteFiltre } from './aides.js';
 import { afficherCommentaires } from './commentaires.js';
 import { blocArticlesLexique } from './articles-liens.js';
 import {
-  normaliserCle, estRacine, racinesProches, grouperEntrees, filtrerEntrees, auteursLexique, CLE_MAX,
+  normaliserCle, estRacine, racinesProches, grouperEntrees, filtrerEntrees, auteursLexique, suggestionsCles, CLE_MAX,
   lireFichierLexique, planImportLexique, fichierLexique, nomFichierLexique,
 } from './lexique-outils.js';
 import { estArabe } from './arabe.js';
-import { surlignerDans, allerAuPassage, extrait as extraitAutour, avecTerme } from './surligner.js';
+import { surlignerDans, allerAuPassage, extrait as extraitAutour, avecTerme, plier } from './surligner.js';
 
 const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
 export const lienEntree = (cle) => `#/lexique/${encodeURIComponent(cle)}`;
@@ -95,11 +95,6 @@ const AMPOULE = `Pour interpréter un mot, une racine ou une expression : <b>+ N
   résultats d'une recherche. Une interprétation par membre et par entrée : si vous en avez déjà une, vous la modifiez (l'ancienne
   version reste dans l'historique). Une interprétation vide marque l'entrée « à étudier ». Cliquez sur une entrée pour ouvrir sa
   fiche : ses interprétations, ses occurrences, les articles liés et les racines proches.`;
-
-const AMPOULE_NOUVELLE = `Tapez la clé (mot, racine ou expression ; les voyelles sont retirées) : la fiche de cette entrée s'affiche
-  dessous, vérifiée à chaque changement. Si l'entrée existe, vous voyez les interprétations de tous les auteurs ; si vous en avez
-  déjà une, « Modifier la vôtre » (l'ancienne version reste dans l'historique). Sinon, écrivez la première. Ce que vous écrivez
-  pour une clé reste en brouillon si vous changez de clé.`;
 
 async function vueListe(contenu) {
   plan = null;
@@ -391,82 +386,150 @@ const remplirEntree = (zone, cle, racines) => Promise.all([
   blocArticlesLexique(zone.querySelector('.articles-entree'), cle, estRacine(cle, racines)),
 ]);
 
+// ---------- Fiche d'une entrée = page unique (9 déc. 2026, demandes de l'auteur) ----------
+// #/lexique/<clé> : pour un membre (courriel vérifié), la clé est un champ ; à chaque changement (vérifié, voyelles
+// retirées) la fiche de cette clé s'affiche dessous : interprétations de tous les auteurs, la vôtre à modifier ou le champ
+// pour écrire, articles, racines proches ; des suggestions (clés de tous les auteurs) s'ouvrent sous le champ. Sans clé
+// (#/lexique/?saisir, bouton « + Nouvelle entrée »), rien ne s'écrit. Le brouillon de chaque clé est gardé
+// (commentaires.js). Visiteur : la clé en titre, comme avant.
+export const lienNouvelle = (cle = '') => (cle ? lienEntree(cle) : '#/lexique/?saisir');
+
+function etatCle(cle, racines, defs) {
+  const deCle = defs.filter((d) => d.cle === cle && !d.masque);
+  const uid = session.utilisateur?.uid;
+  const sienne = deCle.some((d) => uid && d.auteurUid === uid);
+  return `${estRacine(cle, racines) ? 'Racine du Coran' : 'Entrée du lexique'} · ${deCle.length
+    ? `${pluriel(deCle.length, 'interprétation')}${sienne ? ', dont la vôtre (« Modifier la vôtre » ci-dessous)' : ''}`
+    : 'nouvelle entrée : écrivez la première interprétation'} ${compteurHtml(`lexique:${cle}`)}`;
+}
+
 async function vueEntree(contenu, cleBrute, q = '') {
   const cle = normaliserCle(cleBrute);
-  if (!cle) { location.hash = '#/lexique'; return; }
-  if (cle !== cleBrute) { location.replace(avecTerme(lienEntree(cle), q)); return; } // clé avec voyelles → forme enregistrée
-  document.title = `${cle} — Lexique — Alfamous`;
+  const saisir = session.niveau >= 1;
+  if (!cle && !saisir) { location.hash = '#/lexique'; return; }
+  if (cle !== cleBrute) { location.replace(cle ? avecTerme(lienEntree(cle), q) : '#/lexique/?saisir'); return; } // voyelles → forme enregistrée
+  document.title = cle ? `${cle} — Lexique — Alfamous` : 'Nouvelle entrée — Lexique — Alfamous';
   const racines = await D.racines();
-  const racine = estRacine(cle, racines);
+  const titre = saisir
+    ? `<label class="lex-cle-saisie">Clé : mot, racine ou expression
+        <input id="lex-cle" maxlength="${CLE_MAX}" dir="auto" value="${echapper(cle)}" placeholder="بشر" autocomplete="off" spellcheck="false"
+          data-aide="lexique-nouvelle" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lex-suggestions"></label>
+        <div id="lex-suggestions" class="historique lex-suggestions" role="listbox" hidden></div>`
+    : `<h1 class="entree-cle" dir="auto"><span class="${estArabe(cle) ? 'ar' : ''}" lang="${estArabe(cle) ? 'ar' : 'fr'}">${echapper(cle)}</span></h1>`;
   contenu.innerHTML = `
     <section class="entree-tete">
       <div class="entree-haut">
-        <div><h1 class="entree-cle" dir="auto"><span class="${estArabe(cle) ? 'ar' : ''}" lang="${estArabe(cle) ? 'ar' : 'fr'}">${echapper(cle)}</span></h1>
-          <p class="aide">${racine ? 'Racine du Coran' : 'Entrée du lexique'} ${compteurHtml(`lexique:${cle}`)}</p></div>
-        <button type="button" class="btn" data-lex="copier-lien">Copier le lien</button>
+        <div class="lex-titre">${titre}<p class="aide lex-cle-etat" data-cle-etat role="status"></p></div>
+        <button type="button" class="btn" data-lex="copier-lien"${cle ? '' : ' hidden'}>Copier le lien</button>
       </div>
-      ${teteEntree(cle, racines)}
+      <div class="lex-tete"></div>
       <p class="rappel">Le sens d'un mot se déduit de ses occurrences dans le Coran ; les interprétations ci-dessous sont celles des membres.</p>
-    </section>${corpsEntree(cle, racines)}`;
-  compter(`lexique:${cle}`); // journal des clics : une consultation par session (entrée sans interprétation : refusée par le serveur)
-  await remplirEntree(contenu, cle, racines);
-  // Terme venu du filtre de la liste : surligné dans la clé et les définitions.
-  const premierCle = surlignerDans(contenu.querySelector('.entree-cle'), q);
-  const premierDef = surlignerDans(contenu.querySelector('.commentaires'), q);
-  if (!premierCle) allerAuPassage(premierDef);
-}
-
-// ---------- Nouvelle entrée = fiche avec la clé à saisir (#/lexique/?saisir, #/lexique/<clé>?saisir) ----------
-// Demande de l'auteur (9 déc. 2026) : une seule page au lieu de la fenêtre « Nouvelle entrée » et de la fiche. La clé est
-// vérifiée à chaque changement ; la fiche de cette clé s'affiche dessous (interprétations de tous les auteurs, dépliées ;
-// la vôtre à modifier ou le champ pour écrire ; articles ; racines proches). Sans clé, rien ne s'écrit. Ce qui est écrit
-// pour une clé reste en brouillon si l'on en change (commentaires.js).
-export const lienNouvelle = (cle = '') => `#/lexique/${encodeURIComponent(cle)}?saisir`;
-
-async function vueNouvelle(contenu, cleBrute) {
-  document.title = 'Nouvelle entrée — Lexique — Alfamous';
-  const racines = await D.racines();
-  contenu.innerHTML = `
-    <section class="entree-tete lex-saisie">
-      <div class="titre"><h1>Nouvelle entrée</h1>${ampouleTitre('Nouvelle entrée', AMPOULE_NOUVELLE)}</div>
-      <label class="lex-cle-saisie">Clé : mot, racine ou expression
-        <input id="lex-cle" maxlength="${CLE_MAX}" dir="auto" value="${echapper(normaliserCle(cleBrute))}" placeholder="بشر" autocomplete="off" spellcheck="false" data-aide="lexique-nouvelle"></label>
-      <p class="aide lex-cle-etat" data-cle-etat role="status"></p>
     </section>
     <div class="lex-fiche-saisie"></div>`;
-  const champ = contenu.querySelector('#lex-cle');
   const etat = contenu.querySelector('[data-cle-etat]');
+  const tete = contenu.querySelector('.lex-tete');
   const fiche = contenu.querySelector('.lex-fiche-saisie');
   let tour = 0;
-  let minuterie = null;
-  const montrer = async () => {
+  const montrer = async (k) => {
     const mien = ++tour;
-    const cle = normaliserCle(champ.value);
-    history.replaceState(history.state, '', lienNouvelle(cle));
-    if (!cle) { fiche.innerHTML = ''; etat.textContent = 'Indiquez d\'abord la clé : la fiche de l\'entrée s\'affiche dessous, avec le champ pour écrire.'; return; }
-    etat.textContent = 'Vérification de la clé…';
+    if (!k) {
+      tete.innerHTML = ''; fiche.innerHTML = '';
+      contenu.querySelector('[data-lex="copier-lien"]').hidden = true;
+      etat.textContent = 'Indiquez d\'abord la clé : la fiche de l\'entrée s\'affiche dessous, avec le champ pour écrire.';
+      return;
+    }
     let defs = [];
     try { defs = await toutesLesDefinitions(); } catch { /* la fiche dira si les interprétations sont indisponibles */ }
     if (mien !== tour) return; // la clé a changé entre-temps
-    const deCle = defs.filter((d) => d.cle === cle && !d.masque);
-    const uid = session.utilisateur?.uid;
-    const miennes = deCle.some((d) => uid && d.auteurUid === uid);
-    const racine = estRacine(cle, racines);
-    etat.innerHTML = `<b dir="auto">${echapper(cle)}</b> · ${racine ? 'racine du Coran' : 'expression'} · ${deCle.length
-      ? `entrée existante : ${pluriel(deCle.length, 'interprétation')}${miennes ? ', dont la vôtre (« Modifier la vôtre » ci-dessous)' : ''}`
-      : 'nouvelle entrée'} · <a href="${lienEntree(cle)}">Ouvrir la fiche seule</a>`;
-    fiche.innerHTML = `${teteEntree(cle, racines)}${corpsEntree(cle, racines)}`;
-    await remplirEntree(fiche, cle, racines);
+    etat.innerHTML = etatCle(k, racines, defs);
+    contenu.querySelector('[data-lex="copier-lien"]').hidden = false;
+    tete.innerHTML = teteEntree(k, racines);
+    fiche.innerHTML = corpsEntree(k, racines);
+    await remplirEntree(fiche, k, racines);
+  };
+  if (cle) compter(`lexique:${cle}`); // journal des clics : une consultation par session (entrée sans interprétation : refusée par le serveur)
+  await montrer(cle);
+  if (saisir) installerSaisie(contenu, (k) => {
+    ++tour;
+    history.replaceState(history.state, '', lienNouvelle(k));
+    document.title = k ? `${k} — Lexique — Alfamous` : 'Nouvelle entrée — Lexique — Alfamous';
+    return montrer(k);
+  });
+  // Terme venu du filtre de la liste : surligné dans la clé et les définitions.
+  const premierCle = saisir ? null : surlignerDans(contenu.querySelector('.entree-cle'), q);
+  const premierDef = surlignerDans(fiche.querySelector('.commentaires'), q);
+  if (!premierCle) allerAuPassage(premierDef);
+  if (saisir && !cle) contenu.querySelector('#lex-cle').focus();
+}
+
+// Champ « Clé » : vérification à chaque changement (après une courte pause) et suggestions sous le champ.
+function installerSaisie(contenu, changer) {
+  const champ = contenu.querySelector('#lex-cle');
+  const zone = contenu.querySelector('#lex-suggestions');
+  const fiche = contenu.querySelector('.lex-fiche-saisie');
+  // Pendant la frappe, la fiche affichée est celle de l'ancienne clé : grisée et inerte jusqu'à la vérification.
+  const attente = (oui) => { fiche.inert = oui; fiche.classList.toggle('en-attente', oui); };
+  let minuterie = null;
+  let actif = -1;
+  let choix = [];
+  let derniere = normaliserCle(champ.value);
+  const fermer = () => { zone.hidden = true; zone.innerHTML = ''; actif = -1; champ.setAttribute('aria-expanded', 'false'); };
+  const appliquer = async (k) => {
+    clearTimeout(minuterie);
+    if (k === derniere) { attente(false); return; }
+    derniere = k;
+    try { await changer(k); } finally { if (derniere === k) attente(false); }
+  };
+  const suggerer = async () => {
+    const saisie = champ.value;
+    let entrees = [];
+    try { entrees = grouperEntrees(await toutesLesDefinitions()); } catch { /* lexique indisponible : pas de suggestions */ }
+    if (champ.value !== saisie || document.activeElement !== champ) return;
+    choix = suggestionsCles(entrees, saisie, { plier });
+    actif = -1;
+    if (!choix.length) { fermer(); return; }
+    zone.innerHTML = `<h4>Lexique · tous les auteurs</h4>${choix.map((e, i) => `<div class="historique-ligne"><a href="${lienEntree(e.cle)}" role="option" data-i="${i}">
+      <span dir="auto" class="${estArabe(e.cle) ? 'police-ar' : ''}">${echapper(e.cle)}</span>
+      <small>${pluriel(e.definitions, 'interprétation')}${e.auteurs.length ? ` · ${echapper(e.auteurs.slice(0, 3).join(', '))}${e.auteurs.length > 3 ? '…' : ''}` : ''}</small></a></div>`).join('')}`;
+    zone.hidden = false;
+    champ.setAttribute('aria-expanded', 'true');
+  };
+  const choisir = (i) => {
+    const e = choix[i];
+    if (!e) return;
+    champ.value = e.cle;
+    fermer();
+    appliquer(e.cle);
   };
   champ.addEventListener('input', () => {
-    ++tour;
-    fiche.innerHTML = '';
-    etat.textContent = champ.value.trim() ? 'Vérification de la clé…' : '';
+    attente(true);
+    suggerer();
     clearTimeout(minuterie);
-    minuterie = setTimeout(montrer, 400);
+    minuterie = setTimeout(() => appliquer(normaliserCle(champ.value)), 450);
   });
-  await montrer();
-  if (!champ.value) champ.focus();
+  champ.addEventListener('focus', () => { if (champ.value) suggerer(); });
+  champ.addEventListener('blur', () => setTimeout(fermer, 150));
+  champ.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (zone.hidden || !choix.length) return;
+      e.preventDefault();
+      actif = (actif + (e.key === 'ArrowDown' ? 1 : choix.length - 1)) % choix.length;
+      zone.querySelectorAll('a').forEach((a, i) => a.classList.toggle('actif', i === actif));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!zone.hidden && actif >= 0) choisir(actif);
+      else { fermer(); appliquer(normaliserCle(champ.value)); }
+    } else if (e.key === 'Escape' && !zone.hidden) {
+      e.preventDefault(); e.stopPropagation(); fermer();
+    }
+  });
+  zone.addEventListener('mousedown', (e) => e.preventDefault()); // garde le champ actif
+  zone.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-i]');
+    if (!a) return;
+    e.preventDefault();
+    choisir(Number(a.dataset.i));
+  });
 }
 
 async function dessinerProches(zone, cle, racines) {
@@ -500,8 +563,9 @@ export async function routeLexique(contenu) {
   const m = chemin.match(/^#\/lexique(?:\/(.*))?$/);
   if (!m) return false;
   try {
-    if (new URLSearchParams(qs || '').has('saisir')) await vueNouvelle(contenu, decodeURIComponent(m[1] || ''));
-    else if (m[1]) await vueEntree(contenu, decodeURIComponent(m[1]), q);
+    const saisir = new URLSearchParams(qs || '').has('saisir');
+    if (m[1] && saisir) location.replace(lienEntree(normaliserCle(decodeURIComponent(m[1]))));
+    else if (m[1] || saisir) await vueEntree(contenu, decodeURIComponent(m[1] || ''), q);
     else { document.title = 'Lexique — Alfamous'; await vueListe(contenu); }
   } catch (e) {
     contenu.innerHTML = `<p class="message erreur">Lexique indisponible : ${echapper(messageErreur(e))}</p>`;
