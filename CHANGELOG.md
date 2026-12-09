@@ -1,6 +1,17 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — Lexique, « + Nouvelle entrée » : rien n'est écrasé (branche `editeur/sens-par-ligne`, 9 déc. 2026)
+- Demande de l'auteur : le texte reste verrouillé (et Publier grisé) tant que la clé n'est pas remplie et vérifiée ;
+  la clé est revérifiée à chaque changement.
+- Clé que vous avez déjà interprétée : votre texte s'affiche et « Enregistrer la modification » le met à jour (l'ancienne
+  version va dans l'historique) ; clé nouvelle : champ vide et « Publier ».
+- Ce qui a été écrit pour une clé est gardé si l'on change de clé puis qu'on y revient ; ↶ ne ramène jamais le texte
+  d'une autre clé (événement `editeur:base`) ; la barre de l'éditeur est inactive quand le champ est verrouillé.
+- Versets (Tafsir) : pas de formulaire « nouvelle entrée » ; sous un verset déjà interprété par vous, le champ d'écriture
+  n'apparaît pas (vous modifiez la vôtre) : rien à changer.
+- Champs de contribution dans une fenêtre : même police que le reste. Essai `tests/e2e/lexique-nouvelle.e2e.mjs`.
+
 ### Ajouté — éditeur commun, réglage Simple (branche `editeur/sens-par-ligne`, 9 déc. 2026)
 - Maquette `docs/maquettes/editeur-unique.html`, validée par l'auteur le 9 déc. : un seul éditeur de base (réglages
   Simple, Note, Article) ; texte simple dans les champs courts ; bouton ⇐ RTL retiré.

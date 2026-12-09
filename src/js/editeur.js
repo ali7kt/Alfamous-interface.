@@ -100,6 +100,15 @@ export function equiperSimple(champ) {
   };
 
   champ.addEventListener('focus', resynchroniser);
+  // Texte remplacé par la page (ex. Lexique : texte de la clé choisie) : nouveau point de départ, ↶ n'y revient pas.
+  champ.addEventListener('editeur:base', () => { histo.rebaser(champ.value); majBoutons(); });
+  // Champ verrouillé (disabled) : barre inactive.
+  const suivreVerrou = () => {
+    boite.classList.toggle('inactif', champ.disabled);
+    boite.querySelectorAll('.ed-barre-simple button').forEach((b) => { if (!['annuler', 'retablir'].includes(b.dataset.ed)) b.disabled = champ.disabled; });
+    if (champ.disabled) { $('[data-ed="annuler"]').disabled = true; $('[data-ed="retablir"]').disabled = true; fermerVerset(false); } else majBoutons();
+  };
+  new MutationObserver(suivreVerrou).observe(champ, { attributes: true, attributeFilter: ['disabled'] });
   champ.addEventListener('input', (e) => {
     if (applique) return;
     // Frappe ordinaire regroupée ; collage, insertion par l'éditeur ou le clavier à l'écran : étape à part.
@@ -132,10 +141,12 @@ export function equiperSimple(champ) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermerVerset(); }
   });
 
+  suivreVerrou();
+
   boite.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); }); // garde le curseur du champ
   boite.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-ed]');
-    if (!b) return;
+    if (!b || champ.disabled) return;
     resynchroniser();
     const debut = champ.selectionStart ?? champ.value.length;
     const fin = champ.selectionEnd ?? debut;

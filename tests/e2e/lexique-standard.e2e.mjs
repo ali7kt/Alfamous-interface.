@@ -95,13 +95,14 @@ export default async function (n) {
   verifier('« Modifier la vôtre » ouvre la modification', true);
   await capture('lexique3-fiche');
 
-  // + Nouvelle entrée sur une clé déjà interprétée : renvoi à la fiche.
+  // + Nouvelle entrée sur une clé déjà interprétée : son texte s'affiche, à modifier (9 déc. 2026 ; détail : lexique-nouvelle).
   await aller('#/lexique');
   await attendre("document.querySelector('[data-lex=\"nouvelle\"]')", 15000);
   await clic('[data-lex="nouvelle"]');
   await attendre("document.querySelector('form[data-lex-nouvelle]')", 10000);
-  await evaluer("const f = document.querySelector('form[data-lex-nouvelle]'); f.cle.value = 'بشر'; f.texte.value = 'Deuxième'; f.requestSubmit(); return 1;");
-  await attendre("/déjà une interprétation/.test(document.querySelector('form[data-lex-nouvelle] .form-msg')?.textContent)", 10000);
-  verifier('Nouvelle entrée sur بشر : « Vous avez déjà une interprétation »', true);
+  await evaluer("const f = document.querySelector('form[data-lex-nouvelle]'); f.cle.value = 'بشر'; f.cle.dispatchEvent(new Event('input', { bubbles: true })); return 1;");
+  await attendre("!document.querySelector('form[data-lex-nouvelle]').texte.disabled", 10000);
+  verifier('Nouvelle entrée sur بشر : « Vous avez déjà une interprétation », texte affiché',
+    await evaluer("const f = document.querySelector('form[data-lex-nouvelle]'); return /déjà une interprétation/.test(f.querySelector('[data-cle-etat]').textContent) && f.texte.value.length > 0;"));
   await capture('lexique4-deja');
 }

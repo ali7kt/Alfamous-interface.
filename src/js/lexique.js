@@ -14,7 +14,7 @@ import { ajouterLimite } from './limite.js';
 import { ampouleTitre } from './aides-outils.js';
 import { enLots } from './interpretations-outils.js';
 import { compteFiltre } from './aides.js';
-import { afficherCommentaires, publierCommentaire } from './commentaires.js';
+import { afficherCommentaires, publierCommentaire, modifierCommentaire } from './commentaires.js';
 import { blocArticlesLexique } from './articles-liens.js';
 import {
   normaliserCle, estRacine, racinesProches, grouperEntrees, filtrerEntrees, auteursLexique, sienne, CLE_MAX,
@@ -423,16 +423,79 @@ export async function nombreProches(cle) {
 }
 
 // ---------- Nouvelle entrée ----------
+// Demande de l'auteur (9 déc. 2026) : le texte ne s'écrit qu'une fois la clé remplie et vérifiée ; la clé est revérifiée
+// à chaque changement ; si vous avez déjà une interprétation de cette clé, son texte s'affiche et « Publier » enregistre
+// une modification (avec historique). Ce que vous écrivez pour une clé est gardé si vous en changez puis y revenez :
+// rien n'est écrasé.
 function fenetreNouvelle(cle = '', msg = '') {
   ouvrirFenetre(`<h2>Nouvelle entrée du lexique</h2>
     <form data-lex-nouvelle>
       <label>Clé : mot, racine ou expression
-        <input name="cle" required maxlength="${CLE_MAX}" dir="auto" value="${echapper(cle)}" placeholder="بشر"></label>
+        <input name="cle" required maxlength="${CLE_MAX}" dir="auto" value="${echapper(cle)}" placeholder="بشر" autocomplete="off"></label>
+      <p class="aide lex-cle-etat" data-cle-etat role="status">Indiquez d'abord la clé.</p>
       <label>Première interprétation
-        <textarea name="texte" required maxlength="${TEXTE_MAX}" rows="6" placeholder="Texte simple…" data-aide="lexique-nouvelle"></textarea></label>
+        <textarea name="texte" required maxlength="${TEXTE_MAX}" rows="6" placeholder="Texte simple…" data-aide="lexique-nouvelle" disabled></textarea></label>
       <p class="form-msg" role="alert">${echapper(msg)}</p>
-      <div class="fenetre-bas"><button type="button" class="btn" data-fermer>Annuler</button><button class="btn principal">Publier</button></div>
+      <div class="fenetre-bas"><button type="button" class="btn" data-fermer>Annuler</button><button class="btn principal" disabled>Publier</button></div>
     </form>`);
+  const form = document.querySelector('#fenetre form[data-lex-nouvelle]');
+  if (form) suivreCle(form);
+}
+
+// Vérifie la clé à chaque changement et règle le champ du texte en conséquence.
+function suivreCle(form) {
+  const champCle = form.cle;
+  const champTexte = form.texte;
+  const etat = form.querySelector('[data-cle-etat]');
+  const libelle = champTexte.closest('label').firstChild;
+  const bouton = form.querySelector('.principal');
+  const textes = new Map(); // clé → texte en cours pour cette clé (gardé quand on change de clé)
+  let cleAffichee = null; // clé dont le texte est dans le champ
+  let tour = 0;
+  let minuterie = null;
+  form._existante = null;
+
+  const bloquer = (message) => {
+    champTexte.disabled = true;
+    bouton.disabled = true;
+    etat.textContent = message;
+  };
+  const verifier = async () => {
+    const mien = ++tour;
+    const cle = normaliserCle(champCle.value);
+    if (cleAffichee !== null) textes.set(cleAffichee, champTexte.value); // garde ce qui a été écrit pour l'ancienne clé
+    if (!cle) { cleAffichee = null; form._existante = null; champTexte.value = ''; bloquer('Indiquez d\'abord la clé.'); return; }
+    bloquer('Vérification de la clé…');
+    let existante = null;
+    try {
+      const defs = await toutesLesDefinitions();
+      existante = sienne(defs, cle, session.utilisateur?.uid);
+    } catch (e) {
+      if (mien === tour) bloquer(`Vérification impossible : ${messageErreur(e)} Modifiez la clé pour réessayer.`);
+      return;
+    }
+    if (mien !== tour) return; // la clé a changé entre-temps
+    form._existante = existante;
+    cleAffichee = cle;
+    champTexte.value = textes.has(cle) ? textes.get(cle) : existante ? existante.texte : '';
+    champTexte.disabled = false;
+    champTexte.dispatchEvent(new Event('input', { bubbles: true })); // compteur
+    champTexte.dispatchEvent(new Event('editeur:base')); // éditeur : ↶ ne ramène pas le texte d'une autre clé
+    bouton.disabled = false;
+    libelle.textContent = existante ? 'Votre interprétation (déjà publiée)' : 'Première interprétation';
+    bouton.textContent = existante ? 'Enregistrer la modification' : 'Publier';
+    etat.innerHTML = existante
+      ? `Vous avez déjà une interprétation de « ${echapper(cle)} » : la voici, modifiable (l'ancienne version reste dans l'historique). <a href="${lienEntree(cle)}" data-fermer>Ouvrir l'entrée</a>`
+      : `Nouvelle interprétation pour « ${echapper(cle)} ».`;
+  };
+  champCle.addEventListener('input', () => {
+    if (cleAffichee !== null) textes.set(cleAffichee, champTexte.value);
+    cleAffichee = null;
+    bloquer('Vérification de la clé…');
+    clearTimeout(minuterie);
+    minuterie = setTimeout(verifier, 350);
+  });
+  verifier();
 }
 
 async function creerEntree(form) {
@@ -441,19 +504,28 @@ async function creerEntree(form) {
   const msg = form.querySelector('.form-msg');
   if (!cle) { msg.textContent = 'Indiquez une clé.'; return; }
   if (cle.length > CLE_MAX) { msg.textContent = `La clé dépasse ${CLE_MAX} caractères.`; return; }
+  if (form.texte.disabled) { msg.textContent = 'Attendez la vérification de la clé.'; return; }
   if (!texte) { msg.textContent = 'Écrivez l\'interprétation.'; return; }
   const bouton = form.querySelector('.principal');
   bouton.disabled = true; msg.textContent = '';
   try {
-    // Une interprétation par membre et par entrée (décision de l'auteur, 8 déc. 2026) : si vous en avez déjà une,
-    // la fiche s'ouvre pour la modifier.
-    const defs = await toutesLesDefinitions().catch(() => []);
-    if (sienne(defs, cle, session.utilisateur.uid)) {
-      msg.innerHTML = `Vous avez déjà une interprétation de cette entrée : <a href="${lienEntree(cle)}" data-fermer>ouvrez-la pour la modifier</a>.`;
-      bouton.disabled = false;
-      return;
+    // Une interprétation par membre et par entrée (décision de l'auteur, 8 déc. 2026).
+    const existante = form._existante;
+    if (existante && existante.cle === cle) {
+      if (texte === existante.texte.trim()) { msg.textContent = 'Aucun changement à enregistrer.'; bouton.disabled = false; return; }
+      await modifierCommentaire(existante, texte);
+    } else {
+      // Revérifie juste avant de publier (une autre fenêtre a pu publier entre-temps).
+      definitions = null;
+      const defs = await toutesLesDefinitions().catch(() => []);
+      if (sienne(defs, cle, session.utilisateur.uid)) {
+        msg.innerHTML = `Vous avez déjà une interprétation de cette entrée : <a href="${lienEntree(cle)}" data-fermer>ouvrez-la pour la modifier</a>.`;
+        bouton.disabled = false;
+        return;
+      }
+      await publierCommentaire('lexique', cle, texte);
     }
-    await publierCommentaire('lexique', cle, texte);
+    definitions = null; // la liste relira le lexique
     fermerFenetre();
     location.hash = lienEntree(cle);
   } catch (e) { msg.textContent = messageErreur(e); bouton.disabled = false; }

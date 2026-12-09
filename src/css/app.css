@@ -1410,3 +1410,9 @@ body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-a
 .reglage-connexion { border: 1px solid var(--bordure); border-radius: 8px; padding: 6px 12px; margin: 8px 0; }
 .reglage-connexion label { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 6px 0; font-size: 15px; }
 .reglage-connexion select { font-size: 16px; max-width: 100%; }
+/* Éditeur Simple d'un champ verrouillé (ex. Lexique : clé pas encore remplie) ; état de la clé. */
+.ed-simple.inactif { opacity: .5; }
+textarea:disabled { opacity: .6; cursor: not-allowed; }
+.fenetre .lex-cle-etat { margin: 2px 0 8px; font-size: 13px; }
+/* Champs de contribution dans une fenêtre : même police que le reste (le navigateur y met une police à chasse fixe). */
+.fenetre textarea[name] { font-family: inherit; }
