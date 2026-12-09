@@ -122,7 +122,8 @@ Une note est **privée** (`publie: false`, lue par son auteur seulement) ; « Pu
 | `masque` | `{ par, parNom, le }` \| null | Masquage par un modérateur |
 
 Sous-collections : `versions/{n}` (fil publié : `{ titre, texte, lien, le }`, plus `html` et `pieces` d'une note riche),
-`prive/texte` (fil masqué : `{ titre, texte }`, plus `html` et `pieces`, niveaux 2–3), `signalements/{uid}`, et
+`atelier/contexte` (panneau Contexte, 9 déc. 2026 : `{ contexte, majLe }`, lu et écrit par l'auteur seulement, même si la
+note est publiée), `prive/texte` (fil masqué : `{ titre, texte }`, plus `html` et `pieces`, niveaux 2–3), `signalements/{uid}`, et
 `reponses/{n}` (n = 1, 2, 3…).
 
 Fichiers d'une note riche (Storage) : `notes/{uid}/{id}/images/` (png, jpeg, gif, webp ; réduites à 1600 px ; 5 Mo) et

@@ -85,7 +85,7 @@ export function effacerArriere(champ) {
 
 // Annuler, rétablir, effacer tout le champ (barre du haut du clavier, 9 déc. 2026). Trois cas :
 //  - champ de l'éditeur commun (editeur.js) : son historique (champ._historique), le même que sa barre ;
-//  - éditeur mis en forme (Notes, Articles) : celui du navigateur ;
+//  - éditeur mis en forme (Notes, Articles ; editeur-riche.js) : le sien aussi (zone._historique) ;
 //  - autre champ : un historique tenu ici, depuis le premier usage du clavier dans ce champ.
 const historiques = new WeakMap();
 function historiqueDe(champ) {
@@ -141,7 +141,7 @@ function majOutils() {
   const griser = (action, oui) => panneau.querySelector(`[data-action="${action}"]`).setAttribute('aria-disabled', String(!!oui));
   griser('annuler', h && !h.peutAnnuler());
   griser('retablir', h && !h.peutRetablir());
-  griser('vider', h && !cible.value);
+  griser('vider', h && (h.vide ? h.vide() : !cible.value));
 }
 
 // Préférences d'affichage (par navigateur) : ancré ou flottant, position du clavier flottant.

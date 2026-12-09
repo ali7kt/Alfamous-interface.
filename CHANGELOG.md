@@ -1,6 +1,19 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — éditeur unique, étapes 3 et 4 (branche `editeur/notes-articles`, 9 déc. 2026)
+- Notes et Articles sur un même module, `src/js/editeur-riche.js` : même barre, même collage (images réduites, fichiers
+  joints ; dans un article, un fichier va au contexte), même assainissement.
+- ↶ ↷ (Ctrl+Z, Ctrl+Y) : un seul historique pour la barre et le clavier à l'écran ; il suit frappe, collage, verset,
+  image, import, mode HTML. 🗑 et 📋 agissent sur ce qui est affiché. @ propose les membres dans ces éditeurs aussi.
+- Articles : la barre Copier / Effacer posée sous le code HTML caché est retirée ; ampoule d'aide ajoutée.
+- L'ampoule et le clavier ont leur propre ligne : jamais par-dessus le texte. Téléphone : barre sur une ligne qui défile ; éditeur à la largeur de l'écran.
+- Des blocs collés ou insérés coupent le paragraphe au curseur (avant : après le paragraphe, ou imbriqués).
+- Notes : copie de secours sur l'appareil ; panneau **Contexte** (versets, racines, lexique, sources, vérification,
+  recherches) dans `notes/{id}/atelier/contexte`, lu par l'auteur seulement même si la note est publiée ;
+  **Dossier pour Claude** ; **Transformer en article** (niveau 2 et plus ; images et pièces recopiées, note intacte).
+- Essai de bout en bout `editeur-riche` ; règles testées.
+
 ### Modifié — champs de saisie plus visibles ; clavier à l'écran (branche `clavier/champs-contrastes`, 9 déc. 2026)
 - Demande de l'auteur : les champs se distinguaient mal de la page. Tous (texte, listes déroulantes, éditeurs) ont
   maintenant un bord de 2 px contrasté (3:1 au moins, clair et sombre), un fond propre et un halo quand on écrit ; bord

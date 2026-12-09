@@ -4,7 +4,7 @@
 //   #/articles/nouveau         éditeur d'un nouvel article (niveau ≥ 2)
 //   #/article/<id>/modifier    éditeur : brouillon privé, versions, publication, retrait
 // Modèle et règles : docs/MODELE-DONNEES.md, firestore.rules, storage.rules.
-import { aDesChiffresArabes, chiffresLatins } from './chiffres.js';
+import { barreRiche, creerEditeurRiche } from './editeur-riche.js';
 import { firebase, avecDelai, stockage, lireDocs, lireDoc } from './firebase.js';
 import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
@@ -16,6 +16,7 @@ import {
   FAMILLES, LIMITES, slugifier, slugValide, nettoyerLibelles, champsCites, texteDuCorps, chapeauUtile, signeListe,
 } from './articles-outils.js';
 import { assainisseur, texteBrut } from './articles-assainir.js';
+import { cheminDepuisUrl, nomStockage } from './notes-riches-outils.js';
 import { versDocx, markdownVersHtml, texteVersHtml } from './articles-import.js';
 import { surlignerDans, allerAuPassage, avecTerme, plages, extrait } from './surligner.js';
 import { creerPanneau, normaliserContexte, developperRefs, verset, fenetreDossier } from './articles-contexte.js';
@@ -292,27 +293,9 @@ async function vueEditeur(contenu, id) {
           <label>Image de couverture <small>(adresse)</small><span class="ligne-image"><input type="text" name="image" placeholder="https://…"><button class="btn" type="button" data-couverture title="Envoyer une image">Envoyer…</button></span></label>
           <label>Adresse <small>${jamaisPublie ? '(fixée à la première publication)' : '(fixée)'}</small><input type="text" name="slug" ${jamaisPublie ? '' : 'disabled'} pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="proposée à partir du titre"></label>
         </div>
-        <div class="barre-ed" role="toolbar" aria-label="Mise en forme">
-          <button type="button" data-cmd="formatBlock" data-val="h2" title="Titre de section">T2</button>
-          <button type="button" data-cmd="formatBlock" data-val="h3" title="Sous-titre">T3</button>
-          <button type="button" data-cmd="formatBlock" data-val="p" title="Paragraphe">¶</button>
-          <button type="button" data-cmd="bold" title="Gras"><b>G</b></button>
-          <button type="button" data-cmd="italic" title="Italique"><i>I</i></button>
-          <button type="button" data-cmd="formatBlock" data-val="blockquote" title="Citation">❝</button>
-          <button type="button" data-cmd="insertUnorderedList" title="Liste">• Liste</button>
-          <button type="button" data-cmd="insertOrderedList" title="Liste numérotée">1. Liste</button>
-          <button type="button" data-action="lien" title="Lien">🔗</button>
-          <button type="button" data-action="image" title="Image (envoyée dans Storage)">🖼 Image</button>
-          <button type="button" data-action="tableau" title="Tableau 2 × 2">▦</button>
-          <button type="button" data-action="encadre" title="Encadré">▭</button>
-          <button type="button" data-cmd="removeFormat" title="Effacer la mise en forme">⌫</button>
-          <span class="sep"></span>
-          <button type="button" data-action="verset" title="Insère l'arabe et la translittération copiés des données">+ Verset</button>
-          <button type="button" data-action="importer" title="Word (.docx), HTML, Markdown ou texte">📄 Importer un fichier</button>
-          <span class="modes"><button type="button" data-mode="visuel" class="actif">Visuel</button><button type="button" data-mode="html">HTML</button></span>
-        </div>
-        <div class="zone-ed corps-art" contenteditable="true" spellcheck="true"></div>
-        <textarea class="zone-ed zone-html" spellcheck="false" hidden aria-label="Code HTML de l'article"></textarea>
+        ${barreRiche('article')}
+        <div class="zone-ed corps-art" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Texte de l'article" data-aide="article"></div>
+        <textarea class="zone-ed zone-html" spellcheck="false" hidden data-sans-outils aria-label="Code HTML de l'article"></textarea>
         <input type="file" name="fichier" accept=".docx,.html,.htm,.md,.txt" hidden>
         <input type="file" name="image-fichier" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
         <div class="ed-etat"><span data-etat>${a ? `Brouillon privé${travail.majLe ? ` · enregistré le ${dateCourte(travail.majLe)}` : ''}` : 'Nouveau brouillon (privé)'} · copie locale automatique</span><span>HTML assaini à l'enregistrement : ni &lt;style&gt; ni &lt;script&gt;</span></div>
@@ -338,35 +321,55 @@ async function vueEditeur(contenu, id) {
   const zoneHtml = form.querySelector('.zone-html');
   const msg = form.querySelector('.form-msg');
   const etat = form.querySelector('[data-etat]');
-  let mode = 'visuel';
   let slugTouche = !jamaisPublie;
 
+  // Éditeur commun (editeur-riche.js), réglage Article.
+  let cibleImage = 'texte';
+  const ed = creerEditeurRiche({
+    form, zone, zoneHtml, assainir,
+    dire: (texte, erreur = false) => { msg.style.color = erreur ? '' : 'var(--discret)'; msg.textContent = texte; },
+    envoyerImage: async (f) => (await envoyer(f, 'images')).url,
+    // Autres fichiers collés ou déposés : rangés dans le contexte (privé).
+    joindre: async (f, refuses) => {
+      if (f.size > 25 * 1024 * 1024) { refuses.push(`« ${f.name} » : 25 Mo au plus.`); return false; }
+      const r = await envoyer(f, 'fichiers');
+      travail.contexte.fichiers.push({ chemin: r.chemin, nom: r.nom, type: r.type, taille: r.taille });
+      dessinerContexte();
+      return true;
+    },
+    dejaIci: (src) => /^\/v0\/b\//.test(src),
+    garderDistantes: true, tailleImage: 5 * 1024 * 1024, imageEnBloc: true, apresAffichage: lierVersets,
+    actions: {
+      tableau: () => inserer('<table><tbody><tr><th>Colonne 1</th><th>Colonne 2</th></tr><tr><td>…</td><td>…</td></tr></tbody></table><p></p>'),
+      encadre: () => inserer('<div class="encadre"><p>Texte de l\'encadré</p></div><p></p>'),
+      verset: () => fenetreVerset((ref, html) => { inserer(html); ajouterVerset(ref, true); }),
+      importer: () => form.fichier.click(),
+      image: () => { cibleImage = 'texte'; form['image-fichier'].click(); },
+    },
+  });
+  const inserer = ed.inserer;
+
   // État → formulaire
-  const remplir = (t) => {
+  const remplir = (t, etape = false) => {
     form.titre.value = t.titre || '';
     form.famille.value = FAMILLES[t.famille] ? t.famille : 'racines';
     form.libelles.value = (t.libelles || []).join(', ');
     form.resume.value = t.resume || '';
     form.image.value = t.image || '';
-    zone.innerHTML = assainir(t.corps || '') || '<p><br></p>';
-    zoneHtml.value = t.corps || '';
-    lierVersets(zone);
+    ed.poser(t.corps || '', { etape });
   };
-  document.execCommand('defaultParagraphSeparator', false, 'p'); // Entrée crée un <p>, pas un <div>
   remplir(travail);
   form.slug.value = a?.slug || (jamaisPublie ? slugifier(travail.titre) : '');
   if (a?.slug) slugTouche = true;
 
   // Formulaire → état (HTML assaini)
-  const corpsActuel = () => assainir(mode === 'html' ? zoneHtml.value : zone.innerHTML)
-    .replace(/<a class="refv"[^>]*>[^<]*<\/a>/g, ''); // liens ajoutés à l'affichage seulement
   const lire = () => ({
     titre: form.titre.value.trim().slice(0, LIMITES.titre),
     famille: form.famille.value,
     libelles: nettoyerLibelles(form.libelles.value.split(',')),
     resume: form.resume.value.trim().slice(0, LIMITES.resume),
     image: form.image.value.trim() || null,
-    corps: corpsActuel(),
+    corps: ed.contenu(),
     contexte: travail.contexte,
   });
 
@@ -383,65 +386,6 @@ async function vueEditeur(contenu, id) {
   });
   contenu.querySelector('[data-local="ignorer"]')?.addEventListener('click', (e) => { effacerLocal(a?.id); e.target.closest('.bandeau-local').remove(); });
 
-  // Modes Visuel / HTML
-  form.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.mode === mode) return;
-    if (b.dataset.mode === 'html') { zoneHtml.value = corpsActuel(); zone.hidden = true; zoneHtml.hidden = false; }
-    else { zone.innerHTML = assainir(zoneHtml.value); lierVersets(zone); zoneHtml.hidden = true; zone.hidden = false; }
-    mode = b.dataset.mode;
-    form.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('actif', x === b));
-    form.querySelectorAll('.barre-ed [data-cmd], .barre-ed [data-action]:not([data-action="importer"]):not([data-action="verset"])').forEach((x) => { x.disabled = mode === 'html'; });
-  }));
-
-  // Insérer du HTML (assaini) au curseur, ou à la fin
-  let selection = null;
-  const memoriser = () => { const s = getSelection(); if (s.rangeCount && zone.contains(s.anchorNode)) selection = s.getRangeAt(0).cloneRange(); };
-  zone.addEventListener('keyup', memoriser); zone.addEventListener('mouseup', memoriser); zone.addEventListener('blur', memoriser);
-  // Les blocs (verset, tableau, encadré, image, fichier importé) vont APRÈS le paragraphe du curseur :
-  // execCommand('insertHTML') de Chrome fusionne le premier bloc avec la ligne et y recopie des styles calculés.
-  const inserer = (html) => {
-    const propre = assainir(html);
-    if (mode === 'html') { zoneHtml.setRangeText(propre, zoneHtml.selectionStart, zoneHtml.selectionEnd, 'end'); sauverLocal(); return; }
-    let bloc = selection?.startContainer;
-    if (bloc && zone.contains(bloc) && bloc !== zone) { while (bloc.parentNode !== zone) bloc = bloc.parentNode; } else bloc = null;
-    const fragment = document.createRange().createContextualFragment(propre);
-    const dernier = fragment.lastChild;
-    if (bloc) bloc.after(fragment); else zone.append(fragment);
-    if (dernier) { const r = document.createRange(); r.selectNodeContents(dernier); r.collapse(false); selection = r; }
-    lierVersets(zone); sauverLocal();
-  };
-  // Collage : HTML assaini (les styles de Word ou d'une page web ne passent pas)
-  zone.addEventListener('paste', (e) => {
-    const texte = e.clipboardData?.getData('text/plain');
-    const html = chiffresLatins(e.clipboardData?.getData('text/html'));
-    if (!html) {
-      // Texte seul : le navigateur le colle, sauf s'il a des chiffres arabes à convertir (chiffres.js).
-      if (aDesChiffresArabes(texte)) { e.preventDefault(); document.execCommand('insertText', false, chiffresLatins(texte)); }
-      return;
-    }
-    e.preventDefault();
-    memoriser(); inserer(html);
-  });
-
-  // Barre d'outils
-  form.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('click', () => {
-    zone.focus(); if (selection) { const s = getSelection(); s.removeAllRanges(); s.addRange(selection); }
-    document.execCommand(b.dataset.cmd, false, b.dataset.val ? `<${b.dataset.val}>` : null);
-    memoriser(); sauverLocal();
-  }));
-  const actions = {
-    lien: () => {
-      const url = prompt('Adresse du lien (https://…)');
-      if (url && /^https?:\/\//.test(url)) { zone.focus(); if (selection) { const s = getSelection(); s.removeAllRanges(); s.addRange(selection); } document.execCommand('createLink', false, url); sauverLocal(); }
-    },
-    tableau: () => inserer('<table><tbody><tr><th>Colonne 1</th><th>Colonne 2</th></tr><tr><td>…</td><td>…</td></tr></tbody></table><p></p>'),
-    encadre: () => inserer('<div class="encadre"><p>Texte de l\'encadré</p></div><p></p>'),
-    verset: () => fenetreVerset((ref, html) => { inserer(html); ajouterVerset(ref, true); }),
-    importer: () => form.fichier.click(),
-    image: () => { cibleImage = 'texte'; form['image-fichier'].click(); },
-  };
-  let cibleImage = 'texte';
-  form.querySelectorAll('[data-action]').forEach((b) => b.addEventListener('click', () => actions[b.dataset.action]?.()));
   form.querySelector('[data-couverture]').addEventListener('click', () => { cibleImage = 'couverture'; form['image-fichier'].click(); });
 
   // Il faut un identifiant d'article pour envoyer un fichier dans Storage : l'article est créé au besoin.
@@ -461,12 +405,12 @@ async function vueEditeur(contenu, id) {
   form['image-fichier'].addEventListener('change', async (e) => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
+    if (cibleImage === 'texte') { ed.direBilan(await ed.traiterFichiers([f])); return; }
     if (f.size > 5 * 1024 * 1024) { msg.textContent = 'Image trop lourde (5 Mo au plus).'; return; }
     msg.textContent = 'Envoi de l\'image…';
     try {
       const { url } = await envoyer(f, 'images');
-      if (cibleImage === 'couverture') form.image.value = url;
-      else inserer(`<p><img src="${echapper(url)}" alt=""></p>`);
+      form.image.value = url;
       msg.textContent = '';
       sauverLocal();
     } catch (err) { msg.textContent = `Image non envoyée : ${messageErreur(err)}`; }
@@ -498,7 +442,7 @@ async function vueEditeur(contenu, id) {
         const remplacer = fen.querySelector('[name="mode-import"]:checked').value === 'remplacer';
         const garder = fen.querySelector('[name="garder"]').checked;
         fermerFenetre();
-        if (remplacer) { zone.innerHTML = propre || '<p><br></p>'; zoneHtml.value = propre; lierVersets(zone); } else inserer(propre);
+        if (remplacer) ed.poser(propre, { etape: true }); else inserer(propre);
         sauverLocal();
         if (garder) {
           try { const r = await envoyer(f, 'fichiers'); travail.contexte.fichiers.push({ chemin: r.chemin, nom: r.nom, type: r.type, taille: r.taille }); dessinerContexte(); sauverLocal(); }
@@ -586,6 +530,7 @@ async function vueEditeur(contenu, id) {
 
   async function publier() {
     const d = lire();
+    if (ed.contientEnvoi()) throw new Error('Envoi d\'une image ou d\'un fichier en cours : attendez la fin, puis publiez.');
     if (!d.titre) throw new Error('Un titre est nécessaire pour publier.');
     if (!texteBrut(d.corps)) throw new Error('Le texte est vide.');
     await enregistrer({ silencieux: true });
@@ -631,7 +576,7 @@ async function vueEditeur(contenu, id) {
       return;
     }
     if (act === 'dossier') { fenetreDossier(lire(), a); return; }
-    if (act === 'historique') { fenetreHistorique(a, (v) => { remplir({ ...lire(), titre: v.titre, corps: v.corps, resume: v.resume, famille: v.famille, libelles: v.libelles }); sauverLocal(); msg.textContent = `Version ${v.n} restaurée dans l'éditeur (pas encore enregistrée).`; }); return; }
+    if (act === 'historique') { fenetreHistorique(a, (v) => { remplir({ ...lire(), titre: v.titre, corps: v.corps, resume: v.resume, famille: v.famille, libelles: v.libelles }, true); sauverLocal(); msg.textContent = `Version ${v.n} restaurée dans l'éditeur (pas encore enregistrée).`; }); return; }
     if (act === 'publier') {
       const nbCites = champsCites(travail.contexte).versets.length;
       const nbAVerifier = (travail.contexte.verification || []).filter((v) => !v.verifie).length;
@@ -679,8 +624,56 @@ async function vueEditeur(contenu, id) {
   });
 }
 
+// ---------- Transformer une note en article (étape 4 de l'éditeur unique, 9 déc. 2026) ----------
+// Crée un brouillon jamais publié avec le texte et le contexte de la note ; la note n'est pas touchée. Images et pièces
+// jointes sont recopiées dans le Storage de l'article (supprimer la note ne les casse pas).
+// note : { id, titre, html, pieces, contexte, famille }. Retourne { id, manques } (fichiers non recopiés).
+export async function brouillonDepuisNote(note) {
+  if (!redacteur()) throw new Error('Réservé aux rédacteurs.');
+  if (navigator.onLine === false) throw new Error('Pas de connexion : réessayez une fois connecté.');
+  const assainir = await assainisseur();
+  const { db, F } = await firebase();
+  const { st, S } = await stockage();
+  const ts = F.serverTimestamp();
+  const uid = session.utilisateur.uid;
+  const titre = note.titre.slice(0, LIMITES.titre);
+  const contexte = normaliserContexte(note.contexte);
+  contexte.notes.push({ id: note.id, titre: note.titre || 'Sans titre' });
+  const base = { titre, famille: note.famille, libelles: [], resume: '', image: null };
+  const ref = F.doc(F.collection(db, 'articles'));
+  await avecDelai(F.setDoc(ref, {
+    ...base, corps: '', versets: [], sourates: [], racines: contexte.racines.slice(0, 100), lexique: contexte.lexique.slice(0, 100), sources: [], liens: [],
+    slug: null, statut: 'brouillon', auteurUid: uid, auteurNom: session.nom,
+    creeLe: ts, modifieLe: ts, publieLe: null, republieLe: null, nbVersions: 0,
+  }));
+  const ecrire = (corps) => avecDelai(F.setDoc(F.doc(db, `articles/${ref.id}/atelier/brouillon`), { ...base, corps, contexte, majLe: ts, majPar: uid }));
+  const t = document.createElement('template');
+  t.innerHTML = assainir(note.html);
+  await ecrire(t.innerHTML); // d'abord le texte : une copie d'image manquée ne le perd pas
+  const manques = [];
+  const recopier = async (url, dossier, nom) => {
+    const rep = await fetch(url);
+    if (!rep.ok) throw new Error('fichier illisible');
+    const blob = await rep.blob();
+    const r = S.ref(st, `articles/${ref.id}/${dossier}/${nomStockage(nom)}`);
+    await S.uploadBytes(r, blob, { contentType: blob.type || 'application/octet-stream' });
+    return r;
+  };
+  let change = false;
+  for (const img of t.content.querySelectorAll('img')) {
+    const chemin = cheminDepuisUrl(img.getAttribute('src'));
+    if (!chemin?.startsWith('notes/')) continue;
+    try { img.setAttribute('src', await S.getDownloadURL(await recopier(img.getAttribute('src'), 'images', chemin.split('/').at(-1)))); change = true; } catch { manques.push('une image'); }
+  }
+  for (const p of note.pieces || []) {
+    try { const r = await recopier(p.url, 'fichiers', p.nom); contexte.fichiers.push({ chemin: r.fullPath, nom: p.nom, type: p.type, taille: p.taille }); change = true; } catch { manques.push(`« ${p.nom} »`); }
+  }
+  if (change) await ecrire(t.innerHTML);
+  return { id: ref.id, manques };
+}
+
 // ---------- Versets copiés des données (jamais tapés à la main) ----------
-async function blocVerset(ref) {
+export async function blocVerset(ref) {
   const x = await verset(ref);
   return `<div class="verset-bloc" data-ref="${ref}"><p class="ar" lang="ar" dir="rtl">${echapper(x.ar)}</p><p class="tr">${echapper(x.tr)}</p></div><p></p>`;
 }

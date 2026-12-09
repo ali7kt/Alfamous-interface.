@@ -13,7 +13,10 @@ import { signatureHtml } from './profil-outils.js';
 import { compter, compteurHtml } from './clics.js';
 import { plages, surlignerDans, allerAuPassage, extrait, avecTerme } from './surligner.js';
 import { assainisseur } from './articles-assainir.js';
-import { barreNoteHtml, installerEditeurNote, htmlNote, piecesHtml, effacerFichiersNote } from './notes-riches.js';
+import { barreRiche } from './editeur-riche.js';
+import { creerPanneau, normaliserContexte, contexteDeNote, fenetreDossier } from './articles-contexte.js';
+import { FAMILLES } from './articles-outils.js';
+import { installerEditeurNote, htmlNote, piecesHtml, effacerFichiersNote } from './notes-riches.js';
 
 const lienRequete = (q) => `#/q/${encodeURIComponent(q)}`;
 const NOTE_MAX = 20000;
@@ -273,6 +276,12 @@ async function vueMesNotes(contenu) {
 }
 
 // ---------- Éditeur de note ----------
+// Copie de secours sur l'appareil (comme les articles) : proposée à l'ouverture si elle est plus récente que la note.
+const cleCopie = (id) => `alfamous-note-${session.utilisateur?.uid}-${id || 'nouvelle'}`;
+const lireCopie = (id) => { try { return JSON.parse(localStorage.getItem(cleCopie(id)) || 'null'); } catch { return null; } };
+const ecrireCopie = (id, d) => { try { localStorage.setItem(cleCopie(id), JSON.stringify({ ...d, t: Date.now() })); } catch { /* plein */ } };
+const effacerCopie = (id) => { try { localStorage.removeItem(cleCopie(id)); } catch { /* rien */ } };
+
 async function vueEditeur(contenu, id, params) {
   if (!session.utilisateur || session.niveau < 1) { contenu.innerHTML = '<p class="message">Réservé aux membres connectés.</p>'; return; }
   let n;
@@ -289,6 +298,19 @@ async function vueEditeur(contenu, id, params) {
       if (n.masque) { contenu.innerHTML = '<p class="message">Ce fil a été masqué par un modérateur : il ne peut plus être modifié.</p>'; return; }
     } catch (e) { contenu.innerHTML = erreurHtml(e); return; }
   }
+  // Contexte (privé, même si la note est publiée). Illisible (réseau) : panneau caché, rien n'est écrasé.
+  let contexte = normaliserContexte();
+  let contexteChange = false;
+  let contexteLisible = true;
+  if (n.id) {
+    try {
+      const { db, F } = await firebase();
+      const c = await lireDoc(F.doc(db, `notes/${n.id}/atelier/contexte`));
+      if (c.exists()) contexte = normaliserContexte(c.data().contexte);
+    } catch { contexteLisible = false; }
+  }
+  const copie = lireCopie(n.id);
+  const proposerCopie = copie && (copie.texte || copie.titre) && copie.t > (n.modifieLe?.toMillis?.() || 0) + 1000 && (copie.html !== (n.html ?? '') || copie.titre !== n.titre);
   const l = n.lien || { type: 'aucun', cle: '' };
   const peutDepublier = n.publie && !n.nbReponsesAutrui;
   // Identifiant choisi dès l'ouverture : les images et pièces jointes sont rangées sous notes/{uid}/{id} avant le
@@ -297,6 +319,8 @@ async function vueEditeur(contenu, id, params) {
   const idNote = n.id || F0.doc(F0.collection(db0, 'notes')).id;
   const cheminFichiers = `notes/${n.auteurUid || session.utilisateur.uid}/${idNote}`;
   contenu.innerHTML = `
+    ${proposerCopie ? `<div class="bandeau-local">Une copie plus récente (${new Date(copie.t).toLocaleString('fr-CA')}) de ${n.id ? 'cette note' : 'votre nouvelle note'} est gardée sur cet appareil. <button class="btn" type="button" data-copie="reprendre">La reprendre</button> <button class="lien-bouton" type="button" data-copie="ignorer">L'ignorer</button></div>` : ''}
+    <div class="atelier">
     <form class="editeur" id="editeur">
       <div class="fil-meta"><span class="etat ${n.publie ? 'publie' : 'prive'}">${n.publie ? 'publiée au forum' : 'privée'}</span>
         <span>${n.id ? `créée le ${dateCourte(n.creeLe)}` : 'nouvelle note'}</span>${n.publie ? `<a href="#/fil/${n.id}">voir le fil</a>` : ''}</div>
@@ -310,7 +334,7 @@ async function vueEditeur(contenu, id, params) {
         <input type="text" name="cle" value="${echapper(l.cle)}" placeholder="112:1 · أحد · expression du lexique" ${l.type === 'aucun' ? 'disabled' : ''} dir="auto">
       </div>
       <label id="note-texte-titre">Texte <small>(collez tout : texte mis en forme, images, tableaux, fichiers)</small></label>
-      ${barreNoteHtml()}
+      ${barreRiche('note')}
       <div class="zone-ed zone-note corps-art" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true"
         aria-labelledby="note-texte-titre" data-aide="note" data-placeholder="Votre note…"></div>
       <div class="pieces-note"></div>
@@ -320,6 +344,10 @@ async function vueEditeur(contenu, id, params) {
         <div class="gauche">
           ${!n.publie && n.id ? '<button type="button" class="btn" data-note="supprimer">Supprimer</button>' : ''}
           ${n.publie ? `<button type="button" class="btn" data-note="depublier" ${peutDepublier ? '' : 'disabled data-desactive title="Impossible : le fil a des réponses d\'autres membres"'}>Dépublier</button>` : ''}
+        </div>
+        <div class="gauche">
+          <button type="button" class="btn" data-note="dossier" title="Note et contexte en texte structuré, versets copiés des données">Dossier pour Claude</button>
+          ${session.niveau >= 2 ? '<button type="button" class="btn" data-note="article" title="Crée un brouillon d\'article avec le texte et le contexte ; la note reste">Transformer en article</button>' : ''}
         </div>
         <div class="droite">
           <button type="submit" class="btn" data-note="enregistrer">Enregistrer</button>
@@ -331,7 +359,9 @@ async function vueEditeur(contenu, id, params) {
           : 'Ce fil a des réponses d\'autres membres : vous pouvez le modifier (historique conservé), pas le dépublier ni le supprimer.')
         : `Publier : la note devient un fil du forum, lisible par tous et signé « ${echapper(session.nom)} ».`}</p>
       <p class="form-msg" role="alert"></p>
-    </form>`;
+    </form>
+    <aside class="contexte" aria-label="Contexte"></aside>
+    </div>`;
 
   const form = contenu.querySelector('#editeur');
   const msg = form.querySelector('.form-msg');
@@ -344,6 +374,33 @@ async function vueEditeur(contenu, id, params) {
   if (!form.isConnected) return;
   boutons.forEach((b) => { if (!b.hasAttribute('data-desactive')) b.disabled = false; });
   form.dataset.pret = '1';
+  // Copie de secours : à chaque frappe (avec un délai), effacée à l'enregistrement.
+  let minuterie = null;
+  const garderCopie = () => {
+    clearTimeout(minuterie);
+    minuterie = setTimeout(() => { if (form.isConnected) ecrireCopie(n.id, { titre: form.titre.value.trim(), ...editeur.lire(), contexte }); }, 1500);
+  };
+  const oublierCopie = () => { clearTimeout(minuterie); effacerCopie(n.id); };
+  form.addEventListener('input', garderCopie);
+  // Panneau Contexte, réglage Note (articles-contexte.js).
+  const aside = contenu.querySelector('aside.contexte');
+  let panneau = null;
+  if (contexteLisible) {
+    panneau = creerPanneau({
+      panneau: aside, note: true, ctx: () => contexte, article: () => null, msg, inserer: editeur.inserer,
+      blocVerset: async (ref) => (await import('./articles.js')).blocVerset(ref),
+      sauver: () => { contexteChange = true; garderCopie(); },
+    });
+  } else aside.innerHTML = '<h2>Contexte</h2><p class="aide ctx-suite">Illisible pour l\'instant (réseau ?) : rechargez la page une fois connecté.</p>';
+  // Contexte enregistré dans le même lot que la note (jamais dans le document public).
+  const ajouterContexte = (lot, db, F, id) => { if (contexteChange) lot.set(F.doc(db, `notes/${id}/atelier/contexte`), { contexte, majLe: F.serverTimestamp() }); };
+  contenu.querySelector('[data-copie="reprendre"]')?.addEventListener('click', (e) => {
+    form.titre.value = copie.titre || '';
+    editeur.poser(copie.html || '');
+    if (copie.contexte && panneau) { contexte = normaliserContexte(copie.contexte); contexteChange = true; panneau.dessiner(); }
+    e.target.closest('.bandeau-local').remove();
+  });
+  contenu.querySelector('[data-copie="ignorer"]')?.addEventListener('click', (e) => { effacerCopie(n.id); e.target.closest('.bandeau-local').remove(); });
   form.type.addEventListener('change', () => { form.cle.disabled = form.type.value === 'aucun'; if (!form.cle.disabled) form.cle.focus(); });
   const lire = () => {
     const type = form.type.value;
@@ -369,6 +426,12 @@ async function vueEditeur(contenu, id, params) {
   async function agir(action) {
     msg.style.color = ''; msg.textContent = '';
     const d = lire();
+    if (action === 'dossier') {
+      // Images : leurs adresses privées ne partent pas dans le dossier.
+      fenetreDossier({ note: true, titre: d.titre, corps: d.html.replace(/<img\b[^>]*>/gi, '[image]'), contexte: contexteDeNote(contexte, d.lien), libelles: [] }, null);
+      return;
+    }
+    if (action === 'article') { transformer(d); return; }
     const { db, F } = await firebase();
     const ts = F.serverTimestamp();
     try {
@@ -384,8 +447,10 @@ async function vueEditeur(contenu, id, params) {
             creeLe: ts, modifieLe: ts, activiteLe: ts, publieLe: publier ? ts : null,
             nbReponses: 0, nbReponsesAutrui: 0, nbVersions: 1, masque: null,
           });
+          ajouterContexte(lot, db, F, ref.id);
           await ajouterLimite(lot, db, F, session);
           const r = await envoyer(lot, quoi(ref.id, d, publier ? 'Publication au forum' : 'Nouvelle note'));
+          oublierCopie();
           if (!r.enAttente) await editeur.apresEnregistrement(d);
           location.hash = publier ? `#/fil/${ref.id}` : `#/note/${ref.id}`;
           if (r.enAttente) avis(MESSAGE_EN_ATTENTE);
@@ -394,7 +459,9 @@ async function vueEditeur(contenu, id, params) {
         if (!n.publie && action === 'publier') {
           const lot = F.writeBatch(db);
           lot.update(F.doc(db, `notes/${n.id}`), { ...d, publie: true, publieLe: ts, activiteLe: ts, modifieLe: ts });
+          ajouterContexte(lot, db, F, n.id);
           const r = await envoyer(lot, quoi(n.id, d, 'Publication au forum'));
+          oublierCopie();
           if (!r.enAttente) await editeur.apresEnregistrement(d);
           location.hash = `#/fil/${n.id}`;
           if (r.enAttente) avis(MESSAGE_EN_ATTENTE);
@@ -404,21 +471,34 @@ async function vueEditeur(contenu, id, params) {
         if (!n.publie) {
           const lot = F.writeBatch(db);
           lot.update(F.doc(db, `notes/${n.id}`), { ...d, modifieLe: ts });
+          ajouterContexte(lot, db, F, n.id);
           enAttente = (await envoyer(lot, quoi(n.id, d, 'Note modifiée'))).enAttente;
           if (!enAttente) await editeur.apresEnregistrement(d);
         } else {
           if (d.titre === n.titre && d.texte === n.texte && d.html === (n.html ?? '') && JSON.stringify(d.pieces) === JSON.stringify(n.pieces ?? [])
-            && JSON.stringify(d.lien) === JSON.stringify(n.lien)) { msg.textContent = 'Aucun changement.'; return; }
+            && JSON.stringify(d.lien) === JSON.stringify(n.lien)) {
+            if (!contexteChange) { msg.textContent = 'Aucun changement.'; return; }
+            // Seul le contexte (privé) a changé : pas de nouvelle version du fil.
+            const seul = F.writeBatch(db);
+            ajouterContexte(seul, db, F, n.id);
+            const r = await envoyer(seul, quoi(n.id, d, 'Contexte de la note'));
+            contexteChange = false;
+            oublierCopie();
+            dire(r.enAttente ? MESSAGE_EN_ATTENTE : 'Contexte enregistré.');
+            return;
+          }
           const lot = F.writeBatch(db);
           lot.set(F.doc(db, `notes/${n.id}/versions/${n.nbVersions}`), {
             titre: n.titre, texte: n.texte, lien: n.lien, le: n.modifieLe,
             ...(n.html !== undefined ? { html: n.html } : {}), ...(n.pieces !== undefined ? { pieces: n.pieces } : {}),
           });
           lot.update(F.doc(db, `notes/${n.id}`), { ...d, modifieLe: ts, nbVersions: n.nbVersions + 1 });
+          ajouterContexte(lot, db, F, n.id);
           enAttente = (await envoyer(lot, quoi(n.id, d, 'Fil modifié'))).enAttente;
           if (!enAttente) await editeur.apresEnregistrement(d);
           if (!enAttente) compter(`fil:${n.id}`, { force: true }); // fil modifié : +1 (journal des clics)
         }
+        oublierCopie();
         await vueEditeur(contenu, n.id, params);
         const m2 = contenu.querySelector('.form-msg'); m2.style.color = 'var(--discret)'; m2.textContent = enAttente ? MESSAGE_EN_ATTENTE : 'Enregistré.';
         return;
@@ -438,6 +518,32 @@ async function vueEditeur(contenu, id, params) {
           <button type="button" class="btn danger-plein" data-note-confirmer="${n.id}">Supprimer</button></div>`);
       }
     } catch (e) { msg.textContent = messageErreur(e); }
+  }
+  // « Transformer en article » (niveau 2 et plus) : brouillon d'article, la note reste intacte.
+  function transformer(d) {
+    if (editeur.contientEnvoi()) { msg.textContent = 'Envoi d\'une image ou d\'un fichier en cours : attendez la fin.'; return; }
+    if (!n.id) { msg.textContent = 'Enregistrez d\'abord la note.'; return; }
+    if (!d.texte) { msg.textContent = 'Le texte est vide.'; return; }
+    ouvrirFenetre(`<h2>Transformer en article</h2>
+      <p>Un brouillon d'article est créé avec le texte, les images et le contexte de la note. La note ne change pas ; le brouillon la garde dans ses « Notes liées ».</p>
+      <p class="aide"><b>Attention :</b> un brouillon d'article peut être lu par les autres rédacteurs (modérateurs, admin), contexte compris. Votre note, elle, reste ${n.publie ? 'publiée au forum' : 'privée'}.</p>
+      <label>Famille <select name="famille">${Object.entries(FAMILLES).map(([k, t]) => `<option value="${k}">${echapper(t)}</option>`).join('')}</select></label>
+      <p class="form-msg" role="alert"></p>
+      <div class="fenetre-bas"><button type="button" class="btn" data-fermer>Annuler</button><button type="button" class="btn principal" data-article-ok>Créer le brouillon</button></div>`);
+    const fen = document.querySelector('#fenetre');
+    const ok = fen.querySelector('[data-article-ok]');
+    ok.addEventListener('click', async () => {
+      ok.disabled = true;
+      const m = fen.querySelector('.form-msg');
+      m.style.color = 'var(--discret)'; m.textContent = 'Création du brouillon…';
+      try {
+        const { brouillonDepuisNote } = await import('./articles.js');
+        const r = await brouillonDepuisNote({ id: n.id, titre: d.titre, html: d.html, pieces: d.pieces, contexte: contexteDeNote(contexte, d.lien), famille: fen.querySelector('[name="famille"]').value });
+        fermerFenetre();
+        avis(`Brouillon d'article créé.${r.manques.length ? ` Non recopié : ${r.manques.join(', ')}.` : ''}`);
+        location.hash = `#/article/${r.id}/modifier`;
+      } catch (e) { m.style.color = ''; m.textContent = messageErreur(e); ok.disabled = false; }
+    });
   }
   form.addEventListener('submit', (e) => { e.preventDefault(); agir('enregistrer'); });
   form.querySelectorAll('[data-note]').forEach((b) => {
@@ -460,8 +566,10 @@ async function supprimerNote(id) {
   for (const sous of ['versions', 'prive', 'signalements']) {
     (await F.getDocs(F.collection(db, `notes/${id}/${sous}`)).catch(() => ({ docs: [] }))).docs.forEach((d) => lot.delete(d.ref));
   }
+  lot.delete(F.doc(db, `notes/${id}/atelier/contexte`)); // panneau Contexte (privé)
   lot.delete(F.doc(db, `notes/${id}`));
   await avecDelai(lot.commit());
+  effacerCopie(id);
   if (auteurUid) await effacerFichiersNote(`notes/${auteurUid}/${id}`); // images et pièces jointes (notes riches)
 }
 
