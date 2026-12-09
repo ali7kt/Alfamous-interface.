@@ -129,6 +129,13 @@ export function lireFichierLexique(texte) {
 
 // Interprétation d'un membre qui compte pour une clé (une par membre et par entrée, décision du 8 déc. 2026) :
 // la plus récente non masquée ; null s'il n'en a pas. Les doubles plus anciens restent tels quels.
+// Interprétations des autres auteurs pour une clé (fenêtre « Nouvelle entrée », pour comparer ; demande de l'auteur,
+// 9 déc. 2026) : ni la sienne ni les masquées, les plus récentes d'abord.
+export function autresInterpretations(definitions, cle, uid) {
+  return definitions.filter((d) => d.cle === cle && !d.masque && (!uid || d.auteurUid !== uid))
+    .sort((a, b) => temps(b.creeLe) - temps(a.creeLe));
+}
+
 export function sienne(definitions, cle, uid) {
   return definitions.filter((d) => d.cle === cle && d.auteurUid === uid && !d.masque)
     .sort((a, b) => temps(b.creeLe) - temps(a.creeLe))[0] || null;

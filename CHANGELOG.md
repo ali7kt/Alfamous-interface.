@@ -16,6 +16,8 @@
   d'une autre clé (événement `editeur:base`) ; la barre de l'éditeur est inactive quand le champ est verrouillé.
 - Versets (Tafsir) : pas de formulaire « nouvelle entrée » ; sous un verset déjà interprété par vous, le champ d'écriture
   n'apparaît pas (vous modifiez la vôtre) : rien à changer.
+- Clé déjà interprétée par d'autres auteurs : leurs interprétations s'affichent au-dessus du texte, dépliées par défaut
+  (repliables), pour comparer ; sans liens, pour ne pas quitter la fenêtre (fonction `autresInterpretations`, testée).
 - Champs de contribution dans une fenêtre : même police que le reste. Essai `tests/e2e/lexique-nouvelle.e2e.mjs`.
 
 ### Ajouté — éditeur commun, réglage Simple (branche `editeur/sens-par-ligne`, 9 déc. 2026)

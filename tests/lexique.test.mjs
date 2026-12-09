@@ -52,3 +52,16 @@ test('grouperEntrees et filtrerEntrees', () => {
   assert.deepEqual(filtrerEntrees(e, defs, 'creature').map((x) => x.cle), ['بشر']);
   assert.equal(filtrerEntrees(e, defs, '  ').length, 2);
 });
+
+test('autres interprétations d\'une clé : ni la sienne ni les masquées, les plus récentes d\'abord', async () => {
+  const { autresInterpretations } = await import('../src/js/lexique-outils.js');
+  const defs = [
+    { id: 'a', cle: 'بشر', auteurUid: 'moi', creeLe: 5 },
+    { id: 'b', cle: 'بشر', auteurUid: null, auteurNom: 'Importé', creeLe: 1 },
+    { id: 'c', cle: 'بشر', auteurUid: 'u2', creeLe: 3 },
+    { id: 'd', cle: 'بشر', auteurUid: 'u3', creeLe: 4, masque: { par: 'm' } },
+    { id: 'e', cle: 'أرض', auteurUid: 'u2', creeLe: 9 },
+  ];
+  assert.deepEqual(autresInterpretations(defs, 'بشر', 'moi').map((d) => d.id), ['c', 'b']);
+  assert.deepEqual(autresInterpretations(defs, 'نور', 'moi'), []);
+});

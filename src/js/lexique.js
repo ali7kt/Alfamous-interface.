@@ -17,7 +17,7 @@ import { compteFiltre } from './aides.js';
 import { afficherCommentaires, publierCommentaire, modifierCommentaire } from './commentaires.js';
 import { blocArticlesLexique } from './articles-liens.js';
 import {
-  normaliserCle, estRacine, racinesProches, grouperEntrees, filtrerEntrees, auteursLexique, sienne, CLE_MAX,
+  normaliserCle, estRacine, racinesProches, grouperEntrees, filtrerEntrees, auteursLexique, sienne, autresInterpretations, CLE_MAX,
   lireFichierLexique, planImportLexique, fichierLexique, nomFichierLexique,
 } from './lexique-outils.js';
 import { estArabe } from './arabe.js';
@@ -433,6 +433,7 @@ function fenetreNouvelle(cle = '', msg = '') {
       <label>Clé : mot, racine ou expression
         <input name="cle" required maxlength="${CLE_MAX}" dir="auto" value="${echapper(cle)}" placeholder="بشر" autocomplete="off"></label>
       <p class="aide lex-cle-etat" data-cle-etat role="status">Indiquez d'abord la clé.</p>
+      <div class="lex-autres" data-lex-autres hidden></div>
       <label>Première interprétation
         <textarea name="texte" required maxlength="${TEXTE_MAX}" rows="6" placeholder="Texte simple…" data-aide="lexique-nouvelle" disabled></textarea></label>
       <p class="form-msg" role="alert">${echapper(msg)}</p>
@@ -442,6 +443,16 @@ function fenetreNouvelle(cle = '', msg = '') {
   if (form) suivreCle(form);
 }
 
+// Interprétations des autres auteurs de la clé, dépliées par défaut (comme la fiche d'un verset), pour comparer.
+// Texte sans liens : un clic ne fait pas quitter la fenêtre (le texte en cours serait perdu).
+function afficherAutres(zone, autres) {
+  zone.hidden = !autres.length;
+  zone.innerHTML = autres.length ? `<h3>Interprétations des autres auteurs <small>${autres.length}</small></h3>
+    ${autres.map((d) => `<details class="lex-autre" open><summary><b>${echapper(d.auteurNom || 'Auteur inconnu')}</b>
+      <span class="discret">${dateCourte(d.creeLe)}${d.nbVersions > 1 ? ' · modifiée' : ''}</span></summary>
+      <p class="com-texte" dir="auto">${echapper(d.texte)}</p></details>`).join('')}` : '';
+}
+
 // Vérifie la clé à chaque changement et règle le champ du texte en conséquence.
 function suivreCle(form) {
   const champCle = form.cle;
@@ -449,6 +460,7 @@ function suivreCle(form) {
   const etat = form.querySelector('[data-cle-etat]');
   const libelle = champTexte.closest('label').firstChild;
   const bouton = form.querySelector('.principal');
+  const zoneAutres = form.querySelector('[data-lex-autres]');
   const textes = new Map(); // clé → texte en cours pour cette clé (gardé quand on change de clé)
   let cleAffichee = null; // clé dont le texte est dans le champ
   let tour = 0;
@@ -456,6 +468,8 @@ function suivreCle(form) {
   form._existante = null;
 
   const bloquer = (message) => {
+    zoneAutres.hidden = true;
+    zoneAutres.innerHTML = '';
     champTexte.disabled = true;
     bouton.disabled = true;
     etat.textContent = message;
@@ -467,9 +481,11 @@ function suivreCle(form) {
     if (!cle) { cleAffichee = null; form._existante = null; champTexte.value = ''; bloquer('Indiquez d\'abord la clé.'); return; }
     bloquer('Vérification de la clé…');
     let existante = null;
+    let autres = [];
     try {
       const defs = await toutesLesDefinitions();
       existante = sienne(defs, cle, session.utilisateur?.uid);
+      autres = autresInterpretations(defs, cle, session.utilisateur?.uid);
     } catch (e) {
       if (mien === tour) bloquer(`Vérification impossible : ${messageErreur(e)} Modifiez la clé pour réessayer.`);
       return;
@@ -482,11 +498,13 @@ function suivreCle(form) {
     champTexte.dispatchEvent(new Event('input', { bubbles: true })); // compteur
     champTexte.dispatchEvent(new Event('editeur:base')); // éditeur : ↶ ne ramène pas le texte d'une autre clé
     bouton.disabled = false;
-    libelle.textContent = existante ? 'Votre interprétation (déjà publiée)' : 'Première interprétation';
+    libelle.textContent = existante ? 'Votre interprétation (déjà publiée)' : autres.length ? 'Votre interprétation' : 'Première interprétation';
     bouton.textContent = existante ? 'Enregistrer la modification' : 'Publier';
     etat.innerHTML = existante
       ? `Vous avez déjà une interprétation de « ${echapper(cle)} » : la voici, modifiable (l'ancienne version reste dans l'historique). <a href="${lienEntree(cle)}" data-fermer>Ouvrir l'entrée</a>`
-      : `Nouvelle interprétation pour « ${echapper(cle)} ».`;
+      : autres.length ? `« ${echapper(cle)} » existe déjà : votre interprétation s'ajoutera à ${autres.length > 1 ? `celles des ${autres.length} auteurs` : "celle de l'auteur"} ci-dessous.`
+        : `Nouvelle entrée : « ${echapper(cle)} ».`;
+    afficherAutres(zoneAutres, autres);
   };
   champCle.addEventListener('input', () => {
     if (cleAffichee !== null) textes.set(cleAffichee, champTexte.value);
