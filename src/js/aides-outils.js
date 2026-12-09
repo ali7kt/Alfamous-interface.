@@ -116,8 +116,12 @@ export const AIDES = {
       (avec historique), pas la supprimer.</p>`,
   },
   'lexique-nouvelle': {
-    titre: 'Nouvelle entrée du lexique',
-    html: `<p>Les voyelles de la clé sont retirées. Si la clé existe déjà, l'interprétation s'ajoute à cette entrée.</p>
+    titre: "Clé de l'entrée",
+    html: `<p>Tapez ou changez la clé (mot, racine ou expression ; les voyelles sont retirées) : elle est vérifiée à chaque
+      changement et la fiche de cette entrée s'affiche dessous. Des <b>suggestions</b> (entrées de tous les auteurs) s'ouvrent
+      sous le champ : ↑ ↓ puis Entrée, ou un clic. Si l'entrée existe, vous voyez les interprétations de tous les auteurs ; si
+      vous en avez déjà une, « Modifier la vôtre » (l'ancienne version reste dans l'historique). Ce que vous écrivez pour une clé
+      reste en brouillon si vous en changez.</p>
       ${REGLE_OR}${RENVOIS}<p><b>Publication</b> : tout de suite, signée de votre nom.</p>`,
   },
   note: {

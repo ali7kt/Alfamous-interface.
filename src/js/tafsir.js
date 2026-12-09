@@ -23,7 +23,7 @@ import { compteFiltre } from './aides.js';
 import { plier, extrait, surlignerDans } from './surligner.js';
 import {
   idInterpretation, lireFichierTanzil, planImport, fichierTanzil, nomFichierTanzil, enLots, uneLigne,
-  cleFiche, lienFiche, LISTE_VERSETS, versetsInterpretes, filtrerVersetsTafsir,
+  cleFiche, lienFiche, LISTE_VERSETS, versetsInterpretes, filtrerVersetsTafsir, versetAInterpreter,
 } from './interpretations-outils.js';
 import { ampouleTitre } from './aides-outils.js';
 
@@ -192,10 +192,21 @@ async function installerListe(contenu) {
     return '<p class="vide">Aucun verset interprété pour l\'instant.</p>';
   };
 
+  // Filtre sur un verset absent de la liste (« 3:5 ») : lien vers sa fiche pour l'interpréter (demande de l'auteur, 9 déc. 2026).
+  let nb = () => 0;
+  try { const m = new Map((await sourates()).map((x) => [x.n, x.versets])); nb = (s) => m.get(s) || 0; } catch { /* sans lien */ }
+  if (mien !== jeton || !zone.isConnected) return;
+  const proposer = (cle) => {
+    const ecrire = session.niveau >= 1;
+    return `<p class="tafsir-proposer"><span>${choix === 'tous' ? `Le verset <b>${cle}</b> n'est encore interprété par personne.` : `Aucune interprétation de <b>${cle}</b> dans cette liste.`}</span>
+      <a class="btn${ecrire ? ' principal' : ''}" href="${lienFiche(cle)}" data-cle="${cle}">${ecrire ? `+ Interpréter ${cle}` : `Voir le verset ${cle}`}</a></p>`;
+  };
+
   const afficher = () => {
     const liste = filtrerVersetsTafsir(lignes, saisie, { nomSourate, plier });
     compteFiltre(champ, liste.length, lignes.length);
-    zone.innerHTML = liste.slice(0, affiches).map(ligne).join('') || vide();
+    const aProposer = versetAInterpreter(saisie, liste, nb);
+    zone.innerHTML = liste.slice(0, affiches).map(ligne).join('') || (aProposer ? proposer(aProposer) : vide());
     zone.querySelectorAll('.lex-cle, .lex-extrait').forEach((el) => surlignerDans(el, saisie));
     zone.nextElementSibling?.matches('.plus') && zone.nextElementSibling.remove();
     if (liste.length > affiches) {

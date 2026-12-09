@@ -23,6 +23,11 @@ export default async function (n) {
   await evaluer("const c = document.querySelector('#filtre-tafsir'); c.value = '112:2'; c.dispatchEvent(new Event('input', { bubbles: true })); return 1;");
   verifier('filtre « 112:2 » : une seule ligne', JSON.stringify(await cles()) === '["112:2"]', JSON.stringify(await cles()));
   await capture('tafsir-liste1-visiteur');
+  // Filtre sur un verset pas encore interprété (« 3.5 ») : lien vers sa fiche (9 déc. 2026).
+  await evaluer("const c = document.querySelector('#filtre-tafsir'); c.value = '3.5'; c.dispatchEvent(new Event('input', { bubbles: true })); return 1;");
+  verifier('filtre « 3.5 » sans interprétation : lien vers la fiche de 3:5', await evaluer("const a = document.querySelector('#tafsir-liste .tafsir-proposer a'); return !!a && a.getAttribute('href') === '#/tafsir/3:5' && /personne/.test(a.parentElement.textContent);"));
+  await capture('tafsir-liste1b-proposer');
+  await evaluer("const c = document.querySelector('#filtre-tafsir'); c.value = '112:2'; c.dispatchEvent(new Event('input', { bubbles: true })); return 1;");
 
   // Fiche du verset.
   await clic('#tafsir-liste .lex-ligne[data-cle="112:2"]');

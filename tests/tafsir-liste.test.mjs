@@ -77,3 +77,15 @@ test('lexique : entrée « à étudier » quand aucune interprétation visible n
   assert.equal(b.cle, 'صبر'); assert.equal(b.aEtudier, false); assert.equal(b.derniere.texte, 'Endurer', 'l\'extrait prend celle qui a un texte');
   assert.equal(c.cle, 'نفس'); assert.equal(c.aEtudier, false, 'masquée seulement : pas « à étudier »');
 });
+
+test('verset à interpréter : filtre « 3:5 » ou « 3.5 » absent de la liste', async () => {
+  const { versetAInterpreter } = await import('../src/js/interpretations-outils.js');
+  const nb = (s) => ({ 2: 286, 3: 200 })[s] || 0;
+  const liste = [{ cle: '2:255' }];
+  assert.equal(versetAInterpreter('3.5', liste, nb), '3:5');
+  assert.equal(versetAInterpreter(' 3 : 5 ', liste, nb), '3:5');
+  assert.equal(versetAInterpreter('2:255', liste, nb), null);
+  assert.equal(versetAInterpreter('3:201', liste, nb), null);
+  assert.equal(versetAInterpreter('3', liste, nb), null);
+  assert.equal(versetAInterpreter('patience', liste, nb), null);
+});

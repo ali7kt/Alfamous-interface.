@@ -52,3 +52,13 @@ test('grouperEntrees et filtrerEntrees', () => {
   assert.deepEqual(filtrerEntrees(e, defs, 'creature').map((x) => x.cle), ['بشر']);
   assert.equal(filtrerEntrees(e, defs, '  ').length, 2);
 });
+
+test('suggestions de clés : début d\'abord, puis contenu ; clé exacte exclue ; voyelles ignorées', async () => {
+  const { suggestionsCles } = await import('../src/js/lexique-outils.js');
+  const e = ['أجر', 'أجل', 'رأجل', 'نور', 'Patience', 'impatience'].map((cle) => ({ cle }));
+  assert.deepEqual(suggestionsCles(e, 'أج').map((x) => x.cle), ['أجر', 'أجل', 'رأجل']);
+  assert.deepEqual(suggestionsCles(e, 'أَجْر').map((x) => x.cle), []);
+  assert.deepEqual(suggestionsCles(e, 'pati').map((x) => x.cle), ['Patience', 'impatience']);
+  assert.deepEqual(suggestionsCles(e, 'أج', { max: 1 }).map((x) => x.cle), ['أجر']);
+  assert.deepEqual(suggestionsCles(e, '  '), []);
+});

@@ -184,3 +184,21 @@ export function racinesDuVerset(racines, mots = null) {
   });
   return [...parRacine.values()];
 }
+
+// Suggestions sous le champ « Clé » de la fiche (9 déc. 2026, comme la liste du Lexique de la recherche) : entrées de
+// tous les auteurs dont la clé commence par la saisie, puis celles qui la contiennent ; la clé exacte n'est pas proposée.
+// entrees : grouperEntrees(...) ; plier : comparaison sans accents ni majuscules (lettres latines).
+export function suggestionsCles(entrees, saisie, { max = 8, plier = (c) => c.toLowerCase() } = {}) {
+  const p = (t) => [...normaliserCle(t)].map(plier).join('');
+  const q = p(saisie);
+  if (!q) return [];
+  const debut = [], dedans = [];
+  for (const e of entrees) {
+    const k = p(e.cle);
+    if (k === q) continue;
+    if (k.startsWith(q)) debut.push(e);
+    else if (k.includes(q)) dedans.push(e);
+  }
+  const alpha = (a, b) => a.cle.localeCompare(b.cle, 'ar');
+  return [...debut.sort(alpha), ...dedans.sort(alpha)].slice(0, max);
+}

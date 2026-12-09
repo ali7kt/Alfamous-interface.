@@ -1,6 +1,52 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — Versets : interpréter un verset trouvé par le filtre (branche `editeur/sens-par-ligne`, 9 déc. 2026)
+- Demande de l'auteur : un filtre qui désigne un seul verset (« 3:5 », « 3.5 ») absent de la liste affiche, au lieu de
+  « Aucun verset ne correspond », « Le verset 3:5 n'est encore interprété par personne » (ou « Aucune interprétation de
+  3:5 dans cette liste » pour un auteur choisi) et un lien vers sa fiche : « + Interpréter 3:5 » (membre) ou « Voir le
+  verset 3:5 » (visiteur). Fonction pure `versetAInterpreter` (tests/tafsir-liste.test.mjs) ; essai tafsir-liste.
+
+### Modifié — Lexique : une seule page pour la fiche et la nouvelle entrée (branche `editeur/sens-par-ligne`, 9 déc. 2026)
+- Demandes de l'auteur (9 déc.) : ne rien écraser, voir les autres auteurs pour comparer, une seule page au lieu de la
+  fenêtre « Nouvelle entrée » et de la fiche, et des suggestions sous la clé. La fenêtre est retirée.
+- `#/lexique/<clé>` : pour un membre (courriel vérifié), la clé est un champ ; à chaque changement (voyelles retirées,
+  courte pause), la fiche de cette clé s'affiche dessous : chiffres et liens, interprétations de tous les auteurs, la
+  vôtre avec « Modifier la vôtre » ou le champ pour écrire, articles liés, racines proches. Pendant la frappe, l'ancienne
+  fiche est grisée et inerte. Le brouillon de chaque clé est gardé quand on en change. Visiteur : la clé en titre.
+- « + Nouvelle entrée » : `#/lexique/?saisir` (clé vide : rien ne s'écrit). L'adresse suit la clé (`#/lexique/<clé>`).
+- Suggestions sous le champ (entrées de tous les auteurs, comme la liste Lexique de la recherche) : début de clé d'abord,
+  puis contenu (30 au plus, liste à hauteur limitée qui défile) ; nombre d'interprétations et auteurs ; ↑ ↓ Entrée Échap
+  ou clic (`suggestionsCles`, testée).
+- Filtre de la liste : clé sans entrée → « + Nouvelle entrée « X » » ; clé interprétée seulement par d'autres auteurs
+  (liste « Mes entrées ») → lien pour l'ouvrir, comparer et écrire la vôtre.
+- Connexion ou déconnexion sur une fiche : la page est redessinée (clé saisissable ou non).
+- Éditeur commun : événement `editeur:base` (texte remplacé par la page : ↶ n'y revient pas) et barre inactive quand le
+  champ est verrouillé. Champs de contribution dans une fenêtre : même police que le reste. Essais `lexique-nouvelle`
+  (nouveau) et `lexique-standard` (adapté).
+
+### Ajouté — éditeur commun, réglage Simple (branche `editeur/sens-par-ligne`, 9 déc. 2026)
+- Maquette `docs/maquettes/editeur-unique.html`, validée par l'auteur le 9 déc. : un seul éditeur de base (réglages
+  Simple, Note, Article) ; texte simple dans les champs courts ; bouton ⇐ RTL retiré.
+- `src/js/editeur.js` : barre au-dessus de chaque champ de contribution (commentaires, réponses, forum, interprétations
+  du Lexique, des Versets et des racines, témoignages, Biblio, Contact, Profil) : ↶ annuler, ↷ rétablir (Ctrl+Z,
+  Ctrl+Y, Ctrl+Maj+Z, ⌘Z, ⇧⌘Z), @ mention, + Verset (référence vérifiée : 2:255, 2:255-257), 🗑 tout effacer
+  (annulable), 📋 copier. Remplace la barre Copier / Effacer de ces champs ; les motifs, le dossier pour Claude et le
+  tableau du clavier parlant la gardent. Données, formulaires et règles inchangés.
+- `src/js/historique-saisie.js` (fonctions pures, `tests/historique-saisie.test.mjs`) : frappe continue regroupée,
+  collage et insertions en étapes à part, curseur rendu, point de départ remis si le texte change hors de l'éditeur.
+- Un champ placé dans un `<label>` reste la cible du libellé (la barre est posée avant lui).
+- Notes et Articles : bouton ⇐ RTL retiré (le sens ligne par ligne le remplace) ; Aide : rubrique « Écrire (barre des
+  textes) ». Essai de bout en bout : `tests/e2e/editeur-simple.e2e.mjs`.
+
+### Corrigé — sens d'écriture ligne par ligne dans les éditeurs (branche `editeur/sens-par-ligne`, 9 déc. 2026)
+- Dans les éditeurs mis en forme (Notes, Articles), tout le texte suivait la première lettre du texte entier : la
+  règle `unicode-bidi: plaintext` ne valait que pour la zone, pas pour ses paragraphes (elle ne s'hérite pas).
+- Chaque paragraphe, élément de liste, titre, citation ou case de tableau suit maintenant sa propre première lettre
+  (arabe à droite, latin à gauche), comme dans les champs depuis le 6 déc. ; une ligne mixte suit sa première lettre.
+  Même règle pour les notes affichées. Un bloc au sens fixé (bouton ⇐, verset inséré) garde son sens.
+- Essai de bout en bout : `tests/e2e/editeur-sens.e2e.mjs` (Notes, Articles, note affichée).
+- Première étape du chantier « Éditeur unique » (boîte de dépôt, 9 déc.) ; l'affichage des articles publiés est inchangé.
 ### Corrigé — cases à cocher des réglages de notifications (branche `correctif/notif-cases`, 8 déc. 2026)
 - Dans Mon compte › 🔔 Notifications, chaque case à cocher prenait toute la largeur (règle générale
   `.fenetre input { width: 100% }`) et le texte était écrasé dans une colonne étroite à droite.

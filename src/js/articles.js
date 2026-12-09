@@ -304,7 +304,6 @@ async function vueEditeur(contenu, id) {
           <button type="button" data-action="image" title="Image (envoyée dans Storage)">🖼 Image</button>
           <button type="button" data-action="tableau" title="Tableau 2 × 2">▦</button>
           <button type="button" data-action="encadre" title="Encadré">▭</button>
-          <button type="button" data-action="rtl" title="Paragraphe de droite à gauche (arabe)">⇐ RTL</button>
           <button type="button" data-cmd="removeFormat" title="Effacer la mise en forme">⌫</button>
           <span class="sep"></span>
           <button type="button" data-action="verset" title="Insère l'arabe et la translittération copiés des données">+ Verset</button>
@@ -431,11 +430,6 @@ async function vueEditeur(contenu, id) {
     },
     tableau: () => inserer('<table><tbody><tr><th>Colonne 1</th><th>Colonne 2</th></tr><tr><td>…</td><td>…</td></tr></tbody></table><p></p>'),
     encadre: () => inserer('<div class="encadre"><p>Texte de l\'encadré</p></div><p></p>'),
-    rtl: () => {
-      const s = getSelection(); let n = s.anchorNode;
-      while (n && n !== zone && !(n.nodeType === 1 && /^(P|H2|H3|LI|BLOCKQUOTE|DIV)$/.test(n.tagName))) n = n.parentNode;
-      if (n && n !== zone) { if (n.getAttribute('dir') === 'rtl') n.removeAttribute('dir'); else { n.setAttribute('dir', 'rtl'); n.setAttribute('lang', 'ar'); } sauverLocal(); }
-    },
     verset: () => fenetreVerset((ref, html) => { inserer(html); ajouterVerset(ref, true); }),
     importer: () => form.fichier.click(),
     image: () => { cibleImage = 'texte'; form['image-fichier'].click(); },

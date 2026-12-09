@@ -56,6 +56,11 @@ input, select, textarea { font-size: max(16px, 1em); }
    plaintext : une ligne qui commence par une lettre arabe va à droite, les autres à gauche. Les icônes (clavier,
    ampoule, ×, compteur) sont à droite, dans la marge intérieure du champ : le texte ne passe jamais dessous. */
 input:not([type]), input[type='text'], input[type='search'], textarea, [contenteditable='true'] { unicode-bidi: plaintext; text-align: start; }
+/* Éditeurs mis en forme (Notes, Articles) et notes affichées (9 déc. 2026) : unicode-bidi ne s'hérite pas, la règle
+   ci-dessus ne valait que pour la zone entière (tout suivait la première lettre du texte). Chaque bloc suit maintenant
+   sa propre première lettre ; un bloc au sens fixé (dir="rtl", ex. verset) garde son sens. */
+[contenteditable='true'] :is(p, div, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, pre):not([dir]),
+.note-riche :is(p, div, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, pre):not([dir]) { unicode-bidi: plaintext; text-align: start; }
 select { background: var(--surface); border: 1px solid var(--bordure); border-radius: 8px; padding: 4px 8px; }
 /* Page précédente, suivante, actualiser (src/js/navigation.js) : un seul bloc, pour laisser la place au compte. */
 .nav-hist { display: inline-flex; border: 1px solid var(--bordure); border-radius: 18px; overflow: hidden; flex: none; }
@@ -1020,6 +1025,22 @@ button.avec-icone { display: inline-flex; align-items: center; gap: 5px; }
 .outils-champ .icone-bouton { width: 14px; height: 14px; }
 .outils-etat { color: var(--discret); }
 
+/* ---------- Éditeur commun, réglage Simple (editeur.js, 9 déc. 2026) : barre au-dessus du champ ---------- */
+.ed-simple { margin: 6px 0 4px; font-size: 14px; color: var(--texte); }
+.ed-barre-simple { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.ed-barre-simple button {
+  min-width: 36px; height: 34px; padding: 0 8px; border: 1px solid transparent; border-radius: 8px; background: none;
+  color: var(--texte); cursor: pointer; font-size: 16px; line-height: 1;
+}
+.ed-barre-simple button[data-ed="verset"] { font-size: 14px; }
+.ed-barre-simple button:hover:not(:disabled), .ed-barre-simple button:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.ed-barre-simple button:disabled { opacity: .35; cursor: default; }
+.ed-barre-simple button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.ed-barre-simple .sep { width: 1px; height: 20px; background: var(--bordure); margin: 0 4px; }
+.ed-barre-simple .ed-etat { color: var(--discret); font-size: 13px; margin-left: 6px; }
+.ed-simple .ed-verset { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 2px; }
+.ed-simple .ed-verset input { display: inline-block; width: 11em; margin: 0; padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; background: var(--fond); color: var(--texte); }
+
 /* ---------- Clavier arabe à l'écran (clavier.js) ---------- */
 /* Icône collée au champ : dans le champ, à droite (le texte ne passe pas dessous). */
 .avec-clavier { position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0; }
@@ -1389,3 +1410,26 @@ body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-a
 .reglage-connexion { border: 1px solid var(--bordure); border-radius: 8px; padding: 6px 12px; margin: 8px 0; }
 .reglage-connexion label { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 6px 0; font-size: 15px; }
 .reglage-connexion select { font-size: 16px; max-width: 100%; }
+/* Éditeur Simple d'un champ verrouillé (ex. Lexique : clé pas encore remplie) ; état de la clé. */
+.ed-simple.inactif { opacity: .5; }
+textarea:disabled { opacity: .6; cursor: not-allowed; }
+/* Champs de contribution dans une fenêtre : même police que le reste (le navigateur y met une police à chasse fixe). */
+.fenetre textarea[name] { font-family: inherit; }
+/* Versets : filtre sur un verset pas encore interprété → lien vers sa fiche (9 déc. 2026). */
+.tafsir-proposer { padding: 20px 16px; text-align: center; color: var(--discret); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+/* Lexique, nouvelle entrée = fiche avec la clé à saisir (9 déc. 2026) ; proposition dans le filtre de la liste. */
+.lex-cle-saisie { display: block; font-size: 14px; color: var(--discret); margin: 8px 0 4px; }
+.lex-cle-saisie input { display: block; width: 100%; margin-top: 4px; font-size: 22px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); }
+.lex-cle-etat { margin: 4px 0 8px; font-size: 14px; }
+.lex-ligne.lex-proposer { border-style: dashed; }
+.lex-ligne.lex-proposer .lex-cle { color: var(--accent); }
+/* Fiche = page unique : clé saisissable et suggestions sous le champ (9 déc. 2026). */
+.lex-titre { flex: 1; min-width: 0; position: relative; }
+.lex-cle-saisie .ampoule-titre { vertical-align: middle; }
+.lex-suggestions { position: absolute; left: 0; right: 0; z-index: 30; }
+.lex-fiche-saisie.en-attente { opacity: .45; transition: opacity .15s; }
+.entree-haut:has(.lex-cle-saisie) { flex-wrap: wrap; }
+.entree-haut .lex-titre { flex: 1 1 260px; }
+/* Suggestions de clés : jusqu'à 30, hauteur limitée, défilement (le titre reste visible). */
+.lex-suggestions { max-height: min(45vh, 340px); overflow-y: auto; overscroll-behavior: contain; }
+.lex-suggestions h4 { position: sticky; top: -4px; background: var(--surface); margin: 0; padding: 6px 12px 4px; }
