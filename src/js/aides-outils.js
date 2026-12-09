@@ -117,7 +117,7 @@ export const AIDES = {
   },
   'lexique-nouvelle': {
     titre: 'Nouvelle entrée du lexique',
-    html: `<p>Les voyelles de la clé sont retirées. Le texte s'écrit une fois la clé remplie ; elle est vérifiée à chaque changement. Si la clé existe déjà, l'interprétation s'ajoute à cette entrée ; si vous l'avez déjà interprétée, votre texte s'affiche et « Enregistrer la modification » le met à jour (historique gardé).</p>
+    html: `<p>Les voyelles de la clé sont retirées. Elle est vérifiée à chaque changement, et la fiche de l'entrée s'affiche dessous : interprétations de tous les auteurs, puis votre texte (ou « Modifier la vôtre » si vous l'avez déjà interprétée). Ce que vous écrivez pour une clé reste en brouillon si vous en changez.</p>
       ${REGLE_OR}${RENVOIS}<p><b>Publication</b> : tout de suite, signée de votre nom.</p>`,
   },
   note: {

@@ -7,18 +7,19 @@
   3:5 dans cette liste » pour un auteur choisi) et un lien vers sa fiche : « + Interpréter 3:5 » (membre) ou « Voir le
   verset 3:5 » (visiteur). Fonction pure `versetAInterpreter` (tests/tafsir-liste.test.mjs) ; essai tafsir-liste.
 
-### Modifié — Lexique, « + Nouvelle entrée » : rien n'est écrasé (branche `editeur/sens-par-ligne`, 9 déc. 2026)
-- Demande de l'auteur : le texte reste verrouillé (et Publier grisé) tant que la clé n'est pas remplie et vérifiée ;
-  la clé est revérifiée à chaque changement.
-- Clé que vous avez déjà interprétée : votre texte s'affiche et « Enregistrer la modification » le met à jour (l'ancienne
-  version va dans l'historique) ; clé nouvelle : champ vide et « Publier ».
-- Ce qui a été écrit pour une clé est gardé si l'on change de clé puis qu'on y revient ; ↶ ne ramène jamais le texte
-  d'une autre clé (événement `editeur:base`) ; la barre de l'éditeur est inactive quand le champ est verrouillé.
-- Versets (Tafsir) : pas de formulaire « nouvelle entrée » ; sous un verset déjà interprété par vous, le champ d'écriture
-  n'apparaît pas (vous modifiez la vôtre) : rien à changer.
-- Clé déjà interprétée par d'autres auteurs : leurs interprétations s'affichent au-dessus du texte, dépliées par défaut
-  (repliables), pour comparer ; sans liens, pour ne pas quitter la fenêtre (fonction `autresInterpretations`, testée).
-- Champs de contribution dans une fenêtre : même police que le reste. Essai `tests/e2e/lexique-nouvelle.e2e.mjs`.
+### Modifié — Lexique : nouvelle entrée et fiche fusionnées (branche `editeur/sens-par-ligne`, 9 déc. 2026)
+- Demandes de l'auteur (9 déc.) : ne rien écraser, voir les interprétations des autres auteurs pour comparer, puis une
+  seule page au lieu de la fenêtre « Nouvelle entrée » et de la fiche. La fenêtre est retirée.
+- « + Nouvelle entrée » ouvre la fiche avec la clé à saisir (`#/lexique/?saisir`, `#/lexique/<clé>?saisir`) : sans clé,
+  rien ne s'écrit ; la clé est vérifiée à chaque changement (voyelles retirées) et la fiche de cette clé s'affiche
+  dessous : chiffres et liens, interprétations de tous les auteurs (dépliées), la vôtre avec « Modifier la vôtre » ou le
+  champ pour écrire, articles liés, racines proches. Le brouillon de chaque clé est gardé quand on en change.
+- Filtre de la liste : clé sans entrée → « + Nouvelle entrée « X » » ; clé interprétée seulement par d'autres auteurs
+  (liste « Mes entrées ») → lien pour l'ouvrir, comparer et écrire la vôtre.
+- Fiche découpée (`teteEntree`, `corpsEntree`, `remplirEntree`) pour servir aux deux adresses. Éditeur commun : événement
+  `editeur:base` (texte remplacé par la page : ↶ n'y revient pas) et barre inactive quand le champ est verrouillé.
+- Champs de contribution dans une fenêtre : même police que le reste. Essais `lexique-nouvelle` (nouveau) et
+  `lexique-standard` (adapté).
 
 ### Ajouté — éditeur commun, réglage Simple (branche `editeur/sens-par-ligne`, 9 déc. 2026)
 - Maquette `docs/maquettes/editeur-unique.html`, validée par l'auteur le 9 déc. : un seul éditeur de base (réglages

@@ -1413,16 +1413,13 @@ body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-a
 /* Éditeur Simple d'un champ verrouillé (ex. Lexique : clé pas encore remplie) ; état de la clé. */
 .ed-simple.inactif { opacity: .5; }
 textarea:disabled { opacity: .6; cursor: not-allowed; }
-.fenetre .lex-cle-etat { margin: 2px 0 8px; font-size: 13px; }
 /* Champs de contribution dans une fenêtre : même police que le reste (le navigateur y met une police à chasse fixe). */
 .fenetre textarea[name] { font-family: inherit; }
 /* Versets : filtre sur un verset pas encore interprété → lien vers sa fiche (9 déc. 2026). */
 .tafsir-proposer { padding: 20px 16px; text-align: center; color: var(--discret); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-/* Lexique, « Nouvelle entrée » : interprétations des autres auteurs de la clé, dépliées, pour comparer (9 déc. 2026). */
-.lex-autres { border: 1px solid var(--bordure); border-radius: 10px; padding: 6px 10px; margin: 4px 0 10px; max-height: 40vh; overflow: auto; background: var(--fond); }
-.lex-autres h3 { font-size: 14px; margin: 2px 0 6px; color: var(--discret); }
-.lex-autre { border-top: 1px solid var(--bordure); padding: 6px 0; }
-.lex-autre:first-of-type { border-top: 0; }
-.lex-autre summary { cursor: pointer; font-size: 14px; }
-.lex-autre summary .discret { margin-left: 8px; }
-.lex-autre .com-texte { margin: 4px 0 2px; white-space: pre-wrap; font-size: 15px; }
+/* Lexique, nouvelle entrée = fiche avec la clé à saisir (9 déc. 2026) ; proposition dans le filtre de la liste. */
+.lex-cle-saisie { display: block; font-size: 14px; color: var(--discret); margin: 8px 0 4px; }
+.lex-cle-saisie input { display: block; width: 100%; margin-top: 4px; font-size: 22px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--bordure); background: var(--fond); color: var(--texte); }
+.lex-cle-etat { margin: 4px 0 8px; font-size: 14px; }
+.lex-ligne.lex-proposer { border-style: dashed; }
+.lex-ligne.lex-proposer .lex-cle { color: var(--accent); }

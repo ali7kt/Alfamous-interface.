@@ -1,77 +1,73 @@
-// Essai de bout en bout (9 déc. 2026, demande de l'auteur) : Lexique › + Nouvelle entrée. Le texte ne s'écrit qu'une
-// fois la clé remplie et vérifiée ; clé déjà interprétée par soi → son texte s'affiche (modification) ; la clé est
-// revérifiée à chaque changement, sans rien écraser ; ↶ ne ramène pas le texte d'une autre clé.
-export const titre = 'Lexique, nouvelle entrée : texte verrouillé sans clé, sa propre interprétation affichée, rien d\'écrasé';
+// Essai de bout en bout (9 déc. 2026, demandes de l'auteur) : Lexique, nouvelle entrée = fiche avec la clé à saisir
+// (#/lexique/?saisir). Sans clé, rien ne s'écrit ; la clé est vérifiée à chaque changement et la fiche de cette clé
+// s'affiche dessous (interprétations de tous les auteurs ; la sienne à modifier ; sinon le champ pour écrire) ; le
+// brouillon d'une clé est gardé quand on en change. Filtre de la liste : « + Nouvelle entrée » pour une clé absente.
+export const titre = 'Lexique, nouvelle entrée : fiche avec la clé à saisir, vérifiée à chaque changement, rien d\'écrasé';
 export const options = { largeur: 420 };
 
-const F = '#fenetre form[data-lex-nouvelle]';
+const FICHE = '.lex-fiche-saisie';
 
 export default async function (n) {
   const { aller, attendre, evaluer, verifier, capture, connecter, pause } = n;
-  const etat = () => evaluer(`const f = document.querySelector('${F}'); return { verrou: f.texte.disabled, texte: f.texte.value,
-    bouton: f.querySelector('.principal').textContent, publier: !f.querySelector('.principal').disabled, msg: f.querySelector('[data-cle-etat]').textContent };`);
+  const texteDe = (sel) => evaluer(`return document.querySelector(${JSON.stringify(sel)})?.textContent || '';`);
+  const existe = (sel) => evaluer(`return !!document.querySelector(${JSON.stringify(sel)});`);
+  // Change la clé puis attend la fiche (formulaire pour écrire, ou « Modifier la vôtre »).
   const cle = async (v) => {
-    await evaluer(`const c = document.querySelector('${F}').cle; c.value = ${JSON.stringify(v)}; c.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
-    if (v.trim()) await attendre(`!document.querySelector('${F}').texte.disabled`, 15000);
-    else await pause(200);
+    await evaluer(`const c = document.querySelector('#lex-cle'); c.value = ${JSON.stringify(v)}; c.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
+    if (v.trim()) await attendre(`document.querySelector('${FICHE} [data-com-form] textarea, ${FICHE} [data-com-act="modifier"]')`, 15000);
+    else await pause(700);
   };
-  const texte = (v) => evaluer(`const t = document.querySelector('${F}').texte; t.value = ${JSON.stringify(v)}; t.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' })); return 1;`);
+  const champTexte = `${FICHE} [data-com-form] textarea`;
 
   await aller('#/');
   await connecter('membre@essai.local');
   await aller('#/lexique');
   await attendre(`document.querySelector('[data-lex="nouvelle"]')`, 15000);
   await evaluer(`document.querySelector('[data-lex="nouvelle"]').click(); return 1;`);
-  await attendre(`document.querySelector('${F}')`, 5000);
+  await attendre(`location.hash === '#/lexique/?saisir' && document.querySelector('#lex-cle')`, 10000);
   await pause(300);
+  verifier('+ Nouvelle entrée : une page (fiche avec la clé à saisir), pas de fenêtre', !(await existe('#fenetre[open]')) && /Nouvelle entrée/.test(await texteDe('#contenu h1')));
+  verifier('sans clé : rien à écrire', !(await existe(champTexte)) && /clé/.test(await texteDe('[data-cle-etat]')));
 
-  let e = await etat();
-  verifier('sans clé : texte verrouillé, Publier grisé, barre inactive', e.verrou && !e.publier && /clé/.test(e.msg)
-    && await evaluer(`return document.querySelector('${F} .ed-simple').classList.contains('inactif');`), JSON.stringify(e));
-
-  // Clé nouvelle : champ libre et vide.
+  // Clé nouvelle : fiche vide d'interprétations, champ pour écrire ; adresse à jour.
   await cle('نور');
-  e = await etat();
-  verifier('clé nouvelle : texte libre, vide, « Publier »', !e.verrou && e.texte === '' && e.bouton === 'Publier' && /Nouvelle/.test(e.msg), JSON.stringify(e));
-  await texte('Brouillon pour nour');
+  verifier('clé nouvelle : champ pour écrire, « nouvelle entrée », adresse #/lexique/<clé>?saisir', (await existe(champTexte))
+    && /nouvelle entrée/.test(await texteDe('[data-cle-etat]')) && (await evaluer(`return decodeURIComponent(location.hash);`)) === '#/lexique/نور?saisir');
+  await evaluer(`const t = document.querySelector('${champTexte}'); t.value = 'Brouillon pour nour'; t.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
 
-  // Clé déjà interprétée par le membre (voyelles retirées) : son texte s'affiche, « Enregistrer la modification ».
+  // Clé déjà interprétée par le membre (voyelles retirées) : les autres auteurs et la sienne, « Modifier la vôtre ».
   await cle('بَشَر');
-  e = await etat();
-  verifier('clé déjà à soi : son texte affiché, modification', /Interprétation du membre/.test(e.texte) && e.bouton === 'Enregistrer la modification' && /déjà/.test(e.msg), JSON.stringify(e));
-  verifier('↶ ne ramène pas le texte d\'une autre clé', await evaluer(`return document.querySelector('${F} [data-ed="annuler"]').disabled;`));
-  const autres = () => evaluer(`const z = document.querySelector('${F} [data-lex-autres]'); return z.hidden ? null
-    : [...z.querySelectorAll('details.lex-autre')].map((d) => ({ ouvert: d.open, nom: d.querySelector('summary b').textContent, liens: d.querySelectorAll('a').length }));`);
-  let a = await autres();
-  verifier('autres auteurs de بشر affichés, dépliés, sans la sienne', a && a.length === 1 && a[0].nom === 'Amha Nathali' && a[0].ouvert && !a[0].liens, JSON.stringify(a));
+  verifier('clé à soi : « Modifier la vôtre », pas de champ vide', (await existe(`${FICHE} [data-com-act="modifier"]`)) && !(await existe(champTexte)));
+  verifier('clé à soi : la sienne et celle de l\'autre auteur affichées', /Interprétation du membre/.test(await texteDe(FICHE)) && /Interprétation importée/.test(await texteDe(FICHE)));
+  verifier('état : entrée existante, dont la vôtre', /dont la vôtre/.test(await texteDe('[data-cle-etat]')));
   await capture('ln1-existante');
 
-  // Clé interprétée seulement par un autre (أرض, Admin Essai) : son texte à comparer, et « Publier » pour ajouter la sienne.
+  // Clé d'un autre auteur seulement : son texte, et le champ pour ajouter la sienne.
   await cle('أرض');
-  e = await etat();
-  a = await autres();
-  verifier('clé d\'un autre : son interprétation dépliée, texte vide, « Publier »', a && a.length === 1 && a[0].nom === 'Admin Essai' && a[0].ouvert
-    && e.texte === '' && e.bouton === 'Publier' && /existe déjà/.test(e.msg), JSON.stringify({ a, e }));
+  verifier('clé d\'un autre : son interprétation et le champ pour écrire', /Interprétation d'une autre racine/.test(await texteDe(FICHE)) && (await existe(champTexte)));
   await capture('ln1b-autre-auteur');
-  await cle('نور');
-  verifier('clé nouvelle : pas de bloc des autres auteurs', (await autres()) === null);
-  await cle('بشر');
 
-  // Retour à l'autre clé : le brouillon est gardé ; vider la clé reverrouille.
+  // Retour à la clé nouvelle : brouillon gardé ; clé vidée : plus rien à écrire.
   await cle('نور');
-  e = await etat();
-  verifier('retour à la clé nouvelle : brouillon gardé', e.texte === 'Brouillon pour nour', JSON.stringify(e));
+  verifier('retour à la clé nouvelle : brouillon gardé', (await evaluer(`return document.querySelector('${champTexte}').value;`)) === 'Brouillon pour nour');
   await cle('');
-  e = await etat();
-  verifier('clé vidée : texte reverrouillé', e.verrou && !e.publier, JSON.stringify(e));
+  verifier('clé vidée : rien à écrire', !(await existe(champTexte)) && !(await existe(`${FICHE} .commentaires`)));
 
-  // Modification enregistrée depuis la fenêtre : l'entrée s'ouvre avec le nouveau texte. Sur « صلاة الجمعة » (aucun autre
-  // scénario ne s'en sert : بشر est relu tel quel par lexique-standard).
-  await cle('صلاة الجمعة');
-  await texte('Interprétation du membre, modifiée depuis Nouvelle entrée.');
-  await evaluer(`document.querySelector('${F} .principal').click(); return 1;`);
-  await attendre(`location.hash.startsWith('#/lexique/') && /modifiée depuis Nouvelle entrée/.test(document.querySelector('#contenu').textContent)`, 15000);
-  verifier('modification publiée, une seule interprétation du membre', await evaluer(`return (document.querySelector('#contenu').textContent.match(/Membre Essai/g) || []).length >= 1
-    && !/Une expression [(]pas une racine[)]/.test(document.querySelector('#contenu').textContent);`));
-  await capture('ln2-modifiee');
+  // Filtre de la liste : clé absente → « + Nouvelle entrée » ; clé existante → pas de proposition.
+  await aller('#/lexique');
+  await attendre(`document.querySelector('#filtre-lexique')`, 15000);
+  const filtrer = (v) => evaluer(`const c = document.querySelector('#filtre-lexique'); c.value = ${JSON.stringify(v)}; c.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
+  await filtrer('نور');
+  await pause(200);
+  verifier('filtre « نور » : + Nouvelle entrée vers la fiche à saisir', await evaluer(`const a = document.querySelector('#liste-lex .lex-proposer'); return !!a && decodeURIComponent(a.getAttribute('href')) === '#/lexique/نور?saisir';`));
+  await capture('ln2-filtre');
+  await filtrer('بشر');
+  await pause(200);
+  verifier('filtre « بشر » (entrée existante) : pas de proposition', !(await existe('#liste-lex .lex-proposer')));
+  // « Mes entrées » (par défaut) : أرض n'est interprétée que par Admin Essai → lien pour l'ouvrir et écrire la sienne.
+  await filtrer('أرض');
+  await pause(200);
+  verifier('filtre « أرض » (entrée d\'un autre) : lien pour comparer et écrire la sienne', await evaluer(`const a = document.querySelector('#liste-lex .lex-proposer');
+    return !!a && /autres auteurs/.test(a.textContent) && decodeURIComponent(a.getAttribute('href')) === '#/lexique/أرض?saisir';`));
+  await filtrer('');
 }

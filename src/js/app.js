@@ -577,8 +577,10 @@ function rubriquesAide() {
           des versets interprétés et la fiche de chaque verset (voir « Interpréter un verset » dans Lecture et recherche).</li>
       </ul>`],
       ['Écrire une interprétation', `<ul>
-        <li>Connecté (courriel vérifié) : « + Nouvelle entrée », ou écrire sous une entrée existante. Publié tout de suite, signé de
-          votre nom ; modifiable (historique conservé). Les modérateurs peuvent masquer.</li>
+        <li>Connecté (courriel vérifié) : « + Nouvelle entrée » ouvre la fiche avec la <b>clé à saisir</b> : à chaque changement de clé,
+          la fiche de cette entrée s'affiche dessous (interprétations de tous les auteurs, pour comparer), avec le champ pour écrire
+          la vôtre ; sans clé, rien ne s'écrit. Le filtre de la liste propose aussi « + Nouvelle entrée » pour une clé absente.
+          Publié tout de suite, signé de votre nom ; modifiable (historique conservé). Les modérateurs peuvent masquer.</li>
         <li><b>Une interprétation par membre et par entrée</b>, comme pour les versets : si vous en avez déjà une, « Modifier la vôtre ».
           Dans la fiche, vos interprétations viennent en premier.</li>
       </ul>`],
