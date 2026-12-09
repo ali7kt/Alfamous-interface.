@@ -172,3 +172,14 @@ export function filtrerVersetsTafsir(lignes, saisie, { nomSourate = () => '', pl
   return lignes.filter((l) => p(nomSourate(l.s)).includes(terme)
     || l.auteurs.some((a) => p(a.nom).includes(terme) || (!a.masque && p(a.texte).includes(terme))));
 }
+
+// Filtre qui désigne un seul verset (« 3:5 », « 3.5 ») absent de la liste affichée : ce verset (« 3:5 »), pour proposer
+// de l'interpréter (demande de l'auteur, 9 déc. 2026) ; sinon null. nbVersets(s) : nombre de versets de la sourate s.
+export function versetAInterpreter(saisie, liste, nbVersets) {
+  const m = String(saisie ?? '').trim().match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/);
+  if (!m) return null;
+  const s = Number(m[1]), v = Number(m[2]);
+  if (s < 1 || s > 114 || v < 1 || v > (nbVersets(s) || 0)) return null;
+  const cle = `${s}:${v}`;
+  return liste.some((l) => l.cle === cle) ? null : cle;
+}

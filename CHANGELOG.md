@@ -1,6 +1,12 @@
 # Journal des changements
 
 ## [Non publié]
+### Ajouté — Versets : interpréter un verset trouvé par le filtre (branche `editeur/sens-par-ligne`, 9 déc. 2026)
+- Demande de l'auteur : un filtre qui désigne un seul verset (« 3:5 », « 3.5 ») absent de la liste affiche, au lieu de
+  « Aucun verset ne correspond », « Le verset 3:5 n'est encore interprété par personne » (ou « Aucune interprétation de
+  3:5 dans cette liste » pour un auteur choisi) et un lien vers sa fiche : « + Interpréter 3:5 » (membre) ou « Voir le
+  verset 3:5 » (visiteur). Fonction pure `versetAInterpreter` (tests/tafsir-liste.test.mjs) ; essai tafsir-liste.
+
 ### Modifié — Lexique, « + Nouvelle entrée » : rien n'est écrasé (branche `editeur/sens-par-ligne`, 9 déc. 2026)
 - Demande de l'auteur : le texte reste verrouillé (et Publier grisé) tant que la clé n'est pas remplie et vérifiée ;
   la clé est revérifiée à chaque changement.
