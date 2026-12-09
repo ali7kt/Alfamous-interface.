@@ -57,6 +57,8 @@ export default async function (n) {
   await evaluer(`const c = document.querySelector('#lex-cle'); c.focus(); c.value = 'أ'; c.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
   await attendre(`document.querySelector('#lex-suggestions:not([hidden]) a')`, 10000);
   verifier('suggestions : أرض, avec son auteur', /أرض/.test(await texteDe('#lex-suggestions')) && /Admin Essai/.test(await texteDe('#lex-suggestions')));
+  verifier('suggestions : hauteur limitée, défilement', await evaluer(`const z = document.querySelector('#lex-suggestions'); const s = getComputedStyle(z);
+    return s.overflowY === 'auto' && parseFloat(s.maxHeight) > 0 && parseFloat(s.maxHeight) <= 340;`));
   await capture('ln1c-suggestions');
   await evaluer(`[...document.querySelectorAll('#lex-suggestions a')].find((a) => /أرض/.test(a.textContent)).click(); return 1;`);
   await attendre(`document.querySelector('#lex-suggestions').hidden && /Interprétation d'une autre racine/.test(document.querySelector('${FICHE}').textContent)`, 15000);

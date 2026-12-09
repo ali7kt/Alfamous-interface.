@@ -16,7 +16,8 @@
   fiche est grisée et inerte. Le brouillon de chaque clé est gardé quand on en change. Visiteur : la clé en titre.
 - « + Nouvelle entrée » : `#/lexique/?saisir` (clé vide : rien ne s'écrit). L'adresse suit la clé (`#/lexique/<clé>`).
 - Suggestions sous le champ (entrées de tous les auteurs, comme la liste Lexique de la recherche) : début de clé d'abord,
-  puis contenu ; nombre d'interprétations et auteurs ; ↑ ↓ Entrée Échap ou clic (`suggestionsCles`, testée).
+  puis contenu (30 au plus, liste à hauteur limitée qui défile) ; nombre d'interprétations et auteurs ; ↑ ↓ Entrée Échap
+  ou clic (`suggestionsCles`, testée).
 - Filtre de la liste : clé sans entrée → « + Nouvelle entrée « X » » ; clé interprétée seulement par d'autres auteurs
   (liste « Mes entrées ») → lien pour l'ouvrir, comparer et écrire la vôtre.
 - Connexion ou déconnexion sur une fiche : la page est redessinée (clé saisissable ou non).

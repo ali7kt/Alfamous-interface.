@@ -485,7 +485,7 @@ function installerSaisie(contenu, changer) {
     let entrees = [];
     try { entrees = grouperEntrees(await toutesLesDefinitions()); } catch { /* lexique indisponible : pas de suggestions */ }
     if (champ.value !== saisie || document.activeElement !== champ) return;
-    choix = suggestionsCles(entrees, saisie, { plier });
+    choix = suggestionsCles(entrees, saisie, { plier, max: 30 });
     actif = -1;
     if (!choix.length) { fermer(); return; }
     zone.innerHTML = `<h4>Lexique · tous les auteurs</h4>${choix.map((e, i) => `<div class="historique-ligne"><a href="${lienEntree(e.cle)}" role="option" data-i="${i}">
@@ -515,6 +515,7 @@ function installerSaisie(contenu, changer) {
       e.preventDefault();
       actif = (actif + (e.key === 'ArrowDown' ? 1 : choix.length - 1)) % choix.length;
       zone.querySelectorAll('a').forEach((a, i) => a.classList.toggle('actif', i === actif));
+      zone.querySelectorAll('a')[actif]?.scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (!zone.hidden && actif >= 0) choisir(actif);

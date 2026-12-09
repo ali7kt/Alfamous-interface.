@@ -1430,3 +1430,6 @@ textarea:disabled { opacity: .6; cursor: not-allowed; }
 .lex-fiche-saisie.en-attente { opacity: .45; transition: opacity .15s; }
 .entree-haut:has(.lex-cle-saisie) { flex-wrap: wrap; }
 .entree-haut .lex-titre { flex: 1 1 260px; }
+/* Suggestions de clés : jusqu'à 30, hauteur limitée, défilement (le titre reste visible). */
+.lex-suggestions { max-height: min(45vh, 340px); overflow-y: auto; overscroll-behavior: contain; }
+.lex-suggestions h4 { position: sticky; top: -4px; background: var(--surface); margin: 0; padding: 6px 12px 4px; }
