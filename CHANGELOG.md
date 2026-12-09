@@ -1,6 +1,18 @@
 # Journal des changements
 
 ## [Non publié]
+### Modifié — champs de saisie plus visibles ; clavier à l'écran (branche `clavier/champs-contrastes`, 9 déc. 2026)
+- Demande de l'auteur : les champs se distinguaient mal de la page. Tous (texte, listes déroulantes, éditeurs) ont
+  maintenant un bord de 2 px contrasté (3:1 au moins, clair et sombre), un fond propre et un halo quand on écrit ; bord
+  en pointillé si le champ est verrouillé. Une seule règle, à la fin de `app.css` (`--champ-fond`, `--champ-bord`).
+- Clavier, barre du haut : ↶ annuler, ↷ rétablir, 🗑 effacer tout le champ (↶ le remet), dans tous les champs. Champ de
+  l'éditeur commun : le même historique que sa barre ; Notes et Articles : celui du navigateur ; un filtre redessiné à
+  chaque frappe garde son historique.
+- « : » et « @ » dans la rangée du bas, donc dans toutes les pages du clavier.
+- Chiffres arabes retirés du clavier (remplacés par $ ` – — ’ “ ” ° € § × ÷) ; tapés ou collés depuis ailleurs (٠-٩ et
+  ۰-۹), ils deviennent 0-9 (`src/js/chiffres.js`), sauf dans les mots de passe, le code HTML et le dossier pour Claude.
+- Aide à jour ; tests unitaires (clavier) et essai de bout en bout `clavier-outils`.
+
 ### Ajouté — Versets : interpréter un verset trouvé par le filtre (branche `editeur/sens-par-ligne`, 9 déc. 2026)
 - Demande de l'auteur : un filtre qui désigne un seul verset (« 3:5 », « 3.5 ») absent de la liste affiche, au lieu de
   « Aucun verset ne correspond », « Le verset 3:5 n'est encore interprété par personne » (ou « Aucune interprétation de

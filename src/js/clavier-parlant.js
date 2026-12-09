@@ -120,7 +120,7 @@ function placerFond() {
 function ajuster() {
   const { ta } = zone;
   ta.style.height = 'auto';
-  ta.style.height = `${ta.scrollHeight + 2}px`;
+  ta.style.height = `${ta.scrollHeight + ta.offsetHeight - ta.clientHeight}px`;
   placerFond();
 }
 

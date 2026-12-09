@@ -256,3 +256,82 @@ test('champ dans une fenêtre (dialog) : le clavier s\'installe dans la fenêtre
   assert.equal(panneau.hidden, true, 'fermé avec la fenêtre');
   dlg.remove();
 });
+
+test('« : » et « @ » dans toutes les pages ; plus de chiffres arabes', () => {
+  ouvrir($('#fr'));
+  const bas = $('.clavier-ar .clavier-bas');
+  for (const c of [':', '@']) assert.ok(bas.querySelector(`[data-touche="${c}"]`), `${c} dans la rangée du bas`);
+  assert.equal(/[٠-٩]/.test($('.clavier-ar').textContent), false);
+  fermer(false);
+});
+
+test('barre du haut : annuler, rétablir, effacer tout le champ', () => {
+  const c = $('#fr');
+  c.value = 'abc';
+  ouvrir(c);
+  const b = (a) => $(`.clavier-ar [data-action="${a}"]`);
+  assert.equal(b('annuler').getAttribute('aria-disabled'), 'true', 'rien à annuler au départ');
+  c.setSelectionRange(3, 3);
+  $('.clavier-ar .clavier-bas [data-touche="@"]').click();
+  assert.equal(c.value, 'abc@');
+  b('vider').click();
+  assert.equal(c.value, '');
+  b('annuler').click();
+  assert.equal(c.value, 'abc@');
+  b('annuler').click();
+  assert.equal(c.value, 'abc');
+  assert.equal(b('annuler').getAttribute('aria-disabled'), 'true');
+  b('retablir').click();
+  assert.equal(c.value, 'abc@');
+  assert.equal(document.activeElement, c, 'le champ garde le focus');
+  c.value = 'changé par la page';
+  b('annuler').click();
+  assert.equal(c.value, 'changé par la page', 'pas de retour à un texte d\'avant le changement');
+  c.value = '';
+  fermer(false);
+});
+
+test('champ redessiné à chaque frappe : l\'historique suit', () => {
+  const zone = document.createElement('div');
+  document.body.append(zone);
+  const dessiner = (valeur) => {
+    zone.innerHTML = `<input type="search" value="${valeur}">`;
+    const champ = zone.querySelector('input');
+    champ.addEventListener('input', () => { dessiner(champ.value); const n = zone.querySelector('input'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); });
+    return champ;
+  };
+  const premier = dessiner('');
+  equiperClavier(premier);
+  ouvrir(premier);
+  $('.clavier-ar [data-touche="ر"]').click();
+  $('.clavier-ar [data-touche="ح"]').click();
+  $('.clavier-ar [data-action="annuler"]').click();
+  assert.equal(zone.querySelector('input').value, 'ر');
+  $('.clavier-ar [data-action="retablir"]').click();
+  assert.equal(zone.querySelector('input').value, 'رح');
+  fermer(false);
+  zone.remove();
+});
+
+test('chiffres arabes et persans convertis en 0-9 (pas dans un mot de passe)', async () => {
+  const { chiffresLatins, initChiffres } = await import('../src/js/chiffres.js');
+  assert.equal(chiffresLatins('٣:١٤ ۰۹ رحم 5'), '3:14 09 رحم 5');
+  initChiffres();
+  const c = $('#fr');
+  c.focus();
+  let vu = '';
+  c.addEventListener('input', () => { vu = c.value; });
+  c.value = '٢:٢٥٥'; c.setSelectionRange(2, 2);
+  c.dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert.equal(c.value, '2:255');
+  assert.equal(vu, '2:255', 'l\'écran lit le texte déjà converti');
+  assert.equal(c.selectionStart, 2, 'curseur gardé');
+  const mdp = document.createElement('input');
+  mdp.type = 'password';
+  document.body.append(mdp);
+  mdp.value = '١٢٣';
+  mdp.dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert.equal(mdp.value, '١٢٣');
+  mdp.remove();
+  c.value = '';
+});

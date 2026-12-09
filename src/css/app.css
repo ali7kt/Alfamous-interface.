@@ -9,6 +9,9 @@
   --accent-doux: #f3e5d6;
   --surligne: #fbe3a6;
   --lien: #8a4b16;
+  /* Champs de saisie (9 déc. 2026) : fond et bord bien distincts de la page. */
+  --champ-fond: #fffef8;
+  --champ-bord: #8f7a60;
   --ombre: 0 1px 2px rgba(0, 0, 0, .05), 0 4px 16px rgba(0, 0, 0, .04);
   --arabe: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
   --latin: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -17,13 +20,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='clair']) {
     --fond: #15171a; --surface: #1d2024; --texte: #e8e6e1; --discret: #a3a8b0; --bordure: #30343a;
-    --accent: #e0a46c; --accent-doux: #3a2b1d; --surligne: #6b4f12; --lien: #e8b27d;
+    --accent: #e0a46c; --accent-doux: #3a2b1d; --surligne: #6b4f12; --lien: #e8b27d; --champ-fond: #282d33; --champ-bord: #8d939c;
     --ombre: none; color-scheme: dark;
   }
 }
 :root[data-theme='sombre'] {
   --fond: #15171a; --surface: #1d2024; --texte: #e8e6e1; --discret: #a3a8b0; --bordure: #30343a;
-  --accent: #e0a46c; --accent-doux: #3a2b1d; --surligne: #6b4f12; --lien: #e8b27d;
+  --accent: #e0a46c; --accent-doux: #3a2b1d; --surligne: #6b4f12; --lien: #e8b27d; --champ-fond: #282d33; --champ-bord: #8d939c;
   --ombre: none; color-scheme: dark;
 }
 
@@ -1123,19 +1126,23 @@ body.clavier-ouvert { padding-bottom: var(--hauteur-clavier, 220px); }
   box-shadow: 0 -4px 16px rgba(0, 0, 0, .12); padding-bottom: calc(6px + env(safe-area-inset-bottom));
 }
 /* Barre du haut : nom, poignée, ancrer / détacher, fermer. */
-.clavier-titre { display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: 4px; height: 30px; cursor: grab; touch-action: none; }
+.clavier-titre { display: flex; align-items: center; gap: 4px; height: 38px; cursor: grab; touch-action: none; }
 .clavier-ar.deplace .clavier-titre { cursor: grabbing; }
 .clavier-ar.ancre .clavier-titre { cursor: default; }
-.clavier-nom { font: 12px/1 var(--latin); color: var(--discret); padding-left: 4px; }
+.clavier-nom { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 12px/1.3 var(--latin); color: var(--discret); padding-left: 4px; }
 .clavier-poignee { width: 44px; height: 4px; border-radius: 2px; background: var(--bordure); }
 .clavier-ar.ancre .clavier-poignee { visibility: hidden; }
 .clavier-ar .clavier-outil {
-  justify-self: end; width: 30px; height: 26px; border: 0; background: transparent; color: var(--discret);
+  flex: none; width: 36px; height: 32px; border: 0; background: transparent; color: var(--discret);
   display: grid; place-items: center; font: 400 20px/1 var(--latin); border-radius: 6px;
 }
 .clavier-ar .clavier-outil:hover { background: var(--accent-doux); color: var(--accent); }
 .clavier-ar .clavier-outil svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.clavier-ar .clavier-fermer { grid-column: 4; }
+/* Annuler, rétablir, effacer le champ : à l'écart d'ancrer et de fermer. */
+.clavier-outils { display: flex; gap: 2px; margin: 0 6px; padding: 0 6px; border-right: 1px solid var(--bordure); border-left: 1px solid var(--bordure); }
+.clavier-ar .clavier-outils .clavier-outil { color: var(--texte); cursor: pointer; }
+.clavier-ar [data-action='vider'] { font-size: 16px; }
+.clavier-ar .clavier-outil[aria-disabled='true'] { opacity: .35; cursor: default; background: transparent; }
 .clavier-rangees { max-width: 640px; margin: 0 auto; display: grid; gap: 4px; }
 .clavier-page { display: grid; gap: 4px; }
 .clavier-rangee { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; direction: rtl; }
@@ -1153,7 +1160,7 @@ body.clavier-ouvert { padding-bottom: var(--hauteur-clavier, 220px); }
 .clavier-page.latin button small { position: absolute; top: 2px; right: 3px; font: 11px/1 var(--arabe); color: var(--discret); }
 .clavier-legende { margin: 0; text-align: center; font: 12px/1.4 var(--latin); color: var(--discret); direction: ltr; }
 .clavier-legende span { font-family: var(--arabe); font-size: 14px; color: var(--texte); }
-.clavier-bas { grid-template-columns: 1.1fr 1.1fr 1.1fr 1.3fr .9fr 3fr 1.2fr 1.2fr; direction: ltr; }
+.clavier-bas { grid-template-columns: 1.1fr 1.1fr 1.1fr 1.3fr 1fr 1fr 1fr 2.2fr 1.2fr 1.2fr; direction: ltr; }
 .clavier-ar .clavier-bas button { font: 600 15px/1 var(--latin); }
 .clavier-ar .clavier-bas .clavier-page-bouton { font: 600 15px/1 var(--latin); color: var(--accent); }
 .clavier-ar .clavier-bas .clavier-convertir { font: 600 14px/1 var(--latin); color: var(--accent); background: var(--accent-doux); white-space: nowrap; }
@@ -1433,3 +1440,24 @@ textarea:disabled { opacity: .6; cursor: not-allowed; }
 /* Suggestions de clés : jusqu'à 30, hauteur limitée, défilement (le titre reste visible). */
 .lex-suggestions { max-height: min(45vh, 340px); overflow-y: auto; overscroll-behavior: contain; }
 .lex-suggestions h4 { position: sticky; top: -4px; background: var(--surface); margin: 0; padding: 6px 12px 4px; }
+
+/* ---------- Champs de saisie bien visibles (9 déc. 2026, demande de l'auteur) ----------
+   Une seule règle pour tous les champs, en dernier et prioritaire (:not(#_) : spécificité d'un identifiant) : bord de
+   2 px qui contraste avec la page (3:1 au moins, clair et sombre), fond distinct, halo quand on écrit. */
+:is(input:is(:not([type]), [type=text], [type=search], [type=email], [type=password], [type=url], [type=number], [type=tel]),
+  textarea, select, [contenteditable='true']):not(#_) {
+  border: 2px solid var(--champ-bord); background-color: var(--champ-fond); color: var(--texte);
+}
+input:is(:not([type]), [type=text], [type=search], [type=email], [type=password], [type=url]):not(#_), textarea:not(#_), select:not(#_) { border-radius: 8px; }
+/* Tableau du clavier parlant : fond transparent (le surlignage est dessous), le cadre porte la couleur. */
+textarea.tableau-champ:not(#_) { background-color: transparent; border-radius: 12px; }
+.tableau { background: var(--champ-fond); }
+:is(input:is(:not([type]), [type=text], [type=search], [type=email], [type=password], [type=url], [type=number], [type=tel]),
+  textarea, select, [contenteditable='true']):not(#_):hover:not(:disabled) { border-color: var(--texte); }
+:is(input:is(:not([type]), [type=text], [type=search], [type=email], [type=password], [type=url], [type=number], [type=tel]),
+  textarea, select, [contenteditable='true']):not(#_):focus:not(:disabled) {
+  border-color: var(--accent); outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 0;
+}
+:is(input, textarea):not(#_)::placeholder { color: var(--discret); opacity: 1; }
+/* Champ verrouillé : bord en pointillé. */
+:is(input, textarea, select):not(#_):disabled { border-style: dashed; }

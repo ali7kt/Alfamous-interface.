@@ -7,6 +7,7 @@
 // - Privés comme la note ; lisibles par tous quand elle est publiée au forum (storage.rules). Une image ou une pièce
 //   retirée est effacée de Storage à l'enregistrement.
 // Fonctions pures : notes-riches-outils.js.
+import { chiffresLatins } from './chiffres.js';
 import { stockage } from './firebase.js';
 import { echapper, enrichir, messageErreur } from './commentaires-format.js';
 import { assainisseur } from './articles-assainir.js';
@@ -218,10 +219,14 @@ export async function installerEditeurNote(form, { n, chemin, dire }) {
     const dt = e.clipboardData || e.dataTransfer;
     if (!dt) return;
     const fichiers = [...(dt.files || [])];
-    const html = dt.getData('text/html');
-    const texte = dt.getData('text/plain');
+    const brut = dt.getData('text/plain');
+    const html = chiffresLatins(dt.getData('text/html')); // chiffres arabes → 0-9 (chiffres.js)
+    const texte = chiffresLatins(brut);
     // Texte seul : le navigateur le colle tel quel (sans mise en forme).
-    if (!fichiers.length && !html) return;
+    if (!fichiers.length && !html) {
+      if (e.type === 'paste' && texte !== brut) { e.preventDefault(); document.execCommand('insertText', false, texte); }
+      return;
+    }
     e.preventDefault();
     if (e.type === 'drop') {
       // Dépôt : curseur à l'endroit du dépôt (Chrome, Safari).
