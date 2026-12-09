@@ -308,6 +308,10 @@ a.lien-profil:hover, a.lien-profil:focus-visible { color: var(--accent); text-de
   display: block; width: 100%; margin-top: 4px; font-size: 16px; padding: 8px 10px; border-radius: 8px;
   border: 1px solid var(--bordure); background: var(--fond); color: var(--texte);
 }
+/* Cases à cocher et boutons radio : jamais en pleine largeur (sinon le texte voisin est écrasé). */
+.fenetre input[type=checkbox], .fenetre input[type=radio] {
+  display: inline-block; width: auto; margin: 0 6px 0 0; padding: 0; vertical-align: middle; accent-color: var(--accent);
+}
 .fenetre-bas { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 14px; }
 .form-msg { color: #b42318; font-size: 14px; margin: 6px 0 0; min-height: 1em; }
 /* Bandeaux de l'application (hors-ligne.js) : hors ligne, nouvelle version. */
@@ -1352,6 +1356,10 @@ body:where(:has(.bandeau-app.hors-ligne)) .avis { bottom: calc(70px + env(safe-a
 .notif-reglages .reg-types { display: grid; gap: 6px; margin: 8px 0; }
 .notif-reglages .reg-types label { display: flex; gap: 10px; align-items: flex-start; }
 .notif-reglages .reg-types small { display: block; color: var(--discret); font-size: 13px; }
+.notif-reglages input[type=checkbox] { display: inline-block; flex: 0 0 auto; width: 20px; height: 20px; margin: 2px 0 0; padding: 0; accent-color: var(--accent); }
+.notif-reglages .reg-types label { margin: 4px 0; font-size: 15px; color: var(--texte); }
+.notif-reglages .reg-types label > span { flex: 1; min-width: 0; }
+.notif-reglages p > label { display: flex; gap: 10px; align-items: flex-start; }
 .notif-sous-titre { font-size: 16px; margin: 12px 0 4px; }
 .reg-etat { font-size: 14px; border-left: 3px solid var(--accent); padding: 6px 10px; margin: 8px 0; background: var(--accent-doux); border-radius: 0 8px 8px 0; }
 .reg-etat.attention { border-left-color: #b26a00; }
