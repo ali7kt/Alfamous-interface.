@@ -141,6 +141,22 @@ export function equiperSimple(champ) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermerVerset(); }
   });
 
+  const effacerTout = () => {
+    if (!champ.value) { dire('Déjà vide.'); return; }
+    champ.value = '';
+    champ.dispatchEvent(new Event('input', { bubbles: true }));
+    champ.focus();
+    dire('Tout effacé : ↶ pour annuler.');
+  };
+  // Le clavier à l'écran (barre du haut : ↶ ↷ 🗑) se sert du même historique.
+  champ._historique = {
+    annuler: () => { resynchroniser(); appliquer(histo.annuler()); },
+    retablir: () => { resynchroniser(); appliquer(histo.retablir()); },
+    effacer: effacerTout,
+    peutAnnuler: histo.peutAnnuler,
+    peutRetablir: histo.peutRetablir,
+  };
+
   suivreVerrou();
 
   boite.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); }); // garde le curseur du champ
@@ -171,11 +187,7 @@ export function equiperSimple(champ) {
       case 'verset-ok': insererVerset(); break;
       case 'verset-non': fermerVerset(); break;
       case 'effacer':
-        if (!champ.value) { dire('Déjà vide.'); break; }
-        champ.value = '';
-        champ.dispatchEvent(new Event('input', { bubbles: true }));
-        champ.focus();
-        dire('Tout effacé : ↶ pour annuler.');
+        effacerTout();
         break;
       case 'copier':
         if (!champ.value) { dire('Champ vide.'); break; }

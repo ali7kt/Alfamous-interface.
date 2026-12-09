@@ -11,6 +11,7 @@
 const ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg>';
 import { arabeVersLatin, latinVersArabe, lettrePour } from './translitteration.js';
 import { premierPlan } from './superposition.js';
+import { creerHistorique } from './historique-saisie.js';
 
 const ICONE_ANCRER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="15" width="16" height="5" rx="1"/><path d="M12 4v8M8.5 8.5 12 12l3.5-3.5"/></svg>';
 const ICONE_DETACHER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M8 19h8"/></svg>';
@@ -35,11 +36,12 @@ export const SYMBOLES = [
   ['(', ')', '[', ']', '{', '}', '<', '>', '|', '\\', '/', '*'],
   [':', ';', '.', ',', '!', '?', '"', "'", '_', '+', '@', '#'],
 ];
-// Page « voyelles et signes » : voyelles brèves et signes, chiffres arabes, ponctuation arabe, derniers symboles.
+// Page « voyelles et signes » : voyelles brèves et signes, ponctuation arabe, derniers symboles. Pas de
+// chiffres arabes (9 déc. 2026) : ceux d'un autre clavier ou d'un texte collé deviennent 0-9 (chiffres.js).
 export const SIGNES = [
   ['َ', 'ُ', 'ِ', 'ً', 'ٌ', 'ٍ', 'ّ', 'ْ', 'ٰ', 'ٱ', 'ـ', 'لا'],
-  ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '٠', '،', '؛'],
-  ['؟', '«', '»', '…', '·', '%', '٪', '&', '~', '^', '$', '`'],
+  ['،', '؛', '؟', '«', '»', '…', '·', '%', '٪', '&', '~', '^'],
+  ['$', '`', '–', '—', '’', '“', '”', '°', '€', '§', '×', '÷'],
 ];
 const PAGES = { arabe: RANGEES, latin: LATIN, symboles: SYMBOLES, signes: SIGNES };
 const LIBELLES = { arabe: ['أبج', 'Lettres arabes'], latin: ['abc', 'Lettres latines (translittération)'], symboles: ['123', 'Chiffres et symboles'], signes: ['◌َ', 'Voyelles et signes'] };
@@ -79,6 +81,67 @@ export function effacerArriere(champ) {
   champ.setRangeText('', debut, fin, 'end');
   champ.dispatchEvent(new Event('input', { bubbles: true }));
   return true;
+}
+
+// Annuler, rétablir, effacer tout le champ (barre du haut du clavier, 9 déc. 2026). Trois cas :
+//  - champ de l'éditeur commun (editeur.js) : son historique (champ._historique), le même que sa barre ;
+//  - éditeur mis en forme (Notes, Articles) : celui du navigateur ;
+//  - autre champ : un historique tenu ici, depuis le premier usage du clavier dans ce champ.
+const historiques = new WeakMap();
+function historiqueDe(champ) {
+  if (champ._historique) return champ._historique;
+  if (editable(champ)) return null;
+  if (!historiques.has(champ)) suivreHistorique(champ, creerHistorique(champ.value));
+  return historiques.get(champ);
+}
+// Champ redessiné à chaque frappe : le nouveau champ reprend l'historique de l'ancien.
+function suivreHistorique(champ, histo) {
+  let applique = false;
+  const appliquer = (etat) => {
+    if (!etat) return;
+    applique = true;
+    champ.value = etat.v;
+    champ.setSelectionRange?.(etat.c, etat.c);
+    champ.dispatchEvent(new Event('input', { bubbles: true }));
+    applique = false;
+  };
+  const recaler = () => { if (champ.value !== histo.actuel()) histo.rebaser(champ.value); }; // changé par la page
+  champ.addEventListener('focus', recaler);
+  champ.addEventListener('input', (e) => {
+    if (!applique) histo.noter(champ.value, champ.selectionEnd ?? champ.value.length, { regrouper: /^(insertText|insertComposition|delete)/.test(e.inputType || '') });
+    majOutils();
+  });
+  historiques.set(champ, {
+    histo,
+    annuler() { recaler(); appliquer(histo.annuler()); },
+    retablir() { recaler(); appliquer(histo.retablir()); },
+    effacer() {
+      if (!champ.value) return;
+      champ.value = '';
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    peutAnnuler: histo.peutAnnuler,
+    peutRetablir: histo.peutRetablir,
+  });
+}
+const HISTORIQUE = {
+  annuler: (c) => { const h = historiqueDe(c); if (h) h.annuler(); else document.execCommand('undo'); },
+  retablir: (c) => { const h = historiqueDe(c); if (h) h.retablir(); else document.execCommand('redo'); },
+  vider: (c) => {
+    const h = historiqueDe(c);
+    if (h) { h.effacer(); return; }
+    document.execCommand('selectAll');
+    document.execCommand('delete');
+  },
+};
+// Boutons grisés (sans « disabled » : un bouton désactivé ferait perdre le focus au champ).
+function majOutils() {
+  if (!panneau || panneau.hidden || !cible) return;
+  const h = historiqueDe(cible);
+  const griser = (action, oui) => panneau.querySelector(`[data-action="${action}"]`).setAttribute('aria-disabled', String(!!oui));
+  griser('annuler', h && !h.peutAnnuler());
+  griser('retablir', h && !h.peutRetablir());
+  griser('vider', h && !cible.value);
 }
 
 // Préférences d'affichage (par navigateur) : ancré ou flottant, position du clavier flottant.
@@ -192,6 +255,11 @@ function creerPanneau() {
   panneau.innerHTML = `<div class="clavier-titre" data-poignee title="Glisser pour déplacer le clavier">
       <span class="clavier-nom">Clavier arabe</span>
       <span class="clavier-poignee" aria-hidden="true"></span>
+      <span class="clavier-outils">
+        <button type="button" tabindex="-1" data-action="annuler" class="clavier-outil" title="Annuler" aria-label="Annuler">↶</button>
+        <button type="button" tabindex="-1" data-action="retablir" class="clavier-outil" title="Rétablir" aria-label="Rétablir">↷</button>
+        <button type="button" tabindex="-1" data-action="vider" class="clavier-outil" title="Effacer tout le champ (↶ pour annuler)" aria-label="Effacer tout le champ">🗑</button>
+      </span>
       <button type="button" tabindex="-1" data-action="ancrer" class="clavier-outil"></button>
       <button type="button" tabindex="-1" data-action="fermer" class="clavier-outil clavier-fermer" title="Fermer le clavier arabe (retour au clavier du système)" aria-label="Fermer le clavier arabe">×</button>
     </div>
@@ -202,6 +270,8 @@ function creerPanneau() {
         <button type="button" tabindex="-1" data-action="page" data-vers="signes" class="clavier-page-bouton"></button>
         <button type="button" tabindex="-1" data-action="alphabet" class="clavier-page-bouton"></button>
         <button type="button" tabindex="-1" data-action="convertir" class="clavier-convertir"></button>
+        <button type="button" tabindex="-1" data-touche=":" title="Deux-points (verset 2:255)">:</button>
+        <button type="button" tabindex="-1" data-touche="@" title="Arobase (mentionner un membre)">@</button>
         <button type="button" tabindex="-1" data-touche="+" title="Terme suivant (recherche)">+</button>
         <button type="button" tabindex="-1" data-touche=" " aria-label="Espace">espace</button>
         <button type="button" tabindex="-1" data-action="arriere" title="Effacer" aria-label="Effacer">⌫</button>
@@ -223,6 +293,7 @@ function creerPanneau() {
     if (b.dataset.action === 'page') { changerPage(page === b.dataset.vers ? alphabet : b.dataset.vers); return; }
     if (b.dataset.action === 'alphabet') { changerAlphabet(autre(alphabet), true, true); return; }
     if (document.activeElement !== cible) cible.focus({ preventScroll: true });
+    if (HISTORIQUE[b.dataset.action]) { if (b.getAttribute('aria-disabled') !== 'true') HISTORIQUE[b.dataset.action](cible); majOutils(); return; }
     // Après conversion, le clavier passe à la langue du mot converti.
     if (b.dataset.action === 'convertir') { const l = convertir(cible); if (l) changerAlphabet(l, false); return; }
     if (b.dataset.touche != null) {
@@ -250,7 +321,7 @@ let suiviPrevu = false;
 function planifierSuivi() {
   if (suiviPrevu || !panneau || panneau.hidden || !cible) return;
   suiviPrevu = true;
-  setTimeout(() => { suiviPrevu = false; suivreLangue(); }, 0);
+  setTimeout(() => { suiviPrevu = false; suivreLangue(); majOutils(); }, 0);
 }
 export function suivreLangue() {
   if (!panneau || panneau.hidden || !cible || document.activeElement !== cible) return;
@@ -402,6 +473,7 @@ export function ouvrir(champ, options = {}) {
   if (!champ.closest('.entete')) champ.scrollIntoView?.({ block: 'nearest' });
   if (!ancre) { if (etaitFerme) placer(pref.lire('clavierPosition')); eviter(champ); }
   suivreLangue();
+  majOutils();
 }
 
 export function fermer(refocus = true) {
@@ -447,6 +519,8 @@ export function equiperClavier(champ) {
 
 // Passer au champ qui remplace le champ relié (sans blur/focus : le champ vient d'être activé par l'écran).
 export function suivre(nouveau) {
+  const ancien = cible && historiques.get(cible);
+  if (ancien && !historiques.has(nouveau) && !nouveau._historique && !editable(nouveau)) suivreHistorique(nouveau, ancien.histo);
   delier(false);
   cible = nouveau;
   modeAvant = nouveau.getAttribute('inputmode');

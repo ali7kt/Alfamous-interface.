@@ -9,6 +9,7 @@
 
 import { equiperClavier, initClavier } from './clavier.js';
 import { equiperAide, initAides } from './aides.js';
+import { initChiffres } from './chiffres.js';
 import { CHAMPS_SIMPLES, equiperSimple, copier } from './editeur.js';
 
 const svg = (d) => `<svg class="icone-bouton" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
@@ -106,6 +107,7 @@ function decorer(racine) {
 }
 
 export function initChamps() {
+  initChiffres();
   initClavier();
   initAides();
   decorer(document.body);

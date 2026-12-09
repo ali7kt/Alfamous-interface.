@@ -4,6 +4,7 @@
 //   #/articles/nouveau         éditeur d'un nouvel article (niveau ≥ 2)
 //   #/article/<id>/modifier    éditeur : brouillon privé, versions, publication, retrait
 // Modèle et règles : docs/MODELE-DONNEES.md, firestore.rules, storage.rules.
+import { aDesChiffresArabes, chiffresLatins } from './chiffres.js';
 import { firebase, avecDelai, stockage, lireDocs, lireDoc } from './firebase.js';
 import { compter, compteurHtml } from './clics.js';
 import { session, ouvrirFenetre, fermerFenetre } from './compte.js';
@@ -411,8 +412,13 @@ async function vueEditeur(contenu, id) {
   };
   // Collage : HTML assaini (les styles de Word ou d'une page web ne passent pas)
   zone.addEventListener('paste', (e) => {
-    const html = e.clipboardData?.getData('text/html');
-    if (!html) return;
+    const texte = e.clipboardData?.getData('text/plain');
+    const html = chiffresLatins(e.clipboardData?.getData('text/html'));
+    if (!html) {
+      // Texte seul : le navigateur le colle, sauf s'il a des chiffres arabes à convertir (chiffres.js).
+      if (aDesChiffresArabes(texte)) { e.preventDefault(); document.execCommand('insertText', false, chiffresLatins(texte)); }
+      return;
+    }
     e.preventDefault();
     memoriser(); inserer(html);
   });

@@ -756,11 +756,13 @@ function rubriquesAide() {
       ['Clavier arabe', `<ul>
         <li>L'icône de clavier, collée à chaque champ de saisie, ouvre un <b>clavier arabe</b> compact ; le clavier du téléphone est
           alors masqué. Dans une fenêtre, le clavier se place devant elle.</li>
-        <li>Barre du haut : faites-la <b>glisser</b> pour déplacer le clavier (sa place est gardée) ; l'icône voisine
-          l'<b>ancre</b> en bas de l'écran ou le rend flottant ; <b>×</b> ferme le clavier arabe et rend le clavier habituel.</li>
-        <li>Rangée du bas : <b>123</b> chiffres et symboles ; <b>◌َ</b> voyelles, chiffres arabes et ponctuation arabe
-          (le même bouton, devenu <b>أبج</b>, revient aux lettres) ; <b>+</b> sépare des termes de recherche ;
+        <li>Barre du haut : faites-la <b>glisser</b> pour déplacer le clavier (sa place est gardée) ; <b>↶</b> annule,
+          <b>↷</b> rétablit, <b>🗑</b> efface tout le champ (↶ le remet) ; l'icône suivante l'<b>ancre</b> en bas de l'écran ou le rend flottant ; <b>×</b> ferme le clavier arabe et rend le clavier habituel.</li>
+        <li>Rangée du bas : <b>123</b> chiffres et symboles ; <b>◌َ</b> voyelles et ponctuation arabe
+          (le même bouton, devenu <b>أبج</b>, revient aux lettres) ; <b>:</b> et <b>@</b> sont
+          toujours là (verset, mention d'un membre) ; <b>+</b> sépare des termes de recherche ;
           <b>⌫</b> efface ; <b>↵</b> lance la recherche (ou passe à la ligne dans un texte).</li>
+        <li>Les <b>chiffres arabes</b> (٠١٢…) tapés ou collés deviennent 0-9 : les renvois et la recherche les reconnaissent.</li>
         <li><b>abc</b> passe au <b>clavier latin</b> (translittération ; <b>أبج</b> revient à l'arabe). Chaque touche
           rappelle en petit la lettre arabe qu'elle donne ; sous les touches : th ث, dh ذ, kh خ, ch ش, gh غ, hh ه, ss ص,
           ddh ض, tt ط, zz ظ. Autres formes : e ع, ç ص, à أ, â آ, ã ٱ, i إ, ô ؤ, î ئ, ā ى, ẗ ة, ʾ ء, # shadda.</li>
