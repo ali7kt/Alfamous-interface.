@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="UTF-8">
+<title>Alfamous Explorer</title>
+
+<input id="recherche" placeholder="Rechercher une racine">
+<button id="chercher">Rechercher</button>
+<div id="resultat"></div>
+
+<script type="module">
+import { toutLeTexte } from './js/donnees.js';
+import { chercherRacines, declinaisons } from './js/recherche.js';
+
+document.getElementById('chercher').onclick = async () => {
+  const zone = document.getElementById('resultat');
+  const racine = document.getElementById('recherche').value.trim();
+  zone.textContent = 'Recherche…';
+
+  try {
+    const texte = await toutLeTexte();
+    const resultats = chercherRacines(texte, [racine]);
+    const formes = declinaisons(texte, racine);
+
+    zone.textContent =
+      formes.total + ' occurrences dans ' +
+      resultats.length + ' versets';
+  } catch (e) {
+    zone.textContent = 'Erreur : ' + e.message;
+  }
+};
+</script>
+</html>
+
