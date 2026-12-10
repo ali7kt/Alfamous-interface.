@@ -1,5 +1,5 @@
 // Chargement des données (fichiers JSON servis par Firebase Hosting), avec mémoire en session.
-const BASE = './donnees';
+const BASE = '/donnees';
 // Version des données, ajoutée à chaque adresse (les fichiers de donnees/ sont gardés 24 h par le navigateur) : calculée
 // par « npm run construire » (empreinte de dist/donnees, scripts/lib/version-donnees.mjs), qui remplace « dev » ci-dessous.
 // Ne plus la changer à la main. « dev » : serveur local (npm run servir), qui ne garde rien en cache.
